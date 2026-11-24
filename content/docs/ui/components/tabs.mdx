@@ -30,7 +30,7 @@ Place `<sa-tab-list>` inside an `<sa-tabs>` Tag Helper. Use combinations of `<sa
 
 ### Selected panel
 
-The first tab is selected be default. To select a different default tab, assign the `id` of the tab you want selected by default to the `value` attribute of `<sa-tabs>`.
+The first enabled tab is selected by default. To select a different default tab, assign the `id` of its panel to the `value` attribute of `<sa-tabs>`.
 
 <Demo src="/demo/ui/tabs-panels-line.html">
   <include>./_include/tabs-panels-line.mdx</include>
@@ -51,6 +51,16 @@ A list of panel tabs scrolls in the same way. When a tab is selected from JavaSc
 <Demo src="/demo/ui/tabs-panels-overflow.html">
   <include>./_include/tabs-panels-overflow.mdx</include>
 </Demo>
+
+### Manual activation
+
+By default, the arrow keys select the tab they move to. Set `activation` to `TabsActivation.Manual` so the arrow keys only move focus, and Enter or Space selects the focused tab. Use it when showing a panel loads its content, so moving across the tabs doesn't load every panel on the way. The next example uses it.
+
+```razor
+<sa-tabs activation="TabsActivation.Manual">
+    ...
+</sa-tabs>
+```
 
 ### Loading a panel when it is shown
 
@@ -79,7 +89,7 @@ With htmx, put the attributes on the panel, and listen for the event on `<sa-tab
 
 ## Accessibility
 
-`<sa-tabs>` follows the WAI-ARIA tabs pattern. The list renders `role="tablist"` with `aria-orientation`, and each tab has `role="tab"` and `aria-selected`. Only the selected tab is a Tab stop. The arrow keys move between the tabs and select the one they move to (Up and Down for a vertical list), and Home and End move to the first and last. Disabled tabs can receive focus, but can't be selected.
+`<sa-tabs>` follows the WAI-ARIA tabs pattern. The list renders `role="tablist"` with `aria-orientation`, and each tab has `role="tab"` and `aria-selected`. Only the selected tab is a Tab stop. The arrow keys move between the tabs and select the one they move to (Up and Down for a vertical list), or with manual activation only move focus, and Enter or Space selects, and Home and End move to the first and last. Disabled tabs can receive focus, but can't be selected.
 
 Give the list an accessible name with `aria-label` or `aria-labelledby` on `<sa-tab-list>`, and give every tab visible text.
 
@@ -118,7 +128,13 @@ Wraps an `<sa-tab-list>` of `<sa-tab>`s and their `<sa-tab-panel>`s, rendered as
     value: {
       description: "The `id` of the panel shown when the page loads.",
       type: "string",
-      default: "The first tab's panel",
+      default: "The first enabled tab's panel",
+    },
+    activation: {
+      description: "Whether the arrow keys select the tab they move to, or only move focus.",
+      type: "TabsActivation",
+      typeDescription: "TabsActivation.Automatic | TabsActivation.Manual",
+      default: "TabsActivation.Automatic",
     },
   }}
 />
