@@ -1,0 +1,552 @@
+---
+title: Menu
+description: Displays a dropdown menu or a context menu of actions and options
+---
+
+import { Demo } from "@/components/demo";
+
+<Demo src="/demo/ui/menu-intro.html">
+  <include>./_include/menu-intro.mdx</include>
+</Demo>
+
+## Usage
+
+Wrap `<sa-menu-trigger>` and `<sa-menu-content>` inside `<sa-menu>`. The trigger renders an `<sa-button>` that opens the menu, and the content holds the menu's items.
+
+Add actions using `<sa-menu-item>`, and organize them with `<sa-menu-label>`, `<sa-menu-separator>` and `<sa-menu-group>`. To style an item as dangerous, set `variant` to `MenuItemVariant.Destructive`.
+
+```razor
+<sa-menu>
+    <sa-menu-trigger>Open Menu</sa-menu-trigger>
+    <sa-menu-content class="w-56">
+        <sa-menu-label>My Account</sa-menu-label>
+        <sa-menu-separator/>
+        <sa-menu-item shortcut="mod+shift+p">
+            <sa-icon name="user"/>
+            Profile
+        </sa-menu-item>
+        <sa-menu-item variant="MenuItemVariant.Destructive">
+            <sa-icon name="log-out"/>
+            Log out
+        </sa-menu-item>
+    </sa-menu-content>
+</sa-menu>
+```
+
+Set `shortcut` on an item to display a keyboard shortcut at the end of the item, such as `mod+shift+p`. `mod` is displayed as Command on a Mac and as Ctrl elsewhere. The shortcut is only a hint, so your page must handle the shortcuts itself.
+
+## Examples
+
+### Checkbox items
+
+Use `<sa-menu-checkbox-item>` for options that can be turned on and off independently. Set `checked="true"` on the items that are checked when the page loads. The menu stays open while people toggle the items.
+
+<Demo src="/demo/ui/menu-checkbox-items.html">
+  <include>./_include/menu-checkbox-items.mdx</include>
+</Demo>
+
+### Radio group
+
+For a set of options where only one can be selected, place `<sa-menu-radio-item>` elements in an `<sa-menu-radio-group>`. The item whose `value` matches the group's `value` is selected when the page loads. The menu stays open while people select an item.
+
+<Demo src="/demo/ui/menu-radio-group.html">
+  <include>./_include/menu-radio-group.mdx</include>
+</Demo>
+
+### Submenus
+
+To add a submenu, place an `<sa-menu-sub>` with an `<sa-menu-sub-trigger>` and an `<sa-menu-sub-content>` in the menu. A submenu opens when the pointer rests on its trigger, or when people press <kbd>→</kbd>, and closes when they press <kbd>←</kbd>.
+
+<Demo src="/demo/ui/menu-submenu.html">
+  <include>./_include/menu-submenu.mdx</include>
+</Demo>
+
+### Inset
+
+Set `inset="true"` on an item, a label or a submenu trigger to indent its text by the width of the icon column. Use it to line up text-only items with items that have a leading icon or a check indicator.
+
+<Demo src="/demo/ui/menu-inset.html">
+  <include>./_include/menu-inset.mdx</include>
+</Demo>
+
+### Links
+
+To use a link as a menu item, set `as-child="true"` on `<sa-menu-item>` and place an `<a>` element inside it. The `<a>` becomes the item, styled like the other items, and takes an `href` or the ASP.NET Core routing attributes, such as `asp-page` and `asp-route-*`.
+
+<Demo src="/demo/ui/menu-links.html">
+  <include>./_include/menu-links.mdx</include>
+</Demo>
+
+<Callout type="warn">
+  `as-child` also works with a `<button>`, such as a form's submit button. Clicking the item clicks the button, but choosing the item with <kbd>Enter</kbd> or <kbd>Space</kbd> only raises the item's `select` event, so the button doesn't submit its form from the keyboard.
+</Callout>
+
+### Handling actions
+
+Give each item a `value`, and listen for the `action` event on the `<sa-menu>`. The event's `detail.value` holds the `value` of the item that was selected with the mouse or the keyboard. The menu closes after your event listener executes.
+
+<Demo src="/demo/ui/menu-action-events.html">
+  <include>./_include/menu-action-events.mdx</include>
+</Demo>
+
+<Callout type="info">
+  The menu's events don't bubble, so listen on the element that raises them. An item raises `select`, a checkbox item `checkedchange`, a radio group `valuechange`, and the menu `action`, `openchange` and `dismissattempt`.
+</Callout>
+
+### Keeping the menu open
+
+Choosing a plain item closes the menu, while checkbox and radio items keep it open. To change this for an item, set `close-on-select`. Set it to `false` on a plain item that people may choose several times in a row, or to `true` on a checkbox or radio item to apply the choice and close the menu.
+
+The example below listens for the `select` event of the **Refresh availability** item, which keeps the menu open.
+
+<Demo src="/demo/ui/menu-close-on-select.html">
+  <include>./_include/menu-close-on-select.mdx</include>
+</Demo>
+
+### Reacting to checkbox changes
+
+Toggling a checkbox item raises a `checkedchange` event on the item, with the item's new state in `event.detail.value`. To handle every item of a group with one listener, listen on the `<sa-menu-group>` in the capture phase, and use `event.target` to find the item that changed.
+
+<Demo src="/demo/ui/menu-checkbox-events.html">
+  <include>./_include/menu-checkbox-events.mdx</include>
+</Demo>
+
+### Reacting to radio changes
+
+Selecting a radio item raises a `valuechange` event on the `<sa-menu-radio-group>`, with the `value` of the selected item in `event.detail.value`.
+
+<Demo src="/demo/ui/menu-radio-events.html">
+  <include>./_include/menu-radio-events.mdx</include>
+</Demo>
+
+### Opening a menu from elsewhere on the page
+
+When several elements open the same menu, such as an actions button on each row of a list, give the `<sa-menu>` an `id`. Then place the triggers anywhere on the page, with their `for` attribute set to that `id`. The menu opens next to the trigger that opened it.
+
+To find out which trigger opened the menu, listen for the `openchange` event on the `<sa-menu>`. Its `detail.value` is `true` when the menu opens, and `detail.event.target` is the element that was pressed. The example below reads the booking from a `data-booking` attribute on each trigger.
+
+<Demo src="/demo/ui/menu-triggers-outside.html">
+  <include>./_include/menu-triggers-outside.mdx</include>
+</Demo>
+
+### Context menus
+
+To open the menu when people right-click or long-press an area, use an `<sa-menu-context-trigger>` in place of the `<sa-menu-trigger>`. The menu opens at the pointer. The area can receive focus, so people can also open the menu by pressing <kbd>Shift</kbd>+<kbd>F10</kbd> or the context menu key. Set `disabled="true"` to display the browser's own context menu instead.
+
+<Demo src="/demo/ui/menu-context-menu.html">
+  <include>./_include/menu-context-menu.mdx</include>
+</Demo>
+
+### Opening with a keyboard shortcut
+
+Set `shortcut` on `<sa-menu-trigger>` to open the menu from anywhere on the page with a key combination, such as `mod+j`.
+
+<Demo src="/demo/ui/menu-trigger-shortcut.html">
+  <include>./_include/menu-trigger-shortcut.mdx</include>
+</Demo>
+
+### Presenting the menu as a sheet
+
+On a phone, a menu is easier to use as a sheet that slides up from the bottom of the screen. Set `presentation` on `<sa-menu>` to `MenuPresentation.Sheet` to always present the menu as a sheet, or to `MenuPresentation.Auto` to present it as a sheet on small touch screens only. In a sheet, a submenu replaces the sheet's items, and its trigger is displayed above them. Press the trigger to go back.
+
+A context menu always opens at the pointer, whatever its presentation.
+
+<Demo src="/demo/ui/menu-presentation.html">
+  <include>./_include/menu-presentation.mdx</include>
+</Demo>
+
+### Pending actions
+
+An action may take a while, such as a request to the server. To keep the menu open until the action finishes, pass a promise to `event.detail.waitUntil()` in your `action` or `select` listener. The item displays a spinner until the promise settles. When the promise resolves, the menu closes. When it rejects, the menu stays open, so people can try again.
+
+<Demo src="/demo/ui/menu-pending-items.html">
+  <include>./_include/menu-pending-items.mdx</include>
+</Demo>
+
+### Positioning the menu
+
+By default, the menu opens below its trigger, lined up with the trigger's start edge. Set `side` and `align` on `<sa-menu-content>` to open it elsewhere. When the menu doesn't fit, it flips to the other side or shifts along its trigger.
+
+To adjust the position, set the following attributes on `<sa-menu-content>`:
+
+| Attribute | Description |
+| --- | --- |
+| `side-offset` | The gap between the menu and its trigger, in pixels. The default is 8. |
+| `align-offset` | How far the menu shifts along its trigger, in pixels. The default is 0. |
+| `collision-padding` | The space the menu keeps from the edges of the window, in pixels. The default is 8. |
+
+<Demo src="/demo/ui/menu-offsets.html">
+  <include>./_include/menu-offsets.mdx</include>
+</Demo>
+
+### Interacting with the page behind the menu
+
+By default, a press outside an open menu closes the menu without reaching the element that was pressed. To change this, set `modal` on `<sa-menu>` to one of the following:
+
+| Value | Description |
+| --- | --- |
+| `MenuModal.Pointer` | A press outside the menu closes the menu without reaching the element that was pressed. The default. |
+| `MenuModal.Modal` | The page behind the menu can't be scrolled or used, and focus stays in the menu. |
+| `MenuModal.NonModal` | A press outside the menu closes the menu and reaches the element that was pressed. |
+
+<Demo src="/demo/ui/menu-modal.html">
+  <include>./_include/menu-modal.mdx</include>
+</Demo>
+
+### Preventing the menu from closing
+
+Set `dismissible="false"` on `<sa-menu>` so that pressing <kbd>Esc</kbd>, pressing outside the menu, or moving focus out of it doesn't close the menu. The trigger and choosing a plain item still close it. When the menu stays open, it raises a `dismissattempt` event, which you can use to tell people how to close it.
+
+<Demo src="/demo/ui/menu-dismissible.html">
+  <include>./_include/menu-dismissible.mdx</include>
+</Demo>
+
+### Keyboard navigation
+
+By default, the arrow keys wrap from the last item to the first. Set `loop="false"` on `<sa-menu>` to stop at the first and last items.
+
+Typing moves to the item whose text starts with the typed letters. When an item contains more than its name, such as a description, set `label` on the item to the text that typing matches. `label` doesn't change the item's accessible name. Use `aria-label` for that.
+
+<Demo src="/demo/ui/menu-keyboard-navigation.html">
+  <include>./_include/menu-keyboard-navigation.mdx</include>
+</Demo>
+
+### Submenu delay
+
+A submenu opens when the pointer has rested on its trigger for 100 milliseconds. To change the delay, set `delay` on `<sa-menu>`, in milliseconds. A `delay` on an `<sa-menu-sub>` sets the delay for the submenus inside that submenu.
+
+<Demo src="/demo/ui/menu-submenu-delay.html">
+  <include>./_include/menu-submenu-delay.mdx</include>
+</Demo>
+
+### Moving focus after the menu closes
+
+When the menu closes, focus returns to its trigger. When an action takes people somewhere else, such as a field to fill in, set `final-focus` on `<sa-menu-content>` to a CSS selector for the element to focus. Set it to `none` to leave focus where your action put it.
+
+<Demo src="/demo/ui/menu-final-focus.html">
+  <include>./_include/menu-final-focus.mdx</include>
+</Demo>
+
+## Accessibility
+
+The menu follows the [WAI-ARIA menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/). The trigger has `aria-haspopup="menu"` and `aria-expanded`, the content has `role="menu"`, and each item is a `menuitem`, `menuitemcheckbox` or `menuitemradio`, with `aria-checked` kept up to date. A disabled item has `aria-disabled="true"`. It can receive focus, but can't be chosen.
+
+Press <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> on the trigger to open the menu and focus the first item, or <kbd>↑</kbd> to focus the last item. In the menu, the arrow keys move between the items, <kbd>Home</kbd> and <kbd>End</kbd> move to the first and last items, and typing moves to the next item that starts with the typed letters. <kbd>→</kbd> opens a submenu, and <kbd>←</kbd> closes it. <kbd>Enter</kbd> and <kbd>Space</kbd> choose the focused item, and <kbd>Esc</kbd> and <kbd>Tab</kbd> close the menu.
+
+Give the trigger visible text, or an `aria-label` when it only contains an icon.
+
+## API Reference
+
+### `<sa-menu>`
+
+Wraps a trigger and the menu's content, rendered as a `<ui-menu>` element that takes the `id` you give it. It raises the `action`, `openchange` and `dismissattempt` events.
+
+<TypeTable
+  type={{
+    delay: {
+      description: "How long the pointer rests on a submenu trigger before its submenu opens, in milliseconds.",
+      type: "int?",
+      default: "100",
+    },
+    dismissible: {
+      description: "Whether pressing Esc, pressing outside the menu or moving focus out of it closes the menu.",
+      type: "bool?",
+      default: "true",
+    },
+    loop: {
+      description: "Whether the arrow keys wrap from the last item to the first.",
+      type: "bool?",
+      default: "true",
+    },
+    modal: {
+      description: "How the open menu treats the rest of the page.",
+      type: "MenuModal",
+      typeDescription: "MenuModal.Pointer | MenuModal.Modal | MenuModal.NonModal",
+      default: "MenuModal.Pointer",
+    },
+    presentation: {
+      description: "Whether the menu opens next to its trigger or as a sheet at the bottom of the screen.",
+      type: "MenuPresentation",
+      typeDescription: "MenuPresentation.Popover | MenuPresentation.Sheet | MenuPresentation.Auto",
+      default: "MenuPresentation.Popover",
+    },
+  }}
+/>
+
+### `<sa-menu-trigger>`
+
+Renders an `<sa-button>` inside a `<ui-menu-trigger>` element. Inside an `<sa-menu>`, it opens that menu. Elsewhere on the page, it opens the menu that its `for` attribute names.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-menu>` that the trigger opens, when the trigger is outside it.",
+      type: "string",
+    },
+    shortcut: {
+      description: "A key combination that opens the menu from anywhere on the page, such as `mod+j`.",
+      type: "string",
+    },
+    size: {
+      description: "The size of the button.",
+      type: "ButtonSize",
+      typeDescription:
+        "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge",
+      default: "ButtonSize.Default",
+    },
+    variant: {
+      description: "The visual style of the button.",
+      type: "ButtonVariant",
+      typeDescription:
+        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+      default: "ButtonVariant.Outline",
+    },
+  }}
+/>
+
+### `<sa-menu-context-trigger>`
+
+Renders a `<ui-menu-context-trigger>` element that opens the menu at the pointer when it's right-clicked or long-pressed. Place it inside an `<sa-menu>`, in place of an `<sa-menu-trigger>`. It has `tabindex="0"` unless you set a `tabindex`.
+
+<TypeTable
+  type={{
+    disabled: {
+      description: "Displays the browser's own context menu instead of the menu.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-menu-content>`
+
+Renders a `<ui-menu-content>` element, which holds the menu's items.
+
+<TypeTable
+  type={{
+    side: {
+      description: "The side of the trigger that the menu opens on.",
+      type: "MenuSide",
+      typeDescription: "MenuSide.Top | MenuSide.Right | MenuSide.Bottom | MenuSide.Left",
+      default: "MenuSide.Bottom",
+    },
+    align: {
+      description:
+        "How the menu lines up with the trigger. Start and End line up with the trigger's start or end edge (its left edge above or below the trigger, its top edge to the left or right), and Center centers the menu on the trigger.",
+      type: "MenuAlign",
+      typeDescription: "MenuAlign.Start | MenuAlign.Center | MenuAlign.End",
+      default: "MenuAlign.Start",
+    },
+    "side-offset": {
+      description: "The gap between the menu and its trigger, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "align-offset": {
+      description: "How far the menu shifts along its trigger, in pixels.",
+      type: "int?",
+      default: "0",
+    },
+    "collision-padding": {
+      description: "The space the menu keeps from the edges of the window, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "final-focus": {
+      description: "A CSS selector for the element that receives focus when the menu closes, or `none` to leave focus where it is.",
+      type: "string",
+      default: "The trigger",
+    },
+  }}
+/>
+
+### `<sa-menu-item>`
+
+Renders a `<ui-menu-item>` element that performs an action. Choosing it raises a `select` event on the item, and an `action` event on the menu with the item's `value`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The value that identifies the item in the menu's `action` event.",
+      type: "string",
+    },
+    "as-child": {
+      description: "Makes the element inside the item, such as an `<a>`, the item.",
+      type: "bool?",
+      default: "false",
+    },
+    shortcut: {
+      description: "The keyboard shortcut displayed at the end of the item, such as `mod+s`.",
+      type: "string",
+    },
+    label: {
+      description: "The text that typing matches, when the item contains more than its name.",
+      type: "string",
+    },
+    "close-on-select": {
+      description: "Whether choosing the item closes the menu.",
+      type: "bool?",
+      default: "true",
+    },
+    disabled: {
+      description: "Whether the item is disabled.",
+      type: "bool?",
+      default: "false",
+    },
+    inset: {
+      description: "Indents the item's text by the width of the icon column.",
+      type: "bool?",
+      default: "false",
+    },
+    variant: {
+      description: "The visual style of the item.",
+      type: "MenuItemVariant",
+      typeDescription: "MenuItemVariant.Default | MenuItemVariant.Destructive",
+      default: "MenuItemVariant.Default",
+    },
+  }}
+/>
+
+### `<sa-menu-checkbox-item>`
+
+Renders a `<ui-menu-checkbox-item>` element with a check indicator. Toggling it raises a `checkedchange` event on the item.
+
+<TypeTable
+  type={{
+    checked: {
+      description: "Whether the item is checked when the page loads.",
+      type: "bool?",
+      default: "false",
+    },
+    label: {
+      description: "The text that typing matches, when the item contains more than its name.",
+      type: "string",
+    },
+    "close-on-select": {
+      description: "Whether choosing the item closes the menu.",
+      type: "bool?",
+      default: "false",
+    },
+    disabled: {
+      description: "Whether the item is disabled.",
+      type: "bool?",
+      default: "false",
+    },
+    inset: {
+      description: "Indents the item's text by the width of the icon column.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-menu-radio-group>`
+
+Renders a `<ui-menu-radio-group>` element, in which only one radio item can be selected. Selecting an item raises a `valuechange` event on the group.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The `value` of the item that is selected when the page loads.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-menu-radio-item>`
+
+Renders a `<ui-menu-radio-item>` element with a check indicator. It's selected when its `value` matches the group's `value`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The value of the item.",
+      type: "string",
+    },
+    label: {
+      description: "The text that typing matches, when the item contains more than its name.",
+      type: "string",
+    },
+    "close-on-select": {
+      description: "Whether choosing the item closes the menu.",
+      type: "bool?",
+      default: "false",
+    },
+    disabled: {
+      description: "Whether the item is disabled.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-menu-label>`
+
+Renders a heading for a section of items. Inside an `<sa-menu-group>`, it renders a `<ui-menu-group-label>` element, which labels the group.
+
+<TypeTable
+  type={{
+    inset: {
+      description: "Indents the label's text by the width of the icon column.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-menu-separator>`
+
+Renders a `<ui-menu-separator>` element, a line between sections of items.
+
+### `<sa-menu-group>`
+
+Renders a `<ui-menu-group>` element, which groups related items.
+
+### `<sa-menu-sub>`
+
+Renders a `<ui-menu-sub>` element, which wraps a submenu's trigger and content.
+
+<TypeTable
+  type={{
+    delay: {
+      description: "How long the pointer rests on a submenu trigger inside this submenu before that submenu opens, in milliseconds.",
+      type: "int?",
+      default: "The delay of the menu or submenu around it",
+    },
+  }}
+/>
+
+### `<sa-menu-sub-trigger>`
+
+Renders a `<ui-menu-sub-trigger>` element, an item with a trailing arrow that opens its submenu.
+
+<TypeTable
+  type={{
+    inset: {
+      description: "Indents the trigger's text by the width of the icon column.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-menu-sub-content>`
+
+Renders a `<ui-menu-sub-content>` element, which holds the submenu's items.
+
+<TypeTable
+  type={{
+    side: {
+      description: "The side of the submenu trigger that the submenu opens on.",
+      type: "MenuSide",
+      typeDescription: "MenuSide.Top | MenuSide.Right | MenuSide.Bottom | MenuSide.Left",
+      default: "MenuSide.Right",
+    },
+    align: {
+      description: "How the submenu lines up with its trigger.",
+      type: "MenuAlign",
+      typeDescription: "MenuAlign.Start | MenuAlign.Center | MenuAlign.End",
+      default: "MenuAlign.Start",
+    },
+  }}
+/>

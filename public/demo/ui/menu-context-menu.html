@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.46xdira89o.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.y7zcnapexx.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+    <script type="module" src="/demo/ui/assets/stellar-admin.ysw9bv8vy6.js"></script>
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="min-h-[300px]">
+    <!-- code begin -->
+    <ui-menu id="--itinerary-menu">
+        <ui-menu-context-trigger class="sa-menu-context-trigger flex h-36 w-72 items-center justify-center rounded-lg border border-dashed text-sm" tabindex="0">
+            Right-click or long-press the itinerary
+        </ui-menu-context-trigger>
+        <ui-menu-content class="sa-menu-content w-52" hidden="" side="bottom" align="start" side-offset="8">
+            <ui-menu-item value="Added a stop" shortcut="mod&#x2B;n" class="sa-menu-item">Add Stop</ui-menu-item>
+            <ui-menu-item value="Duplicated the day" shortcut="mod&#x2B;d" class="sa-menu-item">Duplicate Day</ui-menu-item>
+            <ui-menu-item value="Printed" shortcut="mod&#x2B;p" class="sa-menu-item">Print Itinerary</ui-menu-item>
+            <ui-menu-separator class="sa-menu-separator"></ui-menu-separator>
+            <ui-menu-checkbox-item value="sa-menu-checkbox-140438e48eb294784bc9233e18ee22f4d58db6c2060ffeda20cfbcd2de09b1d014022" default-checked="" class="sa-menu-checkbox-item"><ui-menu-item-indicator class="sa-menu-item-indicator"><svg class="size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-menu-item-indicator>Show Travel Times</ui-menu-checkbox-item>
+            <ui-menu-separator class="sa-menu-separator"></ui-menu-separator>
+            <ui-menu-item value="Cleared the day" destructive="" class="sa-menu-item">Clear Day</ui-menu-item>
+        </ui-menu-content>
+    </ui-menu>
+    <p class="text-muted-foreground mt-3 text-sm" id="--itinerary-output">Nothing chosen yet.</p>
+    <script>
+        document.getElementById('--itinerary-menu').addEventListener('action', (event) => {
+            document.getElementById('--itinerary-output').textContent = event.detail.value + '.';
+        });
+    </script>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>
