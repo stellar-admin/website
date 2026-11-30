@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.xa3bgzzszh.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.ghutxa3a2p.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+    <script type="module" src="/demo/ui/assets/stellar-admin.erp72rguii.js"></script>
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="flex min-h-[300px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <ui-command id="--command-pending" class="sa-command h-auto w-full max-w-sm border shadow-md" pending-announcement="Still working&#x2026;"><label class="sr-only" id="--command-pending-label">Trip actions</label>
+        <div class="sa-command-input-wrapper" data-slot="command-input-wrapper"><div class="sa-input-group sa-command-input-group" data-slot="input-group" role="group"><ui-command-input><input placeholder="Search actions..." type="text" id="--command-pending-input" aria-labelledby="--command-pending-label" autocomplete="off" autocorrect="off" spellcheck="false" data-slot="command-input" class="sa-command-input"></ui-command-input><div class="sa-input-group-addon" data-align="start" data-slot="input-group-addon" role="group"><svg class="sa-command-input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></div></div></div>
+        <ui-command-list id="--command-pending-list" aria-label="Suggestions" class="sa-command-list">
+            <ui-command-empty class="sa-command-empty">No actions found.</ui-command-empty>
+            <ui-command-item value="book" class="sa-command-item">
+                <span class="flex-1">Book Kyoto trip</span>
+                <svg class="sa-spinner hidden in-data-pending:block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <svg class="sa-command-item-indicator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-command-item>
+            <ui-command-item value="sync" class="sa-command-item">
+                <span class="flex-1">Sync itinerary</span>
+                <svg class="sa-spinner hidden in-data-pending:block" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="status" aria-label="Loading"><path d="M21 12a9 9 0 1 1-6.219-8.56"></path></svg>
+            <svg class="sa-command-item-indicator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-command-item>
+        </ui-command-list>
+    </ui-command>
+    <p class="text-muted-foreground text-sm" id="--command-pending-output">Run an action.</p>
+    <script>
+        (() => {
+            const command = document.getElementById('--command-pending');
+            const output = document.getElementById('--command-pending-output');
+            const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            // The item stays pending, and can't run again, until the promise settles.
+            command.addEventListener('action', (event) => {
+                const { value, waitUntil } = event.detail;
+                if (value === 'book') {
+                    output.textContent = 'Booking…';
+                    waitUntil(wait(1500).then(() => (output.textContent = 'Kyoto trip booked.')));
+                }
+
+                if (value === 'sync') {
+                    output.textContent = 'Syncing…';
+                    const sync = wait(1000).then(() => {
+                        throw new Error('Offline');
+                    });
+                    waitUntil(sync);
+                    sync.catch(() => (output.textContent = "Couldn't sync your itinerary. Try again."));
+                }
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>

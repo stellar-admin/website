@@ -11,7 +11,7 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-A command menu is composed of `<sa-command>` wrapping a `<sa-command-input>` and a `<sa-command-list>`. The list holds `<sa-command-item>` entries, optionally organized into `<sa-command-group>` sections divided by `<sa-command-separator>`, and a `<sa-command-empty>` message shown when nothing matches. Add a trailing keyboard hint to an item with `<sa-command-shortcut>`.
+Wrap a `<sa-command-input>` and a `<sa-command-list>` inside `<sa-command>`. The list holds the `<sa-command-item>` elements, optionally organized into `<sa-command-group>` sections divided by `<sa-command-separator>`, and an `<sa-command-empty>` message that's displayed when no item matches.
 
 ```razor
 <sa-command label="...">
@@ -19,10 +19,10 @@ A command menu is composed of `<sa-command>` wrapping a `<sa-command-input>` and
     <sa-command-list>
         <sa-command-empty>No results found.</sa-command-empty>
         <sa-command-group title="...">
-            <sa-command-item>...</sa-command-item>
-            <sa-command-item>
+            <sa-command-item value="...">...</sa-command-item>
+            <sa-command-item value="..." shortcut="mod+s">
                 ...
-                <sa-command-shortcut>...</sa-command-shortcut>
+                <sa-command-shortcut />
             </sa-command-item>
         </sa-command-group>
         <sa-command-separator />
@@ -33,45 +33,47 @@ A command menu is composed of `<sa-command>` wrapping a `<sa-command-input>` and
 </sa-command>
 ```
 
-As the user types, items are fuzzy-matched against their text and ranked within their group, so the best match in each group rises to the top while the groups themselves keep their order. Groups with no matches are hidden, and the empty message appears when no item matches at all. Set `value` on an item to match against something other than its text, and `keywords` to add extra search terms, such as synonyms.
+As users type, the list filters the items based on the search text. The items stay in the order you added them, and groups with no matching items are hidden. Set `keywords` on an item to add alternative search terms that can be matched on, such as synonyms.
 
-The menu is driven by a web component in `stellar-admin.js`, so filtering and keyboard navigation need no additional JavaScript.
+Set `shortcut` on an item to invoke it with a key combination, such as `mod+p`, from anywhere on the page. `mod` is the <kbd>Command</kbd> key on a Mac and <kbd>Ctrl</kbd> elsewhere. The `shortcut` attribute is only responsible for invoking the item. To display the shortcut to the user, place an `<sa-command-shortcut />` in the item.
 
 ## Examples
 
 ### Dialog
 
-Wrap the command menu in `<sa-command-dialog>` to present it as a command palette. It is a [Dialog](dialog), so open it the same ways: an invoker button with `commandfor` and `command="show-modal"`, as below, or `showModal()` from script. The search input is focused when the dialog opens, and the search is cleared when it closes.
+To display the command menu as a command palette, place it in an `<sa-command-dialog>`. To open the dialog with a button, wrap the button in an `<sa-dialog-trigger>` with `for` specifying the dialog's `id`.
 
 <Demo src="/demo/ui/command-dialog.html">
   <include>./_include/command-dialog.mdx</include>
 </Demo>
 
-The dialog carries a visually hidden title and description for assistive technology, defaulting to "Command Palette" and "Search for a command to run...". Override them with `title` and `description` when the palette has a more specific purpose.
+The dialog has a visually hidden title and description for screen readers, which default to "Command Palette" and "Search for a command to run...". Set `title` and `description` when the palette has a more specific purpose.
 
-### Keyboard shortcut
+### Opening with a keyboard shortcut
 
-Command palettes are usually opened with a keyboard shortcut. The Tag Helper does not bind one for you, so pick the shortcut that suits your application and toggle the dialog from a `keydown` listener. This example uses ⌘K on macOS and Ctrl+K elsewhere, and closes the palette once an item is chosen.
+Command palettes are usually opened with a keyboard shortcut. Set `shortcut` on the `<sa-dialog-trigger>`, such as `mod+k`, to open the dialog from anywhere on the page. The example below also closes the dialog when an item runs, by setting the dialog's `open` property to `false` in an `action` listener.
 
 <Demo src="/demo/ui/command-keyboard-shortcut.html">
   <include>./_include/command-keyboard-shortcut.mdx</include>
 </Demo>
 
-Inside the menu, Ctrl+K moves to the previous item, and the command menu marks that key press as handled. Checking `event.defaultPrevented` keeps the shortcut from also closing the palette.
+### Handling actions
 
-### Checked items
+Give each item a `value`, and listen for the `action` event on the `<sa-command>`. The event's `detail.value` contains the `value` of the item that was invoked - either with a click, <kbd>Enter</kbd> or its shortcut. When no `value` is specified, one will automatically be generated.
 
-Set `checked="true"` to show a check mark at the end of an item, for example to mark the current choice. Listen for the bubbling `itemselect` event to react when an item is chosen: `event.detail.value` holds the item's value and `event.target` is the item itself, so this example moves the check mark to the chosen currency.
+To display a check mark to indicate the selected choice, set `checked="true"`. The check mark is hidden on items that display a shortcut. The example below moves the check mark on the client-side by setting the item's `data-checked` attribute.
 
 <Demo src="/demo/ui/command-checked.html">
   <include>./_include/command-checked.mdx</include>
 </Demo>
 
-The check mark is hidden on items that have a shortcut.
+<Callout type="info">
+  The command menu's events don't bubble, so listen on the element that raises them. The `<sa-command>` raises `action`, `querychange` and `pageschange`, and an item raises `select` before the `action`.
+</Callout>
 
 ### Scrollable
 
-The list has a maximum height and scrolls when there are more items than fit. The highlighted item is kept in view as the user moves through the list, without scrolling the rest of the page.
+The list has a maximum height and scrolls when there are more items than fit. The highlighted item is kept in view as people move through the list.
 
 <Demo src="/demo/ui/command-scrollable.html">
   <include>./_include/command-scrollable.mdx</include>
@@ -79,16 +81,95 @@ The list has a maximum height and scrolls when there are more items than fit. Th
 
 ### Links
 
-Use `<sa-command-item-link>` to render an item as an `<a>` that navigates when chosen, with either the mouse or Enter. The [Dialog](#dialog) example above uses link items for its Bookings group.
+Use `<sa-command-item-link>` to render an item as an `<a>` that navigates when it is selected with the mouse or <kbd>Enter</kbd>. The [Dialog](#dialog) example above uses link items for its **Bookings** group.
 
-The URL can be specified a couple of ways:
+You can specify the URL in one of two ways:
 
-1. You can use the `href` property to specify any valid URL [as per the `href` property of the anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
-2. You can use any of the attributes that are valid for specifying the URL for the ASP.NET Core Anchor Tag Helper, such as `asp-controller`, `asp-action`, `asp-page`, etc. Please refer to the [Anchor Tag Helper documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for more examples.
+1. Set `href` to any URL that's valid for [the `href` attribute of the anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
+2. Use the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper), such as `asp-controller`, `asp-action` and `asp-page`.
+
+### Pages
+
+When a command leads to a set of options, such as the currencies to choose from, put the options on a page of their own. Place each set of items in an `<sa-command-page>`. The page without a `value` holds the items displayed first. Set `page` on an item to the `value` of the page it opens.
+
+Press <kbd>Backspace</kbd> in an empty search, or <kbd>Esc</kbd>, to go back to the previous page. You can add an item that navigates the user back by calling `api.pop()` when it is invoked. To return to the first page, call `api.setPages([])`.
+
+<Demo src="/demo/ui/command-pages.html">
+  <include>./_include/command-pages.mdx</include>
+</Demo>
+
+The example above places each icon in an `<sa-command-item-icon>`, so the items without an icon line up with the text of the items that have one. Set `mirror="true"` on an icon that points a direction, such as an arrow, to flip it in right-to-left text.
+
+### Setting the open page
+
+You can open a command menu on a specific page by setting the `default-pages` attribute on `<sa-command>` to the pages that are open, from the first page opened to the current one, separated by commas. The example below opens the currency page with the British pound highlighted, using `default-value`.
+
+<Demo src="/demo/ui/command-open-on-page.html">
+  <include>./_include/command-open-on-page.mdx</include>
+</Demo>
+
+### Filtering
+
+To change how the items are filtered, set `filter` on `<sa-command>` to one of the following:
+
+| Value | Description |
+| --- | --- |
+| `CommandFilter.Fuzzy` | Matches items that contain the typed letters in order, even when they're apart. This is the default. |
+| `CommandFilter.Contains` | Matches items that contain the typed text. |
+| `CommandFilter.StartsWith` | Matches items that start with the typed text. |
+| `CommandFilter.None` | No matching is performed by the command menu. Use it when you return [results from the server](#server-side-search). |
+
+The example below lists the airports whose name starts with the typed text.
+
+<Demo src="/demo/ui/command-filter.html">
+  <include>./_include/command-filter.mdx</include>
+</Demo>
+
+### Highlighting matches
+
+To highlight the parts of an item's text that match the search, place the text in an `<sa-command-item-text>`. The matched letters are displayed in bold and underlined.
+
+<Demo src="/demo/ui/command-highlight-matches.html">
+  <include>./_include/command-highlight-matches.mdx</include>
+</Demo>
+
+### Using a label to specify matching text
+
+You can specify the text that must be matched when searching by using `label`. The example below display the airport codes but matches on the airport names, which are specified using `label`. `label` doesn't change the item's accessible name. Use `aria-label` for that.
+
+<Demo src="/demo/ui/command-search-label.html">
+  <include>./_include/command-search-label.mdx</include>
+</Demo>
+
+### Setting the starting search and highlight
+
+You can open the command menu with a specific search query pre-filled by setting `default-query` on `<sa-command>`. To highlight an item other than the first, set `default-value` to the item's `value`.
+
+<Demo src="/demo/ui/command-starting-state.html">
+  <include>./_include/command-starting-state.mdx</include>
+</Demo>
+
+### Keyboard navigation
+
+By default, the first item is highlighted, so <kbd>Enter</kbd> runs it, and the arrow keys wrap from the last item to the first. Set `auto-highlight="false"` on `<sa-command>` to highlight nothing until people press an arrow key or point at an item. Set `loop="false"` to prevent the selection wrapping from last to first.
+
+<Demo src="/demo/ui/command-keyboard-navigation.html">
+  <include>./_include/command-keyboard-navigation.mdx</include>
+</Demo>
+
+### Loading results
+
+When your page loads the results for each search, such as from an API, set `filter` to `CommandFilter.None`, and replace the items in a `querychange` listener. The event's `detail.value` holds the search text.
+
+To tell people that results are loading or failed to load, place an `<sa-command-status>` above the list and set its text. Also set the `status` attribute of the `<sa-command>` element to `loading`, `error` or `idle`. Screen readers announce the status as it changes.
+
+<Demo src="/demo/ui/command-async-results.html">
+  <include>./_include/command-async-results.mdx</include>
+</Demo>
 
 ### Server-side search
 
-When the items come from a large or remote data set, set `filter="CommandFilter.None"` and search on the server instead. The command menu then never hides or ranks items itself. Attributes that `<sa-command-input>` does not recognize are rendered on the `<input>`, so a library such as [htmx](https://htmx.org) can send the search as the user types and replace the contents of the list with the results.
+To search on the server, set `filter` to `CommandFilter.None`, and replace the contents of the list with the server's results. Attributes that `<sa-command-input>` doesn't recognize are rendered on the `<input>`, so a library such as [htmx](https://htmx.org) can send the search as people type.
 
 ```razor
 <sa-command id="trip-search" filter="CommandFilter.None" label="Search trips">
@@ -104,7 +185,7 @@ When the items come from a large or remote data set, set `filter="CommandFilter.
 </sa-command>
 ```
 
-The list's `id` is the command's `id` followed by `-list`. The handler renders the results as a partial view:
+The `id` of the list is the `id` of the `<sa-command>` followed by `-list`. The handler renders the results using a partial view:
 
 ```razor
 @model TripResults
@@ -122,86 +203,134 @@ The list's `id` is the command's `id` followed by `-list`. The handler renders t
 }
 ```
 
-The command menu notices when its items change. It prepares the new items, shows the empty message when there are none, and highlights the first result, so the keyboard keeps working without any extra script. Because the swap replaces everything inside the list, the partial must include `<sa-command-empty>` itself.
+The swap replaces everything inside the list, so the partial view must include the `<sa-command-empty>`.
+
+### Pending actions
+
+An action may take a while to execute, such as a request to the server. Pass a promise to `event.detail.waitUntil()` in your `action` listener to mark the item as pending until the promise settles. 
+
+A pending item has a `data-pending` attribute which can be used to style the item, such as the example below which uses it to display a spinner. When an action has been pending for a second, screen readers announce the text you set in `pending-announcement` on `<sa-command>`.
+
+<Demo src="/demo/ui/command-pending-actions.html">
+  <include>./_include/command-pending-actions.mdx</include>
+</Demo>
 
 ## Accessibility
 
-The command menu renders the combobox pattern for you. The search input is a `combobox` that controls the `listbox` list, and every item is an `option`. Focus stays in the input while the Up and Down arrows move the highlighted item, which is announced through `aria-activedescendant`. Home and End jump to the first and last item, Ctrl+N or Ctrl+J move down and Ctrl+P or Ctrl+K move up, and Enter chooses the highlighted item. Disabled items render `aria-disabled="true"` and are skipped. Set `loop="true"` on `<sa-command>` to wrap from the last item back to the first.
+The command menu follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/), with a list that's always displayed. The search input is a `combobox` that controls the `listbox`, and each item is an `option`. Focus stays in the search input, which points to the highlighted item with `aria-activedescendant`. A disabled item has `aria-disabled="true"`, and the arrow keys skip it. An item with a `shortcut` has `aria-keyshortcuts`.
 
-Give the menu an accessible name with `label`, which renders a visually hidden label for the search input. A placeholder is not a label.
+Typing filters the items and highlights the best match. <kbd>↓</kbd> and <kbd>↑</kbd> move the highlight, and <kbd>Enter</kbd> runs the highlighted item, or follows it when it's a link. <kbd>Esc</kbd> clears the search, then goes back a page. <kbd>Backspace</kbd> in an empty search goes back a page.
+
+Give the menu an accessible name with `label`, which renders a visually hidden label for the search input. A placeholder isn't a label.
 
 ## API Reference
 
 ### `<sa-command>`
 
-Renders a web component that filters the items and handles keyboard navigation, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<ui-command>` element that filters the items and handles keyboard navigation, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It raises the `action`, `querychange` and `pageschange` events.
 
 <TypeTable
   type={{
-    filter: {
-      description: "How items are narrowed as the user types. Use `CommandFilter.None` when the application supplies matching items itself.",
-      type: "CommandFilter",
-      typeDescription: "CommandFilter.Client | CommandFilter.None",
-      default: "CommandFilter.Client",
-    },
     label: {
-      description: "A visually hidden label that names the search input for assistive technology.",
+      description: "A visually hidden label that names the search input for screen readers.",
       type: "string",
     },
+    filter: {
+      description: "How the items are filtered as people type.",
+      type: "CommandFilter",
+      typeDescription: "CommandFilter.Fuzzy | CommandFilter.Contains | CommandFilter.StartsWith | CommandFilter.None",
+      default: "CommandFilter.Fuzzy",
+    },
+    "auto-highlight": {
+      description: "Whether the first item, and the best match as people type, is highlighted.",
+      type: "bool?",
+      default: "true",
+    },
     loop: {
-      description: "Whether keyboard navigation wraps from the last item to the first and back.",
-      type: "bool",
-      default: "false",
+      description: "Whether the arrow keys wrap from the last item to the first.",
+      type: "bool?",
+      default: "true",
+    },
+    "default-pages": {
+      description: "The pages that are open when the command menu loads, separated by commas, from the first page opened to the current one.",
+      type: "string",
+    },
+    "default-query": {
+      description: "The search text when the command menu loads.",
+      type: "string",
+    },
+    "default-value": {
+      description: "The `value` of the item that's highlighted when the command menu loads.",
+      type: "string",
+    },
+    "pending-announcement": {
+      description: "What screen readers announce when an action has been pending for a second.",
+      type: "string",
     },
   }}
 />
 
-When an item is chosen, with a click or Enter, the item dispatches a bubbling `itemselect` event whose `detail.value` is the item's value.
-
 ### `<sa-command-dialog>`
 
-Renders a modal `<dialog>` that presents a command menu as a command palette. Place a `<sa-command>` inside it.
+Renders a modal dialog that presents a command menu as a command palette. Place an `<sa-command>` inside it.
 
 <TypeTable
   type={{
+    title: {
+      description: "The dialog's visually hidden title for screen readers.",
+      type: "string",
+      default: '"Command Palette"',
+    },
     description: {
-      description: "The dialog's visually hidden description for assistive technology.",
+      description: "The dialog's visually hidden description for screen readers.",
       type: "string",
       default: '"Search for a command to run..."',
     },
     "show-close-button": {
-      description: "Whether the dialog shows a close button in its corner. Pressing Escape always closes the dialog.",
-      type: "bool",
+      description: "Whether the dialog displays a close button in its corner. Pressing Esc always closes the dialog.",
+      type: "bool?",
       default: "false",
-    },
-    title: {
-      description: "The dialog's visually hidden title for assistive technology.",
-      type: "string",
-      default: '"Command Palette"',
     },
   }}
 />
 
 ### `<sa-command-input>`
 
-Renders the search `<input>` with a search icon. Attributes the tag does not recognize, such as `name`, `placeholder`, or request attributes for server-side search, are rendered on the `<input>`.
+Renders the search `<input>` with a search icon. Attributes that the Tag Helper doesn't recognize, such as `name`, `placeholder` or htmx attributes, are rendered on the `<input>`.
+
+### `<sa-command-status>`
+
+Renders a `<ui-command-status>` element that describes loading and failed results. Screen readers announce its text as it changes. It's hidden while empty.
 
 ### `<sa-command-list>`
 
-Renders a `<div role="listbox">` holding the items. This is the element to target when replacing the items with server-rendered results.
+Renders a `<ui-command-list>` element that holds the items. Its `id` is the `id` of the `<sa-command>` followed by `-list`.
 
 ### `<sa-command-empty>`
 
-Renders a `<div>` shown only when no item is present or matches the search.
+Renders a `<ui-command-empty>` element that's displayed only when no item matches the search.
+
+### `<sa-command-page>`
+
+Renders a `<ui-command-page>` element that holds a set of items. Only the current page is displayed.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The name of the page, which an item's `page` opens. The page without a `value` holds the items displayed first.",
+      type: "string",
+    },
+  }}
+/>
 
 ### `<sa-command-group>`
 
-Renders a `<div>` grouping related items under an optional heading set with `title`. The group is hidden when none of its items match a search that the browser filters.
+Renders a `<ui-command-group>` element that groups related items under an optional heading. The group is hidden when none of its items match a search that the command menu filters.
 
 <TypeTable
   type={{
     title: {
-      description: "The heading shown above the group's items.",
+      description: "The heading displayed above the group's items.",
       type: "string",
     },
   }}
@@ -209,40 +338,52 @@ Renders a `<div>` grouping related items under an optional heading set with `tit
 
 ### `<sa-command-item>`
 
-Renders a `<div role="option">`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<ui-command-item>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Running it raises a `select` event on the item, and an `action` event on the command menu with the item's `value`.
 
 <TypeTable
   type={{
+    value: {
+      description: "The value that identifies the item in the `action` event, and in `default-value`.",
+      type: "string",
+      default: "A generated value",
+    },
+    keywords: {
+      description: "More words that the search matches, such as synonyms.",
+      type: "string",
+    },
+    label: {
+      description: "The text that the search matches, when the item contains more than its name.",
+      type: "string",
+    },
+    page: {
+      description: "The `value` of the `<sa-command-page>` that the item opens.",
+      type: "string",
+    },
+    shortcut: {
+      description: "A key combination that runs the item from anywhere on the page, such as `mod+p`.",
+      type: "string",
+    },
     checked: {
-      description: "Whether the item shows a check mark, for example to mark the current choice. The check mark is hidden when the item has a shortcut.",
-      type: "bool",
+      description: "Whether the item displays a check mark. The check mark is hidden when the item displays a shortcut.",
+      type: "bool?",
       default: "false",
     },
     disabled: {
-      description: "Whether the item is disabled. Disabled items cannot be highlighted or chosen.",
-      type: "bool",
+      description: "Whether the item is disabled. A disabled item can't be highlighted or run.",
+      type: "bool?",
       default: "false",
-    },
-    keywords: {
-      description: "Additional text that the search matches, such as synonyms.",
-      type: "string",
-    },
-    value: {
-      description: "The value reported when the item is chosen and matched by the search.",
-      type: "string",
-      default: "The item's text without its shortcut",
     },
   }}
 />
 
 ### `<sa-command-item-link>`
 
-Renders an [`<a role="option">`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes) that navigates to its target when chosen. It accepts the same `checked`, `disabled`, `keywords` and `value` attributes as `<sa-command-item>`.
+Renders an [`<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes) element that navigates to its URL when it's chosen. It accepts the same attributes as `<sa-command-item>`.
 
 <TypeTable
   type={{
     href: {
-      description: "A raw URL to navigate to when the item is chosen.",
+      description: "The URL to navigate to when the item is chosen.",
       type: "string",
     },
   }}
@@ -250,14 +391,32 @@ Renders an [`<a role="option">`](https://developer.mozilla.org/en-US/docs/Web/HT
 
 #### Routing attributes
 
-The item also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+The item also accepts the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate the `href`. Set either an `href` or these attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
+### `<sa-command-item-icon>`
+
+Renders a `<ui-command-item-icon>` element that holds an item's icon. When any item in the list has one, the items without an icon line up with the text of the items that have one.
+
+<TypeTable
+  type={{
+    mirror: {
+      description: "Whether the icon is flipped horizontally in right-to-left text, for icons that point a direction.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-command-item-text>`
+
+Renders a `<ui-command-item-text>` element that holds an item's text and marks the parts that match the search. It holds text only.
+
 ### `<sa-command-separator>`
 
-Renders a `<div role="separator">` between groups. Separators are hidden during a search that the browser filters.
+Renders a `<ui-command-separator>` element between groups. Separators are hidden during a search that the command menu filters.
 
 ### `<sa-command-shortcut>`
 
-Renders a `<span>` holding a keyboard hint at the end of an item. Its text is not matched by the search.
+Renders a `<ui-command-shortcut>` element that displays the item's `shortcut` in the keys of the user's platform, such as <kbd>⌘</kbd><kbd>P</kbd> on a Mac and <kbd>Ctrl</kbd>+<kbd>P</kbd> elsewhere.
