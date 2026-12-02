@@ -87,12 +87,11 @@ The script includes a polyfill for interest invokers, so they work in all browse
 
 ## The `window.stellarAdmin` object
 
-The script adds a `window.stellarAdmin` object, which you use to open dialogs from your own JavaScript and wait for the result. The example below opens a dialog, and reads the dialog's form values when the dialog is confirmed:
+The script adds a `window.stellarAdmin` object, which you use to wait for the user to confirm an alert dialog, and to display toasts from your own JavaScript. The example below opens an alert dialog, and deletes the trip when the user confirms:
 
 ```js
-const result = await window.stellarAdmin.dialog("#booking-dialog").showAsync();
-if (result.confirmed) {
-    // result.data contains the dialog's form values
+if (await window.stellarAdmin.alertDialog("#delete-trip").confirmAsync()) {
+    // delete the trip
 }
 ```
 
@@ -100,8 +99,7 @@ if (result.confirmed) {
 
 | Member | Used to |
 | --- | --- |
-| [`dialog()`](/docs/ui/components/js-dialog) | Open a `<sa-dialog>` or `<sa-sheet>`. Its `showAsync()` method opens the dialog, and returns whether it was confirmed, its `returnValue` and its form values. |
-| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`, the same way as `dialog()`. |
+| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`. Its `confirmAsync()` method opens the alert dialog, and returns whether the user confirmed it. |
 | [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Display toasts. Its `fromResponse()` method displays the toasts that the server sent with a fetch or XHR response. |
 
 If your page already has a `window.stellarAdmin` object, the script replaces it, and logs a warning in the browser console.
@@ -110,7 +108,7 @@ If your page already has a `window.stellarAdmin` object, the script replaces it,
 
 The following only change in a breaking release:
 
-- The `window.stellarAdmin` object, with `dialog()`, `alertDialog()` and `toast`.
+- The `window.stellarAdmin` object, with `alertDialog()` and `toast`.
 - The name of the `SA-Toasts` response header.
 - The [names and the order of the CSS layers](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css).
 

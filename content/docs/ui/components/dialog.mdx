@@ -49,10 +49,6 @@ By default, pressing <kbd>Esc</kbd> or a close button closes the dialog. Set `cl
 
 Specify the return value when the user clicks a button by setting a `value` on `<sa-dialog-close>`. When the user clicks the button inside the close part, the dialog closes and the `openchange` event reports the close part's `value` in `event.detail.returnValue`. When the dialog is closed another way, such as with <kbd>Esc</kbd>, `returnValue` is empty. The example below asks the user to choose a window or an aisle seat:
 
-<Callout type="tip">
-  If you want to return a result from the dialog, we strongly recommend using the [`dialog()` helper](js-dialog) which allows you to use dialogs in an async/await style.
-</Callout>
-
 <Demo src="/demo/ui/dialog-return-value.html">
   <include>./_include/dialog-return-value.mdx</include>
 </Demo>
@@ -61,9 +57,7 @@ Specify the return value when the user clicks a button by setting a `value` on `
 
 A `<form method="dialog">` only closes the dialog when its fields are valid. To read the values the user entered, listen for the `openchange` event, check `event.detail.returnValue` to find out which button closed the dialog, and read the form with `FormData`. The form is still on the page while the event runs.
 
-<Callout type="tip">
-  If you want to return a result from the dialog, we strongly recommend using the [`dialog()` helper](js-dialog) which allows you to use dialogs in an async/await style.
-</Callout>
+To wait for the values with async/await instead, call `api.open()`, which resolves once the dialog closes (see the [JavaScript API](#javascript-api)), and read the form after it resolves. The form stays on the page after the dialog closes.
 
 <Demo src="/demo/ui/dialog-return-form-value.html">
   <include>./_include/dialog-return-form-value.mdx</include>
