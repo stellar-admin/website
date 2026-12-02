@@ -115,6 +115,54 @@ To post a form when the user confirms, put the footer inside the form, and use a
 </sa-alert-dialog>
 ```
 
+### Keeping the dialog open while the action runs
+
+To keep the dialog open until the confirmed work finishes, set `action="true"` on the `<sa-alert-dialog-close>` that wraps the confirm button. Pressing the button raises an `action` event on the close part. Pass the work's promise to `event.detail.waitUntil()`, and the dialog stays open until the promise settles.
+
+While the promise is pending, the button shows a spinner, and the cancel button and <kbd>Esc</kbd> don't close the dialog. If the promise resolves, the dialog closes. If it rejects, the dialog stays open, so you can show the error and let the user try again. Set `pending-announcement` on `<sa-alert-dialog>` to the text screen readers announce while the user waits.
+
+```razor
+<sa-alert-dialog id="delete-trip" pending-announcement="Deleting trip">
+    <sa-alert-dialog-trigger>
+        <sa-button variant="ButtonVariant.Destructive">Delete</sa-button>
+    </sa-alert-dialog-trigger>
+    <sa-alert-dialog-content>
+        <sa-alert-dialog-header>
+            <sa-alert-dialog-title>Delete this trip?</sa-alert-dialog-title>
+            <sa-alert-dialog-description>
+                The trip and its bookings will be deleted.
+            </sa-alert-dialog-description>
+        </sa-alert-dialog-header>
+        <sa-alert-dialog-footer>
+            <sa-alert-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">Keep trip</sa-button>
+            </sa-alert-dialog-close>
+            <sa-alert-dialog-close value="confirm" action="true">
+                <sa-button variant="ButtonVariant.Destructive">Delete trip</sa-button>
+            </sa-alert-dialog-close>
+        </sa-alert-dialog-footer>
+    </sa-alert-dialog-content>
+</sa-alert-dialog>
+
+<script>
+    async function deleteTrip() {
+        const response = await fetch("/trips/42", { method: "DELETE" });
+        if (!response.ok) {
+            throw new Error("The trip couldn't be deleted.");
+        }
+    }
+
+    const close = document.querySelector("#delete-trip [value='confirm']");
+    close.addEventListener("action", (event) => {
+        event.detail.waitUntil(deleteTrip());
+    });
+</script>
+```
+
+<Callout type="info">
+  The `action` event doesn't bubble, so listen on the close part itself.
+</Callout>
+
 ### JavaScript API
 
 For the common "await a confirmation before acting" flow, use the `window.stellarAdmin.alertDialog()` helper. Its `confirmAsync()` method resolves to `true` when the user clicks the button in `<sa-alert-dialog-close value="confirm">`, and `false` on cancel or `Esc`.
@@ -147,6 +195,10 @@ Renders a `<ui-alert-dialog>` element, which holds the dialog's trigger and cont
       description: "Whether pressing Esc can close the dialog. When false, only its buttons close it.",
       type: "bool?",
       default: "true",
+    },
+    "pending-announcement": {
+      description: "What screen readers announce once a close part's action has been running for a second.",
+      type: "string",
     },
   }}
 />
@@ -212,6 +264,11 @@ Renders a `<ui-alert-dialog-close>` element around a button that closes the dial
     value: {
       description: "The dialog's `returnValue` when this button closes it. Set it to `confirm` on the button that confirms.",
       type: "string",
+    },
+    action: {
+      description: "Whether pressing the button raises an `action` event, and keeps the dialog open until the promise passed to `event.detail.waitUntil()` settles.",
+      type: "bool",
+      default: "false",
     },
   }}
 />
