@@ -409,7 +409,7 @@
 
 @layer sa.components {
   /* Anchor positioning: anchored-<side>-<align>, from the side and align attributes of the popover,
-     tooltip and dropdown menu panels (TagHelpers/AnchorPlacement.cs). */
+     tooltip and menu panels (TagHelpers/AnchorPlacement.cs). */
   .anchored-top-start { position-area: top span-right; }
   .anchored-top-center { position-area: top; }
   .anchored-top-end { position-area: top span-left; }
@@ -644,12 +644,19 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    /* ui-sdk's ui-alert-dialog-content, in the top layer over its backdrop (.sa-dialog-overlay) */
-    &[data-open] {
+    /* ui-sdk's ui-alert-dialog-content, in the top layer over its ::backdrop (dialog.css). ui-sdk
+       keeps it on the page until the exit transition ends, so the layout holds until it's hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
       z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);   /* keyframes in dialog.css */
+    }
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
     }
   }
 
@@ -742,8 +749,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sa-alert-dialog-content[data-open] {
-      animation: none;
+    .sa-alert-dialog-content {
+      transition: none;
     }
   }
 }
@@ -2962,7 +2969,8 @@
    command dialog (ui-dialog).
    Replaces: .sa-command, .sa-command-dialog, .sa-command-input-wrapper, .sa-command-input-group,
    .sa-command-input-icon, .sa-command-input, .sa-command-list, .sa-command-empty, .sa-command-group,
-   .sa-command-separator, .sa-command-item, .sa-command-item-indicator, .sa-command-shortcut */
+   .sa-command-separator, .sa-command-item, .sa-command-item-indicator, .sa-command-shortcut
+   New: .sa-command-page, .sa-command-item-text, .sa-command-item-icon, .sa-command-status */
 
 @layer sa.components {
   .sa-command {
@@ -3020,6 +3028,10 @@
 
     &::-webkit-scrollbar { display: none; }
   }
+  /* Groups pad themselves; items outside a group get the same space from the list. */
+  .sa-command-list:has(> .sa-command-item, > .sa-command-page > .sa-command-item) {
+    padding: var(--sa-space-overlay);
+  }
   /* ui-sdk marks the empty message while no command matches; it's hidden otherwise, and before the
      script loads. */
   .sa-command-empty:not([data-empty]) { display: none; }
@@ -3027,6 +3039,13 @@
     padding-block: calc(6 * var(--sa-unit));
     font-size: var(--sa-text-body);
     text-align: center;
+  }
+  .sa-command-status {
+    padding: calc(1.5 * var(--sa-unit)) calc(2 * var(--sa-unit)) 0;
+    color: var(--sa-color-ink-muted);
+    font-size: var(--sa-text-xs);
+
+    &:empty { display: none; }
   }
   .sa-command-group {
     padding: var(--sa-space-overlay);
@@ -3073,6 +3092,24 @@
     }
     &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
   }
+  .sa-command-item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+
+    &[data-mirror]:dir(rtl) { scale: -1 1; }
+  }
+  /* ui-sdk marks the list while any item has an icon part; items without one line up with the
+     icons' text. */
+  .sa-command-list[data-has-icons] .sa-command-item:not([data-has-icon]) {
+    padding-inline-start: calc(4 * var(--sa-unit) + var(--sa-control-icon));
+  }
+  .sa-command-item-text mark {
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
   /* The check of a checked item; a shortcut takes its place. */
   .sa-command-item-indicator {
     margin-inline-start: auto;
@@ -3080,6 +3117,8 @@
 
     [data-checked="true"] > & { opacity: 1; }
     :has(> [data-slot="command-shortcut"]) > & { display: none; }
+    /* Only a list with checked items keeps room for the check. */
+    .sa-command-list:not(:has([data-checked])) & { display: none; }
   }
   .sa-command-shortcut {
     margin-inline-start: auto;
@@ -3091,7 +3130,7 @@
 
     [data-highlighted] > & { color: inherit; }
   }
-  .sa-command :is(.sa-command-item, .sa-command-group, .sa-command-empty, .sa-command-separator)[hidden] {
+  .sa-command :is(.sa-command-page, .sa-command-item, .sa-command-group, .sa-command-empty, .sa-command-separator)[hidden] {
     display: none;
   }
 
@@ -3311,8 +3350,7 @@
 }
 
 /* components/dialog.css */
-/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer. The
-   native <dialog> rules serve the image lightbox, which still uses one.
+/* Dialog: a modal window in ui-sdk's ui-dialog, with a header, title, description and footer.
    Replaces: .sa-dialog-content, .sa-dialog-overlay, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
@@ -3342,24 +3380,28 @@
     font-size: var(--sa-text-body);
     line-height: calc(1.25 / 0.875);
     outline: none;
-    &[open] {
-      display: grid;
-      gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
-    }
-    &::backdrop {
-      background: var(--sa-color-scrim);
-    }
-    &[open]::backdrop {
-      animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease);
-    }
-    /* ui-sdk's ui-dialog-content, in the top layer, over its ui-dialog-backdrop */
-    &[data-open] {
+    /* In the top layer, as a manual popover, so the scrim is its ::backdrop. ui-sdk keeps it on
+       the page until the exit transition ends, so the layout holds until it's hidden */
+    transition-property: opacity, scale;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+    &:not([hidden]) {
       z-index: 50;
       display: grid;
       gap: var(--sa-space-container);
-      animation: sa-dialog-in var(--sa-motion-fast) var(--sa-motion-ease);
     }
+    &:is([data-starting-style], [data-closed]) {
+      opacity: 0;
+      scale: 0.95;
+    }
+  }
+  /* Also the alert dialog's, the command dialog's and the image lightbox's scrim */
+  :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop {
+    background: var(--sa-color-scrim);
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+  }
+  :is(.sa-dialog-content, .sa-alert-dialog-content):is([data-starting-style], [data-closed])::backdrop {
+    opacity: 0;
   }
   /* ui-sdk's scroll lock keeps an empty gutter where the scrollbar was, which nothing in the top layer covers, so the
      page drops the gutter and pads the body to the same width instead */
@@ -3369,12 +3411,16 @@
       padding-inline-end: var(--scrollbar-width);
     }
   }
+  /* The sheet's backdrop element */
   .sa-dialog-overlay {
     position: fixed;
     inset: 0;
     z-index: 50;
     background: var(--sa-color-scrim);
-    &[data-open] { animation: sa-dialog-backdrop-in var(--sa-motion-fast) var(--sa-motion-ease); }
+    transition: opacity var(--sa-motion-fast) var(--sa-motion-ease);
+    /* data-closed, not data-ending-style: ui-sdk drops that once the fade ends, but keeps the
+       backdrop on the page until a slower sheet has slid out */
+    &:is([data-starting-style], [data-closed]) { opacity: 0; }
   }
   .sa-dialog-close {
     position: absolute;
@@ -3419,157 +3465,12 @@
     }
   }
 
-  @keyframes sa-dialog-in {
-    from { opacity: 0; scale: 0.95; }
-  }
-  @keyframes sa-dialog-backdrop-in {
-    from { opacity: 0; }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .sa-dialog-content:is([open], [data-open]),
-    .sa-dialog-content[open]::backdrop,
-    .sa-dialog-overlay[data-open] {
-      animation: none;
-    }
-  }
-}
-
-/* components/dropdown-menu.css */
-/* Dropdown menu: the menu and submenu popovers and their rows.
-   Replaces: .sa-dropdown-menu-content, .sa-dropdown-menu-content-logical, .sa-dropdown-menu-sub-content,
-   .sa-dropdown-menu-subcontent, .sa-dropdown-menu-item, .sa-dropdown-menu-checkbox-item,
-   .sa-dropdown-menu-radio-item, .sa-dropdown-menu-item-indicator, .sa-dropdown-menu-sub-trigger,
-   .sa-dropdown-menu-label, .sa-dropdown-menu-separator, .sa-dropdown-menu-shortcut.
-   The parts are ui-sdk's ui-menu-* elements; their state comes from its data-* attributes. */
-
-@layer sa.components {
-  /* The surface colours; :where() keeps them easy to override from a theme. */
-  :where(.sa-dropdown-menu-content, .sa-dropdown-menu-sub-content) {
-    --_bg: var(--sa-color-surface-raised);
-    --_highlight-bg: var(--sa-color-highlight);
-    --_highlight-fg: var(--sa-color-on-highlight);
-    --_separator-border: var(--sa-color-line);
-  }
-
-  /* The menu root only holds state; its trigger and panel lay out as if it weren't there. */
-  ui-menu { display: contents; }
-
-  /* ui-sdk places the panels in the top layer and positions them against their trigger. */
-  .sa-dropdown-menu-content,
-  .sa-dropdown-menu-sub-content {
-    z-index: 50;
-    min-width: 8rem;
-    max-height: var(--available-height);
-    padding: var(--sa-space-overlay) var(--sa-space-overlay);
-    overflow: hidden auto;
-    border: var(--sa-border-width) solid var(--sa-color-line);
-    border-radius: var(--sa-radius-overlay);
-    background: var(--_bg);
-    box-shadow: var(--sa-shadow-overlay);
-    color: var(--sa-color-ink);
-    outline: none;
-    transform-origin: var(--transform-origin);
-    transition-property: opacity;
-    transition-duration: var(--sa-motion-fast);
-    transition-timing-function: var(--sa-motion-ease);
-
-    &:is([data-starting-style], [data-ending-style]) { opacity: 0; }
-    @media (prefers-reduced-motion: reduce) {
+    .sa-dialog-content,
+    :is(.sa-dialog-content, .sa-alert-dialog-content)::backdrop,
+    .sa-dialog-overlay {
       transition: none;
     }
-  }
-  .sa-dropdown-menu-sub-content {
-    min-width: 6rem;
-  }
-
-  .sa-dropdown-menu-item,
-  .sa-dropdown-menu-checkbox-item,
-  .sa-dropdown-menu-radio-item,
-  .sa-dropdown-menu-sub-trigger {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--sa-space-item-gap);
-    padding: var(--sa-space-item-y) var(--sa-space-item-x);
-    border-radius: var(--sa-radius-item);
-    color: inherit;
-    font-size: var(--sa-text-body);
-    line-height: var(--sa-leading-ui);
-    text-decoration: none;
-    cursor: default;
-    outline: none;
-    user-select: none;
-
-    & svg { flex-shrink: 0; pointer-events: none; }
-    & svg:not([class*="size-"]) { width: var(--sa-control-icon); height: var(--sa-control-icon); }
-    &:is(:focus, [data-highlighted]) {
-      background: var(--_highlight-bg);
-      color: var(--_highlight-fg);
-    }
-    &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
-    &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
-  }
-  .sa-dropdown-menu-sub-trigger {
-    &:is([data-open], [aria-expanded="true"]) {
-      background: var(--_highlight-bg);
-      color: var(--_highlight-fg);
-    }
-    & > svg:last-child { margin-inline-start: auto; }
-  }
-  /* Plain items are buttons, which size to their content and centre it */
-  button.sa-dropdown-menu-item {
-    width: 100%;
-    text-align: start;
-  }
-  .sa-dropdown-menu-item[data-variant="destructive"] {
-    color: var(--sa-color-danger-text);
-    &:is(:focus, [data-highlighted]) {
-      background: var(--sa-color-danger-soft);
-      color: var(--sa-color-danger-text);
-    }
-  }
-  .sa-dropdown-menu-checkbox-item,
-  .sa-dropdown-menu-radio-item {
-    padding-inline-end: calc(var(--sa-control-icon) + 4 * var(--sa-unit));
-  }
-  .sa-dropdown-menu-item-indicator {
-    position: absolute;
-    inset-inline-end: calc(2 * var(--sa-unit));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: currentColor;
-    pointer-events: none;
-
-    :is([data-state="unchecked"], [data-unchecked]) > & { display: none; }
-  }
-
-  .sa-dropdown-menu-label {
-    padding: var(--sa-space-item-y) var(--sa-space-item-x) var(--sa-space-item-y);
-    color: var(--sa-color-ink-muted);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
-    line-height: 1rem;
-    text-transform: var(--sa-section-label-transform);
-
-    &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
-  }
-  .sa-dropdown-menu-separator {
-    height: 1px;
-    margin: var(--sa-unit) calc(-1 * var(--sa-space-overlay));
-    background: var(--_separator-border);
-  }
-  .sa-dropdown-menu-shortcut {
-    margin-inline-start: auto;
-    color: var(--sa-color-ink-muted);
-    font-family: inherit;
-    font-size: var(--sa-text-xs);
-    letter-spacing: 0.1em;
-    line-height: calc(4 / 3);
-
-    :is(:focus, [data-highlighted], [data-open]) > & { color: inherit; }
   }
 }
 
@@ -4731,7 +4632,7 @@
     gap: 0;
     overflow: hidden;
     background: var(--sa-color-surface-sunken);
-    &[open] { place-items: center; }
+    &:not([hidden]) { place-items: center; }
     & > img {
       display: block;
       max-width: min(92vw, 80rem);
@@ -5225,7 +5126,7 @@
     --_item-media-size: calc(6 * var(--sa-unit));
     --_item-description-text: var(--sa-text-xs);
     --_item-content-gap: 0px;
-    [data-slot="dropdown-menu-content"] & { padding: 0; }
+    [data-slot="menu-content"] & { padding: 0; }
   }
 
   .sa-item-media {
@@ -5454,6 +5355,281 @@
       text-align: center;
     }
   }
+}
+
+/* components/menu.css */
+/* Menu: the menu and submenu popovers and their rows.
+   The parts are ui-sdk's ui-menu-* elements; their state comes from its data-* attributes.
+   An as-child item binds the element inside it, such as a link or a button, which becomes the row. */
+
+@layer sa.components {
+  /* The surface colours; :where() keeps them easy to override from a theme. */
+  :where(.sa-menu-content, .sa-menu-sub-content) {
+    --_bg: var(--sa-color-surface-raised);
+    --_highlight-bg: var(--sa-color-highlight);
+    --_highlight-fg: var(--sa-color-on-highlight);
+    --_separator-border: var(--sa-color-line);
+  }
+
+  /* The menu root only holds state; its trigger and panel lay out as if it weren't there. */
+  ui-menu { display: contents; }
+
+  /* ui-sdk places the panels in the top layer and positions them against their trigger. */
+  .sa-menu-content,
+  .sa-menu-sub-content {
+    z-index: 50;
+    min-width: 8rem;
+    max-height: var(--available-height);
+    padding: var(--sa-space-overlay) var(--sa-space-overlay);
+    overflow: hidden auto;
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-overlay);
+    background: var(--_bg);
+    box-shadow: var(--sa-shadow-overlay);
+    color: var(--sa-color-ink);
+    outline: none;
+    transform-origin: var(--transform-origin);
+    transition-property: opacity;
+    transition-duration: var(--sa-motion-fast);
+    transition-timing-function: var(--sa-motion-ease);
+
+    &:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+  .sa-menu-sub-content {
+    min-width: 6rem;
+  }
+
+  /* As a sheet, the menu rises from the bottom of the screen: ui-sdk slides it and dims the page to --sheet-backdrop,
+     and a submenu opens inside it, in place of the level it came from */
+  .sa-menu-content[data-presentation="sheet"] {
+    --sheet-backdrop: var(--sa-color-scrim);
+    max-height: calc(0.85 * var(--visual-viewport-height, 100dvh));
+    padding-block: calc(3 * var(--sa-unit)) calc(var(--sa-space-overlay) + env(safe-area-inset-bottom));
+    border-width: var(--sa-border-width) 0 0;
+    border-radius: var(--sa-radius-overlay) var(--sa-radius-overlay) 0 0;
+    box-shadow: var(--sa-shadow-dialog);
+
+    &:is([data-starting-style], [data-ending-style]) { opacity: 1; }
+    /* The handle that shows the sheet can be dragged down */
+    &::before {
+      content: "";
+      display: block;
+      width: 2.5rem;
+      height: 0.25rem;
+      margin: 0 auto calc(2 * var(--sa-unit));
+      border-radius: 9999px;
+      background: var(--sa-color-line);
+    }
+  }
+  .sa-menu-sub-content[data-presentation="sheet"] {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* In a sheet, an open submenu's trigger heads its level and goes back: its chevron points back */
+  [data-presentation="sheet"] .sa-menu-sub-trigger[data-open] {
+    font-weight: var(--sa-weight-control);
+    &:not([data-highlighted]) { background: transparent; color: inherit; }
+    & > svg:last-child { order: -1; margin-inline-start: 0; rotate: 180deg; }
+  }
+  /* Rows a finger can hit */
+  [data-presentation="sheet"] :is(.sa-menu-item:not([as-child]), .sa-menu-item[as-child] > :first-child, .sa-menu-checkbox-item, .sa-menu-radio-item, .sa-menu-sub-trigger) {
+    min-height: 2.75rem;
+  }
+
+  .sa-menu-item:not([as-child]),
+  .sa-menu-item[as-child] > :first-child,
+  .sa-menu-checkbox-item,
+  .sa-menu-radio-item,
+  .sa-menu-sub-trigger {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-item-gap);
+    padding: var(--sa-space-item-y) var(--sa-space-item-x);
+    border-radius: var(--sa-radius-item);
+    color: inherit;
+    font-size: var(--sa-text-body);
+    line-height: var(--sa-leading-ui);
+    text-decoration: none;
+    cursor: default;
+    outline: none;
+    user-select: none;
+
+    & svg { flex-shrink: 0; pointer-events: none; }
+    & svg:not([class*="size-"]) { width: var(--sa-control-icon); height: var(--sa-control-icon); }
+    &:is(:focus, [data-highlighted]) {
+      background: var(--_highlight-bg);
+      color: var(--_highlight-fg);
+    }
+    &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
+    &[data-disabled] { opacity: var(--sa-disabled-opacity); pointer-events: none; }
+  }
+  .sa-menu-item[as-child] {
+    position: relative;
+    display: block;
+
+    &[data-inset] > :first-child { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
+    /* A bound button or link looks like any other row */
+    & > :first-child {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      font-family: inherit;
+      text-align: start;
+    }
+    /* ui-sdk puts the shortcut beside the bound element rather than in it */
+    & > ui-menu-shortcut {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-end: var(--sa-space-item-x);
+      translate: 0 -50%;
+      pointer-events: none;
+    }
+    &:has(> [data-highlighted]) > ui-menu-shortcut { color: var(--_highlight-fg); }
+  }
+  /* An item whose action is still running shows a spinner where its shortcut would be */
+  .sa-menu-item:not([as-child])[data-pending],
+  .sa-menu-item[as-child] > [data-pending] {
+    cursor: progress;
+    &::after {
+      content: "";
+      width: 0.875rem;
+      height: 0.875rem;
+      margin-inline-start: auto;
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+      opacity: 0.7;
+      animation: sa-spinner-spin 1s linear infinite;
+      @media (prefers-reduced-motion: reduce) { animation-duration: 3s; }
+    }
+    & > ui-menu-shortcut { display: none; }
+  }
+  .sa-menu-sub-trigger {
+    &:is([data-open], [aria-expanded="true"]) {
+      background: var(--_highlight-bg);
+      color: var(--_highlight-fg);
+    }
+    & > svg:last-child { margin-inline-start: auto; }
+  }
+  .sa-menu-item:not([as-child])[data-destructive],
+  .sa-menu-item[as-child] > [data-destructive] {
+    color: var(--sa-color-danger-text);
+    &:is(:focus, [data-highlighted]) {
+      background: var(--sa-color-danger-soft);
+      color: var(--sa-color-danger-text);
+    }
+  }
+  .sa-menu-checkbox-item,
+  .sa-menu-radio-item {
+    padding-inline-end: calc(var(--sa-control-icon) + 4 * var(--sa-unit));
+  }
+  .sa-menu-item-indicator {
+    position: absolute;
+    inset-inline-end: calc(2 * var(--sa-unit));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: currentColor;
+    pointer-events: none;
+
+    :is([data-state="unchecked"], [data-unchecked]) > & { display: none; }
+  }
+
+  .sa-menu-label {
+    padding: var(--sa-space-item-y) var(--sa-space-item-x) var(--sa-space-item-y);
+    color: var(--sa-color-ink-muted);
+    font-family: var(--sa-section-label-font);
+    font-size: var(--sa-section-label-text);
+    font-weight: var(--sa-section-label-weight);
+    letter-spacing: var(--sa-section-label-tracking);
+    line-height: 1rem;
+    text-transform: var(--sa-section-label-transform);
+
+    &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
+  }
+  .sa-menu-separator {
+    height: 1px;
+    margin: var(--sa-unit) calc(-1 * var(--sa-space-overlay));
+    background: var(--_separator-border);
+  }
+  .sa-menu-shortcut,
+  :is(.sa-menu-content, .sa-menu-sub-content) ui-menu-shortcut {
+    margin-inline-start: auto;
+    color: var(--sa-color-ink-muted);
+    font-family: inherit;
+    font-size: var(--sa-text-xs);
+    letter-spacing: 0.1em;
+    line-height: calc(4 / 3);
+
+    :is(:focus, [data-highlighted], [data-open]) > & { color: inherit; }
+  }
+
+  /* The area a context menu opens from; it takes a tab stop, so it shows focus like a control */
+  .sa-menu-context-trigger {
+    display: block;
+    outline: none;
+    &:focus-visible { box-shadow: var(--sa-focus-shadow); }
+  }
+}
+
+/* components/menubar.css */
+/* Menubar: a bordered bar of menu triggers. The bar is ui-sdk's ui-menubar, and its menus are
+   ordinary Menus (menu.css) whose triggers take the compact look below. */
+
+@layer sa.components {
+  .sa-menubar {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-unit);
+    height: calc(9 * var(--sa-unit));
+    padding: var(--sa-unit);
+    border: var(--sa-border-width) solid var(--sa-color-line);
+    border-radius: var(--sa-radius-control);
+    background: var(--sa-color-surface);
+    box-shadow: var(--sa-shadow-control);
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+      width: max-content;
+      height: auto;
+    }
+  }
+
+  .sa-menubar-trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--sa-space-item-gap);
+    padding: var(--sa-unit) calc(2 * var(--sa-unit));
+    border: 0;
+    border-radius: var(--sa-radius-item);
+    background: transparent;
+    color: var(--sa-color-ink);
+    font-family: inherit;
+    font-size: var(--sa-text-control);
+    font-weight: var(--sa-weight-control);
+    line-height: var(--sa-leading-ui);
+    text-align: start;
+    outline: none;
+    user-select: none;
+
+    & svg { flex-shrink: 0; pointer-events: none; }
+    & svg:not([class*="size-"]) { width: var(--sa-control-icon); height: var(--sa-control-icon); }
+    &:hover,
+    &[aria-expanded="true"] { background: var(--sa-color-hover); }
+    &:focus-visible { box-shadow: var(--sa-focus-shadow); }
+    &[aria-disabled="true"] { opacity: var(--sa-disabled-opacity); background: transparent; }
+  }
+
+  .sa-menubar .sa-menu-content { min-width: 9rem; }
 }
 
 /* components/message-scroller.css */
@@ -6745,7 +6921,7 @@
     }
   }
 
-  /* The slash menu and the table handle menus, drawn as dropdown menus with their item rows. */
+  /* The slash menu and the table handle menus, drawn as menus with their item rows. */
   .sa-rich-text-editor-menu {
     --_highlight-bg: var(--sa-color-highlight);
     --_highlight-fg: var(--sa-color-on-highlight);
@@ -6765,7 +6941,7 @@
     & [hidden] {
       display: none;
     }
-    & .sa-dropdown-menu-item {
+    & .sa-menu-item {
       cursor: pointer;
     }
   }
@@ -7541,18 +7717,17 @@
 /* components/slider.css */
 /* Slider: ui-sdk's ui-slider with a control around the track, a filled range (its indicator), one or
    more thumbs, optional marks (ticks and labels) and a value readout. ui-sdk positions the thumbs and
-   range inline, centred on their values; edge alignment shifts the thumbs with a transform.
+   range inline, centred on their values. Content such as a label and the value sits above the control.
    Replaces: .sa-slider, .sa-slider-mark, .sa-slider-mark-label, .sa-slider-mark-tick, .sa-slider-marks,
    .sa-slider-range, .sa-slider-thumb, .sa-slider-track, .sa-slider-value */
 
 @layer sa.tokens {
-  .sa-slider,
-  .sa-slider-value {
+  .sa-slider {
     --_slider-thumb-size: calc(3 * var(--sa-unit));
     --_slider-thumb-bg: var(--sa-color-surface);
   }
   @scope (.dark) to (.light) {
-    :scope :is(.sa-slider, .sa-slider-value) {
+    :scope .sa-slider {
       --_slider-thumb-bg: var(--sa-color-ink);
     }
   }
@@ -7560,16 +7735,17 @@
 
 @layer sa.components {
   .sa-slider {
-    --_slider-thumb: var(--_slider-thumb-measured, var(--_slider-thumb-size));
+    --_slider-thumb: var(--_slider-thumb-size);
     position: relative;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: calc(2 * var(--sa-unit));
     width: 100%;
     touch-action: none;
     user-select: none;
 
     &[data-orientation="vertical"] {
-      flex-direction: column;
+      align-items: center;
       width: auto;
       height: 100%;
       min-height: calc(40 * var(--sa-unit));
@@ -7602,6 +7778,7 @@
     [data-orientation="vertical"] > & {
       flex-direction: column;
       justify-content: center;
+      width: auto;
       min-width: var(--_slider-thumb-size);
     }
   }
@@ -7666,13 +7843,6 @@
     .sa-slider[data-readonly] &:not(:has(:focus-visible)) {
       box-shadow: var(--sa-shadow-control);
     }
-    /* Edge alignment keeps the thumb inside the track: shifted by its value, as a share of its size. */
-    .sa-slider[data-thumb-alignment="edge"][data-orientation="horizontal"] & {
-      transform: translateX(calc(50% - var(--slider-thumb-position)));
-    }
-    .sa-slider[data-thumb-alignment="edge"][data-orientation="vertical"] & {
-      transform: translateY(calc(var(--slider-thumb-position) - 50%));
-    }
   }
 
   .sa-slider-marks {
@@ -7703,9 +7873,6 @@
       width: calc(2.5 * var(--sa-unit));
       height: 2px;
     }
-    [data-state="in-range"] > & {
-      background: color-mix(in oklab, var(--sa-color-on-accent) 70%, transparent);
-    }
   }
   /* Keyed to the mark, its parent: a field around the slider also carries data-orientation. */
   .sa-slider-mark-label {
@@ -7724,8 +7891,7 @@
       left: calc(var(--_slider-thumb) / 2 + 0.5rem);
       translate: 0 -50%;
     }
-    /* Labels at the bounds align to the track's ends; edge-aligned thumbs inset the end marks by half
-       a thumb. */
+    /* Labels at the bounds align to the track's ends. */
     [data-orientation="horizontal"][data-bound="min"] > & {
       translate: 0 0;
     }
@@ -7738,31 +7904,12 @@
     [data-orientation="vertical"][data-bound="max"] > & {
       translate: 0 0;
     }
-    [data-thumb-alignment="edge"] [data-orientation="horizontal"][data-bound="min"] > & {
-      margin-inline-start: calc(var(--_slider-thumb) / -2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="horizontal"][data-bound="max"] > & {
-      margin-inline-start: calc(var(--_slider-thumb) / 2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="vertical"][data-bound="min"] > & {
-      margin-top: calc(var(--_slider-thumb) / 2);
-    }
-    [data-thumb-alignment="edge"] [data-orientation="vertical"][data-bound="max"] > & {
-      margin-top: calc(var(--_slider-thumb) / -2);
-    }
   }
 
   .sa-slider-value {
     color: var(--sa-color-ink-muted);
     font-size: var(--sa-text-sm);
     font-variant-numeric: tabular-nums;
-  }
-  /* The value inside running text takes the text's font. */
-  :where(p, [data-slot="field-description"]) .sa-slider-value {
-    font-family: inherit;
-    font-size: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
   }
 
   @media (prefers-reduced-motion: reduce) {
