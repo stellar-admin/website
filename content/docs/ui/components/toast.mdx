@@ -47,7 +47,7 @@ Or show one from JavaScript with `window.stellarAdmin.toast`:
 window.stellarAdmin.toast.success("Copied to clipboard");
 ```
 
-Toasts close on their own after 5 seconds. Hovering over or focusing the toaster pauses the timers, as does switching to another tab or window. Every toast has a close button, can be swiped away, and closes with `Esc` when focused. `F6` moves focus to the toaster, so keyboard users can reach a toast before it closes. Toasts are announced politely to screen readers, and error toasts are also announced assertively.
+Toasts close on their own after 5 seconds. Hovering over or focusing the toaster pauses the timers, as does switching to another tab or window. Every toast has a close button, can be swiped away, and closes with `Esc` when focused. `F6` moves focus to the newest toast, so keyboard users can reach a toast before it closes, and pressing it again moves focus back. Toasts are announced politely to screen readers, and error toasts are announced assertively. Toasts stay above an open modal dialog, and can be used without closing it.
 
 ## Examples
 
@@ -81,16 +81,16 @@ toasts.Add(new Toast
 
 ### Promise
 
-`promise()` shows a loading toast until a promise settles, then turns it into a success or error toast. The messages can be strings or functions that receive the result or the error. It returns the original promise, so you can still await it.
+`promise()` shows a loading toast until a promise settles, then turns it into a success or error toast. The messages can be strings or functions that receive the result or the error. It returns the toast's id.
 
 <Demo src="/demo/ui/toast-promise.html">
   <include>./_include/toast-promise.mdx</include>
 </Demo>
 
-To update a toast yourself, keep the id that `add()` returns:
+To update a toast yourself, keep the id that `loading()` or any other method that shows a toast returns:
 
 ```js
-const id = window.stellarAdmin.toast.add({ title: "Uploading documents...", type: "loading" });
+const id = window.stellarAdmin.toast.loading("Uploading documents...");
 
 // Later
 window.stellarAdmin.toast.update(id, { title: "Documents uploaded", type: "success", duration: 5000 });
@@ -98,7 +98,7 @@ window.stellarAdmin.toast.update(id, { title: "Documents uploaded", type: "succe
 
 ### Position
 
-Set where toasts appear with the `position` attribute. The default is `ToasterPosition.BottomRight`. Toasts can be swiped towards the nearest edges of their position.
+Set where toasts appear with the `position` attribute. The default is `ToasterPosition.BottomRight`. Toasts can be swiped towards the nearest edges of their position. Left and right follow the writing direction, so they swap on a right-to-left page.
 
 ```razor
 <sa-toaster position="ToasterPosition.TopCenter" />
@@ -106,16 +106,16 @@ Set where toasts appear with the `position` attribute. The default is `ToasterPo
 
 ### Duration and limit
 
-`duration` sets how long toasts stay open when they don't set their own, and `limit` sets how many are visible at once. Older toasts are hidden until newer ones close.
+`duration` sets how long toasts stay open when they don't set their own, and `limit` sets how many are visible at once. Newer toasts wait until there's room, and their timers start once they're visible.
 
 ```razor
 <sa-toaster duration="TimeSpan.FromSeconds(8)" limit="5" />
 ```
 
-A toast can set its own duration, in milliseconds from JavaScript or as a `TimeSpan` on the server. A duration of zero keeps the toast open until it is closed.
+A toast can set its own duration, in milliseconds from JavaScript or as a `TimeSpan` on the server. To keep a toast open until it is closed, set its duration to `Infinity` in JavaScript, or `TimeSpan.Zero` on the server.
 
 ```js
-window.stellarAdmin.toast.error("Payment declined", { description: "Your card ending 4242 was declined.", duration: 0 });
+window.stellarAdmin.toast.error("Payment declined", { description: "Your card ending 4242 was declined.", duration: Infinity });
 ```
 
 ## Toasts from the server
@@ -232,29 +232,29 @@ Inject it into controllers, page models and services. It and the other server-si
 
 ### `window.stellarAdmin.toast`
 
-Every method throws if the page has no `<sa-toaster>`.
+`window.stellarAdmin.toast` is ui-sdk's toaster, with `fromResponse()` added. It shows toasts in the page's first `<sa-toaster>`, and uses that toaster's `duration`. Without a `<sa-toaster>`, no toasts are displayed.
 
 <TypeTable
   type={{
-    add: {
-      description: "Shows a toast and returns its id.",
-      type: "(options: ToastOptions) => string",
+    "toast()": {
+      description: "Calling toast itself shows a toast and returns its id.",
+      type: "(title: string | ToastOptions, options?: ToastOptions) => string",
     },
     success: {
-      description: "Shows a success toast. The second argument is a description or the remaining options. info, warning and error work the same way.",
-      type: "(title: string, details?: string | ToastOptions) => string",
+      description: "Shows a success toast and returns its id. info, warning, error and loading work the same way.",
+      type: "(title: string | ToastOptions, options?: ToastOptions) => string",
     },
     update: {
-      description: "Changes an open toast. Options you leave out keep their current values.",
-      type: "(id: string, options: Partial<ToastOptions>) => void",
+      description: "Changes an open toast. Options you leave out keep their current values. Returns whether the toast was still open.",
+      type: "(id: string, options: ToastOptions) => boolean",
     },
-    close: {
-      description: "Closes a toast. Resolves once its exit animation has finished.",
-      type: "(id: string) => Promise<void>",
+    dismiss: {
+      description: "Closes a toast, or every toast when you leave out the id.",
+      type: "(id?: string) => void",
     },
     promise: {
-      description: "Shows a loading toast until the promise settles, then a success or error toast. Returns the original promise.",
-      type: "(promise: Promise<T>, messages: { loading: string; success: string | ((value: T) => string); error: string | ((error) => string) }) => Promise<T>",
+      description: "Shows a loading toast until the promise settles, then a success or error toast. Returns the toast's id.",
+      type: "(promise: Promise<T> | (() => Promise<T>), messages: { loading: string; success?: string | ((value: T) => string); error?: string | ((error) => string) }) => string",
     },
     fromResponse: {
       description: "Shows the toasts in a response's SA-Toasts header and returns their ids.",
@@ -270,7 +270,6 @@ Every method throws if the page has no `<sa-toaster>`.
     title: {
       description: "The toast title.",
       type: "string",
-      required: true,
     },
     description: {
       description: "Optional text shown below the title.",
@@ -282,7 +281,7 @@ Every method throws if the page has no `<sa-toaster>`.
       default: '"default"',
     },
     duration: {
-      description: "How long the toast stays open, in milliseconds. 0 keeps it open until it is closed. Loading toasts stay open by default.",
+      description: "How long the toast stays open, in milliseconds. Infinity keeps it open until it is closed. Loading toasts stay open by default.",
       type: "number",
       default: "The toaster's duration",
     },
@@ -290,8 +289,22 @@ Every method throws if the page has no `<sa-toaster>`.
       description: "An optional link shown on the toast.",
       type: "{ label: string; href: string }",
     },
+    priority: {
+      description: "How screen readers announce the toast: polite waits for a pause, assertive interrupts.",
+      type: '"polite" | "assertive"',
+      default: '"assertive" for errors, otherwise "polite"',
+    },
+    dismissible: {
+      description: "Whether the user can close the toast. Its timer and dismiss() still close it.",
+      type: "boolean",
+      default: "true",
+    },
+    onDismiss: {
+      description: "Runs when the toast closes, with the reason. Calling details.cancel() keeps it open.",
+      type: "(details) => void",
+    },
     id: {
-      description: "An id for the toast. One is generated when you leave it out.",
+      description: "An id for the toast. One is generated when you leave it out. Showing a toast with the id of an open one updates it.",
       type: "string",
     },
   }}
