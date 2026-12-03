@@ -1,35 +1,48 @@
 ---
 title: Image Upload
-description: An image picker that uploads the picked file straight away, with progress, and posts only the value the server returns
+description: Upload an image immediately with progress, staged replace and remove, and four layouts
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+Image Upload lets users pick, drop or paste an image and upload it immediately with progress, while submitting only the value returned by the server. Changes are staged with undo support until the form is saved.
 
 <Demo src="/demo/ui/image-upload-intro.html">
   <include>./_include/image-upload-intro.mdx</include>
 </Demo>
 
-The demos on this page answer uploads in the browser instead of sending them to a server, so nothing you pick leaves your machine.
+<Callout type="info">
+  The demos on this page handle uploads in the browser instead of sending them to a server, so nothing you pick leaves your machine.
+</Callout>
 
-## Usage
+## Composition
 
-`<sa-image-upload>` is a self-closing tag. Bind it with `asp-for`, or give it a `name` and `value`, and point `upload-url` at the endpoint that stores images. Set `src` to the current image's URL when the stored value is a file name or key rather than a URL.
+`<sa-image-upload>` is a self-closing tag with no child elements:
 
-```razor
-<sa-image-upload asp-for="..." src="..." upload-url="..." />
+```text
+sa-image-upload             (upload-url, src)
 ```
 
-A picked or dropped file uploads straight away, with its progress over the image, and the value the endpoint returns goes in a hidden input, which is all the form posts. Replacing and removing the image are staged until the form is saved, and the note under the control offers Undo until then. While an upload is running, the control holds the form's submit and asks the user to wait.
+Bind it with `asp-for`, or pass `name` and `value` directly, and set `src` when the stored value is not a URL.
+
+## Web component
+
+<WebComponent tag="sa-image-upload" element="ui-sa-image-upload" uiSdkCore />
 
 ## The upload endpoint
 
-The control posts the file as the multipart field `file` to `upload-url`, with the form's antiforgery token both as the `__RequestVerificationToken` field and in the `RequestVerificationToken` header. Outside a form, such as in an editing table row, it uses the nearest token around the control. The endpoint stores the file and answers with JSON:
+The control posts the file as the multipart field `file` to `upload-url`, sending the form's antiforgery token both as the `__RequestVerificationToken` field and in the `RequestVerificationToken` header. Outside a form, such as in an editing table row, it uses the nearest antiforgery token around the control.
+
+Store the uploaded file and return JSON in the following format:
 
 ```json
 { "value": "lisbon-4f2a.jpg", "url": "https://cdn.voyager.example/photos/lisbon-4f2a.jpg" }
 ```
 
-`value` is what the form saves. For a failed upload, answer with an error status and `{ "error": "..." }`, which the control shows under the image.
+The `value` field is written to the hidden input and saved with the form. When an upload fails, return an error status with `{ "error": "..." }` to display the message under the image.
+
+The example below validates the file size, stores the image and returns the expected JSON payload:
 
 ```csharp
 [HttpPost]
@@ -46,13 +59,15 @@ public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken c
 }
 ```
 
-The control checks the file's type and size in the browser before uploading it, but a request can come from anywhere, so check both again on the server.
+<Callout type="warning">
+  The control checks the file's type and size in the browser before uploading, but a request can come from anywhere. Always validate both on the server.
+</Callout>
 
 ## Examples
 
 ### Compact
 
-Set `layout` to `ImageUploadLayout.Compact` for a small thumbnail beside Replace and Remove buttons, where the image is a detail of the record rather than its subject.
+Set `layout` to `ImageUploadLayout.Compact` to display a small thumbnail beside **Replace** and **Remove** buttons when the image is a supporting detail rather than the main subject.
 
 <Demo src="/demo/ui/image-upload-compact.html">
   <include>./_include/image-upload-compact.mdx</include>
@@ -60,7 +75,7 @@ Set `layout` to `ImageUploadLayout.Compact` for a small thumbnail beside Replace
 
 ### Attachment
 
-`ImageUploadLayout.Attachment` shows the image as an [attachment](/docs/ui/components/attachment) row with the file's name, for forms that list files.
+Set `layout` to `ImageUploadLayout.Attachment` to display the image as an [attachment](/docs/ui/components/attachment) row with the file name, suitable for forms that list uploaded files.
 
 <Demo src="/demo/ui/image-upload-attachment.html">
   <include>./_include/image-upload-attachment.mdx</include>
@@ -68,7 +83,9 @@ Set `layout` to `ImageUploadLayout.Compact` for a small thumbnail beside Replace
 
 ### File size and types
 
-`accept` takes a comma-separated list of media types, and `max-file-size` a size in bytes. They default to JPEG, PNG, WebP, GIF and AVIF, up to 5 MB, and the hint under the control describes them. A file that doesn't match is rejected with a message before it is uploaded. SVG isn't accepted by default, since an SVG file can carry scripts.
+Use `accept` for a comma-separated list of media types or extensions, and `max-file-size` for the maximum file size in bytes. By default, the control accepts JPEG, PNG, WebP, GIF and AVIF files up to 5 MB and describes those limits in the hint underneath.
+
+Dragging an unsupported file type over the control highlights the drop zone in its danger state, and dropping or picking a file that fails validation displays an error message without sending a request. SVG is excluded by default because SVG files can contain scripts.
 
 <Demo src="/demo/ui/image-upload-limits.html">
   <include>./_include/image-upload-limits.mdx</include>
@@ -76,17 +93,17 @@ Set `layout` to `ImageUploadLayout.Compact` for a small thumbnail beside Replace
 
 ### Table cell
 
-`ImageUploadLayout.Cell` fits an editing table row: the thumbnail is the button that picks a file, a small badge on its corner removes the image, and a ring marks a change until the row is saved. It renders no label, so name it with `aria-label`. Errors appear under the thumbnail.
+Set `layout` to `ImageUploadLayout.Cell` for an inline editing table row. The thumbnail acts as the upload button, a corner button removes the image, a ring marks an unsaved change, and errors appear under the thumbnail. Because this layout renders no visible label, name it with `aria-label`.
 
 <Demo src="/demo/ui/image-upload-cell.html">
   <include>./_include/image-upload-cell.mdx</include>
 </Demo>
 
-The control holds a form's submit while it uploads, but a row saved with htmx or `fetch` doesn't submit a form. Check the element's `uploading` property before sending such a request.
+The control blocks native form submission while an upload is running, but a row saved with htmx or `fetch` does not trigger a form submit. Check the element's `uploading` property before sending the request.
 
 ### Disabled
 
-Set `disabled` to show the image without letting the user change it. Like a native control, a disabled control doesn't post its value. It needs no `upload-url`.
+Set `disabled="true"` to display the image without letting the user change it. Like a native control, a disabled upload does not submit its value and requires no `upload-url`.
 
 <Demo src="/demo/ui/image-upload-disabled.html">
   <include>./_include/image-upload-disabled.mdx</include>
@@ -94,19 +111,61 @@ Set `disabled` to show the image without letting the user change it. Like a nati
 
 ### Read only
 
-Set `readonly="true"` to show the image alone, without the upload area, the buttons or the accepted types. A read-only control posts its value and needs no `upload-url`.
+Set `readonly="true"` to display the image alone, without the drop zone, buttons or hint. A read-only upload still submits its value and requires no `upload-url`.
 
 <Demo src="/demo/ui/image-upload-read-only.html">
   <include>./_include/image-upload-read-only.mdx</include>
 </Demo>
 
+### JavaScript API
+
+`<sa-image-upload>` renders a `<ui-sa-image-upload>` element that exposes `value` and `uploading` properties, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the element.
+
+The table below lists the methods available on `element.api`:
+
+| Method | Description |
+| --- | --- |
+| `getValue()` | Returns the current stored value, or an empty string when empty or removed. |
+| `setValue(value)` | Sets the stored value programmatically and updates the preview image. |
+| `getState()` | Returns the current state: `"empty"`, `"filled"`, `"uploading"` or `"removed"`. |
+| `isUploading()` | Returns `true` while an upload request is in flight. |
+| `isChanged()` | Returns `true` when the current value differs from the original server value. |
+| `open()` | Opens the system file picker. Must be called from a user gesture. |
+| `upload(file)` | Validates and uploads a `File` instance. |
+| `remove()` | Stages removal of the current image, or clears it immediately in `Cell` layout. |
+| `cancel()` | Aborts an in-flight upload and restores the previous state. |
+| `undo()` | Aborts any upload and restores the original server value and image. |
+| `focus()` | Moves focus to the active upload button. |
+
+The example below listens for value changes, checks whether an upload is running before saving with `fetch`, and resets staged changes from JavaScript:
+
+```js
+const upload = document.getElementById("cover-photo");
+
+upload.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+if (!upload.uploading) {
+  await saveRecord(upload.value);
+}
+
+upload.api.undo();
+```
+
+When the stored value changes, the hidden `<input>` also dispatches a bubbling `change` event for form and htmx listeners.
+
 ## Accessibility
 
-The control renders with `role="group"`, named by its label. Its buttons are real buttons reached with Tab, and the drop zone is a button too, so a file can be picked without dragging. The note under the control is a polite live region that announces the upload's progress, errors and staged changes. The current image opens larger in a dialog, as an [image](/docs/ui/components/image) does.
+The control renders with `role="group"`, named by its label or `aria-label`. All actions, including the empty drop zone, are native `<button>` elements reachable with <kbd>Tab</kbd> and activated with <kbd>Enter</kbd> or <kbd>Space</kbd>, so users can upload without dragging. Users can also paste an image from the clipboard while focus is inside the control.
+
+Inside a disabled `<fieldset>`, the file picker, drop zone and action buttons disable automatically. The note under the control is a polite live region (`aria-live="polite"`, or `role="alert"` in `Cell` layout) that announces upload progress, validation errors and staged changes. Clicking a filled image opens it in a lightbox dialog, as [Image](/docs/ui/components/image) does.
 
 ## Part classes
 
 Pass an `ImageUploadClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+
+The table below maps each `ImageUploadClassNames` property to its target element:
 
 | Property | Target |
 | --- | --- |
@@ -115,17 +174,17 @@ Pass an `ImageUploadClassNames` instance from the `StellarAdmin.UI` namespace us
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The element that holds the parts of the layout. |
-| `Image` | The image. |
+| `Control` | The `<ui-sa-image-upload>` root element that holds the layout parts. |
+| `Image` | The preview image element. |
 | `Note` | The note under the control, with the hint, progress, errors and staged changes. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-image-upload>`
 
-Renders a web component containing a hidden file input, a hidden `<input>` that posts the value, and the parts of the chosen layout.
+Renders a `<ui-sa-image-upload>` custom element containing a hidden `<input>` for the stored value, an unnamed `<ui-file-input>` drop zone and trigger for editable controls, and the parts of the chosen layout.
 
 <TypeTable
   type={{
@@ -134,7 +193,7 @@ Renders a web component containing a hidden file input, a hidden `<input>` that 
       type: "ImageUploadClassNames",
     },
     accept: {
-      description: "The accepted image types, as a comma-separated list of media types.",
+      description: "The accepted image types, as a comma-separated list of media types or extensions.",
       type: "string",
       default: "image/jpeg,image/png,image/webp,image/gif,image/avif",
     },
@@ -157,7 +216,7 @@ Renders a web component containing a hidden file input, a hidden `<input>` that 
       type: "string",
     },
     disabled: {
-      description: "Shows the image without letting the user change it. A disabled control doesn't post its value.",
+      description: "Displays the image without letting the user change it. A disabled control does not submit its value.",
       type: "bool?",
       default: "false",
     },
@@ -174,7 +233,7 @@ Renders a web component containing a hidden file input, a hidden `<input>` that 
       type: "string",
     },
     layout: {
-      description: "How the control is laid out.",
+      description: "How the control arranges the image and its actions.",
       type: "ImageUploadLayout",
       typeDescription:
         "ImageUploadLayout.Dropzone | ImageUploadLayout.Compact | ImageUploadLayout.Attachment | ImageUploadLayout.Cell",
@@ -186,20 +245,20 @@ Renders a web component containing a hidden file input, a hidden `<input>` that 
       default: "5242880 (5 MB)",
     },
     name: {
-      description: "The name of the hidden <input> that posts the value.",
+      description: "The name of the hidden <input> that submits the value.",
       type: "string",
     },
     readonly: {
-      description: "Shows the image alone, without the upload area, the buttons or the accepted types. Its value is posted.",
+      description: "Displays the image alone, without the drop zone, buttons or accepted types hint. Its value is still submitted.",
       type: "bool?",
       default: "false",
     },
     src: {
-      description: "The current image's URL, when the value is not a URL itself.",
+      description: "The current image URL when the stored value is not a URL itself.",
       type: "string",
     },
     "upload-url": {
-      description: "The endpoint the picked file is posted to. Required unless the control is disabled.",
+      description: "The endpoint the picked file is posted to. Required unless the control is disabled or read-only.",
       type: "string",
     },
     value: {
