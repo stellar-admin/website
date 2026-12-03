@@ -50,6 +50,35 @@ function UiSdkComponent({
   );
 }
 
+// Says which custom element a Tag Helper renders, whether it is built with @ui-sdk/core, and links to
+// the JavaScript & Interactivity page.
+function WebComponent({
+  element,
+  tag,
+  uiSdkCore,
+}: {
+  element: string;
+  tag: string;
+  uiSdkCore?: boolean;
+}) {
+  return (
+    <p>
+      <code>{`<${tag}>`}</code> renders StellarAdmin.UI's{" "}
+      <code>{`<${element}>`}</code> custom element
+      {uiSdkCore && (
+        <>
+          , built with <a href="https://ui-sdk.dev">ui-sdk</a>
+        </>
+      )}
+      . Interactive features require <code>stellar-admin.js</code>. See{" "}
+      <a href="/docs/ui/javascript#web-components">
+        JavaScript &amp; Interactivity
+      </a>{" "}
+      for how StellarAdmin.UI loads and initializes custom elements.
+    </p>
+  );
+}
+
 // A screenshot with a light and a dark version, showing the one for the site's current theme. Clicking it
 // zooms in.
 function ThemedImage({
@@ -206,6 +235,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ThemedImage,
     TypeTable,
     UiSdkComponent,
+    WebComponent,
     Yes,
     ...components,
   } satisfies MDXComponents;

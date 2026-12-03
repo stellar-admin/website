@@ -14,6 +14,9 @@ export const docs = defineDocs({
       // The page in ui-sdk's web components docs for the ui-sdk component a page's Tag Helper renders,
       // such as collapsible. Shows a ui-sdk badge next to the title that links to it.
       uiSdk: z.string().optional(),
+      // Whether the page's Tag Helper renders a custom StellarAdmin.UI web component. Shows a
+      // web component badge next to the title linking to the JavaScript & Interactivity docs.
+      webComponent: z.boolean().optional(),
     }),
     postprocess: {
       includeProcessedMarkdown: true,
