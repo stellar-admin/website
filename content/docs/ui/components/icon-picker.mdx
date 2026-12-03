@@ -1,11 +1,11 @@
 ---
 title: Icon Picker
-description: A control for choosing one of your registered icons, which posts the icon's name
+description: Select an icon from a searchable popup or an inline grid
 ---
 
 import { Demo } from "@/components/demo";
 
-Icon Picker lets users choose a registered icon by name from a searchable popup grid or a compact row of inline tiles. It posts the selected icon's name through a hidden form input and supports lazy loading large icon sets from a URL.
+Icon Picker lets users select an icon from a searchable popup or an inline grid, and submits the selected icon's name with the form. You can list a fixed set of icons in markup or load a larger set on demand from a URL.
 
 <Demo src="/demo/ui/icon-picker-intro.html">
   <include>./_include/icon-picker-intro.mdx</include>
@@ -13,39 +13,47 @@ Icon Picker lets users choose a registered icon by name from a searchable popup 
 
 ## Composition
 
+**Child icons.** Add any number of child [`<sa-icon>`](/docs/ui/components/icon) elements using each icon's `name` attribute:
+
 ```text
 sa-icon-picker
-├── sa-icon
-└── sa-icon
+├── sa-icon                 (name)
+└── ...
 ```
 
-List the offered icons as child [`<sa-icon>`](/docs/ui/components/icon) elements (only `name` is used), or pass `icons-url` instead to load a large set on first open. Bind with `asp-for`, or set `name` and `value`.
+**Loaded from a URL.** Omit child icons and set `icons-url` to load icons from an endpoint when the popup opens:
 
-The current icon renders on the server before the script runs. A stored name that isn't registered shows a dashed box and posts unchanged. Validate newly submitted names on the server.
+```text
+sa-icon-picker              (icons-url)
+```
+
+Bind the selected icon name to a model property with `asp-for`, or set `name` and `value` directly. If the current value does not match a registered icon, the picker displays a dashed placeholder and submits the existing value unchanged.
 
 ## Examples
 
 ### Inline
 
-Set `layout` to `IconPickerLayout.Inline` to show every icon as a tile, chosen with one click, without a popover. It suits a short list of a couple of dozen icons at most. The tiles are a single-select [toggle group](/docs/ui/components/toggle-group), so they work without the script. An optional field is cleared by clicking the chosen tile again, which needs the script.
+Set `layout` to `IconPickerLayout.Inline` to display the icons in an inline grid instead of a popup. This layout works best for small sets of icons.
+
+The inline layout renders a single-select [toggle group](/docs/ui/components/toggle-group). When the field is optional, users can click the selected icon again to clear the selection.
 
 <Demo src="/demo/ui/icon-picker-inline.html">
   <include>./_include/icon-picker-inline.mdx</include>
 </Demo>
 
-### Icons from a URL
+### Loading icons from a URL
 
-To offer a large set, such as every registered icon, give `icons-url` instead of child icons. The picker requests the URL once, when it first opens, and searches and scrolls through the whole set in the browser, rendering more icons as the grid scrolls. A form that is never opened makes no request. `icons-url` can't be combined with child icons or the inline layout.
+For large icon sets, such as all registered icons, set `icons-url` instead of adding child `<sa-icon>` elements. The picker fetches the URL once when the popup first opens, then filters and renders icons in batches as the user scrolls. If the popup is never opened, no request is sent.
+
+`icons-url` cannot be combined with child `<sa-icon>` elements or `IconPickerLayout.Inline`. See [The icons endpoint](#the-icons-endpoint) for the expected JSON response format.
 
 <Demo src="/demo/ui/icon-picker-icons-url.html">
   <include>./_include/icon-picker-icons-url.mdx</include>
 </Demo>
 
-The demo loads a static copy of the endpoint's response. See [the icons endpoint](#the-icons-endpoint) for what the URL returns.
-
 ### Model binding
 
-Bound with `asp-for`, the picker takes its name, value, label and description from the property, and is required when the property is `[Required]`.
+Bind `<sa-icon-picker>` to a `string` property using `asp-for`. The picker derives its input name, value, label, description and required state from the property and its data annotations, and wraps itself in a [Field](field) automatically unless you set `wrap-in-field="false"`.
 
 <Demo src="/demo/ui/icon-picker-model-binding.html">
   <include>./_include/icon-picker-model-binding.mdx</include>
@@ -53,7 +61,7 @@ Bound with `asp-for`, the picker takes its name, value, label and description fr
 
 ### Disabled
 
-Set `disabled` to show the icon without letting the user change it. Like a native control, a disabled picker doesn't post its value.
+Set `disabled="true"` to prevent users from changing the selection. Like native form controls, a disabled picker cannot be focused and does not submit its value.
 
 <Demo src="/demo/ui/icon-picker-disabled.html">
   <include>./_include/icon-picker-disabled.mdx</include>
@@ -61,7 +69,7 @@ Set `disabled` to show the icon without letting the user change it. Like a nativ
 
 ### Read only
 
-Set `readonly="true"` to show the icon without letting the user change it. A read-only picker looks like an editable one without its chevron, can still be focused and posts its value, but doesn't open.
+Set `readonly="true"` to prevent users from changing the selection while still submitting the current value with the form. Unlike a disabled picker, a read-only picker can still receive focus.
 
 <Demo src="/demo/ui/icon-picker-read-only.html">
   <include>./_include/icon-picker-read-only.mdx</include>
@@ -69,7 +77,9 @@ Set `readonly="true"` to show the icon without letting the user change it. A rea
 
 ### JavaScript API
 
-`<sa-icon-picker>` renders a ui-sdk primitive element (`<ui-sa-icon-picker>`) that exposes live `value` and `open` properties, a controller on `api`, and cancelable `valuechange` and `openchange` events (neither bubbles):
+`<sa-icon-picker>` renders a `<ui-sa-icon-picker>` element that exposes `value` and `open` properties, a controller on `api`, and cancelable `valuechange` and `openchange` events. Neither event bubbles, so attach listeners directly to the `<ui-sa-icon-picker>` element.
+
+The example below listens for selection changes, updates the value and opens or closes the popup from JavaScript:
 
 ```js
 const picker = document.querySelector("ui-sa-icon-picker");
@@ -80,15 +90,15 @@ picker.addEventListener("valuechange", (event) => {
 
 picker.api.setValue("coffee");
 picker.api.clear();
-await picker.api.open();
+picker.api.setOpen(true);
 picker.api.close();
 ```
 
-When an icon is chosen or cleared, the hidden input also dispatches bubbling `input` and `change` events for form and htmx listeners.
+When the selection changes, the underlying form input also dispatches bubbling `input` and `change` events for form and htmx listeners.
 
 ## The icons endpoint
 
-The picker sends a GET request to `icons-url`, with no query string, and expects JSON:
+When the popup opens for the first time, the picker sends a `GET` request to `icons-url` with no query string and expects a JSON response in the following format:
 
 ```json
 {
@@ -98,9 +108,11 @@ The picker sends a GET request to `icons-url`, with no query string, and expects
 }
 ```
 
-`name` and `svg` are required, and `keywords` is optional. Search matches the names and the keywords. `svg` is complete markup with an `<svg>` root, so the icons can come from any source, not only `IconOptions`. The picker skips an entry whose markup has another root, and removes scripts, `foreignObject`, event attributes and `javascript:` links before showing it. If the request fails, the popover says so and the picker tries again the next time it opens.
+Each entry requires `name` and `svg`. `keywords` is optional and is searched alongside `name` when filtering icons. Because each entry provides complete `<svg>` markup, you can serve icons from any source, not only `IconOptions`.
 
-This endpoint returns every registered icon from `IconOptions`:
+Before rendering an icon, the picker verifies that the root element is `<svg>` and strips `<script>`, `<foreignObject>`, inline event handler attributes and `javascript:` links. If the request fails, the popup displays an error message and retries the next time it opens.
+
+The example below shows a Razor Pages handler that returns all registered icons from `IconOptions`:
 
 ```csharp
 public IActionResult OnGetIcons([FromServices] IOptions<IconOptions> iconOptions)
@@ -139,13 +151,29 @@ private static string ToSvg(IconDefinition icon)
 }
 ```
 
-The whole Lucide set, with keywords, is about 1 MB of JSON, and about 150 KB compressed, so enable response compression, or serve a precompressed copy, and let browsers cache the response. Put a version in the URL, such as a hash of the icons, when the set can change.
+<Callout type="idea">
+  The full Lucide icon set with keywords is roughly 1 MB of JSON (about 150 KB compressed). Enable response compression or serve a precompressed copy, and let browsers cache the response. If your registered icons can change, include a version or hash in the URL so browsers fetch updated responses.
+</Callout>
 
 ## Accessibility
 
-The trigger button announces the current icon's name and opens a dialog popup. Inside the popup, the search box receives focus first on pointer and keyboard open (on touch, focus moves to the popup itself so no on-screen keyboard appears until requested). <kbd>↓</kbd> moves from the search box into the icon grid, arrow keys move in two dimensions following text direction, <kbd>Home</kbd> and <kbd>End</kbd> jump to the start or end of a row (<kbd>Ctrl</kbd>+<kbd>Home</kbd> and <kbd>Ctrl</kbd>+<kbd>End</kbd> jump to the first or last icon), <kbd>Enter</kbd> or <kbd>Space</kbd> chooses the focused icon, and <kbd>↑</kbd> from the first row or typing a character returns focus to the search box. In the search box, <kbd>Escape</kbd> first clears the search and then closes the popup. The count in the status line is a polite live region announcing the number of matches, and focus returns to the trigger when the popup closes.
+The trigger button announces the selected icon's name and opens a dialog popup. Opening the popup with a mouse or keyboard focuses the search input automatically. Opening it by touch focuses the popup container instead so the on-screen keyboard does not appear until requested. When the popup closes, focus returns to the trigger button. The match count in the footer uses `aria-live="polite"` to announce search results.
 
-`aria-label` and `aria-describedby` on `<sa-icon-picker>` are passed to the trigger button, or to the toggle group with the inline layout. Inline tiles are named by their icon's name.
+Use the following keys to navigate the popup:
+
+| Key | Action |
+| --- | --- |
+| <kbd>↓</kbd> | Move focus from the search input into the icon grid. |
+| <kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd> | Move between icons in the grid, following text direction. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the first or last icon in the current row. |
+| <kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd> | Jump to the first or last icon in the grid. |
+| <kbd>↑</kbd> (first row) | Return focus to the search input. |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Select the focused icon and close the popup. |
+| <kbd>Esc</kbd> | Clear the search query when the search input has text, or close the popup. |
+
+Typing a character while focused in the grid also returns focus to the search input.
+
+`aria-label` and `aria-describedby` set on `<sa-icon-picker>` are forwarded to the trigger button, or to the toggle group when using `IconPickerLayout.Inline`. In the inline layout, each option's accessible name is its icon name.
 
 ## Part classes
 
@@ -159,17 +187,17 @@ Pass an `IconPickerClassNames` instance from the `StellarAdmin.UI` namespace usi
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
 | `Control` | The picker's container. |
-| `Trigger` | The button that opens the popover. |
-| `Popover` | The popover. |
-| `Item` | Each tile of an inline picker. |
+| `Trigger` | The button that opens the popup. |
+| `Popover` | The popup container. |
+| `Item` | Each icon option in the inline layout. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-icon-picker>`
 
-Renders a web component containing the button and its popover, or the inline tiles, and a hidden `<input>` that posts the chosen icon's name.
+Renders a `<ui-sa-icon-picker>` element containing either a trigger button and popup or an inline toggle group, along with a hidden `<input>` that submits the selected icon's name.
 
 <TypeTable
   type={{
@@ -196,7 +224,7 @@ Renders a web component containing the button and its popover, or the inline til
       type: "string",
     },
     disabled: {
-      description: "Shows the icon without letting the user change it. A disabled control doesn't post its value.",
+      description: "Prevents the user from changing the selected icon. A disabled picker cannot be focused and does not submit its value.",
       type: "bool?",
       default: "false",
     },
@@ -205,11 +233,11 @@ Renders a web component containing the button and its popover, or the inline til
       type: "string",
     },
     form: {
-      description: "The id of the <form> the value belongs to, when the control is outside it.",
+      description: "The id of the <form> element the picker belongs to when rendered outside the form.",
       type: "string",
     },
     "icons-url": {
-      description: "The URL the picker loads its icons from, once, when it first opens. Can't be combined with child <sa-icon> elements or the inline layout.",
+      description: "The URL to fetch icons from when the popup first opens. Cannot be combined with child <sa-icon> elements or IconPickerLayout.Inline.",
       type: "string",
     },
     label: {
@@ -217,32 +245,32 @@ Renders a web component containing the button and its popover, or the inline til
       type: "string",
     },
     layout: {
-      description: "How the control shows its icons.",
+      description: "Whether to display the icons in a popup or an inline grid.",
       type: "IconPickerLayout",
       typeDescription: "IconPickerLayout.Picker | IconPickerLayout.Inline",
       default: "IconPickerLayout.Picker",
     },
     name: {
-      description: "The name of the hidden <input> that posts the value.",
+      description: "The name attribute of the form input that submits the selected icon's name.",
       type: "string",
     },
     placeholder: {
-      description: "The text the button shows when no icon is chosen.",
+      description: "The text displayed in the trigger button when no icon is selected.",
       type: "string",
       default: '"Choose an icon"',
     },
     readonly: {
-      description: "Shows the icon without letting the user change it. The control can still be focused, and its value is posted.",
+      description: "Prevents the user from changing the selected icon while allowing focus and submitting the current value.",
       type: "bool?",
       default: "false",
     },
     required: {
-      description: "Whether an icon must be chosen. An optional control lets the user clear the choice.",
+      description: "Whether an icon must be selected. When false, users can clear the selection.",
       type: "bool?",
       default: "Whether the bound property is required",
     },
     value: {
-      description: "The name of the chosen icon when not bound via asp-for.",
+      description: "The name of the selected icon when not bound with asp-for.",
       type: "string",
     },
     "wrap-in-field": {
@@ -253,4 +281,6 @@ Renders a web component containing the button and its popover, or the inline til
   }}
 />
 
-The control throws when it has both child icons and `icons-url`, when it has neither, when the inline layout has `icons-url`, and when a child `<sa-icon>` has no `name`.
+<Callout type="warn">
+  `<sa-icon-picker>` throws an `InvalidOperationException` if you specify both child `<sa-icon>` elements and `icons-url`, omit both, combine `icons-url` with `IconPickerLayout.Inline`, or include a child `<sa-icon>` without a `name`.
+</Callout>
