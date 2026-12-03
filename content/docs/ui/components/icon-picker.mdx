@@ -5,23 +5,23 @@ description: A control for choosing one of your registered icons, which posts th
 
 import { Demo } from "@/components/demo";
 
+Icon Picker lets users choose a registered icon by name from a searchable popup grid or a compact row of inline tiles. It posts the selected icon's name through a hidden form input and supports lazy loading large icon sets from a URL.
+
 <Demo src="/demo/ui/icon-picker-intro.html">
   <include>./_include/icon-picker-intro.mdx</include>
 </Demo>
 
-## Usage
+## Composition
 
-`<sa-icon-picker>` edits a string that holds the name of an icon. Bind it with `asp-for`, or give it a `name` and `value`, and list the icons it offers as child [`<sa-icon>`](/docs/ui/components/icon) elements. Each child names a registered icon, and only its `name` is used. Search matches the names and the icons' keywords, which the built-in Lucide and Tabler icons include.
-
-```razor
-<sa-icon-picker asp-for="...">
-    <sa-icon name="..." />
-</sa-icon-picker>
+```text
+sa-icon-picker
+├── sa-icon
+└── sa-icon
 ```
 
-The button shows the current icon and its name. It opens a popover with a search box, a grid of the icons and a status line that names the icon under the pointer and counts the matches. The current icon comes first. Choosing an icon closes the popover and puts its name in a hidden input, which is what the form posts. A field that isn't required offers Clear in the status line.
+List the offered icons as child [`<sa-icon>`](/docs/ui/components/icon) elements (only `name` is used), or pass `icons-url` instead to load a large set on first open. Bind with `asp-for`, or set `name` and `value`.
 
-The current icon is rendered on the server, so the value shows before the script runs. A stored name that isn't one of the icons still shows, with a dashed box in place of the icon, and posts unchanged. Check a newly chosen name on the server, since a request can post any value.
+The current icon renders on the server before the script runs. A stored name that isn't registered shows a dashed box and posts unchanged. Validate newly submitted names on the server.
 
 ## Examples
 
@@ -66,6 +66,25 @@ Set `readonly="true"` to show the icon without letting the user change it. A rea
 <Demo src="/demo/ui/icon-picker-read-only.html">
   <include>./_include/icon-picker-read-only.mdx</include>
 </Demo>
+
+### JavaScript API
+
+`<sa-icon-picker>` renders a ui-sdk primitive element (`<ui-sa-icon-picker>`) that exposes live `value` and `open` properties, a controller on `api`, and cancelable `valuechange` and `openchange` events (neither bubbles):
+
+```js
+const picker = document.querySelector("ui-sa-icon-picker");
+
+picker.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+picker.api.setValue("coffee");
+picker.api.clear();
+await picker.api.open();
+picker.api.close();
+```
+
+When an icon is chosen or cleared, the hidden input also dispatches bubbling `input` and `change` events for form and htmx listeners.
 
 ## The icons endpoint
 
@@ -124,9 +143,9 @@ The whole Lucide set, with keywords, is about 1 MB of JSON, and about 150 KB com
 
 ## Accessibility
 
-The button announces the current icon's name and opens a dialog popover. In the popover, the search box has focus first. ↓ moves from the search box into the grid, the arrow keys move between icons, Enter chooses the focused icon and ↑ from the first row returns to the search box. In the search box, Escape first clears the search and then closes the popover. The status line is a polite live region that announces the number of matches. Focus returns to the button when the popover closes.
+The trigger button announces the current icon's name and opens a dialog popup. Inside the popup, the search box receives focus first on pointer and keyboard open (on touch, focus moves to the popup itself so no on-screen keyboard appears until requested). <kbd>↓</kbd> moves from the search box into the icon grid, arrow keys move in two dimensions following text direction, <kbd>Home</kbd> and <kbd>End</kbd> jump to the start or end of a row (<kbd>Ctrl</kbd>+<kbd>Home</kbd> and <kbd>Ctrl</kbd>+<kbd>End</kbd> jump to the first or last icon), <kbd>Enter</kbd> or <kbd>Space</kbd> chooses the focused icon, and <kbd>↑</kbd> from the first row or typing a character returns focus to the search box. In the search box, <kbd>Escape</kbd> first clears the search and then closes the popup. The count in the status line is a polite live region announcing the number of matches, and focus returns to the trigger when the popup closes.
 
-`aria-label` and `aria-describedby` on `<sa-icon-picker>` are passed to the button, or to the toggle group with the inline layout. Inline tiles are named by their icon's name.
+`aria-label` and `aria-describedby` on `<sa-icon-picker>` are passed to the trigger button, or to the toggle group with the inline layout. Inline tiles are named by their icon's name.
 
 ## Part classes
 
