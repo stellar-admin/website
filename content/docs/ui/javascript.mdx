@@ -39,7 +39,7 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 | `<sa-message-scroller>` | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding `<sa-message-scroller-button>`, making an overflowing viewport keyboard-focusable, and the `api` controller (`scrollToStart()`, `scrollToEnd()`, `isAtStart()`, `isAtEnd()`, `isSticking()`). |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The whole editor: the toolbar, the selection bubble, the `/` menu, links, tables and image uploads, and writing the HTML to the `<textarea>` that the form posts. The editor has its [own script](#scripts-of-large-components). |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | The shortcut keys of `<sa-questionnaire-choices>`, and the arrow keys, which move between a question's answers and wrap at either end. Posting either the free-text answer or the selected choices, but not both. |
-| `<sa-sidebar-wrapper>` | `<sel-sidebar>` | Expanding and collapsing the sidebar on desktop, opening and closing the drawer on mobile, and the `--toggle-sidebar`, `--open-mobile` and `--close-mobile` commands. |
+| `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Expanding and collapsing the sidebar on desktop, opening and closing the mobile modal drawer with stacked <kbd>Esc</kbd> and backdrop dismissal, `inert` background and scroll lock, syncing triggers (including external `for` triggers), optional cookie persistence, the `open`, `openMobile`, `isMobile` and `api` properties, and the `openchange` and `openmobilechange` events. |
 | `<sa-slider>` | `<ui-slider>` | Moving the thumbs with the pointer and the keyboard, updating the range fill and `<sa-slider-value>`, posting the value, the `format` property, and the `valuechange` and `valuecommit` events. |
 | `<sa-table>` with `selection` or `row-details` | `<sel-table>` | The checkbox that selects all rows, the highlight of selected rows, and expanding and collapsing row details. |
 | `<sa-tabs>` | `<ui-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, the `value` property and the `valuechange` event. |
@@ -59,25 +59,19 @@ The script is a module, so it runs after the browser has parsed the page, and on
 
 Components that are large and only used on a few pages have their own script, which isn't part of `stellar-admin.js`. The [rich text editor](/docs/ui/components/rich-text-editor) is one of them. You don't need to add its script to your layout: the editor adds it to the page, and the browser loads it once, however many editors the page has. This also works when htmx adds an editor to the page.
 
-## Invoker commands
+## Trigger parts and invoker commands
 
-StellarAdmin.UI uses the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close components, such as the sidebar, without JavaScript. To open a component, give a button a `commandfor` attribute with the component's `id`, and a `command` attribute with the command:
+Sidebars, dialogs, alert dialogs, sheets, collapsibles, menus and message scrollers open or toggle from their trigger parts, such as `<sa-sidebar-trigger>` or `<sa-dialog-trigger>`. Place the trigger inside the component, or set `for` to the component's `id` when placing it elsewhere on the page:
 
 ```razor
-<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
+<sa-sidebar-trigger for="app-sidebar" />
 
 <sa-sidebar-wrapper id="app-sidebar">
     ...
 </sa-sidebar-wrapper>
 ```
 
-The components add their own commands, such as `--toggle-sidebar`, `--open-mobile` and `--close-mobile` on the sidebar. Dialogs, alert dialogs, sheets and collapsibles don't use commands. They open from a trigger, such as `<sa-dialog-trigger>`, instead.
-
-The element with `commandfor` and `command` must be a `<button>`. `<sa-button>` renders one. On any other element, the attributes do nothing.
-
-<Callout type="info">
-  StellarAdmin.UI doesn't include a polyfill for invoker commands. Check the [browser support](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API#browser_compatibility) against the browsers your users have.
-</Callout>
+`<sa-list-editor>` and `<sa-dictionary-editor>` still use the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) on their built-in add and remove buttons. StellarAdmin.UI doesn't include a polyfill for invoker commands.
 
 ## Interest invokers
 

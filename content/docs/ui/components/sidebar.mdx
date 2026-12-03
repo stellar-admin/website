@@ -1,9 +1,12 @@
 ---
 title: Sidebar
 description: Displays a sidebar to navigate inside the application
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+Sidebar renders a collapsible navigation panel beside the page content on wide screens and slides in as a modal drawer on narrow screens. Desktop and mobile states are tracked independently, and the desktop state can be persisted across navigations in a cookie.
 
 <Demo src="/demo/ui/sidebar-intro.html" mode="fullscreen">
   <include>./_include/sidebar-intro.mdx</include>
@@ -38,6 +41,10 @@ sa-sidebar-wrapper
 ```
 
 Wrap `<sa-sidebar>` and `<sa-sidebar-inset>` inside `<sa-sidebar-wrapper>`, and place `<sa-sidebar-trigger>` where users toggle the sidebar. Header, footer, labels, badges, separators and nested submenus are optional, and menu items accept either link or button tags.
+
+## Web component
+
+<WebComponent tag="sa-sidebar-wrapper" element="ui-sa-sidebar" uiSdkCore />
 
 ## Examples
 
@@ -105,9 +112,59 @@ Set `collapsible="SidebarCollapsible.None"` to render a sidebar inside a `<sa-di
   <include>./_include/sidebar-sidebar-in-dialog.mdx</include>
 </Demo>
 
+### Remembering state
+
+Set `cookie` on `<sa-sidebar-wrapper>` to remember the desktop expanded or collapsed state across page navigations. The Tag Helper reads the cookie on the server during rendering so the sidebar paints in its saved state without flashing, and updates the cookie when the user toggles it on desktop. Mobile drawer state is never persisted.
+
+```razor
+<sa-sidebar-wrapper id="app-sidebar" cookie="app-sidebar">
+    <sa-sidebar collapsible="SidebarCollapsible.Icon">
+        ...
+    </sa-sidebar>
+    <sa-sidebar-inset>
+        ...
+    </sa-sidebar-inset>
+</sa-sidebar-wrapper>
+```
+
+Use `open="false"` to start the sidebar collapsed by default when no cookie is saved. To place a toggle button outside `<sa-sidebar-wrapper>`, set `for` on `<sa-sidebar-trigger>` to the wrapper's `id`.
+
+### JavaScript API
+
+`<sa-sidebar-wrapper>` renders a `<ui-sa-sidebar>` element that exposes `open`, `openMobile` and read-only `isMobile` properties, a controller on `api`, and cancelable `openchange` (desktop) and `openmobilechange` (mobile) events. Neither event bubbles, so attach listeners directly to the element.
+
+The table below lists the methods available on `element.api`:
+
+| Method | Description |
+| --- | --- |
+| `isOpen()` | Returns `true` when the desktop sidebar is expanded. |
+| `setOpen(open)` | Sets the desktop state, fires `openchange` and updates the cookie when configured. |
+| `open()` | Expands the desktop sidebar. |
+| `close()` | Collapses the desktop sidebar. |
+| `isOpenMobile()` | Returns `true` when the mobile drawer is open. |
+| `setOpenMobile(open)` | Sets the mobile drawer state and fires `openmobilechange`. |
+| `openMobile()` | Opens the mobile drawer. |
+| `closeMobile()` | Closes the mobile drawer. |
+| `isMobile()` | Returns `true` when the viewport is narrower than `48rem` (`768px`). |
+| `toggle()` | Toggles the mobile drawer on narrow viewports or the desktop sidebar on wide viewports. |
+
+The example below listens for desktop state changes and toggles the sidebar programmatically:
+
+```js
+const sidebar = document.getElementById("app-sidebar");
+
+sidebar.addEventListener("openchange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+sidebar.api.toggle();
+```
+
 ## Accessibility
 
-`<sa-sidebar-trigger>` renders a button labeled "Toggle Sidebar" whose `aria-expanded` state is kept in sync with the sidebar, and the mobile backdrop is a button labeled "Close sidebar". `<sa-sidebar-inset>` renders the page content in a `<main>` element.
+`<sa-sidebar-trigger>` renders a button labeled "Toggle Sidebar" whose `aria-expanded` and `aria-controls` attributes stay in sync with the sidebar panel. When the sidebar is hidden off-canvas on desktop or closed on mobile, the panel is marked `inert` so hidden links stay out of the tab order; collapsing to the `Icon` rail keeps the panel interactive.
+
+On narrow viewports, opening the drawer sets `role="dialog"` and `aria-modal="true"` on the panel, marks background content `inert`, locks page scrolling, moves focus into the drawer and returns focus to the trigger when it closes. Pressing <kbd>Esc</kbd> or clicking the backdrop closes the drawer, and nested menus or popovers inside the sidebar close first on <kbd>Esc</kbd>. `<sa-sidebar-inset>` renders the page content in a `<main>` element.
 
 The active menu link is only marked visually. Add `aria-current="page"` to the link for the current page so assistive technology announces it as well, and give a menu an `aria-label` when the page has more than one navigation region.
 
@@ -115,7 +172,22 @@ The active menu link is only marked visually. Add `aria-current="page"` to the l
 
 ### `<sa-sidebar-wrapper>`
 
-Renders a web component that wraps the sidebar and page content and owns the open/collapsed state. Nested `<sa-sidebar-trigger>` elements toggle it through the Invoker Commands API. It honors a user-supplied `id` and generates one otherwise.
+Renders the `<ui-sa-sidebar>` container that wraps the sidebar and page content and owns the desktop and mobile open states. It honors a user-supplied `id` and generates one otherwise.
+
+<TypeTable
+  type={{
+    open: {
+      description: "Whether the sidebar starts expanded on desktop.",
+      type: "bool",
+      default: "true",
+    },
+    cookie: {
+      description:
+        "Cookie name used to remember the desktop open state across requests. Read on the server during rendering to avoid layout shift.",
+      type: "string",
+    },
+  }}
+/>
 
 ### `<sa-sidebar>`
 
@@ -149,7 +221,17 @@ Renders the sidebar panel itself as a `<div>` (including the mobile drawer and i
 
 ### `<sa-sidebar-trigger>`
 
-Renders a `<button>` that toggles the sidebar via the Invoker Commands API (`command="--toggle-sidebar"` targeting the wrapper). It shows a default panel icon unless you supply child content.
+Renders a button that expands and collapses the sidebar. It shows a default panel icon unless you supply child content.
+
+<TypeTable
+  type={{
+    for: {
+      description:
+        "The id of the <sa-sidebar-wrapper> this trigger toggles when placed outside the wrapper.",
+      type: "string",
+    },
+  }}
+/>
 
 ### `<sa-sidebar-header>`
 
