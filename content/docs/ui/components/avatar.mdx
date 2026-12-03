@@ -11,18 +11,23 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Use `<sa-avatar>` to display a single avatar. Display a group of avatars using `<sa-avatar-group>`.
+**Single avatar.** Use `<sa-avatar>` directly, with an optional `<sa-avatar-badge>` child:
 
-```razor
-<!-- Display a single avatar -->
-<sa-avatar src="..." />
-
-<!-- Display a group of avatars -->
-<sa-avatar-group>
-    <sa-avatar src="..." />
-    <sa-avatar src="..." />
-</sa-avatar-group>
+```text
+sa-avatar
+└── sa-avatar-badge
 ```
+
+**Avatar group.** Stack avatars inside `<sa-avatar-group>` with an optional `<sa-avatar-group-count>`:
+
+```text
+sa-avatar-group
+├── sa-avatar
+├── sa-avatar
+└── sa-avatar-group-count
+```
+
+Pass `src` and `alt` (or `fallback`) on `<sa-avatar>`. `<sa-avatar-badge>` and `<sa-avatar-group-count>` are optional.
 
 ## Examples
 

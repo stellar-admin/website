@@ -11,23 +11,17 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Put the input (or textarea) and one or more addons inside `<sa-input-group>`. The `align` of each addon decides where it sits.
+Use the following structure for `<sa-input-group>`:
 
-```razor
-<sa-input-group>
-    <!-- 1. Add inputs -->
-    <sa-input-group-input/>
-    <!-- or -->
-    <sa-input-group-textarea/>
-    <!-- 2. Add addons -->
-    <sa-input-group-addon align="...">
-        <!-- you can add text inside the addon... -->
-        <sa-input-group-text>...</sa-input-group-text>
-        <!-- ...or buttons -->
-        <sa-input-group-button>...</sa-input-group-button>
-    </sa-input-group-addon>
-</sa-input-group>
+```text
+sa-input-group
+├── sa-input-group-input
+└── sa-input-group-addon
+    ├── sa-input-group-text
+    └── sa-input-group-button
 ```
+
+Place `<sa-input-group-input>` or `<sa-input-group-textarea>` inside `<sa-input-group>` alongside one or more `<sa-input-group-addon>` elements positioned with `align`. Each addon can contain `<sa-input-group-text>`, `<sa-input-group-button>`, icons or other inline elements.
 
 ## Examples
 

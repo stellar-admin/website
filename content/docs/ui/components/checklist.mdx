@@ -11,18 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-```razor
-<sa-checklist>
-    <sa-checklist-item status="ChecklistStatus.Done" title="..." description="..."/>
-    <sa-checklist-item>
-        <sa-checklist-item-status label="...">...</sa-checklist-item-status>
-        <sa-checklist-item-title>...</sa-checklist-item-title>
-        <sa-checklist-item-description>...</sa-checklist-item-description>
-        <sa-checklist-item-actions>...</sa-checklist-item-actions>
-        ...
-    </sa-checklist-item>
-</sa-checklist>
+Use the following structure for `<sa-checklist>`:
+
+```text
+sa-checklist
+├── sa-checklist-item
+│   ├── sa-checklist-item-status
+│   ├── sa-checklist-item-title
+│   ├── sa-checklist-item-description
+│   └── sa-checklist-item-actions
+└── sa-checklist-item-link
 ```
+
+Use `<sa-checklist-item>` with `status`, `title` and `description` attributes for simple rows, or compose it with `<sa-checklist-item-status>`, `<sa-checklist-item-title>`, `<sa-checklist-item-description>` and optional `<sa-checklist-item-actions>`. Use `<sa-checklist-item-link>` when the whole row is a link.
 
 ## Examples
 

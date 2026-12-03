@@ -11,39 +11,33 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap the sidebar and your page content in a `<sa-sidebar-wrapper>`. The `<sa-sidebar>` holds the navigation — composed of `<sa-sidebar-header>`, `<sa-sidebar-content>` and `<sa-sidebar-footer>` — while `<sa-sidebar-inset>` holds the main page content. Navigation is built up from `<sa-sidebar-group>`, `<sa-sidebar-menu>`, `<sa-sidebar-menu-item>` and `<sa-sidebar-menu-link>`. Use `<sa-sidebar-trigger>` to toggle the sidebar.
+Use the following structure for `<sa-sidebar-wrapper>`:
 
-```razor
-<sa-sidebar-wrapper>
-    <sa-sidebar>
-        <sa-sidebar-header>
-            ...
-        </sa-sidebar-header>
-        <sa-sidebar-content>
-            <sa-sidebar-group>
-                <sa-sidebar-group-label>Platform</sa-sidebar-group-label>
-                <sa-sidebar-group-content>
-                    <sa-sidebar-menu>
-                        <sa-sidebar-menu-item>
-                            <sa-sidebar-menu-link href="...">
-                                <sa-icon name="layout-dashboard" />
-                                <span>Dashboard</span>
-                            </sa-sidebar-menu-link>
-                        </sa-sidebar-menu-item>
-                    </sa-sidebar-menu>
-                </sa-sidebar-group-content>
-            </sa-sidebar-group>
-        </sa-sidebar-content>
-        <sa-sidebar-footer>
-            ...
-        </sa-sidebar-footer>
-    </sa-sidebar>
-    <sa-sidebar-inset>
-        <sa-sidebar-trigger />
-        <!-- Main page content -->
-    </sa-sidebar-inset>
-</sa-sidebar-wrapper>
+```text
+sa-sidebar-wrapper
+├── sa-sidebar
+│   ├── sa-sidebar-header
+│   ├── sa-sidebar-content
+│   │   ├── sa-sidebar-group
+│   │   │   ├── sa-sidebar-group-label
+│   │   │   └── sa-sidebar-group-content
+│   │   │       └── sa-sidebar-menu
+│   │   │           ├── sa-sidebar-menu-item
+│   │   │           │   ├── sa-sidebar-menu-link
+│   │   │           │   ├── sa-sidebar-menu-badge
+│   │   │           │   └── sa-sidebar-menu-sub
+│   │   │           │       ├── sa-sidebar-menu-sub-item
+│   │   │           │       │   └── sa-sidebar-menu-sub-link
+│   │   │           │       └── sa-sidebar-menu-sub-item
+│   │   │           └── sa-sidebar-menu-item
+│   │   │               └── sa-sidebar-menu-button
+│   │   └── sa-sidebar-separator
+│   └── sa-sidebar-footer
+└── sa-sidebar-inset
+    └── sa-sidebar-trigger
 ```
+
+Wrap `<sa-sidebar>` and `<sa-sidebar-inset>` inside `<sa-sidebar-wrapper>`, and place `<sa-sidebar-trigger>` where users toggle the sidebar. Header, footer, labels, badges, separators and nested submenus are optional, and menu items accept either link or button tags.
 
 ## Examples
 

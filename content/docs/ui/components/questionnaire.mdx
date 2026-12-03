@@ -11,37 +11,28 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-A questionnaire is `<sa-questionnaire>` wrapping one or more `<sa-questionnaire-item>`, each of which is a single question: a title, an optional description, and a set of `<sa-questionnaire-choice>` inside `<sa-questionnaire-choices>`.
+Use the following structure for `<sa-questionnaire>`:
 
-```razor
-<form method="post">
-    <sa-questionnaire>
-        <sa-questionnaire-progress current="..." total="..."/>
-        <sa-questionnaire-item asp-for="..." required="..." multiple="...">
-            <sa-questionnaire-title>...</sa-questionnaire-title>
-            <sa-questionnaire-description>...</sa-questionnaire-description>
-            <sa-questionnaire-choices shortcuts="...">
-                <sa-questionnaire-choice value="...">
-                    ...
-                    <sa-questionnaire-choice-description>...</sa-questionnaire-choice-description>
-                </sa-questionnaire-choice>
-                <sa-questionnaire-input asp-for="..."/>
-            </sa-questionnaire-choices>
-        </sa-questionnaire-item>
-        <sa-questionnaire-actions>
-            <sa-questionnaire-previous/>
-            <sa-questionnaire-skip/>
-            <sa-questionnaire-next/>
-        </sa-questionnaire-actions>
-    </sa-questionnaire>
-</form>
+```text
+sa-questionnaire
+├── sa-questionnaire-progress
+├── sa-questionnaire-item
+│   ├── sa-questionnaire-title
+│   ├── sa-questionnaire-description
+│   ├── sa-questionnaire-choices
+│   │   ├── sa-questionnaire-choice
+│   │   │   └── sa-questionnaire-choice-description
+│   │   ├── sa-questionnaire-choice
+│   │   └── sa-questionnaire-input
+│   └── sa-questionnaire-error
+└── sa-questionnaire-actions
+    ├── sa-questionnaire-previous
+    ├── sa-questionnaire-skip
+    ├── sa-questionnaire-next
+    └── sa-questionnaire-submit
 ```
 
-Each `<sa-questionnaire-item>` renders a `<fieldset>` with its title as the `<legend>`, and each choice is a real radio button or checkbox, so a questionnaire posts and validates like any other form.
-
-**Bind the question, not its choices.** `asp-for` goes on `<sa-questionnaire-item>`, and everything inside it follows from there: the choices take their name and selected state from it, and its validation message reports it. Each choice supplies only the `value` it posts. A question with no binding works too — put a `name` on the item instead, and the choices post under that.
-
-The component holds no client-side state. It renders whatever the page model gives it and posts back on submit, so a multi-step questionnaire is a sequence of requests that your page model drives, not a wizard running in the browser.
+Place `<sa-questionnaire>` inside a `<form>` and bind each `<sa-questionnaire-item>` (not its individual choices) with `asp-for` or `name`, giving each `<sa-questionnaire-choice>` a `value`. `<sa-questionnaire-progress>`, `<sa-questionnaire-description>`, `<sa-questionnaire-choice-description>`, `<sa-questionnaire-input>`, `<sa-questionnaire-error>` and `<sa-questionnaire-actions>` are optional. Each item renders a `<fieldset>` of native radios or checkboxes and submits like a standard server-rendered form.
 
 ## Examples
 

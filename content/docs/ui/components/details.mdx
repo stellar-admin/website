@@ -11,16 +11,15 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-A details list is composed of `<sa-details>` wrapping one `<sa-display-field>` per value. Bind each field to a model property with `asp-for`: the label comes from the property's `[Display]` name, and the value is formatted from the property's metadata.
+Use the following structure for `<sa-details>`:
 
-```razor
-<sa-details columns-md="...">
-    <sa-display-field asp-for="..." />
-    <sa-display-field asp-for="..." />
-</sa-details>
+```text
+sa-details
+├── sa-display-field
+└── sa-display-field
 ```
 
-Inside `<sa-details>` the fields render as a description list, with each label in a `<dt>` and each value in a `<dd>`. A `<sa-display-field>` can also be used on its own, for example among the inputs of a form; it then renders `<div>` elements instead.
+Bind each `<sa-display-field>` with `asp-for` to render a description list (`<dt>` and `<dd>`) inside `<sa-details>`. An `<sa-display-field>` can also be used standalone outside `<sa-details>`, where it renders `<div>` elements instead.
 
 ## Examples
 

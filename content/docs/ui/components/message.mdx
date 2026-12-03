@@ -11,37 +11,22 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-A message is composed of `<sa-message>` wrapping a `<sa-message-avatar>` and a `<sa-message-content>`. The content column holds an optional `<sa-message-header>`, the visible message surface, and an optional `<sa-message-footer>`.
+Use the following structure for `<sa-message>`:
 
-```razor
-<sa-message align="...">
-    <sa-message-avatar>
-        ...
-    </sa-message-avatar>
-    <sa-message-content>
-        <sa-message-header>...</sa-message-header>
-        <sa-bubble>
-            <sa-bubble-content>
-                ...
-            </sa-bubble-content>
-        </sa-bubble>
-        <sa-message-footer>...</sa-message-footer>
-    </sa-message-content>
-</sa-message>
+```text
+sa-message-group
+├── sa-message
+│   ├── sa-message-avatar
+│   └── sa-message-content
+│       ├── sa-message-header
+│       ├── sa-bubble
+│       └── sa-message-footer
+└── sa-message
+    └── sa-message-content
+        └── sa-bubble
 ```
 
-`<sa-message>` owns the row — the avatar, the alignment, and the space above and below the message. It does not draw the message itself. Render the visible surface inside `<sa-message-content>` with [Bubble](/docs/ui/components/bubble), which is what gives the message its frame and color.
-
-A message fills the width of its container and does not space itself against its neighbors, so put the conversation in a column-flex container that sets the gap between messages:
-
-```razor
-<div class="flex w-full flex-col gap-6">
-    <sa-message>...</sa-message>
-    <sa-message align="MessageAlign.End">...</sa-message>
-</div>
-```
-
-Within that container, use `<sa-message-group>` to stack a run of consecutive messages from a *single* sender at a tighter gap. It is not the container for the conversation as a whole — messages from different senders should be siblings in the outer container, not group-mates.
+`<sa-message-avatar>`, `<sa-message-header>` and `<sa-message-footer>` are optional, and the visible message surface inside `<sa-message-content>` is typically a [Bubble](/docs/ui/components/bubble). Place messages from different senders in a flex-column container (such as `flex flex-col gap-6`) and use `<sa-message-group>` only to stack consecutive messages from a single sender at a tighter gap.
 
 ## Examples
 

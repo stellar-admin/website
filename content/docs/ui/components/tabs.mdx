@@ -12,20 +12,18 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-When you want to use tabs with interactive panels that display different content based on the selected tab, you can use this pattern. For links to other pages displayed as tabs, use [Tabbed Navigation](./tab-nav).
+Use the following structure for `<sa-tabs>`:
 
-Place `<sa-tab-list>` inside an `<sa-tabs>` Tag Helper. Use combinations of `<sa-tab>` and `<sa-tab-panel>` for the content. Each tabs's `for` attribute names the `id` of its panel. Selecting a tab shows its panel in place, without navigating.
-
-```razor
-<sa-tabs>
-    <sa-tab-list>
-        <sa-tab for="summary">...</sa-tab>
-        <sa-tab for="orders">...</sa-tab>
-    </sa-tab-list>
-    <sa-tab-panel id="summary">...</sa-tab-panel>
-    <sa-tab-panel id="orders">...</sa-tab-panel>
-</sa-tabs>
+```text
+sa-tabs
+├── sa-tab-list
+│   ├── sa-tab
+│   └── sa-tab
+├── sa-tab-panel
+└── sa-tab-panel
 ```
+
+Set each `<sa-tab>`'s `for` attribute to the `id` of its matching `<sa-tab-panel>`. Selecting a tab displays its panel in place without navigating. For links to other pages styled as tabs, use [Tabbed Navigation](./tab-nav) instead.
 
 ## Built on ui-sdk
 

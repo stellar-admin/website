@@ -12,23 +12,21 @@ Message Scroller displays a scrolling transcript that starts at the bottom and f
   <include>./_include/message-scroller-intro.mdx</include>
 </Demo>
 
-## Composition
+## Usage
+
+Use the following structure for `<sa-message-scroller>`:
 
 ```text
 sa-message-scroller
 ├── sa-message-scroller-viewport
 │   └── sa-message-scroller-content
 │       ├── sa-message-scroller-item
-│       └── ...
-└── sa-message-scroller-button      (optional)
-    └── sa-button                   (optional)
+│       └── sa-message-scroller-item
+└── sa-message-scroller-button
+    └── sa-button
 ```
 
-`<sa-message-scroller-viewport>` is the scrolling area, and `<sa-message-scroller-content>` stacks the `<sa-message-scroller-item>` rows inside it. Wrap `<sa-message-scroller>` in a container with a defined height, such as a fixed height or a flex child with `min-h-0`, so the viewport can scroll.
-
-By default, the scroller starts at the bottom and follows new messages as they are added. Scrolling up pauses auto-scrolling so the user can read earlier messages without losing their place, and scrolling back to the bottom resumes it. The scroller observes DOM changes inside `<sa-message-scroller-content>`, so appending new items works whether they arrive from `fetch`, an htmx swap, server-sent events or SignalR.
-
-When `<sa-message-scroller-button>` is placed inside `<sa-message-scroller>`, it floats centered at the bottom of the viewport and hides once the view reaches the end. Leave `<sa-message-scroller-button>` empty to render the default scroll-to-end button, or place a single button inside it, such as an [`<sa-button>`](/docs/ui/components/button).
+Wrap `<sa-message-scroller>` in a container with a defined height, such as a fixed height or a flex child with `min-h-0`, so `<sa-message-scroller-viewport>` can scroll. `<sa-message-scroller-button>` is optional. Leave it empty to render the default scroll-to-end button, or wrap a single button such as [`<sa-button>`](/docs/ui/components/button).
 
 ## Built on ui-sdk
 
@@ -56,7 +54,7 @@ The example below places a **Jump to latest** button in a toolbar above the scro
 
 ### New messages
 
-Append a new `<sa-message-scroller-item>` to `<sa-message-scroller-content>` to add a message to the transcript. When the view is at the bottom, the scroller follows each new message automatically.
+Append a new `<sa-message-scroller-item>` to `<sa-message-scroller-content>` to add a message to the transcript. The scroller observes DOM changes inside `<sa-message-scroller-content>`, so appending new items works whether they arrive from `fetch`, an htmx swap, server-sent events or SignalR. When the view is at the bottom, the scroller follows each new message automatically.
 
 In the example below, scroll up and click the **Receive a message** button to see the scroll position stay in place while new messages are added below:
 

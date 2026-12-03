@@ -12,23 +12,23 @@ Icon Picker lets users select an icon from a searchable popup or an inline grid,
   <include>./_include/icon-picker-intro.mdx</include>
 </Demo>
 
-## Composition
+## Usage
 
-**Child icons.** Add any number of child [`<sa-icon>`](/docs/ui/components/icon) elements using each icon's `name` attribute:
+**Child icons.** Add child [`<sa-icon>`](/docs/ui/components/icon) elements using each icon's `name` attribute:
 
 ```text
 sa-icon-picker
-├── sa-icon                 (name)
-└── ...
+├── sa-icon
+└── sa-icon
 ```
 
-**Loaded from a URL.** Omit child icons and set `icons-url` to load icons from an endpoint when the popup opens:
+**Loaded from a URL.** Use `<sa-icon-picker>` as a self-closing tag with `icons-url` to load icons when the popup opens:
 
-```text
-sa-icon-picker              (icons-url)
+```razor
+<sa-icon-picker asp-for="..." icons-url="..." />
 ```
 
-Bind the selected icon name to a model property with `asp-for`, or set `name` and `value` directly. If the current value does not match a registered icon, the picker displays a dashed placeholder and submits the existing value unchanged.
+Bind the selected icon name with `asp-for`, or pass `name` and `value` directly.
 
 ## Web component
 

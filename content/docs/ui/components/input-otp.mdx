@@ -13,28 +13,28 @@ Input OTP is an input for one-time codes, such as a sign-in or verification code
   <include>./_include/input-otp-intro.mdx</include>
 </Demo>
 
-## Composition
+## Usage
 
-**Generated.** Set the length, and optionally the groups, and `<sa-input-otp>` renders the slots:
+**Generated.** Pass `maxlength` (and optionally `groups`) on a self-closing tag so `<sa-input-otp>` renders the slots automatically:
 
-```text
-sa-input-otp            (maxlength, groups)
+```razor
+<sa-input-otp asp-for="..." maxlength="6" groups="3,3" />
 ```
 
-**Composed.** Lay out the slots yourself:
+**Composed.** Lay out the slot groups and optional `<sa-input-otp-separator>` elements yourself:
 
 ```text
 sa-input-otp
 ├── sa-input-otp-group
 │   ├── sa-input-otp-slot
 │   └── sa-input-otp-slot
-├── sa-input-otp-separator      (optional)
+├── sa-input-otp-separator
 └── sa-input-otp-group
     ├── sa-input-otp-slot
     └── sa-input-otp-slot
 ```
 
-Each slot displays one character of the code, in document order unless you set its `index`.
+Each `<sa-input-otp-slot>` displays one character of the code in document order unless you set its `index`.
 
 ## Built on ui-sdk
 

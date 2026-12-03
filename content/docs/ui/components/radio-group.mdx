@@ -11,11 +11,16 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Prefer a radio group when related options share one bound property, label, and validation message. Use [normal radio inputs](radio) when you need to compose the fields and layout yourself.
+Use the following structure for `<sa-radio-group>`:
 
-Use `<sa-radio-group>` with `<sa-radio-group-item>` children to render a labeled group. Each item uses its content as the label and accepts an optional `description`. Both display variants use the existing Field and Input markup.
+```text
+sa-radio-group
+├── sa-radio-group-item
+│   └── sa-radio-group-item-media
+└── sa-radio-group-item
+```
 
-Use `asp-for` for model binding, or `name` and `value` for a group without model binding. Option `value` attributes are strings, including values such as `value="1"` that bind to numeric properties. MVC converts submitted values to the model type. Values must be unique within the group.
+Bind `<sa-radio-group>` to a property with `asp-for`, or pass `name` and `value` directly, and give each `<sa-radio-group-item>` a unique `value`. `<sa-radio-group-item-media>` is optional. For standalone radio inputs with custom layout, use [Radio](radio) instead.
 
 ## Examples
 

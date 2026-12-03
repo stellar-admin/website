@@ -11,32 +11,28 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Build the pager from `<sa-pagination-item>`s inside `<sa-pagination-content>`, using the first, previous, link, ellipsis, next and last tags for each item.
+Use the following structure for `<sa-pagination>`:
 
-```razor
-<sa-pagination>
-    <sa-pagination-content>
-        <sa-pagination-item>
-            <sa-pagination-first href="#"/>
-        </sa-pagination-item>
-        <sa-pagination-item>
-            <sa-pagination-previous href="#"/>
-        </sa-pagination-item>
-        <sa-pagination-item>
-            <sa-pagination-link href="#">1</sa-pagination-link>
-        </sa-pagination-item>
-        <sa-pagination-item>
-            <sa-pagination-ellipsis/>
-        </sa-pagination-item>
-        <sa-pagination-item>
-            <sa-pagination-next href="#"/>
-        </sa-pagination-item>
-        <sa-pagination-item>
-            <sa-pagination-last href="#"/>
-        </sa-pagination-item>
-    </sa-pagination-content>
-</sa-pagination>
+```text
+sa-pagination
+└── sa-pagination-content
+    ├── sa-pagination-item
+    │   └── sa-pagination-first
+    ├── sa-pagination-item
+    │   └── sa-pagination-previous
+    ├── sa-pagination-item
+    │   └── sa-pagination-link
+    ├── sa-pagination-item
+    │   └── sa-pagination-link
+    ├── sa-pagination-item
+    │   └── sa-pagination-ellipsis
+    ├── sa-pagination-item
+    │   └── sa-pagination-next
+    └── sa-pagination-item
+        └── sa-pagination-last
 ```
+
+Place each control inside an `<sa-pagination-item>` within `<sa-pagination-content>`. First, previous, ellipsis, next and last controls are optional.
 
 ## Examples
 

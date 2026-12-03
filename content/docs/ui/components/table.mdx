@@ -11,28 +11,25 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Compose the table from the caption, header, body and footer tags, mirroring the native table structure.
+Use the following structure for `<sa-table>`:
 
-```razor
-<sa-table>
-    <sa-table-caption>...</sa-table-caption>
-    <sa-table-header>
-        <sa-table-row>
-            <sa-table-head>...</sa-table-head>
-        </sa-table-row>
-    </sa-table-header>
-    <sa-table-body>
-        <sa-table-row>
-            <sa-table-cell>...</sa-table-cell>
-        </sa-table-row>
-    </sa-table-body>
-    <sa-table-footer>
-        <sa-table-row>
-            <sa-table-cell>...</sa-table-cell>
-        </sa-table-row>
-    </sa-table-footer>
-</sa-table>
+```text
+sa-table
+├── sa-table-caption
+├── sa-table-header
+│   └── sa-table-row
+│       ├── sa-table-head
+│       └── sa-table-head
+├── sa-table-body
+│   └── sa-table-row
+│       ├── sa-table-cell
+│       └── sa-table-cell
+└── sa-table-footer
+    └── sa-table-row
+        └── sa-table-cell
 ```
+
+`<sa-table-caption>`, `<sa-table-header>` and `<sa-table-footer>` are optional. Add `<sa-table-selection-head>` and `<sa-table-selection-cell>` for row selection, and `<sa-table-row-detail-toggle>` with `<sa-table-row-detail>` for expandable row details.
 
 ## Examples
 

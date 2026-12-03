@@ -11,21 +11,20 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-```razor
-<sa-timeline>
-    <sa-timeline-item title="..." description="..." time="..."/>
-    <sa-timeline-item>
-        <sa-timeline-item-media>...</sa-timeline-item-media>
-        <sa-timeline-item-title>...</sa-timeline-item-title>
-        <sa-timeline-item-time datetime="...">...</sa-timeline-item-time>
-        <sa-timeline-item-description>...</sa-timeline-item-description>
-        <sa-timeline-item-actions>...</sa-timeline-item-actions>
-        ...
-    </sa-timeline-item>
-</sa-timeline>
+Use the following structure for `<sa-timeline>`:
+
+```text
+sa-timeline
+├── sa-timeline-item
+│   ├── sa-timeline-item-media
+│   ├── sa-timeline-item-title
+│   ├── sa-timeline-item-time
+│   ├── sa-timeline-item-description
+│   └── sa-timeline-item-actions
+└── sa-timeline-item
 ```
 
-A timeline records what happened. It has no status: for steps someone works through, use a [checklist](/docs/ui/components/checklist).
+Use `<sa-timeline-item>` with `title`, `description` and `time` attributes for simple entries, or compose it with its optional child parts. For tasks with completion states, use [Checklist](/docs/ui/components/checklist) instead.
 
 ## Examples
 

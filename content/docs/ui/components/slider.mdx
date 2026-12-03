@@ -13,11 +13,23 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-`<sa-slider>` renders a slider for selecting a value. It is backed by a web component that handles pointer dragging, keyboard interaction, and clicking the track to seek. Use the `min`, `max`, and `step` attributes to control the range and the increment the slider snaps to.
+**Basic.** Use `<sa-slider>` as a self-closing tag:
 
 ```razor
-<sa-slider value="50" min="0" max="100"/>
+<sa-slider asp-for="..." min="0" max="100" />
 ```
+
+**With readout and marks.** Add optional `<sa-slider-value>` and `<sa-slider-marks>` children:
+
+```text
+sa-slider
+├── sa-slider-value
+└── sa-slider-marks
+    ├── sa-slider-mark
+    └── sa-slider-mark
+```
+
+Use `min`, `max` and `step` to control the range and snap increment.
 
 <Callout type="warn">
   The slider only submits a value when you set `asp-for` or `name`. Just like a native input without a `name`, a slider with only a `value` (such as the examples on this page) renders and is fully interactive but posts nothing. Use `asp-for` to [model bind](#model-binding), or set `name` to post a value without binding.

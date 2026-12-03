@@ -10,7 +10,9 @@ import { Demo } from "@/components/demo";
   <include>./_include/alert-dialog-intro.mdx</include>
 </Demo>
 
-## Composition
+## Usage
+
+Use the following structure for `<sa-alert-dialog>`:
 
 ```text
 sa-alert-dialog
@@ -18,7 +20,7 @@ sa-alert-dialog
 │   └── sa-button
 └── sa-alert-dialog-content
     ├── sa-alert-dialog-header
-    │   ├── sa-alert-dialog-media        (optional)
+    │   ├── sa-alert-dialog-media
     │   ├── sa-alert-dialog-title
     │   └── sa-alert-dialog-description
     └── sa-alert-dialog-footer
@@ -28,7 +30,7 @@ sa-alert-dialog
             └── sa-button
 ```
 
-The trigger and each close part wrap a single button. Clicking the button inside the trigger will open the dialog. Clicking the button inside a close part will close the dialog, with the close part's `value` as the return value. Set `value="confirm"` on the `<sa-alert-dialog-close>` that wraps the confirm button, and leave it off the one that wraps the cancel button.
+The trigger and each close part wrap a single button, and `<sa-alert-dialog-media>` is optional. Set `value="confirm"` on the `<sa-alert-dialog-close>` that wraps the confirming button and omit it on the canceling button.
 
 ## Built on ui-sdk
 

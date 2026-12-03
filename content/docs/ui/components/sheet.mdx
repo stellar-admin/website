@@ -10,7 +10,9 @@ import { Demo } from "@/components/demo";
   <include>./_include/sheet-intro.mdx</include>
 </Demo>
 
-## Composition
+## Usage
+
+Use the following structure for `<sa-sheet>`:
 
 ```text
 sa-sheet
@@ -19,16 +21,13 @@ sa-sheet
 └── sa-sheet-content
     ├── sa-sheet-header
     │   ├── sa-sheet-title
-    │   └── sa-sheet-description     (optional)
-    ├── (your content)
-    └── sa-sheet-footer              (optional)
+    │   └── sa-sheet-description
+    └── sa-sheet-footer
         └── sa-sheet-close
             └── sa-button
 ```
 
-The trigger and the close part each wrap a single button. The title labels the sheet, and the description describes it. A sheet can have several close parts, such as Cancel and Save.
-
-You can also place the trigger outside the sheet markup. Give `<sa-sheet>` an `id`, and set the `for` attribute of the `<sa-sheet-trigger>` to that `id`.
+The trigger and close parts each wrap a single button, and `<sa-sheet-description>` and `<sa-sheet-footer>` are optional. Place body content inside `<sa-sheet-content>` between the header and footer, and set `for` on `<sa-sheet-trigger>` to the sheet's `id` to place the trigger outside `<sa-sheet>`.
 
 ## Built on ui-sdk
 

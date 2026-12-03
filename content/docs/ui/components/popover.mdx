@@ -11,14 +11,16 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-popover>` uses the [HTML Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API) and renders a `div` element with a `popover` attribute. The popover can be opened by using the `popovertarget` attribute on a `<sa-button>` element.
+Use the following structure for `<sa-popover>`:
 
-```razor
-<sa-button popovertarget="--my-popover">Element that triggers popover</sa-button>
-<sa-popover id="--my-popover">
-  <!-- add the popover content here -->
-</sa-popover>
+```text
+sa-popover
+└── sa-popover-header
+    ├── sa-popover-title
+    └── sa-popover-description
 ```
+
+Give `<sa-popover>` an `id` and connect it to a trigger button with `popovertarget` using the [HTML Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API). `<sa-popover-header>`, `<sa-popover-title>` and `<sa-popover-description>` are optional, and body content sits directly inside `<sa-popover>`.
 
 ## Examples
 

@@ -11,11 +11,16 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Prefer a checkbox group when selected options should bind to one array or collection. Use a [normal checkbox](checkbox) for an individual boolean property.
+Use the following structure for `<sa-checkbox-group>`:
 
-Use `<sa-checkbox-group>` with `<sa-checkbox-group-item>` children to render a labeled group. Each item uses its content as the label and accepts an optional `description`. Both display variants use the existing Field and Input markup.
+```text
+sa-checkbox-group
+├── sa-checkbox-group-item
+│   └── sa-checkbox-group-item-media
+└── sa-checkbox-group-item
+```
 
-Use `asp-for` for model binding, or `name` and `values` for a group without model binding. Option `value` attributes are strings, including values such as `value="1"` that bind to numeric properties. MVC converts submitted values to the model type. Values must be unique within the group.
+Bind `<sa-checkbox-group>` to an array or collection with `asp-for`, or pass `name` and `values` directly, and give each `<sa-checkbox-group-item>` a unique `value`. `<sa-checkbox-group-item-media>` is optional. For a single boolean property, use [Checkbox](checkbox) instead.
 
 ## Examples
 

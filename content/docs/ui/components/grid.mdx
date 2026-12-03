@@ -11,19 +11,16 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap fields in `<sa-grid>` and set `columns-md` to the number of columns. Each field takes one column unless it sets its own span with `column-span`.
+Use the following structure for `<sa-grid>`:
 
-```razor
-<sa-grid columns-md="2">
-    <sa-input asp-for="FirstName" />
-    <sa-input asp-for="LastName" />
-    <sa-input asp-for="Email" column-span="full" />
-</sa-grid>
+```text
+sa-grid
+├── sa-input
+├── sa-input
+└── sa-grid-item
 ```
 
-The columns respond to the width of the grid rather than the viewport, so the same markup works in a page, a card or a side panel. `columns-md` applies once the grid is at least 40rem wide, and the grid uses one column below that.
-
-Fields carry their own span: `<sa-field>`, every input that renders its own field, such as `<sa-input asp-for="...">` or `<sa-select asp-for="...">`, and `<sa-display-field>` accept the `column-span` and `column-start` attributes. Wrap anything else, such as a [Form Section](./form-section) or a [Details](./details) list, in `<sa-grid-item>` to give it a span or a start.
+Place fields directly inside `<sa-grid>` and set `columns-md` for the column count at 40rem and above (container-width responsive). `<sa-field>`, form controls and `<sa-display-field>` accept `column-span` and `column-start` directly. Wrap any other element, such as `<sa-form-section>` or `<sa-details>`, in `<sa-grid-item>` to set its span or start column.
 
 ## Examples
 

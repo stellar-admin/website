@@ -11,27 +11,22 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-An attachment is composed of `<sa-attachment>` wrapping a `<sa-attachment-media>` region, a `<sa-attachment-content>` block holding the title and description, and a `<sa-attachment-actions>` row. Add a `<sa-attachment-trigger-button>` or `<sa-attachment-trigger-link>` to make the whole card clickable. Place attachments in a `<sa-attachment-group>` to lay them out as a scrolling row.
+Use the following structure for `<sa-attachment>`:
 
-```razor
-<sa-attachment-group>
-    <sa-attachment state="..." size="..." orientation="...">
-        <sa-attachment-media variant="...">
-            ...
-        </sa-attachment-media>
-        <sa-attachment-content>
-            <sa-attachment-title>...</sa-attachment-title>
-            <sa-attachment-description>...</sa-attachment-description>
-        </sa-attachment-content>
-        <sa-attachment-actions>
-            <sa-attachment-action>...</sa-attachment-action>
-        </sa-attachment-actions>
-        <sa-attachment-trigger-button/>
-    </sa-attachment>
-</sa-attachment-group>
+```text
+sa-attachment-group
+├── sa-attachment
+│   ├── sa-attachment-media
+│   ├── sa-attachment-content
+│   │   ├── sa-attachment-title
+│   │   └── sa-attachment-description
+│   ├── sa-attachment-actions
+│   │   └── sa-attachment-action
+│   └── sa-attachment-trigger-button
+└── sa-attachment
 ```
 
-Every part is optional. An attachment with only a media region is a bare thumbnail; one with only content is a filename chip. The padding follows what is present, so an attachment stays correctly spaced whichever parts you leave out.
+Every part inside `<sa-attachment>` is optional, and spacing adjusts to whichever parts are present. Add `<sa-attachment-trigger-button>` or `<sa-attachment-trigger-link>` to make the whole card clickable, and wrap multiple attachments in `<sa-attachment-group>` for a scrolling row.
 
 ## Examples
 

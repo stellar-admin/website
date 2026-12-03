@@ -12,31 +12,26 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap a `<sa-command-input>` and a `<sa-command-list>` inside `<sa-command>`. The list holds the `<sa-command-item>` elements, optionally organized into `<sa-command-group>` sections divided by `<sa-command-separator>`, and an `<sa-command-empty>` message that's displayed when no item matches.
+Use the following structure for `<sa-command>`:
 
-```razor
-<sa-command label="...">
-    <sa-command-input placeholder="..." />
-    <sa-command-list>
-        <sa-command-empty>No results found.</sa-command-empty>
-        <sa-command-group title="...">
-            <sa-command-item value="...">...</sa-command-item>
-            <sa-command-item value="..." shortcut="mod+s">
-                ...
-                <sa-command-shortcut />
-            </sa-command-item>
-        </sa-command-group>
-        <sa-command-separator />
-        <sa-command-group title="...">
-            <sa-command-item-link href="...">...</sa-command-item-link>
-        </sa-command-group>
-    </sa-command-list>
-</sa-command>
+```text
+sa-command
+├── sa-command-input
+├── sa-command-status
+└── sa-command-list
+    ├── sa-command-empty
+    ├── sa-command-group
+    │   ├── sa-command-item
+    │   │   ├── sa-command-item-icon
+    │   │   ├── sa-command-item-text
+    │   │   └── sa-command-shortcut
+    │   └── sa-command-item
+    ├── sa-command-separator
+    └── sa-command-group
+        └── sa-command-item-link
 ```
 
-As users type, the list filters the items based on the search text. The items stay in the order you added them, and groups with no matching items are hidden. Set `keywords` on an item to add alternative search terms that can be matched on, such as synonyms.
-
-Set `shortcut` on an item to invoke it with a key combination, such as `mod+p`, from anywhere on the page. `mod` is the <kbd>Command</kbd> key on a Mac and <kbd>Ctrl</kbd> elsewhere. The `shortcut` attribute is only responsible for invoking the item. To display the shortcut to the user, place an `<sa-command-shortcut />` in the item.
+Wrap `<sa-command-input>` and `<sa-command-list>` inside `<sa-command>`, or inside `<sa-command-dialog>` for a modal command palette. `<sa-command-status>`, `<sa-command-empty>`, `<sa-command-group>`, `<sa-command-separator>`, `<sa-command-page>` and `<sa-command-shortcut>` are optional. Set `keywords` on an item for extra search terms, and set `shortcut` with an optional `<sa-command-shortcut />` child to invoke and display a key combination.
 
 ## Built on ui-sdk
 

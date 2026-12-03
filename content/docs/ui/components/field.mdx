@@ -12,19 +12,34 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-The `<sa-field>` family of Tag Helpers are designed for composing accessible forms. `<sa-field>` is the core wrapper for a single field.
+Use the following structure for `<sa-field>` and its grouping tags:
+
+```text
+sa-field-set
+├── sa-field-legend
+└── sa-field-group
+    ├── sa-field
+    │   ├── sa-field-label
+    │   ├── sa-input
+    │   ├── sa-field-description
+    │   └── sa-field-error
+    ├── sa-field-separator
+    └── sa-field
+        ├── sa-field-content
+        │   ├── sa-field-label
+        │   └── sa-field-description
+        └── sa-switch
+```
+
+Wrap a single form control with `<sa-field>`, `<sa-field-label>`, and optional `<sa-field-description>` and `<sa-field-error>`. Use `<sa-field-content>` to stack the label and description in horizontal fields, `<sa-field-group>` with optional `<sa-field-separator>` dividers to space related fields, and `<sa-field-set>` with `<sa-field-legend>` for semantic grouping.
 
 <Demo src="/demo/ui/field-usage-field.html">
   <include>./_include/field-usage-field.mdx</include>
 </Demo>
 
-`<sa-field-content>` is a flex column that groups label and description. This component is useful when you use a field in horizontal orientation
-
 <Demo src="/demo/ui/field-usage-field-content.html">
   <include>./_include/field-usage-field-content.mdx</include>
 </Demo>
-
-Wrap related fields with `<sa-field-group>`, and use `<sa-field-set>` with `<sa-field-legend>` for semantic grouping.
 
 <Demo src="/demo/ui/field-usage-field-group.html">
   <include>./_include/field-usage-field-group.mdx</include>

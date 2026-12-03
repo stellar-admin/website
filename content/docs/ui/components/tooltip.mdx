@@ -11,23 +11,18 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-tooltip>` uses the [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers) and [Popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using) APIs to display a tooltip for UI elements.
+Connect a trigger element to `<sa-tooltip>` using `interestfor` and a matching `id`:
+
+```razor
+<sa-button interestfor="example-tooltip">Tooltip trigger</sa-button>
+<sa-tooltip id="example-tooltip">Tooltip text</sa-tooltip>
+```
+
+`<sa-tooltip>` uses the [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers) and [Popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using) APIs.
 
 <Callout type="warn">
   The Interest Invokers API is still experimental. See the Limitations below.
 </Callout>
-
-```razor
-<!-- Add the element to trigger the tooltip and specify the ID of
-     the tooltip to trigger using the interestfor attribute -->
-<sa-button interestfor="--example-tooltip">
-    Tooltip trigger
-</sa-button>
-<!-- Add the tooltip and specify its id attribute -->
-<sa-tooltip id="--example-tooltip">
-    <!-- Add the text to display inside the tooltip -->
-</sa-tooltip>
-```
 
 ### Limitations
 

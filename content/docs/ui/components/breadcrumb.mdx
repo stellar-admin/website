@@ -11,23 +11,21 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap the trail in `<sa-breadcrumb>` and `<sa-breadcrumb-list>`, put each link in an `<sa-breadcrumb-item>`, separate items with `<sa-breadcrumb-separator>`, and mark the current page with `<sa-breadcrumb-page>`.
+Use the following structure for `<sa-breadcrumb>`:
 
-```razor
-<sa-breadcrumb>
-    <sa-breadcrumb-list>
-        <sa-breadcrumb-item>
-            <sa-breadcrumb-link href="...">Level 1</sa-breadcrumb-link>
-        </sa-breadcrumb-item>
-        <sa-breadcrumb-separator/>
-        <sa-breadcrumb-item>
-            <sa-breadcrumb-link href="...">Level 2</sa-breadcrumb-link>
-        </sa-breadcrumb-item>
-        <sa-breadcrumb-separator/>
-        <sa-breadcrumb-page>Current Page</sa-breadcrumb-page>
-    </sa-breadcrumb-list>
-</sa-breadcrumb>
+```text
+sa-breadcrumb
+└── sa-breadcrumb-list
+    ├── sa-breadcrumb-item
+    │   └── sa-breadcrumb-link
+    ├── sa-breadcrumb-separator
+    ├── sa-breadcrumb-item
+    │   └── sa-breadcrumb-link
+    ├── sa-breadcrumb-separator
+    └── sa-breadcrumb-page
 ```
+
+Place each ancestor link in an `<sa-breadcrumb-item>`, separate entries with `<sa-breadcrumb-separator>`, and mark the current page with `<sa-breadcrumb-page>`. Use `<sa-breadcrumb-ellipsis>` inside an `<sa-breadcrumb-item>` to represent collapsed levels.
 
 ## Examples
 

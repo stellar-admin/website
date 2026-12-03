@@ -12,29 +12,29 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap `<sa-menu-trigger>` and `<sa-menu-content>` inside `<sa-menu>`. The trigger renders an `<sa-button>` that opens the menu, and the content holds the menu's items.
+Use the following structure for `<sa-menu>`:
 
-Add actions using `<sa-menu-item>`, and organize them with `<sa-menu-label>`, `<sa-menu-separator>` and `<sa-menu-group>`. To style an item as dangerous, set `variant` to `MenuItemVariant.Destructive`.
-
-```razor
-<sa-menu>
-    <sa-menu-trigger>Open Menu</sa-menu-trigger>
-    <sa-menu-content class="w-56">
-        <sa-menu-label>My Account</sa-menu-label>
-        <sa-menu-separator/>
-        <sa-menu-item shortcut="mod+shift+p">
-            <sa-icon name="user"/>
-            Profile
-        </sa-menu-item>
-        <sa-menu-item variant="MenuItemVariant.Destructive">
-            <sa-icon name="log-out"/>
-            Log out
-        </sa-menu-item>
-    </sa-menu-content>
-</sa-menu>
+```text
+sa-menu
+├── sa-menu-trigger
+└── sa-menu-content
+    ├── sa-menu-label
+    ├── sa-menu-group
+    │   ├── sa-menu-item
+    │   └── sa-menu-item
+    ├── sa-menu-separator
+    ├── sa-menu-checkbox-item
+    ├── sa-menu-radio-group
+    │   ├── sa-menu-radio-item
+    │   └── sa-menu-radio-item
+    └── sa-menu-sub
+        ├── sa-menu-sub-trigger
+        └── sa-menu-sub-content
+            ├── sa-menu-item
+            └── sa-menu-item
 ```
 
-Set `shortcut` on an item to display a keyboard shortcut at the end of the item, such as `mod+shift+p`. `mod` is displayed as Command on a Mac and as Ctrl elsewhere. The shortcut is only a hint, so your page must handle the shortcuts itself.
+`<sa-menu-trigger>` renders a button that opens `<sa-menu-content>`, or use `<sa-menu-context-trigger>` for a context menu. All grouping, checkbox, radio and submenu parts are optional. Set `shortcut` on an item to display a keyboard shortcut hint (your page handles the shortcut itself).
 
 ## Built on ui-sdk
 

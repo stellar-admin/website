@@ -11,24 +11,18 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-A bubble is composed of `<sa-bubble>` wrapping a single `<sa-bubble-content>`, optionally with a `<sa-bubble-reactions>` row. Stack bubbles inside a `<sa-bubble-group>`. Bubbles can also tbe used with [Message](message) inside of `<sa-message-content>`.
+Use the following structure for `<sa-bubble>`:
 
-```razor
-<sa-bubble-group>
-    <sa-bubble variant="..." align="...">
-        <sa-bubble-content>
-            ...
-        </sa-bubble-content>
-        <sa-bubble-reactions side="..." align="...">
-            ...
-        </sa-bubble-reactions>
-    </sa-bubble>
-</sa-bubble-group>
+```text
+sa-bubble-group
+├── sa-bubble
+│   ├── sa-bubble-content
+│   └── sa-bubble-reactions
+└── sa-bubble
+    └── sa-bubble-content
 ```
 
-A bubble sizes itself to its content, up to 80% of the width of its container. The `Ghost` variant is the exception: it takes the full width, since it is not meant to read as a framed message.
-
-The variant styling is applied to the `<sa-bubble-content>` inside the bubble rather than to `<sa-bubble>` itself, so `<sa-bubble>` stays a transparent positioning wrapper that the reactions row can be anchored to.
+Each `<sa-bubble>` wraps a single `<sa-bubble-content>` (or `<sa-bubble-content-link>` or `<sa-bubble-content-button>`) and an optional `<sa-bubble-reactions>` row. Stack consecutive bubbles inside `<sa-bubble-group>`, or place `<sa-bubble>` inside `<sa-message-content>` when using [Message](message). A bubble sizes to its content up to 80% of its container width, except `BubbleVariant.Ghost`, which spans the full width.
 
 ## Examples
 

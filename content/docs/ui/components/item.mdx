@@ -11,26 +11,23 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-```razor
-<sa-item variant="...">
-    <sa-item-header>
-        ...
-    </sa-item-header>
-    <sa-item-media>
-        ...
-    </sa-item-media>
-    <sa-item-content>
-        <sa-item-title>...</sa-item-title>
-        <sa-item-description>...</sa-item-description>
-    </sa-item-content>
-    <sa-item-actions>
-        ...
-    </sa-item-actions>
-    <sa-item-footer>
-        ...
-    </sa-item-footer>
-</sa-item>
+Use the following structure for `<sa-item>`:
+
+```text
+sa-item-group
+├── sa-item
+│   ├── sa-item-header
+│   ├── sa-item-media
+│   ├── sa-item-content
+│   │   ├── sa-item-title
+│   │   └── sa-item-description
+│   ├── sa-item-actions
+│   └── sa-item-footer
+├── sa-item-separator
+└── sa-item-link
 ```
+
+Every child part inside `<sa-item>` is optional. Use `<sa-item-link>` for clickable link rows, and wrap related items in `<sa-item-group>` with optional `<sa-item-separator>` dividers.
 
 ## Examples
 

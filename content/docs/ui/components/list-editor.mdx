@@ -11,17 +11,15 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-list-editor>` edits an array or list of strings or numbers, such as a `List<string>` or an `int[]`. Bind it with `asp-for`. Each item is a row in one box, and Add is the last row. A list of enum members is better as a [checkbox group](/docs/ui/components/checkbox-group) or [toggle group](/docs/ui/components/toggle-group), and a list of related records needs a lookup, not this editor.
+`<sa-list-editor>` is a self-closing tag for editing an array or list of strings or numbers:
 
 ```razor
 <sa-list-editor asp-for="..." />
 ```
 
-Each row posts an indexed name, such as `Highlights[0]` and `Highlights[1]`, which MVC binds to the collection. A hidden marker posts with the rows, so removing every item binds an empty list instead of keeping the old one. Rows left blank don't post.
+Bind it with `asp-for` to a collection such as `List<string>` or `int[]`. Each row posts an indexed name such as `Highlights[0]`, with a hidden marker so removing every item binds an empty list. Adding, removing and reordering rows requires `stellar-admin.js`. For a list of enum members, use [Checkbox Group](/docs/ui/components/checkbox-group) or [Toggle Group](/docs/ui/components/toggle-group) instead.
 
-The rows are rendered on the server, so the values show before the script runs. Adding, removing and reordering rows needs `stellar-admin.js`.
-
-Enter in the last row adds a row after it, and Backspace or Escape in a blank row removes it. Escape in a row with a value is left to the page, so it still closes a dialog the editor is in. ↑ and ↓ move between rows. Pasting several lines into a row adds a row for each line.
+<kbd>Enter</kbd> in the last row adds a row, <kbd>Backspace</kbd> or <kbd>Esc</kbd> in a blank row removes it, and <kbd>↑</kbd> and <kbd>↓</kbd> move between rows. Pasting multiple lines into a row adds a row for each line.
 
 ## Examples
 

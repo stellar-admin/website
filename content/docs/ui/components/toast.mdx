@@ -12,7 +12,7 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Add `<sa-toaster>` once to your layout. Place it outside any region that htmx or another AJAX library swaps, so the toaster and its open toasts survive the swap.
+Add `<sa-toaster>` once to your layout, outside any region that htmx or another AJAX library swaps:
 
 ```razor
 <!-- _Layout.cshtml -->
@@ -24,7 +24,7 @@ Add `<sa-toaster>` once to your layout. Place it outside any region that htmx or
 
 `AddStellarAdminUI()` registers everything else, so there is no separate setup call and no middleware.
 
-Show a toast from a controller action or Razor Pages handler by injecting `IToastNotifier` from the `StellarAdmin.UI.Toasts` namespace:
+Display a toast from a controller action or Razor Pages handler by injecting `IToastNotifier` from the `StellarAdmin.UI.Toasts` namespace:
 
 ```cs
 using StellarAdmin.UI.Toasts;
@@ -42,13 +42,13 @@ public class BookingsController(IToastNotifier toasts) : Controller
 }
 ```
 
-Or show one from JavaScript with `window.stellarAdmin.toast`:
+Or display one from JavaScript with `window.stellarAdmin.toast`:
 
 ```js
 window.stellarAdmin.toast.success("Copied to clipboard");
 ```
 
-Toasts close on their own after 5 seconds. Hovering over or focusing the toaster pauses the timers, as does switching to another tab or window. Every toast has a close button, can be swiped away, and closes with `Esc` when focused. `F6` moves focus to the newest toast, so keyboard users can reach a toast before it closes, and pressing it again moves focus back. Toasts are announced politely to screen readers, and error toasts are announced assertively. Toasts stay above an open modal dialog, and can be used without closing it.
+Toasts close automatically after 5 seconds, and hovering, focusing the toaster or switching tabs pauses the timer. Every toast has a close button, supports swipe-to-dismiss and closes with <kbd>Esc</kbd> when focused. Press <kbd>F6</kbd> to move focus to the newest toast and press it again to return focus. Toasts remain usable above open modal dialogs.
 
 ## Built on ui-sdk
 

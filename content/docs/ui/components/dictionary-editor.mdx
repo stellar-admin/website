@@ -11,17 +11,15 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-dictionary-editor>` edits a `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` whose key is a string or an enum and whose value is a string, a number or an enum. Bind it with `asp-for`. Each entry is a row with the key and the value side by side under their column labels, and Add is the last row.
+`<sa-dictionary-editor>` is a self-closing tag for editing a `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>`:
 
 ```razor
 <sa-dictionary-editor asp-for="..." key-label="..." value-label="..." />
 ```
 
-Each row posts indexed names, such as `LocalNames[0].Key` and `LocalNames[0].Value`, which MVC binds to the dictionary. A hidden marker posts with the rows, so removing every entry binds an empty dictionary instead of keeping the old one. Rows left blank don't post. How the dictionary is stored is up to the app; with EF Core, it needs a value converter or a JSON column.
+Bind it with `asp-for` to a dictionary whose key is a string or enum and whose value is a string, number or enum. Each row posts indexed names such as `LocalNames[0].Key` and `LocalNames[0].Value`, with a hidden marker so removing every entry binds an empty dictionary. Adding and removing rows requires `stellar-admin.js`.
 
-The rows are rendered on the server, so the values show before the script runs. Adding and removing rows needs `stellar-admin.js`.
-
-Enter in a key moves to its value, and Enter in the last value adds a row. Escape in a blank row removes it. Pasting lines such as `pt=Passeio por Lisboa`, `pt: Passeio por Lisboa` or tab-separated pairs adds an entry for each line.
+<kbd>Enter</kbd> in a key moves to its value, <kbd>Enter</kbd> in the last value adds a row, and <kbd>Esc</kbd> in a blank row removes it. Pasting lines such as `pt=Passeio por Lisboa`, `pt: Passeio por Lisboa` or tab-separated pairs adds an entry for each line.
 
 ## Examples
 

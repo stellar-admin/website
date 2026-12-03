@@ -12,28 +12,15 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-`<sa-toggle-group>` groups a set of related toggles. Each option is a `<sa-toggle-group-item>` with a `value`.
+Use the following structure for `<sa-toggle-group>`:
 
-Use the `multiple` attribute to choose how many items can be selected:
-
-- By default the items render as native radio buttons, so only one can be selected at a time and it binds to a scalar (e.g. a `string` or `enum`). Arrow-key navigation between items works out of the box. Without `asp-for`, set the selected item with `value`.
-- With `multiple="true"` the items render as native checkboxes, so any number can be selected and they bind to a collection (e.g. a `string[]`). Without `asp-for`, set the selected items with `values`.
-
-Either way the values post back with no JavaScript required.
-
-```razor
-<sa-toggle-group name="results-view" value="list">
-    <sa-toggle-group-item value="list" aria-label="List view">
-        <sa-icon name="list"/>
-    </sa-toggle-group-item>
-    <sa-toggle-group-item value="grid" aria-label="Grid view">
-        <sa-icon name="layout-grid"/>
-    </sa-toggle-group-item>
-    <sa-toggle-group-item value="map" aria-label="Map view">
-        <sa-icon name="map"/>
-    </sa-toggle-group-item>
-</sa-toggle-group>
+```text
+sa-toggle-group
+├── sa-toggle-group-item
+└── sa-toggle-group-item
 ```
+
+Give each `<sa-toggle-group-item>` a `value`, and bind `<sa-toggle-group>` with `asp-for` or pass `name` with `value` (or `values` when `multiple="true"`). By default items render as native radio buttons for single selection, and setting `multiple="true"` renders native checkboxes for multi-selection, with no JavaScript required.
 
 ## Examples
 

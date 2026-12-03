@@ -11,19 +11,18 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Put chips in an `<sa-chip-group>`. Each `<sa-chip>` holds optional media, its label and an optional `<sa-chip-remove>`, in that order. Set `appearance` to `ChipGroupAppearance.Input` to show the chips in a box styled like an input; a button placed directly in the group, such as Add, takes the chips' size.
+Use the following structure for `<sa-chip-group>`:
 
-```razor
-<sa-chip-group appearance="ChipGroupAppearance.Input" aria-labelledby="...">
-    <sa-chip>
-        ...
-        <sa-chip-remove aria-label="Remove ..." />
-    </sa-chip>
-    <sa-button variant="ButtonVariant.Ghost" size="ButtonSize.ExtraSmall">...</sa-button>
-</sa-chip-group>
+```text
+sa-chip-group
+├── sa-chip
+│   └── sa-chip-remove
+├── sa-chip
+│   └── sa-chip-remove
+└── sa-button
 ```
 
-Chips have no script of their own. `<sa-chip-remove>` renders a button, and removing the chip and updating the value is up to your page. Only the remove buttons are focusable, so name the group with `aria-labelledby` and give every remove button an `aria-label` that names its chip.
+Each `<sa-chip>` holds optional media, its label and an optional `<sa-chip-remove>` button, and `<sa-chip-group>` can end with optional actions such as `<sa-button>`. Chips include no script of their own, so name the group with `aria-labelledby`, give each `<sa-chip-remove>` an `aria-label`, and handle removal on your page.
 
 ## Examples
 

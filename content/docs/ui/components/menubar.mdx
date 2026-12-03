@@ -12,30 +12,23 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Place one or more `<sa-menu>` elements inside `<sa-menubar>`. Build each menu as you would a standalone [menu](/docs/ui/components/menu), with an `<sa-menu-trigger>` and an `<sa-menu-content>`. Inside a menubar, the trigger is rendered as a compact button that matches the bar, so its `variant` and `size` are ignored.
+Use the following structure for `<sa-menubar>`:
 
-```razor
-<sa-menubar aria-label="Trip planner">
-    <sa-menu>
-        <sa-menu-trigger>Trip</sa-menu-trigger>
-        <sa-menu-content class="w-56">
-            <sa-menu-item>New Trip</sa-menu-item>
-            <sa-menu-item>Open Itinerary…</sa-menu-item>
-        </sa-menu-content>
-    </sa-menu>
-    <sa-menu>
-        <sa-menu-trigger>Bookings</sa-menu-trigger>
-        <sa-menu-content class="w-56">
-            <sa-menu-item>Add Flight</sa-menu-item>
-            <sa-menu-item>Add Hotel</sa-menu-item>
-        </sa-menu-content>
-    </sa-menu>
-</sa-menubar>
+```text
+sa-menubar
+├── sa-menu
+│   ├── sa-menu-trigger
+│   └── sa-menu-content
+│       ├── sa-menu-item
+│       └── sa-menu-item
+└── sa-menu
+    ├── sa-menu-trigger
+    └── sa-menu-content
+        ├── sa-menu-item
+        └── sa-menu-item
 ```
 
-The menubar is a single tab stop, and the arrow keys move between its menus. While a menu is open, pointing at another trigger opens that trigger's menu.
-
-Items, checkbox items, radio groups, submenus, links and events work as they do in a [menu](/docs/ui/components/menu).
+Place one or more [Menu](/docs/ui/components/menu) components inside `<sa-menubar>` and name the bar with `aria-label`. Inside a menubar, triggers render as compact buttons whose `variant` and `size` are ignored, while items, checkboxes, radio groups, submenus, links and events work as in a standalone menu.
 
 <Callout type="info">
   Menus in a menubar always open next to their trigger, so `presentation` on `<sa-menu>` has no effect.

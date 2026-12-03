@@ -11,29 +11,23 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-The Alert Tag Helper can be used in either composition mode or shorthand mode. The composition mode is useful when the title or description contains HTML markup or additional HTML elements. It also allows you to add additional HTML attributes to the individual components of the alert - such as additional CSS class names via the `class` attribute.
+**Composed.** Use the following structure when the title or description includes markup or custom attributes:
 
-```razor
-<sa-alert>
-    <!-- Add an optional icon -->
-    <sa-icon name="..."/>
-    <sa-alert-title>
-        <!-- Add the title of the alert -->
-    </sa-alert-title>
-    <sa-alert-description>
-        <!-- Add the description of the alert -->
-    </sa-alert-description>
-    <sa-alert-action>
-        <!-- Add actions the user can take -->
-    </sa-alert-action>
-</sa-alert>
+```text
+sa-alert
+├── sa-icon
+├── sa-alert-title
+├── sa-alert-description
+└── sa-alert-action
 ```
 
-If you just want a simple alert with a plain text description and perhaps a title and icon, the shorthand mode allows for more compact markup.
+**Shorthand.** For plain text, use a self-closing tag:
 
 ```razor
-<sa-alert icon="..." title="..." description="..."/>
+<sa-alert icon="..." title="..." description="..." />
 ```
+
+All child parts inside `<sa-alert>` are optional.
 
 ## Examples
 
