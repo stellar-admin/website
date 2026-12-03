@@ -1,6 +1,7 @@
 ---
 title: Alert Dialog
 description: A modal dialog that interrupts the user with important content and expects a confirm or cancel response.
+uiSdk: alert-dialog
 ---
 
 import { Demo } from "@/components/demo";
@@ -9,39 +10,43 @@ import { Demo } from "@/components/demo";
   <include>./_include/alert-dialog-intro.mdx</include>
 </Demo>
 
-## Usage
+## Composition
 
-`<sa-alert-dialog>` renders a standard [HTML `dialog` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog), styled as a centered confirmation modal. Open it with the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) by adding `commandfor` and `command="show-modal"` to a `<sa-button>`.
-
-Unlike `<sa-dialog>`, an alert dialog is **not** light-dismissable: pressing `Esc` cancels it, but clicking the backdrop does nothing (`closedby="closerequest"` by default). Wrap the footer in a `<form method="dialog">` and use `<sa-alert-dialog-action>` / `<sa-alert-dialog-cancel>` so the dialog closes with the correct `returnValue`.
-
-```razor
-<sa-button commandfor="--confirm" command="show-modal">
-    Show Dialog
-</sa-button>
-<sa-alert-dialog id="--confirm">
-    <sa-alert-dialog-header>
-        <sa-alert-dialog-title>Cancel this booking?</sa-alert-dialog-title>
-        <sa-alert-dialog-description>
-            This action cannot be undone.
-        </sa-alert-dialog-description>
-    </sa-alert-dialog-header>
-    <form method="dialog">
-        <sa-alert-dialog-footer>
-            <sa-alert-dialog-cancel>Keep booking</sa-alert-dialog-cancel>
-            <sa-alert-dialog-action>Continue</sa-alert-dialog-action>
-        </sa-alert-dialog-footer>
-    </form>
-</sa-alert-dialog>
+```text
+sa-alert-dialog
+├── sa-alert-dialog-trigger
+│   └── sa-button
+└── sa-alert-dialog-content
+    ├── sa-alert-dialog-header
+    │   ├── sa-alert-dialog-media        (optional)
+    │   ├── sa-alert-dialog-title
+    │   └── sa-alert-dialog-description
+    └── sa-alert-dialog-footer
+        ├── sa-alert-dialog-close
+        │   └── sa-button
+        └── sa-alert-dialog-close
+            └── sa-button
 ```
 
-`<sa-alert-dialog-cancel>` renders a submit button with `value="cancel"` and `<sa-alert-dialog-action>` one with `value="confirm"`, so the wrapping `method="dialog"` form closes the dialog and sets `returnValue` accordingly.
+The trigger and each close part wrap a single button. Clicking the button inside the trigger will open the dialog. Clicking the button inside a close part will close the dialog, with the close part's `value` as the return value. Set `value="confirm"` on the `<sa-alert-dialog-close>` that wraps the confirm button, and leave it off the one that wraps the cancel button.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-alert-dialog" element="ui-alert-dialog" name="Alert Dialog" page="alert-dialog" />
 
 ## Examples
 
+### Opening from a button outside the dialog
+
+You can place the trigger and button that opens the dialog outside the dialog markup. Give `<sa-alert-dialog>` an `id`, and set the `for` attribute of the `<sa-alert-dialog-trigger>` to that `id`.
+
+<Demo src="/demo/ui/alert-dialog-trigger-outside.html">
+  <include>./_include/alert-dialog-trigger-outside.mdx</include>
+</Demo>
+
 ### Destructive action
 
-Pass `variant="ButtonVariant.Destructive"` to `<sa-alert-dialog-action>` for irreversible operations such as deleting data.
+Set `variant="ButtonVariant.Destructive"` on the confirming button for irreversible operations such as deleting data.
 
 <Demo src="/demo/ui/alert-dialog-destructive.html">
   <include>./_include/alert-dialog-destructive.mdx</include>
@@ -49,7 +54,7 @@ Pass `variant="ButtonVariant.Destructive"` to `<sa-alert-dialog-action>` for irr
 
 ### Size
 
-Use the `size` attribute (`AlertDialogSize.Default` or `AlertDialogSize.Small`) to switch between the wider, left-aligned default layout and the compact, centered small layout.
+Set the `size` attribute of `<sa-alert-dialog-content>` (`AlertDialogSize.Default` or `AlertDialogSize.Small`) to switch between the wider, left-aligned default layout and the compact, centered small layout.
 
 <Demo src="/demo/ui/alert-dialog-size.html">
   <include>./_include/alert-dialog-size.mdx</include>
@@ -65,37 +70,164 @@ Add a `<sa-alert-dialog-media>` slot to the header to show a media element such 
 
 ### Small with media
 
-Combine `size="AlertDialogSize.Small"` with `<sa-alert-dialog-media>` for a compact, centered dialog that still leads with an icon.
+Combine `size="AlertDialogSize.Small"` on `<sa-alert-dialog-content>` with `<sa-alert-dialog-media>` for a compact, centered dialog that still leads with an icon.
 
 <Demo src="/demo/ui/alert-dialog-small-media.html">
   <include>./_include/alert-dialog-small-media.mdx</include>
 </Demo>
 
+### Requiring a choice
+
+Unlike `<sa-dialog>`, an alert dialog doesn't close when the user clicks outside it. Pressing <kbd>Esc</kbd> closes it without a return value. To make the user choose one of the buttons, set `dismissible="false"` on `<sa-alert-dialog>` so that <kbd>Esc</kbd> doesn't close the dialog:
+
+<Demo src="/demo/ui/alert-dialog-dismissible.html">
+  <include>./_include/alert-dialog-dismissible.mdx</include>
+</Demo>
+
+### Custom return values
+
+To offer more than two choices, add more `<sa-alert-dialog-close>` parts, and set a different `value` on each. When the dialog closes, the `openchange` event reports the `value` of the button that closed it in `event.detail.returnValue`. The example below offers to save or discard the changes:
+
+<Demo src="/demo/ui/alert-dialog-return-value.html">
+  <include>./_include/alert-dialog-return-value.mdx</include>
+</Demo>
+
+### Posting a form when confirmed
+
+To post a form when the user confirms, put the footer inside the form, and use a submit button that isn't in a close part. The submit button posts the form, while the button in `<sa-alert-dialog-close>` closes the dialog without submitting. The example below deletes a trip when the user confirms:
+
+```razor
+<sa-alert-dialog>
+    <sa-alert-dialog-trigger>
+        <sa-button variant="ButtonVariant.Destructive">Delete</sa-button>
+    </sa-alert-dialog-trigger>
+    <sa-alert-dialog-content>
+        <sa-alert-dialog-header>
+            <sa-alert-dialog-title>Delete this trip?</sa-alert-dialog-title>
+            <sa-alert-dialog-description>
+                The trip and its bookings will be deleted.
+            </sa-alert-dialog-description>
+        </sa-alert-dialog-header>
+        <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+            <sa-alert-dialog-footer>
+                <sa-alert-dialog-close>
+                    <sa-button variant="ButtonVariant.Outline">Keep trip</sa-button>
+                </sa-alert-dialog-close>
+                <sa-button type="submit" variant="ButtonVariant.Destructive">Delete trip</sa-button>
+            </sa-alert-dialog-footer>
+        </form>
+    </sa-alert-dialog-content>
+</sa-alert-dialog>
+```
+
+### Keeping the dialog open while the action runs
+
+To keep the dialog open until the confirmed work finishes, set `action="true"` on the `<sa-alert-dialog-close>` that wraps the confirm button. Pressing the button raises an `action` event on the close part. Pass the work's promise to `event.detail.waitUntil()`, and the dialog stays open until the promise settles.
+
+While the promise is pending, the button shows a spinner, and the cancel button and <kbd>Esc</kbd> don't close the dialog. If the promise resolves, the dialog closes. If it rejects, the dialog stays open, so you can show the error and let the user try again. Set `pending-announcement` on `<sa-alert-dialog>` to the text screen readers announce while the user waits.
+
+```razor
+<sa-alert-dialog id="delete-trip" pending-announcement="Deleting trip">
+    <sa-alert-dialog-trigger>
+        <sa-button variant="ButtonVariant.Destructive">Delete</sa-button>
+    </sa-alert-dialog-trigger>
+    <sa-alert-dialog-content>
+        <sa-alert-dialog-header>
+            <sa-alert-dialog-title>Delete this trip?</sa-alert-dialog-title>
+            <sa-alert-dialog-description>
+                The trip and its bookings will be deleted.
+            </sa-alert-dialog-description>
+        </sa-alert-dialog-header>
+        <sa-alert-dialog-footer>
+            <sa-alert-dialog-close>
+                <sa-button variant="ButtonVariant.Outline">Keep trip</sa-button>
+            </sa-alert-dialog-close>
+            <sa-alert-dialog-close value="confirm" action="true">
+                <sa-button variant="ButtonVariant.Destructive">Delete trip</sa-button>
+            </sa-alert-dialog-close>
+        </sa-alert-dialog-footer>
+    </sa-alert-dialog-content>
+</sa-alert-dialog>
+
+<script>
+    async function deleteTrip() {
+        const response = await fetch("/trips/42", { method: "DELETE" });
+        if (!response.ok) {
+            throw new Error("The trip couldn't be deleted.");
+        }
+    }
+
+    const close = document.querySelector("#delete-trip [value='confirm']");
+    close.addEventListener("action", (event) => {
+        event.detail.waitUntil(deleteTrip());
+    });
+</script>
+```
+
+<Callout type="info">
+  The `action` event doesn't bubble, so listen on the close part itself.
+</Callout>
+
 ### JavaScript API
 
-For the common "await a confirmation before acting" flow, use the `window.stellarAdmin.alertDialog()` helper. Its `confirmAsync()` method resolves to `true` when the user activates the action button and `false` on cancel or `Esc`.
+For the common "await a confirmation before acting" flow, use the `window.stellarAdmin.alertDialog()` helper. Its `confirmAsync()` method resolves to `true` when the user clicks the button in `<sa-alert-dialog-close value="confirm">`, and `false` on cancel or `Esc`.
 
 <Callout type="tip">
-  `alertDialog()` is built on the same primitive as the [`dialog()` helper](js-dialog). Use it whenever you want to drive a confirmation in an async/await style. See the [`alertDialog()` documentation](js-alert-dialog) for the full API.
+  Use `alertDialog()` whenever you want to drive a confirmation in an async/await style. See the [`alertDialog()` documentation](js-alert-dialog) for the full API.
 </Callout>
 
 <Demo src="/demo/ui/alert-dialog-js-api.html">
   <include>./_include/alert-dialog-js-api.mdx</include>
 </Demo>
 
+The alert dialog also has the same `open` property, `api.open()` and `api.close()` methods, and `openchange` and `openchangecomplete` events as a dialog. See the [Dialog](dialog#javascript-api) JavaScript API and [events](dialog#javascript-events).
+
 ## Accessibility
 
-`<sa-alert-dialog>` renders a native `<dialog>` element that is opened with `showModal()`, so focus is trapped inside it, the rest of the page is inert and focus returns to the trigger when it closes. The `closedby` attribute defaults to `closerequest`, so Escape closes the dialog without confirming but clicking outside it does nothing. The user has to choose an action explicitly.
+The alert dialog has the `alertdialog` role. It's labelled by `<sa-alert-dialog-title>` and described by `<sa-alert-dialog-description>`, so screen readers announce both when it opens.
 
-Give `<sa-alert-dialog-title>` an `id` and reference it from `aria-labelledby` on `<sa-alert-dialog>` so the dialog is announced by its title, and do the same with `aria-describedby` and `<sa-alert-dialog-description>`. Add `autofocus` to `<sa-alert-dialog-cancel>` when the action is destructive so that pressing Enter by reflex does not confirm it.
+Opening the dialog moves focus to its first button. Put the cancel button first, as in the examples, so that pressing <kbd>Enter</kbd> by reflex doesn't confirm a destructive action. While the dialog is open, <kbd>Tab</kbd> stays inside it, the rest of the page is inert, and the page doesn't scroll. <kbd>Esc</kbd> closes the dialog, and focus returns to the trigger.
 
 ## API Reference
 
 ### `<sa-alert-dialog>`
 
-Renders a native [`<dialog>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog) which is opened and closed via the Invoker Commands API (`command="show-modal"` / `command="close"` on a button whose `commandfor` targets the dialog's `id`). The `closedby` attribute defaults to `closerequest`, so the dialog is not light-dismissable.
+Renders a `<ui-alert-dialog>` element, which holds the dialog's trigger and content. It takes the `id` you give it, and raises the `openchange` and `openchangecomplete` events.
 
-The dialog is wrapped in a web component that locks page scrolling while it is open. See [JavaScript & Interactivity](/docs/ui/javascript).
+<TypeTable
+  type={{
+    dismissible: {
+      description: "Whether pressing Esc can close the dialog. When false, only its buttons close it.",
+      type: "bool?",
+      default: "true",
+    },
+    "pending-announcement": {
+      description: "What screen readers announce once a close part's action has been running for a second.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-alert-dialog-trigger>`
+
+Renders a `<ui-alert-dialog-trigger>` element around the button that opens the dialog. Put a single button inside it, such as an `<sa-button>`.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-alert-dialog>` that the trigger opens, when the trigger isn't inside it.",
+      type: "string",
+    },
+    shortcut: {
+      description: "A keyboard shortcut that opens the dialog from anywhere on the page, such as `mod+k`. `mod` is the Command key on a Mac and Ctrl elsewhere.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-alert-dialog-content>`
+
+Renders a `<ui-alert-dialog-content>` element, which holds the dialog's header and footer.
 
 <TypeTable
   type={{
@@ -118,44 +250,30 @@ Renders a `<div>` element for showing an icon or image above the title.
 
 ### `<sa-alert-dialog-title>`
 
-Renders an `<h2>` element containing the dialog's title.
+Renders a `<ui-alert-dialog-title>` element containing the dialog's title.
 
 ### `<sa-alert-dialog-description>`
 
-Renders a `<p>` element containing the dialog's description.
+Renders a `<ui-alert-dialog-description>` element containing the dialog's description.
 
 ### `<sa-alert-dialog-footer>`
 
-Renders a `<div>` element that lays out the cancel and action buttons.
+Renders a `<div>` element that lays out the dialog's buttons.
 
-### `<sa-alert-dialog-cancel>`
+### `<sa-alert-dialog-close>`
 
-Renders a `<button type="submit">` with `value="cancel"` (unless you supply your own `value`), so a wrapping `<form method="dialog">` closes the dialog with that `returnValue`.
+Renders a `<ui-alert-dialog-close>` element around a button that closes the dialog. Put a single button inside it, such as an `<sa-button>`.
 
 <TypeTable
   type={{
-    variant: {
-      description: "The visual style of the button.",
-      type: "ButtonVariant",
-      typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
-      default: "ButtonVariant.Outline",
+    value: {
+      description: "The dialog's `returnValue` when this button closes it. Set it to `confirm` on the button that confirms.",
+      type: "string",
     },
-  }}
-/>
-
-### `<sa-alert-dialog-action>`
-
-Renders a `<button type="submit">` with `value="confirm"` (unless you supply your own `value`), so a wrapping `<form method="dialog">` closes the dialog with that `returnValue`.
-
-<TypeTable
-  type={{
-    variant: {
-      description: "The visual style of the button.",
-      type: "ButtonVariant",
-      typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
-      default: "ButtonVariant.Default",
+    action: {
+      description: "Whether pressing the button raises an `action` event, and keeps the dialog open until the promise passed to `event.detail.waitUntil()` settles.",
+      type: "bool",
+      default: "false",
     },
   }}
 />

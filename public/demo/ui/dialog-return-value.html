@@ -27,8 +27,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
     <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
     <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
-    <link rel="stylesheet" href="/demo/ui/assets/site.ik4ghfepqt.css" />
-    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.gqax4l65k9.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/site.7rqgkrznsa.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.12pj95dhew.css" />
         <script>saThemeInit();</script>
     
     <style>
@@ -39,7 +39,7 @@
     </style>
     
 
-    <script type="module" src="/demo/ui/assets/stellar-admin.y6wvbiuhes.js"></script>
+    <script type="module" src="/demo/ui/assets/stellar-admin.h9suaty44m.js"></script>
 </head>
 <body>
 <script>
@@ -51,48 +51,43 @@
     
     <div class="min-h-[450px]">
     <!-- code begin -->
-    <div class="flex justify-center">
-        <button commandfor="--dialog-return-value" command="show-modal" data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
-            Open Alert Dialog
-        </button>
+    <div data-align="center" data-gap="default" data-justify="start" class="sa-stack">
+        <ui-dialog id="--dialog-return-value" close-on-outside-press="false">
+            <ui-dialog-trigger>
+                <button data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
+                    Choose Seat
+                </button>
+            </ui-dialog-trigger>
+            <ui-dialog-content hidden="" class="sa-dialog-content">
+                <div data-slot="dialog-header" class="sa-dialog-header">
+                    <ui-dialog-title class="sa-dialog-title">Choose a seat</ui-dialog-title>
+                    <ui-dialog-description class="sa-dialog-description">
+                        Pick a seat for your flight to Lisbon on booking VT-48213.
+                    </ui-dialog-description>
+                </div>
+                <div data-slot="dialog-footer" class="sa-dialog-footer">
+                    <ui-dialog-close value="window">
+                        <button data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">Window</button>
+                    </ui-dialog-close>
+                    <ui-dialog-close value="aisle">
+                        <button data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">Aisle</button>
+                    </ui-dialog-close>
+                </div>
+            </ui-dialog-content>
+        </ui-dialog>
+        <p class="text-muted-foreground text-sm" id="--dialog-return-value-output">
+            Return value: none yet
+        </p>
     </div>
-    <sel-dialog><dialog id="--dialog-return-value" data-slot="dialog-content" class="sa-dialog-content">
-        <div data-slot="dialog-header" class="sa-dialog-header">
-            <h2 data-slot="dialog-title" class="sa-dialog-title">Are you absolutely sure?</h2>
-            <p data-slot="dialog-description" class="sa-dialog-description">
-                This action cannot be undone. This will permanently cancel booking VT-48213 and release the reserved seats.
-            </p>
-        </div>
-        <form method="dialog">
-            <div data-slot="dialog-footer" class="sa-dialog-footer">
-                <button type="submit" value="cancel" data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
-                    Cancel
-                </button>
-                <button type="submit" value="confirm" autofocus data-slot="button" class="sa-button sa-button-variant-default sa-button-size-default">
-                    Continue
-                </button>
-            </div>
-        <input name="__RequestVerificationToken" type="hidden" value="CfDJ8LJ5-GMKW_BBgm63EwyuTxthy1sagyPnLyxBETA6H0hsNx8P0aFlEGUgMhMEWUrMSA0Vn4Ku7bHVspVKMVSMJTXFVCMUa7WZWotxmDqkC6dkzvDbgKAZSeurlvErba1EoooYv7nVA9QwzGoJbG07lO0" /></form>
-    </dialog></sel-dialog>
     <script>
-        (function() {
+        (function () {
             const dialog = document.getElementById("--dialog-return-value");
+            const output = document.getElementById("--dialog-return-value-output");
 
-            dialog.addEventListener("close", () => {
-                const cancelled = dialog.returnValue === "" || dialog.returnValue === "cancel";
-                if (cancelled) {
-                    alert("The action has been cancelled");
-                    return;
-                }
-
-                alert("The action has been confirmed");
-            });
-            dialog.addEventListener("toggle", (e) => {
-                // Reset the return value every time the dialog opens to prevent a previous
-                // returnValue from being returned when pressing the Esc key
-                if (e.newState === "open") {
-                    dialog.returnValue = "";
-                }
+            dialog.addEventListener("openchange", (e) => {
+                const { value, returnValue } = e.detail;
+                if (value) return;
+                output.textContent = `Return value: ${returnValue || "none"}`;
             });
         })();
     </script>

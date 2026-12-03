@@ -24,6 +24,32 @@ function No() {
   );
 }
 
+// Says which ui-sdk web component a Tag Helper renders, and links to ui-sdk's docs for its API. page is
+// the component's page in those docs, such as otp-input.
+function UiSdkComponent({
+  element,
+  name,
+  page,
+  tag,
+}: {
+  element: string;
+  name: string;
+  page: string;
+  tag: string;
+}) {
+  return (
+    <p>
+      <code>{`<${tag}>`}</code> renders ui-sdk's {name} web component,{" "}
+      <code>{`<${element}>`}</code>. For all its properties, methods and events,
+      see{" "}
+      <a href={`https://ui-sdk.dev/docs/web-components/components/${page}`}>
+        ui-sdk's {name} docs
+      </a>
+      .
+    </p>
+  );
+}
+
 // A screenshot with a light and a dark version, showing the one for the site's current theme. Clicking it
 // zooms in.
 function ThemedImage({
@@ -179,6 +205,7 @@ export function getMDXComponents(components?: MDXComponents) {
     No,
     ThemedImage,
     TypeTable,
+    UiSdkComponent,
     Yes,
     ...components,
   } satisfies MDXComponents;

@@ -27,8 +27,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
     <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
     <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
-    <link rel="stylesheet" href="/demo/ui/assets/site.ik4ghfepqt.css" />
-    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.gqax4l65k9.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/site.7rqgkrznsa.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.12pj95dhew.css" />
         <script>saThemeInit();</script>
     
     <style>
@@ -39,7 +39,7 @@
     </style>
     
 
-    <script type="module" src="/demo/ui/assets/stellar-admin.y6wvbiuhes.js"></script>
+    <script type="module" src="/demo/ui/assets/stellar-admin.h9suaty44m.js"></script>
 </head>
 <body>
 <script>
@@ -65,7 +65,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                 </button>
             </div>
-            <button commandfor="--attachment-preview" command="show-modal" aria-label="Preview kyoto-itinerary.pdf" type="button" data-slot="attachment-trigger" class="sa-attachment-trigger"></button>
+            <ui-dialog-trigger for="--attachment-preview">
+                <button aria-label="Preview kyoto-itinerary.pdf" type="button" data-slot="attachment-trigger" class="sa-attachment-trigger"></button>
+            </ui-dialog-trigger>
         </div>
         <div data-slot="attachment" data-state="done" data-size="default" data-orientation="horizontal" class="sa-attachment">
             <div data-slot="attachment-media" data-variant="icon" class="sa-attachment-media">
@@ -83,18 +85,22 @@
             <a href="/gradients/gradient-1.jpg" aria-label="Download flight-confirmation.pdf" data-slot="attachment-trigger" class="sa-attachment-trigger"></a>
         </div>
     </div>
-    <sel-dialog><dialog id="--attachment-preview" data-slot="dialog-content" class="sa-dialog-content">
-        <div data-slot="dialog-header" class="sa-dialog-header">
-            <h2 data-slot="dialog-title" class="sa-dialog-title">kyoto-itinerary.pdf</h2>
-            <p data-slot="dialog-description" class="sa-dialog-description">12 to 19 April · 2 travellers · PDF · 2.4 MB</p>
-        </div>
-        <img src="/demo/ui/assets/gradient-1.jpg" alt="First page of the Kyoto itinerary" class="w-full rounded-md"/>
-        <div data-slot="dialog-footer" class="sa-dialog-footer">
-            <button commandfor="--attachment-preview" command="close" data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
-                Close
-            </button>
-        </div>
-    </dialog></sel-dialog>
+    <ui-dialog id="--attachment-preview" close-on-outside-press="false">
+        <ui-dialog-content hidden="" class="sa-dialog-content">
+            <div data-slot="dialog-header" class="sa-dialog-header">
+                <ui-dialog-title class="sa-dialog-title">kyoto-itinerary.pdf</ui-dialog-title>
+                <ui-dialog-description class="sa-dialog-description">12 to 19 April · 2 travellers · PDF · 2.4 MB</ui-dialog-description>
+            </div>
+            <img src="/demo/ui/assets/gradient-1.jpg" alt="First page of the Kyoto itinerary" class="w-full rounded-md"/>
+            <div data-slot="dialog-footer" class="sa-dialog-footer">
+                <ui-dialog-close>
+                    <button data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
+                        Close
+                    </button>
+                </ui-dialog-close>
+            </div>
+        </ui-dialog-content>
+    </ui-dialog>
     <!-- code end -->
 </div>
 

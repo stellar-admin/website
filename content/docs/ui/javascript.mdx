@@ -27,29 +27,29 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 
 | Tag Helper | Custom element | What the script adds |
 | --- | --- | --- |
-| `<sa-carousel>` | `<sel-carousel>` | Scrolling between the slides, enabling and disabling the previous and next buttons, and the position indicators. |
-| `<sa-collapsible>` | `<sel-collapsible>` | The `--toggle`, `--show` and `--hide` commands, and the `aria-expanded` attribute of the buttons that open it. |
+| `<sa-carousel>` | ui-sdk's `<ui-carousel>` | Paging through the slides with the buttons, the indicators, the arrow keys and dragging, looping, rotation, the `page` property and `api`, and the `pagechange`, `pagechangecomplete` and `playingchange` events. |
+| `<sa-collapsible>` | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, and the button's `aria-expanded` and `aria-controls` attributes. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adding, removing and reordering rows, with the keyboard, pasting and dragging, and renumbering the names that the rows post. Checking the rows, blocking the submit while a row is invalid, and dropping blank rows when the form is submitted. |
-| `<sa-command>` | `<sel-command>` | Filtering the items as you type, and keyboard navigation. |
-| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<sel-dialog>` | Locking the page's scrolling while a modal dialog is open, and the `data-open` attribute, which reflects whether the dialog is open. |
-| `<sa-dropdown-menu-content>`, `<sa-dropdown-menu-sub-content>` | `<sel-dropdown-menu>` | Menu keyboard navigation, with the arrow keys, <kbd>Home</kbd>, <kbd>End</kbd> and typing an item's first letters. Selecting an item with <kbd>Enter</kbd> or <kbd>Space</kbd>, closing the menu when an item is selected, checkbox and radio items, and opening and closing submenus. |
+| `<sa-command>` | `<ui-command>` | Filtering the items as you type, keyboard navigation, pages, item shortcuts, and the `action`, `querychange` and `pageschange` events. |
+| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page, focus trapping and returning focus, locking the page's scrolling, closing with <kbd>Esc</kbd> and outside presses, return values, the `open` property, `api.open()`, and the `openchange` and `openchangecomplete` events. |
 | `<sa-icon-picker>` | `<sel-icon-picker>` | Opening the popover, loading the icons from `icons-url` the first time it opens, searching the icons, moving through the grid with the arrow keys, and putting the selected icon's name in the hidden input. |
 | `<sa-image-upload>` | `<sel-image-upload>` | Opening the file picker, displaying the selected image and posting its value. |
-| `<sa-input-otp>` | `<sel-input-otp>` | Displaying the value of the `<input>` in the slots, with the active slot and the caret, and enforcing the input's pattern. |
+| `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Displaying the value of the `<input>` in the slots, with the active slot and the caret, and ignoring characters the `pattern` doesn't accept. |
+| `<sa-menu>` | `<ui-menu>` | Opening and closing the menu, keyboard navigation, checkbox and radio items, submenus, and the `action`, `openchange` and `dismissattempt` events. |
 | `<sa-message-scroller>` | `<sel-message-scroller>` | Scrolling to new messages, and the `scrollToStart()` and `scrollToEnd()` methods and the `following` property. |
 | `<sa-rich-text-editor>` | `<sel-rich-text-editor>` | The whole editor: the toolbar, the selection bubble, the `/` menu, links, tables and image uploads, and writing the HTML to the `<textarea>` that the form posts. The editor has its [own script](#scripts-of-large-components). |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | The shortcut keys of `<sa-questionnaire-choices>`, and the arrow keys, which move between a question's answers and wrap at either end. Posting either the free-text answer or the selected choices, but not both. |
 | `<sa-sidebar-wrapper>` | `<sel-sidebar>` | Expanding and collapsing the sidebar on desktop, opening and closing the drawer on mobile, and the `--toggle-sidebar`, `--open-mobile` and `--close-mobile` commands. |
-| `<sa-slider>` | `<sel-slider>` | Moving the thumbs with the pointer and the keyboard, and updating the range fill, `aria-valuenow` and the hidden inputs. |
+| `<sa-slider>` | `<ui-slider>` | Moving the thumbs with the pointer and the keyboard, updating the range fill and `<sa-slider-value>`, posting the value, the `format` property, and the `valuechange` and `valuecommit` events. |
 | `<sa-table>` with `selection` or `row-details` | `<sel-table>` | The checkbox that selects all rows, the highlight of selected rows, and expanding and collapsing row details. |
-| `<sa-tabs>` | `<sel-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, and the `tabhide` and `tabshow` events. |
-| `<sa-toaster>` | `<sel-toaster>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, and displaying the toasts the server queued for the page. |
+| `<sa-tabs>` | `<ui-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, the `value` property and the `valuechange` event. |
+| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, and keeping them usable above an open modal dialog. `stellar-admin.js` displays the toasts the server queued for the page. |
 
 <Callout type="info">
   The names of the custom elements are internal and can change in any version, so don't select or style them by name. To call a component's JavaScript API, give its Tag Helper an `id`, and get the element with `document.getElementById()`. The `id` is rendered on the element that has the API.
 </Callout>
 
-The custom elements don't use a shadow root, so your CSS, Tailwind CSS and your own scripts can reach the markup inside them. Some components also work without the script. For example, a `<sa-table selection="true">` still posts its checked rows, and a `<sa-dialog>` still opens with a `command="show-modal"` button.
+The custom elements don't use a shadow root, so your CSS, Tailwind CSS and your own scripts can reach the markup inside them. Some components also work without the script. For example, a `<sa-table selection="true">` still posts its checked rows.
 
 ### Waiting for the custom elements
 
@@ -61,18 +61,17 @@ Components that are large and only used on a few pages have their own script, wh
 
 ## Invoker commands
 
-StellarAdmin.UI uses the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close components, such as dialogs, without JavaScript. To open a component, give a button a `commandfor` attribute with the component's `id`, and a `command` attribute with the command:
+StellarAdmin.UI uses the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close components, such as the sidebar, without JavaScript. To open a component, give a button a `commandfor` attribute with the component's `id`, and a `command` attribute with the command:
 
 ```razor
-<sa-button commandfor="booking-dialog" command="show-modal">Edit booking</sa-button>
+<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
 
-<sa-dialog id="booking-dialog">
+<sa-sidebar-wrapper id="app-sidebar">
     ...
-    <sa-button commandfor="booking-dialog" command="close">Cancel</sa-button>
-</sa-dialog>
+</sa-sidebar-wrapper>
 ```
 
-`<sa-dialog>`, `<sa-alert-dialog>` and `<sa-sheet>` use the browser's built-in commands, such as `show-modal`, `show` and `close`. Other components add their own commands, such as `--toggle`, `--show` and `--hide` on `<sa-collapsible>`.
+The components add their own commands, such as `--toggle-sidebar`, `--open-mobile` and `--close-mobile` on the sidebar. Dialogs, alert dialogs, sheets and collapsibles don't use commands. They open from a trigger, such as `<sa-dialog-trigger>`, instead.
 
 The element with `commandfor` and `command` must be a `<button>`. `<sa-button>` renders one. On any other element, the attributes do nothing.
 
@@ -88,12 +87,11 @@ The script includes a polyfill for interest invokers, so they work in all browse
 
 ## The `window.stellarAdmin` object
 
-The script adds a `window.stellarAdmin` object, which you use to open dialogs from your own JavaScript and wait for the result. The example below opens a dialog, and reads the dialog's form values when the dialog is confirmed:
+The script adds a `window.stellarAdmin` object, which you use to wait for the user to confirm an alert dialog, and to display toasts from your own JavaScript. The example below opens an alert dialog, and deletes the trip when the user confirms:
 
 ```js
-const result = await window.stellarAdmin.dialog("#booking-dialog").showAsync();
-if (result.confirmed) {
-    // result.data contains the dialog's form values
+if (await window.stellarAdmin.alertDialog("#delete-trip").confirmAsync()) {
+    // delete the trip
 }
 ```
 
@@ -101,8 +99,7 @@ if (result.confirmed) {
 
 | Member | Used to |
 | --- | --- |
-| [`dialog()`](/docs/ui/components/js-dialog) | Open a `<sa-dialog>` or `<sa-sheet>`. Its `showAsync()` method opens the dialog, and returns whether it was confirmed, its `returnValue` and its form values. |
-| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`, the same way as `dialog()`. |
+| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`. Its `confirmAsync()` method opens the alert dialog, and returns whether the user confirmed it. |
 | [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Display toasts. Its `fromResponse()` method displays the toasts that the server sent with a fetch or XHR response. |
 
 If your page already has a `window.stellarAdmin` object, the script replaces it, and logs a warning in the browser console.
@@ -111,7 +108,7 @@ If your page already has a `window.stellarAdmin` object, the script replaces it,
 
 The following only change in a breaking release:
 
-- The `window.stellarAdmin` object, with `dialog()`, `alertDialog()` and `toast`.
+- The `window.stellarAdmin` object, with `alertDialog()` and `toast`.
 - The name of the `SA-Toasts` response header.
 - The [names and the order of the CSS layers](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css).
 

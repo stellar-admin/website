@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.7rqgkrznsa.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.12pj95dhew.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+    <script type="module" src="/demo/ui/assets/stellar-admin.h9suaty44m.js"></script>
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="min-h-[260px]">
+    <!-- code begin -->
+    <div data-align="center" data-gap="sm" data-justify="start" class="sa-stack">
+        <ui-menu>
+            <!-- The shortcut opens the menu from anywhere on the page -->
+            <ui-menu-trigger shortcut="mod&#x2B;j"><button type="button" data-slot="button" class="sa-button sa-button-variant-outline sa-button-size-default">
+                <svg class="text-muted-foreground" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z"></path></svg>
+                Quick Actions
+            </button></ui-menu-trigger>
+            <ui-menu-content class="sa-menu-content w-52" hidden="" side="bottom" align="start" side-offset="8">
+                <ui-menu-item class="sa-menu-item">New Booking</ui-menu-item>
+                <ui-menu-item class="sa-menu-item">Find Traveler</ui-menu-item>
+                <ui-menu-item class="sa-menu-item">Check Flight Status</ui-menu-item>
+            </ui-menu-content>
+        </ui-menu>
+        <p class="text-muted-foreground text-sm">
+            Press <kbd data-slot="kbd" class="sa-kbd">Ctrl</kbd> <kbd data-slot="kbd" class="sa-kbd">J</kbd>, or <kbd data-slot="kbd" class="sa-kbd">⌘</kbd> <kbd data-slot="kbd" class="sa-kbd">J</kbd> on a Mac.
+        </p>
+    </div>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>

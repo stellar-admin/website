@@ -1,6 +1,7 @@
 ---
 title: Dialog
 description: Dialogs, sometimes called "modals", appear above the page and require the user's immediate attention.
+uiSdk: dialog
 ---
 
 import { Demo } from "@/components/demo";
@@ -9,63 +10,59 @@ import { Demo } from "@/components/demo";
   <include>./_include/dialog-intro.mdx</include>
 </Demo>
 
-## Usage
+## Composition
 
-`<sa-dialog>` renders a standard [HTML `dialog` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog). Use the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close it by adding `commandfor` and `command` attributes to a `<sa-button>` element.
-
-```razor
-<sa-button commandfor="--custom-dialog" command="show-modal">
-    Dialog Trigger
-</sa-button>
-<sa-dialog id="--custom-dialog">
-    <sa-dialog-header>
-        <sa-dialog-title>...</sa-dialog-title>
-        <sa-dialog-description>...</sa-dialog-description>
-    </sa-dialog-header>
-    <!-- Dialog content goes here -->
-    <sa-dialog-footer>
-        <sa-button variant="ButtonVariant.Outline" commandfor="--custom-dialog" command="close">
-            Close
-        </sa-button>
-    </sa-dialog-footer>
-</sa-dialog>
+```text
+sa-dialog
+├── sa-dialog-trigger
+│   └── sa-button
+└── sa-dialog-content
+    ├── sa-dialog-header
+    │   ├── sa-dialog-title
+    │   └── sa-dialog-description     (optional)
+    ├── (your content)
+    └── sa-dialog-footer              (optional)
+        └── sa-dialog-close
+            └── sa-button
 ```
 
-For more information, you can review the following MDN documentation:
+The trigger and the close part each wrap a single button. The title labels the dialog, and the description describes it. A dialog can have several close parts, such as Cancel and Save.
 
-- [&lt;dialog&gt;: The Dialog element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/dialog)
-- [HTMLDialogElement](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement) (documents the JS API)
-- [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API)
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-dialog" element="ui-dialog" name="Dialog" page="dialog" />
 
 ## Examples
 
+### Opening from a button outside the dialog
+
+You can place the trigger and button that opens the dialog outside the dialog markup. Give `<sa-dialog>` an `id`, and set the `for` attribute of the `<sa-dialog-trigger>` to that `id`.
+
+<Demo src="/demo/ui/dialog-trigger-outside.html">
+  <include>./_include/dialog-trigger-outside.mdx</include>
+</Demo>
+
 ### Dismissing the dialog
 
-Control how the dialog can be dismissed using the [`closedby` attribute](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/closedBy). The default behavior allows closing via the `Esc` key or a close button. Set `closedby="any"` to also allow clicking the backdrop (light dismiss), or `closedby="none"` to require explicit dismissal via a close button only.
+By default, pressing <kbd>Esc</kbd> or a close button closes the dialog. Set `close-on-outside-press="true"` to also close it when the user clicks outside the dialog (light dismiss), or `dismissible="false"` so that only the close buttons close it.
 
 <Demo src="/demo/ui/dialog-dismissing.html">
   <include>./_include/dialog-dismissing.mdx</include>
 </Demo>
 
-### Set return value
+### Setting a return value
 
-Add submit buttons to a `form` with `method="dialog"` and set a `value` on each button. When the buttons are clicked, the dialog will close and the `returnValue` will be set to the value of the button that was clicked.
-
-<Callout type="tip">
-  If you want to return a result from the dialog, we strongly recommend using the [`dialog()` helper](js-dialog) which allows you to use dialogs in an async/await style
-</Callout>
+Specify the return value when the user clicks a button by setting a `value` on `<sa-dialog-close>`. When the user clicks the button inside the close part, the dialog closes and the `openchange` event reports the close part's `value` in `event.detail.returnValue`. When the dialog is closed another way, such as with <kbd>Esc</kbd>, `returnValue` is empty. The example below asks the user to choose a window or an aisle seat:
 
 <Demo src="/demo/ui/dialog-return-value.html">
   <include>./_include/dialog-return-value.mdx</include>
 </Demo>
 
-### Get form content depending on return value
+### Reading the form's values
 
-Check [`returnValue`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/returnValue) to determine which button was clicked, then use `FormData` in the `close` event handler to read the submitted values.
+A `<form method="dialog">` only closes the dialog when its fields are valid. To read the values the user entered, listen for the `openchange` event, check `event.detail.returnValue` to find out which button closed the dialog, and read the form with `FormData`. The form is still on the page while the event runs.
 
-<Callout type="tip">
-  If you want to return a result from the dialog, we strongly recommend using the [`dialog()` helper](js-dialog) which allows you to use dialogs in an async/await style
-</Callout>
+To wait for the values with async/await instead, call `api.open()`, which resolves once the dialog closes (see the [JavaScript API](#javascript-api)), and read the form after it resolves. The form stays on the page after the dialog closes.
 
 <Demo src="/demo/ui/dialog-return-form-value.html">
   <include>./_include/dialog-return-form-value.mdx</include>
@@ -87,9 +84,27 @@ Combine scrollable content with `<sa-dialog-footer>` to keep the footer always v
   <include>./_include/dialog-sticky-footer.mdx</include>
 </Demo>
 
+### Size
+
+The dialog is `24rem` wide by default. To change its width, set `class` on `<sa-dialog-content>`. The example below sets `sm:max-w-2xl`, so that the dialog is wider from the `sm` breakpoint up:
+
+<Demo src="/demo/ui/dialog-size.html">
+  <include>./_include/dialog-size.mdx</include>
+</Demo>
+
+### Opening with a keyboard shortcut
+
+Set `shortcut` on `<sa-dialog-trigger>` to open the dialog with a keyboard shortcut from anywhere on the page. `mod` is the Command key on a Mac and Ctrl elsewhere. The example below opens the dialog with <kbd>Ctrl</kbd>+<kbd>K</kbd>, or <kbd>⌘</kbd>+<kbd>K</kbd> on a Mac:
+
+<Demo src="/demo/ui/dialog-keyboard-shortcut.html">
+  <include>./_include/dialog-keyboard-shortcut.mdx</include>
+</Demo>
+
 ### JavaScript API
 
-Since `<sa-dialog>` renders a native `dialog` element, you can control it directly via JavaScript using the [`showModal()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal), [`show()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/show), and [`close()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/close).
+Get the dialog with `document.getElementById()`, using the `id` you gave `<sa-dialog>`. Set its `open` property to `true` or `false` to open or close it.
+
+To open the dialog and wait until it closes, call `api.open()`. It returns a promise that resolves when the dialog closes, with an object containing the `reason` the dialog closed and its `returnValue`. To close the dialog from your code with a return value, call `api.close({ returnValue })`.
 
 <Demo src="/demo/ui/dialog-js-api.html">
   <include>./_include/dialog-js-api.mdx</include>
@@ -97,25 +112,91 @@ Since `<sa-dialog>` renders a native `dialog` element, you can control it direct
 
 ### JavaScript events
 
-The dialog fires `beforetoggle` and `toggle` events as it opens and closes, a `cancel` event when the user attempts to close via `Esc` or `request-close`, and a `close` event once closed. Call `preventDefault()` in `beforetoggle` to prevent opening, or in `cancel` to prevent closing.
+The dialog raises an `openchange` event when it's about to open or close. The event's `detail.value` is `true` when the dialog opens and `false` when it closes, and `detail.reason` says why, such as `escape-key` or `close-press`. When the dialog closes, `detail.returnValue` holds the `value` of the button that closed it. Call `preventDefault()` to keep the dialog from opening or closing.
+
+Once the dialog has finished opening or closing, including its animation, it raises an `openchangecomplete` event.
+
+<Callout type="info">
+  The dialog's events don't bubble, so listen on the element you get with the dialog's `id`.
+</Callout>
 
 <Demo src="/demo/ui/dialog-js-events.html">
   <include>./_include/dialog-js-events.mdx</include>
 </Demo>
 
+`detail.reason` is one of the following:
+
+| Reason | The dialog opened or closed because |
+| --- | --- |
+| `trigger-press` | The user clicked a `<sa-dialog-trigger>`, or pressed <kbd>Enter</kbd> or <kbd>Space</kbd> on it. |
+| `close-press` | The user clicked a `<sa-dialog-close>`, or submitted a `<form method="dialog">`. |
+| `escape-key` | The user pressed <kbd>Esc</kbd>. |
+| `outside-press` | The user clicked outside a dialog that has `close-on-outside-press="true"`. |
+| `shortcut` | The user pressed the trigger's `shortcut`. |
+| `imperative` | Your code set the `open` property, or called `api.open()` or `api.close()`. |
+
 ## Accessibility
 
-`<sa-dialog>` renders a native `<dialog>` element that is opened with `showModal()`, so the browser provides the modal behavior. Focus is trapped inside the dialog, the rest of the page is inert, Escape closes it and focus returns to the trigger when it closes.
+The dialog follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). It's labelled by `<sa-dialog-title>` and described by `<sa-dialog-description>`, so screen readers announce both when it opens.
 
-The Tag Helper does not link the title to the dialog. Give `<sa-dialog-title>` an `id` and reference it from `aria-labelledby` on `<sa-dialog>` so assistive technology announces the dialog by its title, and do the same with `aria-describedby` and `<sa-dialog-description>` when there is one. Add `autofocus` to the control that should receive focus when the dialog opens, and always include a visible way to close the dialog, since no close button is rendered for you.
+Opening the dialog moves focus to its first focusable element. While the dialog is open, <kbd>Tab</kbd> stays inside it, the rest of the page is inert, and the page doesn't scroll. <kbd>Esc</kbd> closes the dialog, and focus returns to the trigger.
+
+No close button is rendered for you, so always include a visible way to close the dialog.
 
 ## API Reference
 
 ### `<sa-dialog>`
 
-Renders a native [`<dialog>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog). The dialog is opened and closed via the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API): a button with `command="show-modal"` or `command="close"` and a `commandfor` attribute referencing the dialog's `id`.
+Renders a `<ui-dialog>` element, which holds the dialog's trigger and content. It takes the `id` you give it, and raises the `openchange` and `openchangecomplete` events.
 
-The dialog is wrapped in a web component that locks page scrolling while it is open. See [JavaScript & Interactivity](/docs/ui/javascript).
+<TypeTable
+  type={{
+    "close-on-outside-press": {
+      description: "Whether clicking outside the dialog closes it.",
+      type: "bool?",
+      default: "false",
+    },
+    dismissible: {
+      description: "Whether pressing Esc or clicking outside the dialog can close it. When false, only the close buttons close it.",
+      type: "bool?",
+      default: "true",
+    },
+  }}
+/>
+
+### `<sa-dialog-trigger>`
+
+Renders a `<ui-dialog-trigger>` element around the button that opens the dialog. Put a single button inside it, such as an `<sa-button>`.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-dialog>` that the trigger opens, when the trigger isn't inside it.",
+      type: "string",
+    },
+    shortcut: {
+      description: "A keyboard shortcut that opens the dialog from anywhere on the page, such as `mod+k`. `mod` is the Command key on a Mac and Ctrl elsewhere.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-dialog-content>`
+
+Renders a `<ui-dialog-content>` element, which holds the dialog's header, content and footer. To change the dialog's size, set `class` on it.
+
+### `<sa-dialog-close>`
+
+Renders a `<ui-dialog-close>` element around a button that closes the dialog. Put a single button inside it, such as an `<sa-button>`.
+
+<TypeTable
+  type={{
+    value: {
+      description: "The dialog's `returnValue` when this button closes it.",
+      type: "string",
+    },
+  }}
+/>
 
 ### `<sa-dialog-header>`
 
@@ -123,11 +204,11 @@ Renders a `<div>` element that groups the dialog's title and description.
 
 ### `<sa-dialog-title>`
 
-Renders an `<h2>` element.
+Renders a `<ui-dialog-title>` element, which labels the dialog.
 
 ### `<sa-dialog-description>`
 
-Renders a `<p>` element.
+Renders a `<ui-dialog-description>` element, which describes the dialog.
 
 ### `<sa-dialog-footer>`
 

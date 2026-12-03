@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.7rqgkrznsa.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.12pj95dhew.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+    <script type="module" src="/demo/ui/assets/stellar-admin.h9suaty44m.js"></script>
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="flex min-h-[340px] w-full flex-col items-center gap-4">
+    <!-- code begin -->
+    <ui-command id="--command-async" class="sa-command h-auto w-full max-w-sm border shadow-md" filter="false"><label class="sr-only" id="--command-async-label">Hotels</label>
+        <div class="sa-command-input-wrapper" data-slot="command-input-wrapper"><div class="sa-input-group sa-command-input-group" data-slot="input-group" role="group"><ui-command-input><input placeholder="Search hotels, or type “error”..." type="text" id="--command-async-input" aria-labelledby="--command-async-label" autocomplete="off" autocorrect="off" spellcheck="false" data-slot="command-input" class="sa-command-input"></ui-command-input><div class="sa-input-group-addon" data-align="start" data-slot="input-group-addon" role="group"><svg class="sa-command-input-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></div></div></div>
+        <ui-command-status class="sa-command-status"></ui-command-status>
+        <ui-command-list id="--command-async-list" aria-label="Suggestions" class="sa-command-list">
+            <ui-command-empty class="sa-command-empty">No hotels found.</ui-command-empty>
+            <ui-command-item value="harbour-view" class="sa-command-item">Harbour View, Cape Town<svg class="sa-command-item-indicator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-command-item>
+            <ui-command-item value="gion-house" class="sa-command-item">Gion House, Kyoto<svg class="sa-command-item-indicator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-command-item>
+            <ui-command-item value="northern-lights" class="sa-command-item">Northern Lights Lodge, Reykjavík<svg class="sa-command-item-indicator" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-command-item>
+        </ui-command-list>
+    </ui-command>
+    <script>
+        (() => {
+            const hotels = [
+                ['harbour-view', 'Harbour View, Cape Town'],
+                ['table-mountain', 'Table Mountain Suites, Cape Town'],
+                ['gion-house', 'Gion House, Kyoto'],
+                ['bamboo-grove', 'Bamboo Grove Inn, Kyoto'],
+                ['northern-lights', 'Northern Lights Lodge, Reykjavík'],
+                ['riad-medina', 'Riad Medina, Marrakesh'],
+            ];
+            const command = document.getElementById('--command-async');
+            const status = command.querySelector('ui-command-status');
+            const list = command.querySelector('ui-command-list');
+            let search = 0;
+
+            // Stands in for a request to the server: wait, then show the matching hotels.
+            command.addEventListener('querychange', (event) => {
+                const query = event.detail.value.trim().toLowerCase();
+                const current = ++search;
+                command.setAttribute('status', 'loading');
+                status.textContent = 'Searching…';
+
+                setTimeout(() => {
+                    if (current !== search) {
+                        return;
+                    }
+
+                    if (query === 'error') {
+                        command.setAttribute('status', 'error');
+                        status.textContent = "Couldn't load hotels. Try again.";
+                        return;
+                    }
+
+                    const matches = hotels.filter(([, name]) => name.toLowerCase().includes(query));
+                    list.querySelectorAll('ui-command-item').forEach((item) => item.remove());
+                    for (const [value, name] of matches) {
+                        const item = document.createElement('ui-command-item');
+                        item.className = 'sa-command-item';
+                        item.setAttribute('value', value);
+                        item.textContent = name;
+                        list.append(item);
+                    }
+
+                    command.setAttribute('status', 'idle');
+                    status.textContent = `${matches.length} ${matches.length === 1 ? 'hotel' : 'hotels'}`;
+                }, 400);
+            });
+        })();
+    </script>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>
