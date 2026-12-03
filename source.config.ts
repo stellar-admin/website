@@ -10,7 +10,11 @@ import { z } from "zod";
 export const docs = defineDocs({
   dir: "content/docs",
   docs: {
-    schema: frontmatterSchema,
+    schema: frontmatterSchema.extend({
+      // The page in ui-sdk's web components docs for the ui-sdk component a page's Tag Helper renders,
+      // such as collapsible. Shows a ui-sdk badge next to the title that links to it.
+      uiSdk: z.string().optional(),
+    }),
     postprocess: {
       includeProcessedMarkdown: true,
     },

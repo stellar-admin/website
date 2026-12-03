@@ -28,7 +28,7 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 | Tag Helper | Custom element | What the script adds |
 | --- | --- | --- |
 | `<sa-carousel>` | `<sel-carousel>` | Scrolling between the slides, enabling and disabling the previous and next buttons, and the position indicators. |
-| `<sa-collapsible>` | `<sel-collapsible>` | The `--toggle`, `--show` and `--hide` commands, and the `aria-expanded` attribute of the buttons that open it. |
+| `<sa-collapsible>` | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, and the button's `aria-expanded` and `aria-controls` attributes. |
 | `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adding, removing and reordering rows, with the keyboard, pasting and dragging, and renumbering the names that the rows post. Checking the rows, blocking the submit while a row is invalid, and dropping blank rows when the form is submitted. |
 | `<sa-command>` | `<ui-command>` | Filtering the items as you type, keyboard navigation, pages, item shortcuts, and the `action`, `querychange` and `pageschange` events. |
 | `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page, focus trapping and returning focus, locking the page's scrolling, closing with <kbd>Esc</kbd> and outside presses, return values, the `open` property, `api.open()`, and the `openchange` and `openchangecomplete` events. |
@@ -61,17 +61,17 @@ Components that are large and only used on a few pages have their own script, wh
 
 ## Invoker commands
 
-StellarAdmin.UI uses the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close components, such as collapsibles, without JavaScript. To open a component, give a button a `commandfor` attribute with the component's `id`, and a `command` attribute with the command:
+StellarAdmin.UI uses the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) to open and close components, such as the sidebar, without JavaScript. To open a component, give a button a `commandfor` attribute with the component's `id`, and a `command` attribute with the command:
 
 ```razor
-<sa-button commandfor="booking-details" command="--toggle">Show details</sa-button>
+<sa-button commandfor="app-sidebar" command="--toggle-sidebar">Toggle sidebar</sa-button>
 
-<sa-collapsible id="booking-details" hidden>
+<sa-sidebar-wrapper id="app-sidebar">
     ...
-</sa-collapsible>
+</sa-sidebar-wrapper>
 ```
 
-The components add their own commands, such as `--toggle`, `--show` and `--hide` on `<sa-collapsible>`, and `--toggle-sidebar` on the sidebar. Dialogs, alert dialogs and sheets don't use commands. They open from a trigger, such as `<sa-dialog-trigger>`, instead.
+The components add their own commands, such as `--toggle-sidebar`, `--open-mobile` and `--close-mobile` on the sidebar. Dialogs, alert dialogs, sheets and collapsibles don't use commands. They open from a trigger, such as `<sa-dialog-trigger>`, instead.
 
 The element with `commandfor` and `command` must be a `<button>`. `<sa-button>` renders one. On any other element, the attributes do nothing.
 

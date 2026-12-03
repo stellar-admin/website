@@ -63,7 +63,19 @@ const clientLoader = browserCollections.docs.createClientLoader({
         }
         full={frontmatter.full}
       >
-        <DocsTitle id="page-title" className="scroll-mt-28">{frontmatter.title}</DocsTitle>
+        <div className="flex flex-wrap items-center gap-3">
+          <DocsTitle id="page-title" className="scroll-mt-28">
+            {frontmatter.title}
+          </DocsTitle>
+          {frontmatter.uiSdk && (
+            <a
+              href={`https://ui-sdk.dev/docs/web-components/components/${frontmatter.uiSdk}`}
+              className="rounded-full border border-fd-primary/30 bg-fd-primary/10 px-2.5 py-0.5 text-xs font-semibold text-fd-primary transition-colors hover:bg-fd-primary/20"
+            >
+              ui-sdk
+            </a>
+          )}
+        </div>
         <DocsDescription>{frontmatter.description}</DocsDescription>
         <div className="flex flex-row gap-2 items-center border-b -mt-4 pb-6">
           <MarkdownCopyButton markdownUrl={markdownUrl} />
