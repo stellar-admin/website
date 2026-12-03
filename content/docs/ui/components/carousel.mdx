@@ -1,42 +1,47 @@
 ---
 title: Carousel
-description: Browse slides with native scrolling, snapping, and lightweight navigation controls
+description: Page through slides with native scrolling, keyboard controls and optional rotation.
+uiSdk: carousel
 ---
 
 import { Demo } from "@/components/demo";
+
+Carousel shows a set of slides one view at a time, with Previous and Next buttons to page through them. Use it for things people browse rather than compare, such as destination photos or featured stories.
 
 <Demo src="/demo/ui/carousel-intro.html">
   <include>./_include/carousel-intro.mdx</include>
 </Demo>
 
-## Usage
+## Composition
 
-Compose a carousel with `<sa-carousel>`, one `<sa-carousel-content>`, and its direct `<sa-carousel-item>` children. Add previous and next buttons as siblings of the content. Give the carousel a descriptive `aria-label`, or use `aria-labelledby` to reference a visible heading, and name each slide with `aria-label` or `aria-labelledby`.
-
-```razor
-<div class="px-12">
-    <sa-carousel aria-label="Featured destinations">
-        <sa-carousel-content>
-            <sa-carousel-item aria-label="Kyoto">...</sa-carousel-item>
-            <sa-carousel-item aria-label="Lisbon">...</sa-carousel-item>
-        </sa-carousel-content>
-        <sa-carousel-previous/>
-        <sa-carousel-next/>
-    </sa-carousel>
-</div>
+```text
+sa-carousel
+├── sa-carousel-viewport
+│   └── sa-carousel-content
+│       ├── sa-carousel-item
+│       └── sa-carousel-item
+├── sa-carousel-previous
+├── sa-carousel-next
+├── sa-carousel-indicator-group
+│   ├── sa-carousel-indicator
+│   └── sa-carousel-indicator
+└── sa-carousel-play-toggle
+    └── sa-button
 ```
 
-The buttons sit outside the viewport, so reserve space around the carousel, as in the wrapper above. Keep the viewport free of decorative borders and padding; put those on slide content or an outer wrapper. Set `--carousel-spacing` on the carousel to change the gap between slides.
+The viewport is the scrolling window, and the content is the row of slides inside it. Add only the controls you need. Name the carousel with `aria-label`.
 
-CSS handles layout and scroll snapping. A small web component connects the buttons to the scroll container and updates their disabled state. Touch and trackpad scrolling remain native. When the viewport itself is focused, arrow keys follow the carousel's orientation and text direction; Home and End reach the first and last positions. Keys inside links, inputs, and other slide content retain their normal behavior. Navigation leaves keyboard focus on the control that was activated.
+When `<sa-carousel-previous>` and `<sa-carousel-next>` are direct children of `<sa-carousel>`, their buttons sit outside the viewport, so reserve space on both sides of the carousel, as the `px-12` wrapper in the examples does.
 
-With both navigation buttons present and initialized, the native scrollbar is hidden. Without JavaScript, the content remains scrollable with its native scrollbar and the navigation controls are hidden. Controls require the browser's Invoker Commands API; browsers without it also retain the native scroller. The component does not depend on experimental CSS scroll buttons or scroll markers.
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-carousel" element="ui-carousel" name="Carousel" page="carousel" />
 
 ## Examples
 
 ### Responsive sizes
 
-Items fill the viewport by default. Override their flex basis to show multiple items, accounting for the gap. This example shows two items from the medium breakpoint. Navigation advances to the next distinct item start, clamped at the end of the viewport; the final position may contain several items.
+A slide fills the viewport by default. To show more than one slide at a time, set the slide's `flex-basis` and subtract the gap between slides. The example below shows two slides from the medium breakpoint. Set `--carousel-spacing` on the carousel to change the gap.
 
 <Demo src="/demo/ui/carousel-sizes.html">
   <include>./_include/carousel-sizes.mdx</include>
@@ -44,52 +49,221 @@ Items fill the viewport by default. Override their flex basis to show multiple i
 
 ### Indicators
 
-Add `<sa-carousel-indicators>` to generate one button for each distinct scroll position. Positions are recalculated when the viewport or item sizes change and when items are added or removed. The current position uses `aria-current`; these are navigation buttons, not tabs. Indicator names come from the corresponding slide's accessible label, falling back to its position number. Supply descriptive slide names and translate the indicator group's `aria-label` when localizing.
+Add an `<sa-carousel-indicator-group>` with one `<sa-carousel-indicator>` per slide. An empty indicator renders a dot, named by the indicator's `aria-label`. Indicators past the number of pages hide themselves, so the same markup works however many slides fit in the viewport.
 
 <Demo src="/demo/ui/carousel-indicators.html">
   <include>./_include/carousel-indicators.mdx</include>
 </Demo>
 
-All slide content remains available to assistive technology and keyboard navigation. Off-screen links and buttons scroll into view when focused. Smooth button navigation respects the reduced-motion preference. There is no automatic rotation or live announcement of every scroll movement.
-
 ### Vertical
 
-Set `orientation="CarouselOrientation.Vertical"`, give the content a definite height, and reserve space above and below for the navigation buttons.
+Set `orientation="CarouselOrientation.Vertical"` to scroll up and down. Give the viewport a height, and reserve space above and below the carousel for the buttons.
 
 <Demo src="/demo/ui/carousel-vertical.html">
   <include>./_include/carousel-vertical.mdx</include>
 </Demo>
 
-This carousel uses native scrolling rather than Embla. Infinite looping, autoplay, mouse grab-and-drag, plugins, and Embla's programmatic API are not supported.
+### Loop
+
+Set `loop="true"` to make the slides go round. Next on the last page goes to the first, and Previous on the first page goes to the last.
+
+<Demo src="/demo/ui/carousel-loop.html">
+  <include>./_include/carousel-loop.mdx</include>
+</Demo>
+
+### Align
+
+Set `align` to line a page up at the start, center or end of the viewport. Centered slides narrower than the viewport let their neighbors show on both sides. The example below also sets `default-page="2"` to start on the second page.
+
+<Demo src="/demo/ui/carousel-align.html">
+  <include>./_include/carousel-align.mdx</include>
+</Demo>
+
+### Slides per page
+
+Set `slides-per-page` to move several slides at a time. Next moves that many slides, and each indicator stands for that many. Set it to `auto` to fit as many as the viewport shows.
+
+<Demo src="/demo/ui/carousel-pages.html">
+  <include>./_include/carousel-pages.mdx</include>
+</Demo>
+
+### Autoplay
+
+Set `default-playing="true"` to rotate through the pages, every `interval` milliseconds. Add an `<sa-carousel-play-toggle>` around a button to start and stop it. The button has `data-playing` while the carousel rotates, so the example below switches its icon and label with `in-data-playing:`.
+
+<Demo src="/demo/ui/carousel-autoplay.html">
+  <include>./_include/carousel-autoplay.mdx</include>
+</Demo>
+
+Rotation pauses while the pointer is over the carousel, and stops when keyboard focus moves into it or someone changes the page. It doesn't start when the user prefers reduced motion.
+
+### Controls outside the carousel
+
+Give the carousel an `id`, and set `for` to that `id` on `<sa-carousel-previous>`, `<sa-carousel-next>`, `<sa-carousel-indicator-group>` or `<sa-carousel-play-toggle>` to place them anywhere on the page, such as in a section header. The example below also sets `drag="false"`, so only the buttons and the keyboard move the slides.
+
+<Demo src="/demo/ui/carousel-controls.html">
+  <include>./_include/carousel-controls.mdx</include>
+</Demo>
+
+### JavaScript API
+
+The example below gets the carousel by the `id` you gave `<sa-carousel>`, listens for the `pagechange` event, which the carousel raises when the page is about to change, and then goes to the third page:
+
+```js
+const carousel = document.getElementById("featured-destinations");
+carousel.addEventListener("pagechange", (event) => {
+  console.log(`Page ${event.detail.value} (${event.detail.reason})`);
+});
+carousel.page = 3;
+```
+
+The carousel's events don't bubble, so listen on the carousel itself.
+
+## Accessibility
+
+The carousel follows the [WAI-ARIA carousel pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/). It's a region described as a carousel, and each slide is a group named by its position, such as "2 of 5", unless it has an `aria-label` of its own. The indicators are a tablist.
+
+When the viewport has focus, the arrow keys show the next and previous page, and <kbd>Home</kbd> and <kbd>End</kbd> show the first and last. In the indicators, the arrow keys move between indicators and show their page. Previous and Next stay focusable at the ends, with `aria-disabled`, so focus never drops to the page. Slides less than half in view are inert, so <kbd>Tab</kbd> only reaches what shows.
 
 ## API Reference
 
 ### `<sa-carousel>`
 
-Renders a web component and forwards global attributes. A unique ID is generated unless you supply one. The default role is `region`; use `role="group"` when the carousel should not be a landmark. The default `aria-roledescription` is `carousel`.
+Renders a `<ui-carousel>` element, which holds the viewport and the controls. It takes the `id` you give it, and raises the `pagechange`, `pagechangecomplete` and `playingchange` events. Requires `stellar-admin.js`.
 
-<TypeTable type={{ orientation: { description: "The direction in which the slides scroll.", type: "CarouselOrientation", typeDescription: "CarouselOrientation.Horizontal | CarouselOrientation.Vertical", default: "CarouselOrientation.Horizontal" } }} />
+<TypeTable
+  type={{
+    orientation: {
+      description: "The direction in which the slides scroll.",
+      type: "CarouselOrientation",
+      typeDescription: "CarouselOrientation.Horizontal | CarouselOrientation.Vertical",
+      default: "CarouselOrientation.Horizontal",
+    },
+    align: {
+      description: "Where a page lines up in the viewport.",
+      type: "CarouselAlign",
+      typeDescription: "CarouselAlign.Start | CarouselAlign.Center | CarouselAlign.End",
+      default: "CarouselAlign.Start",
+    },
+    "slides-per-page": {
+      description: "How many slides one page holds: a whole number, or `auto` to fit as many as the viewport shows.",
+      type: "string?",
+      default: "1",
+    },
+    "default-page": {
+      description: "The page the carousel starts on, from 1.",
+      type: "int?",
+      default: "1",
+    },
+    loop: {
+      description: "Whether Next on the last page goes to the first, and Previous on the first page goes to the last.",
+      type: "bool?",
+      default: "false",
+    },
+    "skip-snaps": {
+      description: "Whether a fast swipe can move more than one page.",
+      type: "bool?",
+      default: "false",
+    },
+    "drag-free": {
+      description: "Whether swipes and drags coast to wherever they stop instead of a page. The nearest page becomes the current one.",
+      type: "bool?",
+      default: "false",
+    },
+    drag: {
+      description: "Whether swiping, dragging and scrolling move the slides. When `false`, only the controls, the keyboard and script do.",
+      type: "bool?",
+      default: "true",
+    },
+    "default-playing": {
+      description: "Whether the carousel starts rotating through its pages.",
+      type: "bool?",
+      default: "false",
+    },
+    interval: {
+      description: "How long each page shows while the carousel rotates, in milliseconds.",
+      type: "int?",
+      default: "5000",
+    },
+  }}
+/>
+
+### `<sa-carousel-viewport>`
+
+Renders a `<ui-carousel-viewport>` element, the scrolling window that holds the content. Give it a height when the carousel is vertical.
 
 ### `<sa-carousel-content>`
 
-Renders a focusable `<div>` containing the slides. Its `tabindex` defaults to `0`. Supply a height for vertical carousels. This is the single scroll viewport in a carousel.
+Renders a `<ui-carousel-content>` element, the row of slides. It's a column when the carousel is vertical.
 
 ### `<sa-carousel-item>`
 
-Renders a `<div>` with `role="group"` and `aria-roledescription="slide"`. Use `aria-label` or `aria-labelledby` to name it. Items must be direct children of the content and can contain arbitrary HTML or Tag Helpers.
+Renders a `<ui-carousel-item>` element with the slide's content.
 
 ### `<sa-carousel-previous>`
 
-Renders a `<button>` targeting the enclosing carousel. Defaults to a left chevron and the accessible label “Previous slide”. Set `aria-label` to translate the label or supply child content to replace the icon. The `type` defaults to `button`.
+Renders a `<ui-carousel-previous>` element around the button that shows the previous page. Leave it empty for an outline button with a left arrow and the label "Previous slide". Set `aria-label` to change the label. To use your own button, put a single button inside it.
 
-<TypeTable type={{ size: { description: "The size of the button.", type: "ButtonSize", typeDescription: "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge", default: "ButtonSize.IconSmall" }, variant: { description: "The visual style of the button.", type: "ButtonVariant", typeDescription: "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link", default: "ButtonVariant.Outline" } }} />
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the carousel to page, when the button isn't inside it.",
+      type: "string?",
+    },
+    size: {
+      description: "The size of the button rendered when the element is empty.",
+      type: "ButtonSize",
+      typeDescription: "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge",
+      default: "ButtonSize.IconSmall",
+    },
+    variant: {
+      description: "The visual style of the button rendered when the element is empty.",
+      type: "ButtonVariant",
+      typeDescription: "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
+      default: "ButtonVariant.Outline",
+    },
+  }}
+/>
 
 ### `<sa-carousel-next>`
 
-Renders a `<button>` targeting the enclosing carousel. Defaults to a right chevron and the accessible label “Next slide”. Supports the same customization as the previous button.
+Renders a `<ui-carousel-next>` element around the button that shows the next page. Leave it empty for an outline button with a right arrow and the label "Next slide". It takes the same attributes as `<sa-carousel-previous>`.
 
-<TypeTable type={{ size: { description: "The size of the button.", type: "ButtonSize", typeDescription: "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge", default: "ButtonSize.IconSmall" }, variant: { description: "The visual style of the button.", type: "ButtonVariant", typeDescription: "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link", default: "ButtonVariant.Outline" } }} />
+### `<sa-carousel-indicator-group>`
 
-### `<sa-carousel-indicators>`
+Renders a `<ui-carousel-indicator-group>` element, the tablist that holds the indicators. Name it with `aria-label`.
 
-Renders an empty `<div role="group">` that the component fills with position buttons. Do not supply child content. The default `aria-label` is “Choose a slide”. Use the `.sa-carousel-indicator` class and `[aria-current="true"]` selector to customize the generated buttons.
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the carousel to page, when the group isn't inside it.",
+      type: "string?",
+    },
+  }}
+/>
+
+### `<sa-carousel-indicator>`
+
+Renders a `<ui-carousel-indicator>` element around the button that shows its page. Leave it empty for a dot, named by the indicator's `aria-label`. To use your own button, put a single button inside it.
+
+<TypeTable
+  type={{
+    page: {
+      description: "The page the indicator shows, from 1. Left out, it comes from the indicators' order.",
+      type: "int?",
+    },
+  }}
+/>
+
+### `<sa-carousel-play-toggle>`
+
+Renders a `<ui-carousel-play-toggle>` element around the button that starts and stops rotation. Put a single button inside it. The button has `data-playing` while the carousel rotates.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the carousel to start and stop, when the button isn't inside it.",
+      type: "string?",
+    },
+  }}
+/>
