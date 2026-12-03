@@ -1,137 +1,139 @@
 ---
 title: Message Scroller
-description: Displays a scrolling conversation that stays on the newest message as it arrives
+description: Display a scrolling transcript that starts at the newest message and follows new ones as they arrive.
+uiSdk: scroll-area
 ---
 
 import { Demo } from "@/components/demo";
+
+Message Scroller displays a scrolling transcript that opens on the newest message and follows new content as it arrives, with a button to jump back to the end when the reader scrolls up. Use it for conversations, activity feeds or live logs.
 
 <Demo src="/demo/ui/message-scroller-intro.html">
   <include>./_include/message-scroller-intro.mdx</include>
 </Demo>
 
-## Usage
+## Composition
 
-A message scroller is composed of `<sa-message-scroller>` wrapping a `<sa-message-scroller-viewport>`, a `<sa-message-scroller-content>` holding one `<sa-message-scroller-item>` per row, and any `<sa-message-scroller-button>` controls.
-
-```razor
-<sa-message-scroller>
-    <sa-message-scroller-viewport>
-        <sa-message-scroller-content>
-            <sa-message-scroller-item>
-                ...
-            </sa-message-scroller-item>
-        </sa-message-scroller-content>
-    </sa-message-scroller-viewport>
-    <sa-message-scroller-button/>
-</sa-message-scroller>
+```text
+sa-message-scroller
+├── sa-message-scroller-viewport
+│   └── sa-message-scroller-content
+│       ├── sa-message-scroller-item
+│       └── sa-message-scroller-item
+└── sa-message-scroller-button
+    └── sa-button
 ```
 
-The scroller fills its container rather than sizing itself, so give it a parent with a height — a fixed height, or a flex child with `min-h-0`. Without one it has nothing to scroll inside.
+The viewport is the scrolling area, and the content stacks the transcript's rows inside it. Give `<sa-message-scroller>` a parent with a height, such as a fixed height or a flex child with `min-h-0`, so the viewport has a box to scroll inside.
 
-The transcript opens on the newest message and stays there as messages arrive. As soon as the reader scrolls away it stops following, so nothing is pulled out from under them while they read back; returning to the newest message takes following up again.
+By default, the transcript opens on the newest message and stays there as content grows. Scrolling up stops following so nothing is pulled away while the reader reads older messages, and scrolling back to the bottom resumes it. New messages are detected from the DOM, so appending to `<sa-message-scroller-content>` works the same whether markup arrives from an htmx swap, server-sent events, SignalR or `fetch`.
 
-New messages are picked up from the DOM rather than from any particular transport, so it behaves the same whether they arrive from an htmx swap, server-sent events, SignalR or your own `fetch`. Append them to the `<sa-message-scroller-content>` element and the scroller does the rest.
+When `<sa-message-scroller-button>` is a direct child of `<sa-message-scroller>`, its button floats centered at the bottom and fades out once the view reaches the end. Leave `<sa-message-scroller-button>` empty for the default arrow button, or put your own button inside it.
 
-### What it does not do
+## Built on ui-sdk
 
-The scroller deliberately stops short of the behavior a dedicated chat client needs. It does not anchor each new turn to the top of the viewport, it does not preserve the reader's position when older history is prepended above them, and it does not restore the position a reader left off at. If you need those, drive the scroll position yourself with `scrollToStart()` and `scrollToEnd()`.
+<UiSdkComponent tag="sa-message-scroller" element="ui-scroll-area" name="Scroll Area" page="scroll-area" />
 
 ## Examples
 
-### Initial position
+### Start at top
 
-Set `initial-position` to `Start` to open on the oldest message instead of the newest — the right choice when the reader is coming to read a thread from the beginning rather than to catch up on it. Pair it with `auto-scroll="false"` so a message arriving mid-read does not pull them to the bottom.
+Set `stick-to-end="false"` to open on the oldest message and stop following new content, such as when the reader opens an archive to read from the beginning. The scroll-to-end button stays visible until the view reaches the bottom.
 
-<Demo src="/demo/ui/message-scroller-initial-position.html">
-  <include>./_include/message-scroller-initial-position.mdx</include>
+<Demo src="/demo/ui/message-scroller-start-at-top.html">
+  <include>./_include/message-scroller-start-at-top.mdx</include>
 </Demo>
 
-### Scroll directions
+### Controls outside the scroller
 
-A `<sa-message-scroller-button>` defaults to scrolling to the end. Set `direction` to `Start` for one that scrolls back to the top, and include both where a transcript is long enough to get lost in. Each button fades out and stops taking clicks when there is nothing left to scroll to in its direction.
+Give `<sa-message-scroller>` an `id`, and set `for` to that `id` on `<sa-message-scroller-button>` to place it anywhere on the page, such as in a toolbar above the transcript. Put a button inside `<sa-message-scroller-button>` to replace the default arrow icon, and use the scroller's `api` to add actions such as scrolling back to the top.
 
-The buttons carry an `sr-only` label describing where they scroll to, so they are announced even though they render as icons.
-
-<Demo src="/demo/ui/message-scroller-directions.html">
-  <include>./_include/message-scroller-directions.mdx</include>
+<Demo src="/demo/ui/message-scroller-controls.html">
+  <include>./_include/message-scroller-controls.mdx</include>
 </Demo>
 
 ### New messages
 
-Appending to the content element is all that is needed for the transcript to follow along. The viewport is a labeled `region` that a keyboard user can focus and scroll, and the content is a `log` with `aria-relevant="additions"`, so a screen reader announces messages as they arrive without re-reading the transcript already on screen. Give the viewport an `aria-label` naming the conversation when a page holds more than one.
+Appending an `<sa-message-scroller-item>` to `<sa-message-scroller-content>` keeps the newest message in view while the reader is at the bottom. Scroll up and press **Receive a message** to see the transcript stay in place while new messages arrive below.
 
 <Demo src="/demo/ui/message-scroller-new-messages.html">
   <include>./_include/message-scroller-new-messages.mdx</include>
 </Demo>
 
-## Without JavaScript
+### JavaScript API
 
-The scroller is progressively enhanced. Without `stellar-admin.js` the transcript still lays out and scrolls normally; it opens on the oldest message rather than the newest, does not follow new content, and the buttons stay hidden and unclickable rather than appearing and doing nothing.
+The example below gets the scroller by the `id` you gave `<sa-message-scroller>`, scrolls smoothly to the top or the bottom through `api`, and checks whether it is still following new content:
+
+```js
+const scroller = document.getElementById("trip-notes");
+scroller.api.scrollToStart({ behavior: "smooth" });
+scroller.api.scrollToEnd({ behavior: "smooth" });
+const following = scroller.api.isSticking();
+```
+
+The `api` object exposes `scrollToStart(options?)`, `scrollToEnd(options?)`, `isAtStart()`, `isAtEnd()` and `isSticking()`. Pass `{ behavior: "instant" | "smooth" }` to either scroll method. Smooth scrolling becomes instant when the user prefers reduced motion.
+
+## Accessibility
+
+The viewport is a `region` named "Messages" unless you set `aria-label` or `aria-labelledby`, and the content is a `log` with `aria-relevant="additions"` so screen readers announce new messages as they arrive without re-reading the transcript. Give the viewport a specific `aria-label` when a page holds more than one scroller.
+
+When the viewport overflows and holds nothing focusable, it becomes a tab stop so keyboard users can scroll it with the arrow keys, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> and <kbd>Space</kbd>. While the view is at the end or heading there, the scroll-to-end button is `inert` so <kbd>Tab</kbd> skips it. Activating the button from the keyboard moves focus to the viewport instead of dropping it to the page.
+
+Without `stellar-admin.js`, the transcript still lays out and scrolls natively from the top, and the scroll-to-end button stays hidden and unclickable.
 
 ## API Reference
 
 ### `<sa-message-scroller>`
 
-Renders a web component, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). An `id` is generated when you do not supply one, so the buttons inside it can target it.
+Renders a `<ui-scroll-area>` element, which holds the viewport and the scroll-to-end control. It takes the `id` you give it and exposes `api`. Requires `stellar-admin.js` for sticking to the end and the scroll button.
 
 <TypeTable
   type={{
-    "auto-scroll": {
+    "stick-to-end": {
       description:
-        "Whether the transcript follows new content while the reader is at the newest message.",
-      type: "bool",
-      typeDescription: "true | false",
+        "Whether the transcript starts at the bottom and follows new content as it grows until the reader scrolls away.",
+      type: "bool?",
       default: "true",
-    },
-    "initial-position": {
-      description: "Where the transcript is scrolled to when it first appears.",
-      type: "MessageScrollerPosition",
-      typeDescription:
-        "MessageScrollerPosition.Start | MessageScrollerPosition.End",
-      default: "MessageScrollerPosition.End",
     },
   }}
 />
 
-Get the rendered element with `document.getElementById()` and the `id` you give `<sa-message-scroller>`. It exposes `scrollToStart()` and `scrollToEnd()` methods, and a `following` property reporting whether the transcript is currently following new content.
-
 ### `<sa-message-scroller-viewport>`
 
-Renders the scrolling `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It is a focusable `region` labeled `Messages`; set `aria-label` or `aria-labelledby` to name the conversation yourself.
+Renders a `<ui-scroll-area-viewport>` element, the scrolling area that holds the content. It is a `region` named "Messages" unless you set `role`, `aria-label` or `aria-labelledby`.
 
 ### `<sa-message-scroller-content>`
 
-Renders a `<div>` element holding the transcript, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It is a `log` with `aria-relevant="additions"` unless you set `role` or `aria-relevant` yourself. Append new messages here.
+Renders a `<ui-scroll-area-content>` element holding the transcript. It is a `log` with `aria-relevant="additions"` unless you set `role` or `aria-relevant`. Append new messages here.
 
 ### `<sa-message-scroller-item>`
 
-Renders a `<div>` element wrapping one row of the transcript, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Rows outside the viewport are skipped during rendering, which is what keeps a long transcript cheap, so wrap every row rather than only some.
+Renders a `<div>` element wrapping one row of the transcript. Rows outside the viewport are skipped during rendering with `content-visibility: auto`, so wrap every row in the transcript.
 
 ### `<sa-message-scroller-button>`
 
-Renders a `<button>` element that scrolls the transcript, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It defaults to an arrow icon and an `sr-only` label; supply your own content to replace both. The `type` defaults to `button` so a button inside a form does not submit it.
+Renders a `<ui-scroll-area-scroll-to-end>` element around the button that scrolls to the end of the transcript. Leave it empty for a secondary button with a down arrow and the label "Scroll to end". Set `aria-label` to change the label. To use your own button, put a single button inside it.
 
 <TypeTable
   type={{
-    direction: {
-      description: "The end of the transcript the button scrolls to.",
-      type: "MessageScrollerDirection",
-      typeDescription:
-        "MessageScrollerDirection.Start | MessageScrollerDirection.End",
-      default: "MessageScrollerDirection.End",
+    for: {
+      description:
+        "The `id` of the message scroller to scroll, when the button isn't inside it.",
+      type: "string?",
     },
     size: {
-      description: "The size of the button.",
+      description: "The size of the button rendered when the element is empty.",
       type: "ButtonSize",
       typeDescription:
         "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge",
       default: "ButtonSize.IconSmall",
     },
     variant: {
-      description: "The visual style of the button.",
+      description:
+        "The visual style of the button rendered when the element is empty.",
       type: "ButtonVariant",
       typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
       default: "ButtonVariant.Secondary",
     },
   }}
