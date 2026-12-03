@@ -1,9 +1,12 @@
 ---
 title: Dictionary Editor
-description: An editor for a dictionary of keys and values, with a row per entry
+description: Edit key-value entries bound to an ASP.NET Core dictionary property
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+Dictionary Editor lets users add, edit and remove key-value entries in a form. Each row submits indexed `Key` and `Value` fields that ASP.NET Core binds directly to a dictionary property.
 
 <Demo src="/demo/ui/dictionary-editor-intro.html">
   <include>./_include/dictionary-editor-intro.mdx</include>
@@ -11,51 +14,63 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-dictionary-editor>` is a self-closing tag for editing a `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>`:
+`<sa-dictionary-editor>` is a self-closing tag:
 
 ```razor
 <sa-dictionary-editor asp-for="..." key-label="..." value-label="..." />
 ```
 
-Bind it with `asp-for` to a dictionary whose key is a string or enum and whose value is a string, number or enum. Each row posts indexed names such as `LocalNames[0].Key` and `LocalNames[0].Value`, with a hidden marker so removing every entry binds an empty dictionary. Adding and removing rows requires `stellar-admin.js`.
+Bind `asp-for` to a `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` whose key is a `string` or enum and whose value is a `string`, numeric type or enum.
 
-<kbd>Enter</kbd> in a key moves to its value, <kbd>Enter</kbd> in the last value adds a row, and <kbd>Esc</kbd> in a blank row removes it. Pasting lines such as `pt=Passeio por Lisboa`, `pt: Passeio por Lisboa` or tab-separated pairs adds an entry for each line.
+## Web component
+
+<WebComponent tag="sa-dictionary-editor" element="ui-sa-dictionary-editor" uiSdkCore />
 
 ## Examples
 
 ### Enum keys
 
-An enum key or value is a select of the enum's members, with the names from their `[Display]` attributes. A key can be used once, so the keys other rows use are disabled, and the dictionary can have one entry for each member. `key-placeholder` and `value-placeholder` set the text of a select's empty choice.
+When the dictionary's key or value type is an enum, the editor renders a `<select>` populated with the enum's members, using any `[Display]` attribute names as option labels. Because dictionary keys must be unique, keys selected in other rows are disabled and the maximum number of entries is capped at the number of enum members. Use `key-placeholder` and `value-placeholder` to set the empty option label for `<select>` columns.
 
 <Demo src="/demo/ui/dictionary-editor-enum-keys.html">
   <include>./_include/dictionary-editor-enum-keys.mdx</include>
 </Demo>
 
-### Items
+### Predefined options
 
-`asp-key-items` and `asp-value-items` take the keys or values to choose from, as `SelectListItem`s, like `asp-items` on a [select](/docs/ui/components/select). With key items, the dictionary can have one entry for each item.
+Use `asp-key-items` and `asp-value-items` to supply predefined `IEnumerable<SelectListItem>` options for the key and value columns, rendering each column as a `<select>`. When `asp-key-items` is set, keys selected in other rows are disabled and the maximum number of entries is capped at the number of enabled key items.
 
 <Demo src="/demo/ui/dictionary-editor-items.html">
   <include>./_include/dictionary-editor-items.mdx</include>
 </Demo>
 
-### Numbers
+### Numeric values
 
-A number value renders a number input, aligned to the end so that the digits line up; `value-align` sets the values' alignment. The keys are always aligned to the start. `value-min`, `value-max` and `value-step` set its range and step, and `value-prefix` and `value-suffix` show text beside it, such as a currency symbol or a unit.
+When the dictionary's value type is numeric, the value column renders `<input type="number">` controls aligned to the end so digits line up vertically. Use `value-align` to override the value column's alignment. The key column is always aligned to the start.
+
+Set `value-min`, `value-max` and `value-step` to constrain numeric values. By default, `value-step` is `1` for integer types and `any` for floating-point and decimal types. Use `value-prefix` and `value-suffix` to display static text such as a currency symbol or unit beside each value.
 
 <Demo src="/demo/ui/dictionary-editor-numbers.html">
   <include>./_include/dictionary-editor-numbers.mdx</include>
 </Demo>
 
-### Key and value checks
+### Client-side validation and entry limits
 
-The key and value take the same checks as a [list editor's](/docs/ui/components/list-editor#item-checks) items, with a `key-` or `value-` prefix: `key-pattern`, `key-pattern-message`, `key-max-length` and `key-casing`, and the same for the value. A key can't repeat another row's, and a row with a key needs a value, and the other way round.
+You can constrain text keys and values in the browser using pattern, length and casing attributes. Set `key-pattern`, `key-pattern-message`, `key-max-length` and `key-casing` for text keys, and `value-pattern`, `value-pattern-message`, `value-max-length` and `value-casing` for text values. When a pattern message is omitted, the browser's default validation message is displayed.
 
-The editor checks a row when focus leaves it, and every row when the form is submitted. A row's error shows under the row, and the submit is blocked until the errors are fixed. The browser checks can be bypassed, so check the entries again on the server.
+The editor enforces unique keys (case-insensitively) and requires every populated row to contain both a key and a value. Rows left completely blank are removed automatically before form submission. Set `min-items` and `max-items` to enforce minimum and maximum entry counts, or let the editor read them from `[MinLength]`, `[MaxLength]` or `[Length]` attributes on the bound property. When a maximum is set, the editor displays the current count beside the add button and disables adding once the limit is reached.
 
-### Validation
+Each row is validated when focus leaves it, re-validated as it changes while an error is visible, and validated in full on form submission. Row errors are displayed beneath the affected row and block form submission until resolved.
 
-An error in ModelState for a key or value, such as `BaggageAllowance[1].Value`, shows under that row, and an error for the property shows under the field. The demo adds one to ModelState.
+<Callout type="warn">
+  Browser validation can be bypassed. Always validate submitted dictionary entries on the server.
+</Callout>
+
+### Server-side validation
+
+Validation errors added to `ModelState` are displayed at two levels. Errors keyed to a specific entry, such as `BaggageAllowance[1].Key` or `BaggageAllowance[1].Value`, are displayed beneath that row. Errors keyed to the dictionary property itself are displayed beneath the field.
+
+The example below displays a `ModelState` error attached to an individual entry:
 
 <Demo src="/demo/ui/dictionary-editor-validation.html">
   <include>./_include/dictionary-editor-validation.mdx</include>
@@ -63,7 +78,7 @@ An error in ModelState for a key or value, such as `BaggageAllowance[1].Value`, 
 
 ### Read only
 
-Set `readonly="true"` to show the entries in read-only inputs and selects, without adding or removing. The entries can still be focused, and a read-only dictionary posts its values.
+Set `readonly="true"` to prevent users from editing, adding or removing entries while allowing focus and submitting the current values with the form. When a read-only dictionary has no entries, the editor displays the `None` text from `DictionaryEditorTexts`, which defaults to "None".
 
 <Demo src="/demo/ui/dictionary-editor-read-only.html">
   <include>./_include/dictionary-editor-read-only.mdx</include>
@@ -71,19 +86,65 @@ Set `readonly="true"` to show the entries in read-only inputs and selects, witho
 
 ### Disabled
 
-Set `disabled="true"` to fade the editor and disable its inputs, selects and buttons. A disabled dictionary can't be focused and posts no values. A disabled `<fieldset>` around the editor disables it too.
+Set `disabled="true"` to disable all inputs, selects and buttons in the editor. Like native form controls, a disabled editor cannot receive focus and does not submit its values. Placing the editor inside a disabled `<fieldset>` disables it automatically.
 
 <Demo src="/demo/ui/dictionary-editor-disabled.html">
   <include>./_include/dictionary-editor-disabled.mdx</include>
 </Demo>
 
+### JavaScript API
+
+`<sa-dictionary-editor>` renders a `<ui-sa-dictionary-editor>` element that exposes a `value` property (an array of `{ key, value }` objects), a read-only `count` property, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the `<ui-sa-dictionary-editor>` element. Structural edits such as adding, removing or pasting entries also dispatch a bubbling native `change` event for form-level listeners.
+
+The table below lists the methods available on `element.api`:
+
+| Method | Description |
+| --- | --- |
+| `getValue()` | Returns the current entries as an array of `{ key, value }` objects. |
+| `setValue(entries)` | Replaces all rows with the given `{ key, value }` array, truncated to `max-items`. |
+| `toObject()` | Returns a plain object mapping each non-blank key to its value. |
+| `getCount()` | Returns the current number of rows. |
+| `add(key, value)` | Appends a new row with an optional initial key and value. Also accepts a `{ key, value }` object as the first argument. |
+| `remove(index)` | Removes the row at the zero-based `index`. |
+| `clear()` | Removes all rows. |
+| `dropBlankRows()` | Removes rows where both key and value are blank. |
+| `validate()` | Runs client-side validation on all rows and entry count constraints, returning `true` when valid. |
+| `focus(index, part)` | Moves focus to the specified row index (default `0`) and column (`"key"` or `"value"`), or to the add button when empty. |
+
+The example below listens for changes, appends an entry and reads the dictionary as a plain object:
+
+```js
+const editor = document.getElementById("local-names");
+
+editor.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+editor.api.add("fr", "Visite de Lisbonne");
+console.log(editor.api.toObject());
+```
+
 ## Accessibility
 
-The box is a group labeled by the field's label. Each input is named by its column and number, such as "Language 2", and the remove button as "Remove row 2". A row's error is linked to its input with `aria-describedby`.
+The editor renders with `role="group"` labeled by its field label, `role="list"` on the rows container and `role="listitem"` on each row. Each input is labeled by its column label and row number (such as "Language 2"), and each remove button is labeled by row number (such as "Remove row 2"). Row validation errors are linked to their inputs with `aria-describedby`. Pasting multiple entries announces the number of added entries to screen readers.
+
+Use the following keys while focus is inside a row input:
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> (in a key input) | Move focus to the value input in the same row. |
+| <kbd>Enter</kbd> (in a value input) | Move focus to the next row, or add a new row when focused in the last non-blank row. |
+| <kbd>↑</kbd> / <kbd>↓</kbd> (in a text input) | Move focus to the same column in the previous or next row. |
+| <kbd>Backspace</kbd> (at start of a blank row) | Remove the blank row and move focus to the previous row. |
+| <kbd>Esc</kbd> (in a blank row) | Remove the blank row and move focus to the previous row. |
+
+Pasting lines formatted as `key=value`, `key: value` or tab-separated pairs into an input inserts an entry for each line up to `max-items`.
 
 ## Part classes
 
 Pass a `DictionaryEditorClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+
+The table below maps each `DictionaryEditorClassNames` property to its target element:
 
 | Property | Target |
 | --- | --- |
@@ -92,156 +153,193 @@ Pass a `DictionaryEditorClassNames` instance from the `StellarAdmin.UI` namespac
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The editor's box. |
+| `Control` | The `<ui-sa-dictionary-editor>` root element. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-dictionary-editor>`
 
-Renders a web component with the column labels, a row per entry, the Add row, and a hidden marker that posts with the rows. It also takes `class-names`, `column-span`, `column-start`, `description`, `error`, `label`, `name` and `wrap-in-field`, as the [list editor](/docs/ui/components/list-editor#api-reference) does.
+Renders a `<ui-sa-dictionary-editor>` custom element containing column headers, indexed key-value rows (`Name[0].Key` and `Name[0].Value`), an add button, and a hidden marker input so submitting zero entries binds an empty dictionary.
 
 <TypeTable
   type={{
+    "class-names": {
+      description: "Additional CSS classes for individual parts. See Part classes above.",
+      type: "DictionaryEditorClassNames",
+    },
     "add-text": {
-      description: "The text of the row that adds an entry.",
+      description: "Text displayed on the button that adds a new entry.",
       type: "string",
       default: '"Add item"',
     },
     "asp-for": {
-      description: "An expression to be evaluated against the current model. Bind to a dictionary with a string or enum key and a string, number or enum value.",
+      description: "An expression to be evaluated against the current model. Bind to a Dictionary<TKey, TValue> or IDictionary<TKey, TValue> with a string or enum key and a string, numeric or enum value.",
       type: "ModelExpression",
     },
     "asp-key-items": {
-      description: "The keys to choose from. The dictionary can have one entry for each.",
+      description: "Predefined options for the key column. Caps the maximum number of entries at the number of enabled items.",
       type: "IEnumerable<SelectListItem>",
       default: "An enum key's members",
     },
     "asp-value-items": {
-      description: "The values to choose from.",
+      description: "Predefined options for the value column.",
       type: "IEnumerable<SelectListItem>",
       default: "An enum value's members",
     },
+    "column-span": {
+      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      type: "string",
+      default: "auto",
+    },
+    description: {
+      description: "Description text for the implicit Field wrapper.",
+      type: "string",
+    },
     disabled: {
-      description: "Whether the dictionary is disabled. A disabled dictionary can't be focused and posts no values.",
+      description: "Prevents the user from editing entries. A disabled editor cannot be focused and does not submit its values.",
       type: "bool?",
       default: "false",
     },
     "empty-text": {
-      description: "The text shown when the dictionary has no entries.",
+      description: "Text displayed when the dictionary has no entries.",
       type: "string",
       default: '"No items yet"',
     },
+    error: {
+      description: "Error text for the implicit Field wrapper.",
+      type: "string",
+    },
     "key-casing": {
-      description: "How a text key's case changes as it is typed.",
+      description: "Case transformation applied to text keys as the user types.",
       type: "DictionaryEditorCasing",
       typeDescription: "DictionaryEditorCasing.None | DictionaryEditorCasing.Upper | DictionaryEditorCasing.Lower",
       default: "DictionaryEditorCasing.None",
     },
     "key-label": {
-      description: "The label of the key column.",
+      description: "Header label for the key column.",
       type: "string",
       default: '"Key"',
     },
     "key-max-length": {
-      description: "The largest number of characters a text key can have.",
+      description: "Maximum number of characters allowed in a text key.",
       type: "int?",
     },
     "key-pattern": {
-      description: "A regular expression each text key must match.",
+      description: "Regular expression that each text key must match.",
       type: "string",
     },
     "key-pattern-message": {
-      description: "The message shown when a key doesn't match key-pattern.",
+      description: "Validation message displayed when a key does not match key-pattern.",
       type: "string",
       default: "The browser's message",
     },
     "key-placeholder": {
-      description: "The placeholder of an empty key, or the text of a select's empty choice.",
+      description: "Placeholder text for empty text keys, or the empty option label for key selects.",
+      type: "string",
+    },
+    label: {
+      description: "Label text for the implicit Field wrapper.",
       type: "string",
     },
     "max-items": {
-      description: "The largest number of entries.",
+      description: "Maximum number of entries allowed.",
       type: "int?",
-      default: "From [MaxLength] or [Length], or the number of key items",
+      default: "From [MaxLength] or [Length], or the number of enabled key items",
     },
     "min-items": {
-      description: "The smallest number of entries.",
+      description: "Minimum number of entries required.",
       type: "int?",
       default: "From [MinLength] or [Length], or none",
     },
+    name: {
+      description: "Base form field name used for submitted entries, overriding the bound property's name.",
+      type: "string",
+    },
     numbered: {
-      description: "Whether each entry shows its number.",
+      description: "Whether to display a row number beside each entry.",
       type: "bool?",
       default: "false",
     },
     readonly: {
-      description: "Shows the entries in read-only inputs and selects, without adding or removing. A read-only dictionary posts its values.",
+      description: "Prevents editing, adding or removing entries while allowing focus and submitting the current values.",
       type: "bool?",
       default: "false",
     },
     texts: {
       description:
-        "Replaces the texts the editor shows as entries change: Count, Duplicate, Full, KeyRequired, None, Remove, TooFew and ValueRequired. {n} is filled in with an entry's number, {count} with the number of entries and {value} with a key.",
+        "Overrides dynamic UI strings and validation messages: Count, Duplicate, Full, KeyRequired, None, Remove, TooFew and ValueRequired. Supports {n} (row number), {count} (entry count) and {value} (key).",
       type: "DictionaryEditorTexts",
     },
     "value-align": {
-      description: "How each value is aligned within its column.",
+      description: "Horizontal alignment of values within the value column.",
       type: "DictionaryEditorAlign",
       typeDescription: "DictionaryEditorAlign.Start | DictionaryEditorAlign.End",
-      default: "DictionaryEditorAlign.End for numbers, DictionaryEditorAlign.Start otherwise",
+      default: "DictionaryEditorAlign.End for numeric values, DictionaryEditorAlign.Start otherwise",
     },
     "value-casing": {
-      description: "How a text value's case changes as it is typed.",
+      description: "Case transformation applied to text values as the user types.",
       type: "DictionaryEditorCasing",
       typeDescription: "DictionaryEditorCasing.None | DictionaryEditorCasing.Upper | DictionaryEditorCasing.Lower",
       default: "DictionaryEditorCasing.None",
     },
     "value-label": {
-      description: "The label of the value column.",
+      description: "Header label for the value column.",
       type: "string",
       default: '"Value"',
     },
     "value-max": {
-      description: "The largest number a number value can be.",
+      description: "Maximum numeric value allowed in the value column.",
       type: "double?",
     },
     "value-max-length": {
-      description: "The largest number of characters a text value can have.",
+      description: "Maximum number of characters allowed in a text value.",
       type: "int?",
     },
     "value-min": {
-      description: "The smallest number a number value can be.",
+      description: "Minimum numeric value allowed in the value column.",
       type: "double?",
     },
     "value-pattern": {
-      description: "A regular expression each text value must match.",
+      description: "Regular expression that each text value must match.",
       type: "string",
     },
     "value-pattern-message": {
-      description: "The message shown when a value doesn't match value-pattern.",
+      description: "Validation message displayed when a value does not match value-pattern.",
       type: "string",
       default: "The browser's message",
     },
     "value-placeholder": {
-      description: "The placeholder of an empty value, or the text of a select's empty choice.",
+      description: "Placeholder text for empty text values, or the empty option label for value selects.",
       type: "string",
     },
     "value-prefix": {
-      description: "Text shown before each value, such as a currency symbol.",
+      description: "Static text displayed before each value, such as a currency symbol.",
       type: "string",
     },
     "value-step": {
-      description: "The step of a number value.",
+      description: "Step increment for numeric inputs in the value column.",
       type: "double?",
-      default: "1 for whole numbers, any otherwise",
+      default: "1 for integer types, any otherwise",
     },
     "value-suffix": {
-      description: "Text shown after each value, such as a unit.",
+      description: "Static text displayed after each value, such as a unit.",
       type: "string",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
+      type: "bool",
     },
   }}
 />
 
-The editor throws when it has no `asp-for`, or is bound to something other than a supported dictionary.
+<Callout type="warn">
+  `<sa-dictionary-editor>` throws an `InvalidOperationException` if `asp-for` is omitted or bound to a type other than `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a `string` or enum key and a `string`, numeric or enum value.
+</Callout>

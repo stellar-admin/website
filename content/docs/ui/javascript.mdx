@@ -29,7 +29,8 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 | --- | --- | --- |
 | `<sa-carousel>` | ui-sdk's `<ui-carousel>` | Paging through the slides with the buttons, the indicators, the arrow keys and dragging, looping, rotation, the `page` property and `api`, and the `pagechange`, `pagechangecomplete` and `playingchange` events. |
 | `<sa-collapsible>` | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, and the button's `aria-expanded` and `aria-controls` attributes. |
-| `<sa-list-editor>`, `<sa-dictionary-editor>` | `<sel-collection-editor>` | Adding, removing and reordering rows, with the keyboard, pasting and dragging, and renumbering the names that the rows post. Checking the rows, blocking the submit while a row is invalid, and dropping blank rows when the form is submitted. |
+| `<sa-list-editor>` | `<ui-sa-list-editor>` (ui-sdk primitive) | Adding, removing and reordering rows, keyboard shortcuts, multi-line paste, pointer dragging with container auto-scroll and screen-reader announcements, renumbering posted names, row validation, dropping blank rows on submit, the `value`, `count` and `api` properties, and the `valuechange` event. |
+| `<sa-dictionary-editor>` | `<ui-sa-dictionary-editor>` (ui-sdk primitive) | Adding and removing key-value rows, keyboard navigation, pair paste, key-select deduplication, renumbering `Key`/`Value` names, row validation, dropping blank rows on submit, the `value`, `count` and `api` properties (including `toObject()`), and the `valuechange` event. |
 | `<sa-command>` | `<ui-command>` | Filtering the items as you type, keyboard navigation, pages, item shortcuts, and the `action`, `querychange` and `pageschange` events. |
 | `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page, focus trapping and returning focus, locking the page's scrolling, closing with <kbd>Esc</kbd> and outside presses, return values, the `open` property, `api.open()`, and the `openchange` and `openchangecomplete` events. |
 | `<sa-icon-picker>` | `<ui-sa-icon-picker>` (ui-sdk primitive) | Opening and positioning the popup, loading icons from `icons-url` the first time it opens, searching names and keywords, RTL-aware 2D grid navigation, click-to-deselect for inline tiles, syncing the hidden input, the `value`, `open` and `api` properties, and the `valuechange` and `openchange` events. |
@@ -59,7 +60,7 @@ The script is a module, so it runs after the browser has parsed the page, and on
 
 Components that are large and only used on a few pages have their own script, which isn't part of `stellar-admin.js`. The [rich text editor](/docs/ui/components/rich-text-editor) is one of them. You don't need to add its script to your layout: the editor adds it to the page, and the browser loads it once, however many editors the page has. This also works when htmx adds an editor to the page.
 
-## Trigger parts and invoker commands
+## Trigger parts
 
 Sidebars, dialogs, alert dialogs, sheets, collapsibles, menus and message scrollers open or toggle from their trigger parts, such as `<sa-sidebar-trigger>` or `<sa-dialog-trigger>`. Place the trigger inside the component, or set `for` to the component's `id` when placing it elsewhere on the page:
 
@@ -70,8 +71,6 @@ Sidebars, dialogs, alert dialogs, sheets, collapsibles, menus and message scroll
     ...
 </sa-sidebar-wrapper>
 ```
-
-`<sa-list-editor>` and `<sa-dictionary-editor>` still use the [Invoker Commands API](https://developer.mozilla.org/en-US/docs/Web/API/Invoker_commands_API) on their built-in add and remove buttons. StellarAdmin.UI doesn't include a polyfill for invoker commands.
 
 ## Interest invokers
 

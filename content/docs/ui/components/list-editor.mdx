@@ -1,9 +1,12 @@
 ---
 title: List Editor
-description: An editor for a list of text or number values, with a row per item that can be added, removed and reordered
+description: Edit a list of text or numeric values bound to an ASP.NET Core collection property
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+List Editor lets users add, edit, remove and optionally reorder a list of text or numeric values in a form. Each row submits an indexed form field that ASP.NET Core binds directly to an array or list property.
 
 <Demo src="/demo/ui/list-editor-intro.html">
   <include>./_include/list-editor-intro.mdx</include>
@@ -11,67 +14,77 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-list-editor>` is a self-closing tag for editing an array or list of strings or numbers:
+`<sa-list-editor>` is a self-closing tag:
 
 ```razor
 <sa-list-editor asp-for="..." />
 ```
 
-Bind it with `asp-for` to a collection such as `List<string>` or `int[]`. Each row posts an indexed name such as `Highlights[0]`, with a hidden marker so removing every item binds an empty list. Adding, removing and reordering rows requires `stellar-admin.js`. For a list of enum members, use [Checkbox Group](/docs/ui/components/checkbox-group) or [Toggle Group](/docs/ui/components/toggle-group) instead.
+Bind `asp-for` to an array or list of `string` or non-nullable numeric values, such as `List<string>` or `int[]`. For a collection of enum members, use [Checkbox Group](/docs/ui/components/checkbox-group) or [Toggle Group](/docs/ui/components/toggle-group) instead.
 
-<kbd>Enter</kbd> in the last row adds a row, <kbd>Backspace</kbd> or <kbd>Esc</kbd> in a blank row removes it, and <kbd>↑</kbd> and <kbd>↓</kbd> move between rows. Pasting multiple lines into a row adds a row for each line.
+## Web component
+
+<WebComponent tag="sa-list-editor" element="ui-sa-list-editor" uiSdkCore />
 
 ## Examples
 
-### Numbered
+### Numbered and sortable
 
-Set `numbered` to show each item's number in a gutter. Set `sortable` to let the items be reordered by dragging their handle, or with Alt+↑ and Alt+↓. With both, the number turns into the handle when the row is hovered or focused.
+Set `numbered="true"` to display a 1-based row number in the gutter beside each item. Set `sortable="true"` to let users reorder items by dragging a row's handle or pressing <kbd>Alt</kbd>+<kbd>↑</kbd> and <kbd>Alt</kbd>+<kbd>↓</kbd>. When both are enabled, hovering or focusing a row replaces its number with the drag handle.
 
 <Demo src="/demo/ui/list-editor-numbered.html">
   <include>./_include/list-editor-numbered.mdx</include>
 </Demo>
 
-### Numbers
+### Numeric values
 
-A list of numbers renders number inputs, aligned to the end so that their digits line up. `min` and `max` set each item's range, and `step` its step, which is `1` for a whole-number type and any step otherwise. `align` sets the alignment of the items, numbers or text.
+When bound to a numeric collection, the editor renders `<input type="number">` controls aligned to the end so digits line up vertically. Use `align` to override the alignment for either numeric or text lists.
+
+Set `min`, `max` and `step` to constrain numeric values. By default, `step` is `1` for integer types and `any` for floating-point and decimal types.
 
 <Demo src="/demo/ui/list-editor-numbers.html">
   <include>./_include/list-editor-numbers.mdx</include>
 </Demo>
 
-### Item checks
+### Client-side validation
 
-`pattern` is a regular expression each text item must match, and `pattern-message` the message when it doesn't. `max-length` limits an item's length, and `unique` rejects an item that is already in the list, ignoring case. `casing` changes an item to uppercase or lowercase as it is typed.
+You can constrain text items in the browser using `pattern`, `pattern-message`, `max-length` and `casing`. Set `unique="true"` to reject duplicate items (case-insensitively) on either text or numeric lists. When `pattern-message` is omitted, the browser's default validation message is displayed.
 
 <Demo src="/demo/ui/list-editor-item-checks.html">
   <include>./_include/list-editor-item-checks.mdx</include>
 </Demo>
 
-The editor checks a row when focus leaves it, again as the row is changed once it shows an error, and every row when the form is submitted. A row's error shows under the row, and the submit is blocked until the errors are fixed. Without `pattern-message`, the browser's own messages are shown. The browser checks can be bypassed, so check the items again on the server.
+Each row is validated when focus leaves it, re-validated as it changes while an error is visible, and validated in full on form submission. Blank rows are removed automatically before form submission. Row errors are displayed beneath the affected row and block form submission until resolved.
+
+<Callout type="warn">
+  Browser validation can be bypassed. Always validate submitted list items on the server.
+</Callout>
 
 ### Prefix and suffix
 
-`prefix` and `suffix` show text before and after each item, such as a currency symbol or a unit.
+Use `prefix` and `suffix` to display static text such as a currency symbol or unit before or after each item.
 
 <Demo src="/demo/ui/list-editor-affixes.html">
   <include>./_include/list-editor-affixes.mdx</include>
 </Demo>
 
-### Empty
+### Empty state and labels
 
-`empty-text` replaces the "No items yet" message of an empty list, and `add-text` the text of the Add row.
+Use `empty-text` to replace the default "No items yet" message displayed when the list is empty, and `add-text` to customize the label of the add button.
 
 <Demo src="/demo/ui/list-editor-empty.html">
   <include>./_include/list-editor-empty.mdx</include>
 </Demo>
 
-### Number of items
+### Entry limits
 
-`min-items` and `max-items` set how many items the list can have. They default to the lengths of a `[MinLength]`, `[MaxLength]` or `[Length]` attribute on the property. With a maximum, the Add row shows the count, such as "3 of 8", and is disabled when the list is full. Too few items blocks the submit and shows an error under the field.
+Set `min-items` and `max-items` to enforce minimum and maximum item counts, or let the editor read them from `[MinLength]`, `[MaxLength]` or `[Length]` attributes on the bound property. When a maximum is set, the editor displays the current count beside the add button and disables adding once the limit is reached. Submitting fewer items than `min-items` displays an error beneath the field and blocks form submission.
 
-### Validation
+### Server-side validation
 
-An error in ModelState for an item, such as `Highlights[1]`, shows under that row, and an error for the property shows under the field. The demo adds both to ModelState.
+Validation errors added to `ModelState` are displayed at two levels. Errors keyed to a specific item, such as `Highlights[1]`, are displayed beneath that row. Errors keyed to the list property itself are displayed beneath the field.
+
+The example below displays `ModelState` errors for both the field and an individual row:
 
 <Demo src="/demo/ui/list-editor-validation.html">
   <include>./_include/list-editor-validation.mdx</include>
@@ -79,7 +92,7 @@ An error in ModelState for an item, such as `Highlights[1]`, shows under that ro
 
 ### Read only
 
-Set `readonly="true"` to show the items in read-only inputs, without adding, removing or reordering. The items can still be focused, and a read-only list posts its values.
+Set `readonly="true"` to prevent users from editing, adding, removing or reordering items while allowing focus and submitting the current values with the form. When a read-only list has no items, the editor displays the `None` text from `ListEditorTexts`, which defaults to "None".
 
 <Demo src="/demo/ui/list-editor-read-only.html">
   <include>./_include/list-editor-read-only.mdx</include>
@@ -87,19 +100,68 @@ Set `readonly="true"` to show the items in read-only inputs, without adding, rem
 
 ### Disabled
 
-Set `disabled="true"` to fade the editor and disable its inputs and buttons. A disabled list can't be focused and posts no values. A disabled `<fieldset>` around the editor disables it too.
+Set `disabled="true"` to disable all inputs and buttons in the editor. Like native form controls, a disabled editor cannot receive focus and does not submit its values. Placing the editor inside a disabled `<fieldset>` disables it automatically.
 
 <Demo src="/demo/ui/list-editor-disabled.html">
   <include>./_include/list-editor-disabled.mdx</include>
 </Demo>
 
+### JavaScript API
+
+`<sa-list-editor>` renders a `<ui-sa-list-editor>` element that exposes a `value` property (a `string[]`), a read-only `count` property, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the `<ui-sa-list-editor>` element. Structural edits such as adding, removing, reordering or pasting items also dispatch a bubbling native `change` event for form-level listeners.
+
+The table below lists the methods available on `element.api`:
+
+| Method | Description |
+| --- | --- |
+| `getValue()` | Returns the current items as a `string[]`. |
+| `setValue(items)` | Replaces all rows with the given `string[]`, truncated to `max-items`. |
+| `getCount()` | Returns the current number of rows. |
+| `add(value)` | Appends a new row with an optional initial value. |
+| `remove(index)` | Removes the row at the zero-based `index`. |
+| `move(fromIndex, toIndex)` | Moves a row to a new zero-based position when `sortable` is enabled. |
+| `clear()` | Removes all rows. |
+| `dropBlankRows()` | Removes rows whose input is blank. |
+| `validate()` | Runs client-side validation on all rows and item count constraints, returning `true` when valid. |
+| `focus(index)` | Moves focus to the input at `index` (default `0`), or to the add button when empty. |
+
+The example below listens for changes, appends an item, moves it to the top and replaces the full list:
+
+```js
+const editor = document.getElementById("highlights");
+
+editor.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+editor.api.add("Tram 28");
+editor.api.move(editor.count - 1, 0);
+editor.api.setValue(["Fado in Alfama", "Pastéis de nata"]);
+```
+
 ## Accessibility
 
-The box is a group labeled by the field's label. Each input is named by its number, such as "Item 2", and the buttons as "Remove item 2" and "Move item 2". A focused handle moves its row with ↑ and ↓. Escape cancels a drag. A row's error is linked to its input with `aria-describedby`. Under `prefers-reduced-motion`, rows don't slide as they move.
+The editor renders with `role="group"` labeled by its field label, `role="list"` on the rows container and `role="listitem"` on each row. Each input is labeled by row number (such as "Item 2"), and each action button is labeled by row number (such as "Remove item 2" and "Move item 2"). Row validation errors are linked to their inputs with `aria-describedby`. Reordering a row or pasting multiple items announces the update to screen readers. When `prefers-reduced-motion` is enabled, rows reorder without slide animations.
+
+Use the following keys while focus is inside the editor:
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> (in a row input) | Move focus to the next row, or add a new row when focused in the last non-blank row. |
+| <kbd>↑</kbd> / <kbd>↓</kbd> (in a text input) | Move focus to the previous or next row. |
+| <kbd>Backspace</kbd> (at start of a blank row) | Remove the blank row and move focus to the previous row. |
+| <kbd>Esc</kbd> (in a blank row) | Remove the blank row and move focus to the previous row. |
+| <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> (in a row input) | Move the current row up or down when `sortable` is enabled. |
+| <kbd>↑</kbd> / <kbd>↓</kbd> (on a drag handle) | Move the row up or down when `sortable` is enabled. |
+| <kbd>Esc</kbd> (while dragging) | Cancel the active drag operation and restore the row's original position. |
+
+Pasting multi-line text into an input inserts an item for each non-empty line up to `max-items`.
 
 ## Part classes
 
 Pass a `ListEditorClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+
+The table below maps each `ListEditorClassNames` property to its target element:
 
 | Property | Target |
 | --- | --- |
@@ -108,15 +170,15 @@ Pass a `ListEditorClassNames` instance from the `StellarAdmin.UI` namespace usin
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The editor's box. |
+| `Control` | The `<ui-sa-list-editor>` root element. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-list-editor>`
 
-Renders a web component with a row per item, the Add row, and a hidden marker that posts with the rows.
+Renders a `<ui-sa-list-editor>` custom element containing indexed item rows (`Name[0]`), an add button, and a hidden marker input so submitting zero items binds an empty list.
 
 <TypeTable
   type={{
@@ -125,22 +187,22 @@ Renders a web component with a row per item, the Add row, and a hidden marker th
       type: "ListEditorClassNames",
     },
     "add-text": {
-      description: "The text of the row that adds an item.",
+      description: "Text displayed on the button that adds a new item.",
       type: "string",
       default: '"Add item"',
     },
     align: {
-      description: "How each item is aligned within its row.",
+      description: "Horizontal alignment of each item within its row.",
       type: "ListEditorAlign",
       typeDescription: "ListEditorAlign.Start | ListEditorAlign.End",
-      default: "ListEditorAlign.End for numbers, ListEditorAlign.Start for text",
+      default: "ListEditorAlign.End for numeric items, ListEditorAlign.Start for text items",
     },
     "asp-for": {
-      description: "An expression to be evaluated against the current model. Bind to an array or list of strings or numbers.",
+      description: "An expression to be evaluated against the current model. Bind to an array or list of strings or non-nullable numeric values.",
       type: "ModelExpression",
     },
     casing: {
-      description: "How an item's case changes as it is typed.",
+      description: "Case transformation applied to text items as the user types.",
       type: "ListEditorCasing",
       typeDescription: "ListEditorCasing.None | ListEditorCasing.Upper | ListEditorCasing.Lower",
       default: "ListEditorCasing.None",
@@ -160,12 +222,12 @@ Renders a web component with a row per item, the Add row, and a hidden marker th
       type: "string",
     },
     disabled: {
-      description: "Whether the list is disabled. A disabled list can't be focused and posts no values.",
+      description: "Prevents the user from editing items. A disabled editor cannot be focused and does not submit its values.",
       type: "bool?",
       default: "false",
     },
     "empty-text": {
-      description: "The text shown when the list has no items.",
+      description: "Text displayed when the list has no items.",
       type: "string",
       default: '"No items yet"',
     },
@@ -178,79 +240,79 @@ Renders a web component with a row per item, the Add row, and a hidden marker th
       type: "string",
     },
     max: {
-      description: "The largest number a number item can be.",
+      description: "Maximum numeric value allowed for each item.",
       type: "double?",
     },
     "max-items": {
-      description: "The largest number of items.",
+      description: "Maximum number of items allowed.",
       type: "int?",
       default: "From [MaxLength] or [Length], or no limit",
     },
     "max-length": {
-      description: "The largest number of characters a text item can have.",
+      description: "Maximum number of characters allowed in a text item.",
       type: "int?",
     },
     min: {
-      description: "The smallest number a number item can be.",
+      description: "Minimum numeric value allowed for each item.",
       type: "double?",
     },
     "min-items": {
-      description: "The smallest number of items.",
+      description: "Minimum number of items required.",
       type: "int?",
       default: "From [MinLength] or [Length], or none",
     },
     name: {
-      description: "The name the items post under, in place of the bound property's name.",
+      description: "Base form field name used for submitted items, overriding the bound property's name.",
       type: "string",
     },
     numbered: {
-      description: "Whether each item shows its number.",
+      description: "Whether to display a row number beside each item.",
       type: "bool?",
       default: "false",
     },
     pattern: {
-      description: "A regular expression each text item must match.",
+      description: "Regular expression that each text item must match.",
       type: "string",
     },
     "pattern-message": {
-      description: "The message shown when an item doesn't match pattern.",
+      description: "Validation message displayed when an item does not match pattern.",
       type: "string",
       default: "The browser's message",
     },
     placeholder: {
-      description: "The placeholder of an empty item.",
+      description: "Placeholder text for empty item inputs.",
       type: "string",
     },
     prefix: {
-      description: "Text shown before each item, such as a currency symbol.",
+      description: "Static text displayed before each item, such as a currency symbol.",
       type: "string",
     },
     readonly: {
-      description: "Shows the items in read-only inputs, without adding, removing or reordering. A read-only list posts its values.",
+      description: "Prevents editing, adding, removing or reordering items while allowing focus and submitting the current values.",
       type: "bool?",
       default: "false",
     },
     sortable: {
-      description: "Whether the items can be reordered by dragging their handle or with Alt+↑ and Alt+↓.",
+      description: "Whether items can be reordered by dragging their handle or with Alt+↑ and Alt+↓.",
       type: "bool?",
       default: "false",
     },
     step: {
-      description: "The step of a number item.",
+      description: "Step increment for numeric item inputs.",
       type: "double?",
-      default: "1 for whole numbers, any otherwise",
+      default: "1 for integer types, any otherwise",
     },
     suffix: {
-      description: "Text shown after each item, such as a unit.",
+      description: "Static text displayed after each item, such as a unit.",
       type: "string",
     },
     texts: {
       description:
-        "Replaces the texts the editor shows as items change: Count, Duplicate, Full, Item, Move, None, Remove and TooFew. {n} is filled in with an item's number, {count} with the number of items and {value} with an item.",
+        "Overrides dynamic UI strings and validation messages: Count, Duplicate, Full, Item, Move, None, Remove and TooFew. Supports {n} (row number), {count} (item count) and {value} (item value).",
       type: "ListEditorTexts",
     },
     unique: {
-      description: "Whether each item must be different, ignoring case.",
+      description: "Whether duplicate items are rejected (case-insensitively).",
       type: "bool?",
       default: "false",
     },
@@ -262,4 +324,6 @@ Renders a web component with a row per item, the Add row, and a hidden marker th
   }}
 />
 
-The editor throws when it has no `asp-for`, or is bound to something other than an array or list of strings or numbers.
+<Callout type="warn">
+  `<sa-list-editor>` throws an `InvalidOperationException` if `asp-for` is omitted or bound to a type other than an array or list of `string` or non-nullable numeric values.
+</Callout>
