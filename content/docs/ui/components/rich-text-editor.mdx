@@ -1,9 +1,12 @@
 ---
 title: Rich Text Editor
-description: An editor for formatted text, with headings, lists, links, tables and images, whose value is HTML
+description: Edit formatted HTML content with headings, lists, links, tables and images
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+Rich Text Editor lets users compose formatted HTML content with headings, lists, links, tables and images in a form. It includes a formatting toolbar, a selection bubble, a `/` slash command menu, Markdown shortcuts and interactive table handles.
 
 <Demo src="/demo/ui/rich-text-editor-intro.html">
   <include>./_include/rich-text-editor-intro.mdx</include>
@@ -11,63 +14,65 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-rich-text-editor>` is a self-closing tag for editing HTML content:
+`<sa-rich-text-editor>` is a self-closing tag:
 
 ```razor
 <sa-rich-text-editor asp-for="..." />
 ```
 
-Bind it with `asp-for` to a string property, or pass `name` and `value` directly. The editor includes a formatting toolbar, selection bubble, `/` slash command menu, Markdown shortcuts and interactive table handles.
+Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `rows` to set the initial height in lines (8 by default). The editor expands with its content and scrolls once it reaches `32rem`.
 
-## Value
+## Web component
 
-The editor writes its HTML into a `<textarea>` inside it, which is what the form posts. Lists post as plain `ul` and `ol` elements, and an empty editor posts an empty value. A value without any tags, such as text saved before the field became rich text, opens as paragraphs, one for each block separated by a blank line. The textarea fires an `input` event whenever the text changes.
+<WebComponent tag="sa-rich-text-editor" element="sel-rich-text-editor" />
 
-Until the editor's script has loaded, and if it can't load, the textarea shows in its place with the HTML as text, so the form still works.
-
-**Sanitize the posted HTML on the server** before you store or display it. The editor only writes safe markup, but a request can come from anywhere and carry scripts or event handlers. Allow only the markup the editor writes: `p`, `h1` to `h3`, `strong`, `em`, `u`, `s`, `code`, `pre`, `blockquote`, `ul`, `ol`, `li`, `a` with `href`, `img` with `src`, `width` and `height`, `table`, `tbody`, `tr`, `th` and `td` with `colspan`, `rowspan` and `data-colwidth`, `hr` and `br`, and limit links and images to `http`, `https` and `mailto` URLs or relative ones. A library such as [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer) does this. The StellarAdmin admin panel's rich text fields sanitize for you.
-
-To show saved HTML formatted as the editor shows it, put it in an element with the `sa-rich-text` class:
-
-```razor
-<div class="sa-rich-text">@Html.Raw(sanitizedHtml)</div>
-```
-
-## Script
-
-The editor's script is a separate file, `rich-text-editor.js`, about 120 KB compressed. You don't add it to your layout: the editor renders a `<script type="module">` for it inside its element. Pages without an editor never download it, a page with several editors downloads it once, and an editor that htmx swaps into the page loads it when it arrives. The editor still needs [`stellar-admin.js`](/docs/ui/javascript) on the page for its menus and tooltips.
+The editor loads its editing script (`rich-text-editor.js`, about 138 KB compressed) lazily by rendering a `<script type="module">` tag inside the component, so you do not need to add it to your layout. Pages without an editor never download it, pages with multiple editors download it once, and editors swapped in by htmx load it on arrival. The toolbar, formatting toggles, block-type menu, link popover and tooltips are provided by `stellar-admin.js`.
 
 ## Examples
 
 ### Model binding
 
-Bound with `asp-for`, the editor takes its label, description and placeholder from the property's `[Display]` attribute.
+When bound with `asp-for`, the editor reads its label, description and placeholder from the property's `[Display]` attribute.
 
 <Demo src="/demo/ui/rich-text-editor-model-binding.html">
   <include>./_include/rich-text-editor-model-binding.mdx</include>
 </Demo>
 
-### Images
+### Image uploads
 
-Set `upload-url` to let users add images. They paste, drop or insert an image from the toolbar or the `/` menu, and it uploads straight away, with its progress over the image. Drag the handle on a selected image to resize it. Without `upload-url` there is no image button, and pasted image files are ignored.
+Set `upload-url` to allow users to paste, drop or insert images from the toolbar or the `/` menu. Images upload immediately with a progress overlay, and selected images can be resized by dragging their corner handle. When `upload-url` is omitted, the image button and slash command are hidden and pasted image files are ignored.
 
 <Demo src="/demo/ui/rich-text-editor-images.html">
   <include>./_include/rich-text-editor-images.mdx</include>
 </Demo>
 
-The demo answers uploads in the browser instead of sending them to a server, so nothing you pick leaves your machine.
+<Callout type="info">
+  The demo above simulates uploads in the browser rather than sending files to a server, so selected files never leave your machine.
+</Callout>
 
-The editor posts each image as the multipart field `file` to `upload-url`, with the form's antiforgery token both as the `__RequestVerificationToken` field and in the `RequestVerificationToken` header. The endpoint stores the file and answers with the URL to show it from:
+The editor sends each image to `upload-url` as a `multipart/form-data` POST request with the file in the `file` field. The form's antiforgery token is included in both the `__RequestVerificationToken` form field and the `RequestVerificationToken` header.
+
+Return a `200 OK` JSON response containing the URL where the stored image can be loaded:
 
 ```json
 { "url": "https://cdn.voyager.example/itineraries/lisbon-4f2a.jpg" }
 ```
 
-For a failed upload, answer with an error status and `{ "error": "..." }`, which the editor shows under the text, and the image is removed. `accept` and `max-file-size` are checked in the browser before uploading, and default to JPEG, PNG, WebP, GIF and AVIF, up to 5 MB. Check both again on the server. The endpoint answers the same way as an [image upload](/docs/ui/components/image-upload#the-upload-endpoint)'s, with `url` instead of `value`.
+When an upload fails, return an error status code with a JSON object containing an `error` message. The editor removes the failed image and displays the message beneath the editing area:
+
+```json
+{ "error": "Unsupported image format." }
+```
+
+By default, the browser checks `accept` (`image/jpeg,image/png,image/webp,image/gif,image/avif`) and `max-file-size` (`5242880` bytes, or 5 MB) before uploading.
+
+<Callout type="warn">
+  Browser file checks can be bypassed. Always validate the uploaded file type and size on the server before storing it.
+</Callout>
 
 ### Read only
 
-Set `readonly` to show the text without letting the user change it. A read-only editor has no toolbar, can still be focused and posts its value.
+Set `readonly="true"` to display formatted content without allowing edits. A read-only editor hides the toolbar, remains focusable and submits its HTML value with the form.
 
 <Demo src="/demo/ui/rich-text-editor-read-only.html">
   <include>./_include/rich-text-editor-read-only.mdx</include>
@@ -75,23 +80,47 @@ Set `readonly` to show the text without letting the user change it. A read-only 
 
 ### Disabled
 
-Set `disabled="true"` to fade the editor and its toolbar. Like a disabled textarea, a disabled editor can't be focused and doesn't post its value.
+Set `disabled="true"` to disable the editor and its toolbar. Like a disabled `<textarea>`, a disabled editor cannot receive focus and does not submit its value.
 
 <Demo src="/demo/ui/rich-text-editor-disabled.html">
   <include>./_include/rich-text-editor-disabled.mdx</include>
 </Demo>
 
-## Height
+## HTML output and sanitization
 
-The editor has room for `rows` lines of text, 8 by default, grows with its content and scrolls once it is 32rem tall.
+The editor keeps a child `<textarea>` synchronized with its HTML content and dispatches an `input` event on the `<textarea>` whenever the document changes. Lists serialize as standard `<ul>` and `<ol>` elements, and an empty document submits an empty string. Plain text values without HTML tags are converted into `<p>` elements separated by blank lines when loaded. Until `rich-text-editor.js` loads, or if JavaScript is unavailable, the `<textarea>` is displayed in place of the editor so the form remains usable.
+
+<Callout type="warn">
+  Always sanitize submitted HTML on the server before storing or rendering it. Although the editor outputs safe markup, incoming requests can carry scripts or event handlers. Allow only the elements and attributes the editor produces: `p`, `h1` to `h3`, `strong`, `em`, `u`, `s`, `code`, `pre`, `blockquote`, `ul`, `ol`, `li`, `a` (`href`), `img` (`src`, `width`, `height`), `table`, `tbody`, `tr`, `th` and `td` (`colspan`, `rowspan`, `data-colwidth`), `hr` and `br`. Restrict `href` and `src` values to `http`, `https`, `mailto` or relative URLs using a library such as [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer).
+</Callout>
+
+To render saved HTML with the same typography, lists, code blocks and table styles used inside the editor, wrap the sanitized markup in an element with the `sa-rich-text` class:
+
+```razor
+<div class="sa-rich-text">@Html.Raw(sanitizedHtml)</div>
+```
 
 ## Accessibility
 
-The editing area has `role="textbox"` and `aria-multiline="true"`, and is named by the field's label and described by its description and error. Clicking the label focuses it. The toolbar has `role="toolbar"`, and each control has a name and a tooltip with its keyboard shortcut, shown with ⌘ on Apple devices. Toggles such as bold report their state as checkboxes. Errors from uploads appear in a polite live region under the text.
+The editing area has `role="textbox"` and `aria-multiline="true"`, labeled by the field label and described by the field description and validation error. Clicking the field label moves focus into the editing area. Upload errors are announced in a polite live region beneath the editing area.
+
+The toolbar uses the WAI-ARIA toolbar pattern with a single <kbd>Tab</kbd> stop. Formatting toggles report their state with `aria-pressed`, each control has an accessible name and a shortcut tooltip (displaying `⌘` on Apple platforms), and the **Link** button opens a dialog popover that focuses the URL input.
+
+Use the following keys while focus is inside the toolbar:
+
+| Key | Action |
+| --- | --- |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move focus between toolbar controls. |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Move focus to the first or last toolbar control. |
+| <kbd>↓</kbd> (on **Text style**) | Open the block-type menu. |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button, toggle or menu trigger. |
+| <kbd>Esc</kbd> | Close an open menu or link popover and return focus to its trigger. |
 
 ## Part classes
 
 Pass a `RichTextEditorClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+
+The table below maps each `RichTextEditorClassNames` property to its target element:
 
 | Property | Target |
 | --- | --- |
@@ -100,17 +129,17 @@ Pass a `RichTextEditorClassNames` instance from the `StellarAdmin.UI` namespace 
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The editor's container, with the border. |
-| `Editor` | The area the text is edited in. |
-| `Toolbar` | The toolbar. |
+| `Control` | The `<sel-rich-text-editor>` root element. |
+| `Editor` | The editing surface element. |
+| `Toolbar` | The formatting toolbar element. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-rich-text-editor>`
 
-Renders a web component containing the toolbar, the editing area, a `<textarea>` that posts the HTML, the menus and the module script that loads the editor.
+Renders a `<sel-rich-text-editor>` custom element containing the formatting toolbar, editing surface, child `<textarea>` for form submission, link popover, slash menu, table handles, selection bubble and lazy-loaded module script.
 
 <TypeTable
   type={{
@@ -119,9 +148,9 @@ Renders a web component containing the toolbar, the editing area, a `<textarea>`
       type: "RichTextEditorClassNames",
     },
     accept: {
-      description: "The image types that can be added, as a comma-separated list of media types.",
+      description: "Allowed image media types as a comma-separated list.",
       type: "string",
-      default: "image/jpeg,image/png,image/webp,image/gif,image/avif",
+      default: '"image/jpeg,image/png,image/webp,image/gif,image/avif"',
     },
     "asp-for": {
       description: "An expression to be evaluated against the current model. Bind to a string property that stores the HTML.",
@@ -142,7 +171,7 @@ Renders a web component containing the toolbar, the editing area, a `<textarea>`
       type: "string",
     },
     disabled: {
-      description: "Whether the editor is disabled. A disabled editor can't be focused and doesn't post its value.",
+      description: "Prevents editing and disables the toolbar. A disabled editor cannot be focused and does not submit its value.",
       type: "bool?",
       default: "false",
     },
@@ -155,34 +184,34 @@ Renders a web component containing the toolbar, the editing area, a `<textarea>`
       type: "string",
     },
     "max-file-size": {
-      description: "The largest image that can be added, in bytes.",
+      description: "Maximum allowed size for an uploaded image, in bytes.",
       type: "long?",
       default: "5242880 (5 MB)",
     },
     name: {
-      description: "The name of the <textarea> that posts the HTML.",
+      description: "Form field name used for the child <textarea>, overriding the bound property's name.",
       type: "string",
     },
     placeholder: {
-      description: "Hint text displayed while the editor is empty.",
+      description: "Placeholder text displayed when the editor is empty.",
       type: "string",
     },
     readonly: {
-      description: "Shows the text without letting the user change it, with no toolbar.",
+      description: "Prevents editing and hides the toolbar while allowing focus and submitting the current HTML value.",
       type: "bool?",
       default: "false",
     },
     rows: {
-      description: "The number of lines of text the editor has room for before it grows.",
+      description: "Initial height of the editing area in lines of text before it grows.",
       type: "int?",
       default: "8",
     },
     "upload-url": {
-      description: "The endpoint added images are posted to. Without it, images can't be added.",
+      description: "Endpoint URL that pasted, dropped or inserted images are posted to. When omitted, image uploads are disabled.",
       type: "string",
     },
     value: {
-      description: "The HTML when not bound via asp-for.",
+      description: "Initial HTML value when not bound via asp-for.",
       type: "string",
     },
     "wrap-in-field": {
@@ -192,3 +221,7 @@ Renders a web component containing the toolbar, the editing area, a `<textarea>`
     },
   }}
 />
+
+<Callout type="warn">
+  `<sa-rich-text-editor>` throws an `InvalidOperationException` if `rows` or `max-file-size` is less than or equal to zero.
+</Callout>
