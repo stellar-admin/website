@@ -16,7 +16,6 @@ The script is part of the [installation](/docs/ui/installation). Add it to the `
 The script contains:
 
 - The [web components](#web-components) the Tag Helpers use.
-- A polyfill for [interest invokers](#interest-invokers), which open tooltips on hover.
 - The [`window.stellarAdmin`](#the-windowstellaradmin-object) object, which you use to open dialogs and display toasts from your own JavaScript.
 
 ## Web components
@@ -39,13 +38,14 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 | `<sa-menu>` | `<ui-menu>` | Opening and closing the menu, keyboard navigation, checkbox and radio items, submenus, and the `action`, `openchange` and `dismissattempt` events. |
 | `<sa-message-scroller>` | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding `<sa-message-scroller-button>`, making an overflowing viewport keyboard-focusable, and the `api` controller (`scrollToStart()`, `scrollToEnd()`, `isAtStart()`, `isAtEnd()`, `isSticking()`). |
 | `<sa-popover>` | ui-sdk's `<ui-popover>` | Opening and positioning the floating panel or bottom sheet, collision flipping and shifting, optional arrows, external `for` triggers and shortcuts, hover opening, modality, focus management, the `open` and `api` properties, and the `openchange`, `openchangecomplete`, `payloadchange` and `dismissattempt` events. |
-| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`) | The whole editor: the toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, selection bubble, `/` menu, tables and image uploads, writing the HTML to the `<textarea>` that the form posts. The editor has its [own script](#scripts-of-large-components), while the toolbar, toggles, menus, link popover and tooltips come from `stellar-admin.js`. |
+| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The whole editor: the toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, selection bubble, `/` menu, tables and image uploads, writing the HTML to the `<textarea>` that the form posts. The editor has its [own script](#scripts-of-large-components), while the toolbar, toggles, menus, link popover and tooltips come from `stellar-admin.js`. |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | The shortcut keys of `<sa-questionnaire-choices>`, and the arrow keys, which move between a question's answers and wrap at either end. Posting either the free-text answer or the selected choices, but not both. |
 | `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Expanding and collapsing the sidebar on desktop, opening and closing the mobile modal drawer with stacked <kbd>Esc</kbd> and backdrop dismissal, `inert` background and scroll lock, syncing triggers (including external `for` triggers), optional cookie persistence, the `open`, `openMobile`, `isMobile` and `api` properties, and the `openchange` and `openmobilechange` events. |
 | `<sa-slider>` | `<ui-slider>` | Moving the thumbs with the pointer and the keyboard, updating the range fill and `<sa-slider-value>`, posting the value, the `format` property, and the `valuechange` and `valuecommit` events. |
 | `<sa-table>` with `selection` or `row-details` | `<sel-table>` | The checkbox that selects all rows, the highlight of selected rows, and expanding and collapsing row details. |
 | `<sa-tabs>` | `<ui-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, the `value` property and the `valuechange` event. |
 | `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, and keeping them usable above an open modal dialog. `stellar-admin.js` displays the toasts the server queued for the page. |
+| `<sa-tooltip>` | ui-sdk's `<ui-tooltip>` | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional arrows and platform-formatted shortcuts, external `for` triggers, touch-friendly `toggleable` mode, the `open` and `api` properties, and the `openchange`, `openchangecomplete` and `payloadchange` events. |
 
 <Callout type="info">
   The names of the custom elements are internal and can change in any version, so don't select or style them by name. To call a component's JavaScript API, give its Tag Helper an `id`, and get the element with `document.getElementById()`. The `id` is rendered on the element that has the API.
@@ -63,7 +63,7 @@ Components that are large and only used on a few pages have their own script, wh
 
 ## Trigger parts
 
-Sidebars, dialogs, alert dialogs, sheets, popovers, collapsibles, menus and message scrollers open or toggle from their trigger parts, such as `<sa-sidebar-trigger>`, `<sa-dialog-trigger>` or `<sa-popover-trigger>`. Place the trigger inside the component, or set `for` to the component's `id` when placing it elsewhere on the page:
+Sidebars, dialogs, alert dialogs, sheets, popovers, tooltips, collapsibles, menus and message scrollers open or toggle from their trigger parts, such as `<sa-sidebar-trigger>`, `<sa-dialog-trigger>`, `<sa-popover-trigger>` or `<sa-tooltip-trigger>`. Place the trigger inside the component, or set `for` to the component's `id` when placing it elsewhere on the page:
 
 ```razor
 <sa-sidebar-trigger for="app-sidebar" />
@@ -72,12 +72,6 @@ Sidebars, dialogs, alert dialogs, sheets, popovers, collapsibles, menus and mess
     ...
 </sa-sidebar-wrapper>
 ```
-
-## Interest invokers
-
-[Tooltips](/docs/ui/components/tooltip) use [interest invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers). The element that opens the tooltip has an `interestfor` attribute, which opens it on hover, focus and long-press.
-
-The script includes a polyfill for interest invokers, so they work in all browsers that StellarAdmin.UI supports. Browsers that support interest invokers only support them on links and buttons, so the polyfill also adds them to other elements, such as inputs, selects and toggles, with the same delays and the same `interest` and `loseinterest` events. For a control inside a label, such as a toggle's checkbox, hovering over the label opens the tooltip, which is aligned with the label.
 
 ## The `window.stellarAdmin` object
 

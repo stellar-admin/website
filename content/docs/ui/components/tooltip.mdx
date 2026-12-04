@@ -1,9 +1,12 @@
 ---
 title: Tooltip
-description: A popup that displays information related to an element when the element receives keyboard focus or the mouse hovers over it.
+description: Display a short hint related to an element when it receives keyboard focus or the pointer rests on it
+uiSdk: tooltip
 ---
 
 import { Demo } from "@/components/demo";
+
+A tooltip displays a short hint when the pointer rests on a control or keyboard focus reaches it.
 
 <Demo src="/demo/ui/tooltip-intro.html">
   <include>./_include/tooltip-intro.mdx</include>
@@ -11,39 +14,52 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Connect a trigger element to `<sa-tooltip>` using `interestfor` and a matching `id`:
+Use the following structure for `<sa-tooltip>`:
 
-```razor
-<sa-button interestfor="example-tooltip">Tooltip trigger</sa-button>
-<sa-tooltip id="example-tooltip">Tooltip text</sa-tooltip>
+```text
+sa-tooltip
+├── sa-tooltip-trigger
+│   └── sa-button
+└── sa-tooltip-content
+    ├── sa-tooltip-arrow
+    └── sa-tooltip-shortcut
 ```
 
-`<sa-tooltip>` uses the [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers) and [Popover](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using) APIs.
+`<sa-tooltip-trigger>` wraps a single control, such as `<sa-button>`, `<sa-link-button>` or a form control. `<sa-tooltip-arrow>` and `<sa-tooltip-shortcut>` are optional. To place a trigger outside `<sa-tooltip>`, give `<sa-tooltip>` an `id` and set `for` on `<sa-tooltip-trigger>` to that `id`.
 
-<Callout type="warn">
-  The Interest Invokers API is still experimental. See the Limitations below.
-</Callout>
+## Built on ui-sdk
 
-### Limitations
-
-1. The Interest Invokers API is [not supported across all browsers](https://caniuse.com/wf-interest-invokers) yet. StellarAdmin includes the [mfreed7/interestfor](https://github.com/mfreed7/interestfor) polyfill to ensure it works across all browsers. Make sure you have included the StellarAdmin JavaScript file in your pages.
-2. The Interest Invokers API supports only the `<a>`, `<button>` and `<area>` elements as invoker elements (the element that triggers the tooltip). StellarAdmin's JavaScript handles `interestfor` on other elements too, such as inputs, selects, textareas and toggles, with the same delays and events. See [Supported Tag Helpers](#supported-tag-helpers) below for the Tag Helpers you can use.
-
-We strongly recommend you [read about the Interest Invokers API on MDN](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers#creating_an_interest_invoker) to familiarize yourself with its use and limitations.
+<UiSdkComponent tag="sa-tooltip" element="ui-tooltip" name="Tooltip" page="tooltip" />
 
 ## Examples
 
 ### Position
 
-Control the position of the tooltip relative to the trigger element using the `side` and `align` attributes. `side` sets the side of the trigger the tooltip appears on and defaults to `TooltipSide.Top`. `align` sets how the tooltip lines up with the trigger along that side and defaults to `TooltipAlign.Center`.
+Set `side` and `align` on `<sa-tooltip-content>` to choose where the tooltip appears relative to its trigger. `side` defaults to `TooltipSide.Top` and `align` defaults to `TooltipAlign.Center`. When the requested position doesn't fit in the viewport, the tooltip flips or shifts automatically to stay visible.
 
 <Demo src="/demo/ui/tooltip-position.html">
   <include>./_include/tooltip-position.mdx</include>
 </Demo>
 
+### Arrow
+
+Add `<sa-tooltip-arrow />` inside `<sa-tooltip-content>` to display an arrow pointing toward the trigger. The arrow follows the side the tooltip lands on, including after flipping, and `arrow-padding` keeps it away from the tooltip's corners.
+
+<Demo src="/demo/ui/tooltip-arrow.html">
+  <include>./_include/tooltip-arrow.mdx</include>
+</Demo>
+
+### Keyboard shortcut
+
+Set `shortcut` on `<sa-tooltip>` (for example, `mod+s`) and add `<sa-tooltip-shortcut />` inside `<sa-tooltip-content>` to display the shortcut formatted for the user's platform (`⌘S` on Apple platforms and `Ctrl+S` elsewhere) and add `aria-keyshortcuts` to the trigger. The tooltip only displays the hint and does not bind the keys itself.
+
+<Demo src="/demo/ui/tooltip-shortcut.html">
+  <include>./_include/tooltip-shortcut.mdx</include>
+</Demo>
+
 ### Offset
 
-Control the offset of the tooltip from the trigger element by adding a margin to the tooltip.
+Set `side-offset` on `<sa-tooltip-content>` to change the gap between the tooltip and its trigger in pixels (default `8`), and `align-offset` to shift the tooltip along its trigger's edge.
 
 <Demo src="/demo/ui/tooltip-offset.html">
   <include>./_include/tooltip-offset.mdx</include>
@@ -51,11 +67,7 @@ Control the offset of the tooltip from the trigger element by adding a margin to
 
 ### Delay
 
-You can add a delay before opening and closing the tooltip by using the `interest-delay-start` and `interest-delay-end` CSS properties.
-
-<Callout type="tip">
-  If you're using the `mfreed7/interestfor` Polyfill, you will need to use the `--interest-delay-start` and `--interest-delay-end` CSS properties in addition to the above-mentioned properties.
-</Callout>
+Set `delay` and `close-delay` on `<sa-tooltip>` in milliseconds to control how long the pointer rests on the trigger before opening (default `600`) and how long the tooltip stays open after leaving (default `0`). Tooltips group automatically: once one tooltip is open, hovering another opens it immediately without waiting for `delay`.
 
 <Demo src="/demo/ui/tooltip-delay.html">
   <include>./_include/tooltip-delay.mdx</include>
@@ -63,11 +75,7 @@ You can add a delay before opening and closing the tooltip by using the `interes
 
 ### Supported Tag Helpers
 
-You can use `<sa-tooltip>` with the `<sa-button>`, `<sa-link-button>`, `<sa-input>`, `<sa-select>`, `<sa-textarea>` and `<sa-toggle>` Tag Helpers. On a toggle, the tooltip opens when the pointer is over the toggle and lines up with it.
-
-<Callout type="tip">
-  Other elements work through StellarAdmin's JavaScript rather than the browser; see [limitations](#limitations).
-</Callout>
+`<sa-tooltip-trigger>` works with `<sa-button>`, `<sa-link-button>`, `<sa-input>`, `<sa-select>`, `<sa-textarea>` and `<sa-toggle>`.
 
 <Demo src="/demo/ui/tooltip-elements.html">
   <include>./_include/tooltip-elements.mdx</include>
@@ -75,13 +83,9 @@ You can use `<sa-tooltip>` with the `<sa-button>`, `<sa-link-button>`, `<sa-inpu
 
 ### JavaScript API
 
-Since `<sa-tooltip>` uses the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using), you can use the `showPopover()`, `hidePopover()` and `togglePopover()` methods to control visibility of the popover.
+Give `<sa-tooltip>` an `id` and get the element with `document.getElementById()`. Set its `open` property to `true` or `false`, or call `api.open()`, `api.close()` and `api.toggle()`.
 
-When using the JavaScript API, you also need to make sure you specify the `source` element to ensure the tooltip is aligned correctly with the UI element for which the tooltip is shown.
-
-<Callout type="tip">
-  The `togglePopover()` method does not work correctly on Chromium browsers when you use the `popover="hint"` attribute - which is the default value `<sa-tooltip>` uses. If you want to use `togglePopover()` on Chromium, you must override this attribute by setting it to `manual`, as you can see in the example below.
-</Callout>
+To position a tooltip against another element on the page, set `anchor` to a CSS selector on `<sa-tooltip-content>`, or pass `{ anchor }` to `api.open()`.
 
 <Demo src="/demo/ui/tooltip-js-api.html">
   <include>./_include/tooltip-js-api.mdx</include>
@@ -89,7 +93,7 @@ When using the JavaScript API, you also need to make sure you specify the `sourc
 
 ### JavaScript events
 
-The [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers) API fires the `interest` and `loseinterest` events on the `<sa-tooltip>` whenever it is shown or hidden respectively.
+`<sa-tooltip>` raises an `openchange` event when it is about to open or close, with the next state in `event.detail.value` and the cause in `event.detail.reason`. Call `event.preventDefault()` in an `openchange` listener to cancel the change. Once the opening or closing animation finishes, `<sa-tooltip>` raises `openchangecomplete`.
 
 <Demo src="/demo/ui/tooltip-js-events.html">
   <include>./_include/tooltip-js-events.mdx</include>
@@ -97,15 +101,82 @@ The [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover
 
 ## Accessibility
 
-`<sa-tooltip>` renders a hint popover that the trigger shows through its `interestfor` attribute. The browser, or the bundled polyfill, shows it when the trigger is hovered or receives keyboard focus and hides it on Escape, so the tooltip is reachable without a mouse as long as the trigger itself is focusable.
+`<sa-tooltip>` follows the [WAI-ARIA tooltip pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tooltip/). Focusing a trigger with <kbd>Tab</kbd> opens its tooltip immediately, moving focus away closes it, and pressing <kbd>Esc</kbd> closes the tooltip while leaving focus on the trigger.
 
-Keep the tooltip text supplemental. It does not become the trigger's accessible name, so an icon-only trigger still needs its own `aria-label`.
+By default, `<sa-tooltip-content>` provides the accessible name (`aria-labelledby`) for a trigger that has no name of its own, such as an icon-only button, and adds a description (`aria-describedby`) to any other trigger. Set `type` to `TooltipType.Label` or `TooltipType.Description` to override this behavior.
+
+Keep tooltip content to short plain text, because a tooltip cannot receive focus. For an info button whose only job is to display a hint on touch screens, set `toggleable="true"` so tapping the trigger opens and closes the tooltip.
 
 ## API Reference
 
 ### `<sa-tooltip>`
 
-Renders a `<div>` element with `popover="hint"` (which you can override by supplying your own `popover` attribute), shown by an invoker element whose `interestfor` attribute references the tooltip's `id`.
+Renders a `<ui-tooltip>` element that coordinates its trigger and floating hint.
+
+<TypeTable
+  type={{
+    open: {
+      description: "Whether the tooltip starts open.",
+      type: "bool?",
+      default: "false",
+    },
+    delay: {
+      description: "Milliseconds the pointer rests on the trigger before the tooltip opens.",
+      type: "int?",
+      default: "600",
+    },
+    "close-delay": {
+      description: "Milliseconds before the tooltip closes after the pointer leaves the trigger and content.",
+      type: "int?",
+      default: "0",
+    },
+    disabled: {
+      description: "Stops the tooltip from opening while its trigger keeps working.",
+      type: "bool?",
+      default: "false",
+    },
+    toggleable: {
+      description: "Whether pressing the trigger opens and closes the tooltip, so touch screens can show it too.",
+      type: "bool?",
+      default: "false",
+    },
+    "close-on-press": {
+      description: "Whether pressing the trigger closes the tooltip. Set to `false` to keep it open (for example, a copy button whose hint updates to \"Copied\").",
+      type: "bool?",
+      default: "true",
+    },
+    type: {
+      description: "Whether the tooltip names its trigger or describes it for screen readers. Defaults to naming an unnamed trigger and describing any other.",
+      type: "TooltipType",
+      typeDescription: "TooltipType.Label | TooltipType.Description",
+    },
+    shortcut: {
+      description: "The keyboard shortcut of the trigger's action as a hint, such as `mod+s`. Shown by `<sa-tooltip-shortcut>` and added to the trigger as `aria-keyshortcuts`.",
+      type: "string",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the tooltip's content instead of rendering it in place.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-tooltip-trigger>`
+
+Renders a `<ui-tooltip-trigger>` element around the control that shows the tooltip.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-tooltip>` to show when the trigger is placed outside it.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-tooltip-content>`
+
+Renders a `<ui-tooltip-content>` element for the floating hint.
 
 <TypeTable
   type={{
@@ -117,12 +188,55 @@ Renders a `<div>` element with `popover="hint"` (which you can override by suppl
       default: "TooltipSide.Top",
     },
     align: {
-      description:
-        "How the tooltip lines up with the trigger along its side. Start and End line up with the trigger's start or end edge (its left edge above or below the trigger, its top edge to the left or right), Center centers on the trigger and extends past both edges as far as the content needs, and CenterWithin centers on the trigger and stays within its width or height, so text wraps to the trigger's width.",
+      description: "How the tooltip lines up with the trigger along its side.",
       type: "TooltipAlign",
-      typeDescription:
-        "TooltipAlign.Start | TooltipAlign.Center | TooltipAlign.End | TooltipAlign.CenterWithin",
+      typeDescription: "TooltipAlign.Start | TooltipAlign.Center | TooltipAlign.End",
       default: "TooltipAlign.Center",
+    },
+    "side-offset": {
+      description: "Gap between the tooltip and its trigger, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "align-offset": {
+      description: "Shift along the trigger's edge, in pixels.",
+      type: "int?",
+      default: "0",
+    },
+    "collision-padding": {
+      description: "Space kept from the viewport edges, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "arrow-padding": {
+      description: "Space kept between `<sa-tooltip-arrow>` and the tooltip's corners, in pixels.",
+      type: "int?",
+      default: "6",
+    },
+    anchor: {
+      description: "A CSS selector for the element to position the tooltip against instead of its trigger.",
+      type: "string",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the tooltip instead of rendering it in place.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-tooltip-arrow>`
+
+Renders a `<ui-tooltip-arrow>` element pointing toward the trigger.
+
+### `<sa-tooltip-shortcut>`
+
+Renders a `<ui-tooltip-shortcut>` element that displays a keyboard shortcut formatted for the user's platform.
+
+<TypeTable
+  type={{
+    shortcut: {
+      description: "The shortcut keys to display, such as `mod+s`. Defaults to the enclosing `<sa-tooltip>`'s `shortcut`.",
+      type: "string",
     },
   }}
 />
