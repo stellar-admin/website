@@ -5,22 +5,20 @@ description: How StellarAdmin.UI adds interactivity to the components with JavaS
 
 StellarAdmin.UI uses HTML and CSS features of the browser wherever it can. Where a component needs more, such as keyboard handling or state that changes in the browser, StellarAdmin.UI adds it with small [web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components).
 
-## Adding the script
+## Automatic script loading
 
-The script is part of the [installation](/docs/ui/installation). Add it to the `<head>` of your layout:
+You don't need to add a `<script>` tag to your layout. Each interactive Tag Helper renders a `<script type="module">` tag for its own ES module under `/_content/StellarAdmin.UI/js/` once per HTTP request, sharing common code through hashed chunks.
 
-```razor
-<script type="module" src="/_content/StellarAdmin.UI/stellar-admin.js" asp-append-version="true"></script>
-```
+Pages that use only static components download no JavaScript, pages with repeated components emit a single script tag for each component type, and components swapped in with htmx load their scripts on arrival.
 
-The script contains:
+The component modules provide:
 
 - The [web components](#web-components) the Tag Helpers use.
-- The [`window.stellarAdmin`](#the-windowstellaradmin-object) object, which you use to open dialogs and display toasts from your own JavaScript.
+- The [`window.stellarAdmin`](#the-windowstellaradmin-object) helpers attached by their owning components (`alertDialog()` when `<sa-alert-dialog>` is rendered, and `toast` when `<sa-toaster>` is rendered).
 
 ## Web components
 
-Some Tag Helpers render a custom element, such as `<sel-tabs>`, around their markup or in place of it. The script registers these custom elements, which add behavior to the HTML that the server renders.
+Some Tag Helpers render a custom element, such as `<ui-tabs>`, around their markup or in place of it. Each interactive Tag Helper loads its own module script, which registers the custom element and adds behavior to the HTML that the server renders.
 
 The table below lists the custom element each Tag Helper renders, and what it adds:
 
@@ -38,28 +36,24 @@ The table below lists the custom element each Tag Helper renders, and what it ad
 | `<sa-menu>` | `<ui-menu>` | Opening and closing the menu, keyboard navigation, checkbox and radio items, submenus, and the `action`, `openchange` and `dismissattempt` events. |
 | `<sa-message-scroller>` | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding `<sa-message-scroller-button>`, making an overflowing viewport keyboard-focusable, and the `api` controller (`scrollToStart()`, `scrollToEnd()`, `isAtStart()`, `isAtEnd()`, `isSticking()`). |
 | `<sa-popover>` | ui-sdk's `<ui-popover>` | Opening and positioning the floating panel or bottom sheet, collision flipping and shifting, optional arrows, external `for` triggers and shortcuts, hover opening, modality, focus management, the `open` and `api` properties, and the `openchange`, `openchangecomplete`, `payloadchange` and `dismissattempt` events. |
-| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The whole editor: the toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, selection bubble, `/` menu, tables and image uploads, writing the HTML to the `<textarea>` that the form posts. The editor has its [own script](#scripts-of-large-components), while the toolbar, toggles, menus, link popover and tooltips come from `stellar-admin.js`. |
+| `<sa-rich-text-editor>` | `<sel-rich-text-editor>` (with ui-sdk `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The whole editor: the toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, selection bubble, `/` menu, tables and image uploads, writing the HTML to the `<textarea>` that the form posts. |
 | `<sa-questionnaire>` | `<sel-questionnaire>` | The shortcut keys of `<sa-questionnaire-choices>`, and the arrow keys, which move between a question's answers and wrap at either end. Posting either the free-text answer or the selected choices, but not both. |
 | `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Expanding and collapsing the sidebar on desktop, opening and closing the mobile modal drawer with stacked <kbd>Esc</kbd> and backdrop dismissal, `inert` background and scroll lock, syncing triggers (including external `for` triggers), optional cookie persistence, the `open`, `openMobile`, `isMobile` and `api` properties, and the `openchange` and `openmobilechange` events. |
 | `<sa-slider>` | `<ui-slider>` | Moving the thumbs with the pointer and the keyboard, updating the range fill and `<sa-slider-value>`, posting the value, the `format` property, and the `valuechange` and `valuecommit` events. |
 | `<sa-table>` with `selection` or `row-details` | `<sel-table>` | The checkbox that selects all rows, the highlight of selected rows, and expanding and collapsing row details. |
 | `<sa-tabs>` | `<ui-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, the `value` property and the `valuechange` event. |
-| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, and keeping them usable above an open modal dialog. `stellar-admin.js` displays the toasts the server queued for the page. |
+| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, keeping them usable above an open modal dialog, displaying the toasts the server queued for the page, and registering `window.stellarAdmin.toast`. |
 | `<sa-tooltip>` | ui-sdk's `<ui-tooltip>` | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional arrows and platform-formatted shortcuts, external `for` triggers, touch-friendly `toggleable` mode, the `open` and `api` properties, and the `openchange`, `openchangecomplete` and `payloadchange` events. |
 
 <Callout type="info">
   The names of the custom elements are internal and can change in any version, so don't select or style them by name. To call a component's JavaScript API, give its Tag Helper an `id`, and get the element with `document.getElementById()`. The `id` is rendered on the element that has the API.
 </Callout>
 
-The custom elements don't use a shadow root, so your CSS, Tailwind CSS and your own scripts can reach the markup inside them. Some components also work without the script. For example, a `<sa-table selection="true">` still posts its checked rows.
+The custom elements don't use a shadow root, so your CSS, Tailwind CSS and your own scripts can reach the markup inside them. Some components also work without JavaScript. For example, a `<sa-table selection="true">` still posts its checked rows.
 
 ### Waiting for the custom elements
 
-The script is a module, so it runs after the browser has parsed the page, and only then adds the behavior to the custom elements. If your own code uses one of them, such as to read `selectedValues` from a table with `selection`, run your code in a `DOMContentLoaded` listener, or in a module or deferred script after `stellar-admin.js`.
-
-### Scripts of large components
-
-Components that are large and only used on a few pages have their own script, which isn't part of `stellar-admin.js`. The [rich text editor](/docs/ui/components/rich-text-editor) is one of them. You don't need to add its script to your layout: the editor adds it to the page, and the browser loads it once, however many editors the page has. This also works when htmx adds an editor to the page.
+Each component script is an ES module, so it runs after the browser has parsed the page, and only then adds behavior to the custom elements. If your own code uses one of them, such as to read `selectedValues` from a table with `selection`, run your code in a `DOMContentLoaded` listener, in a module script after the component, or after awaiting `customElements.whenDefined()`.
 
 ## Trigger parts
 
@@ -75,7 +69,7 @@ Sidebars, dialogs, alert dialogs, sheets, popovers, tooltips, collapsibles, menu
 
 ## The `window.stellarAdmin` object
 
-The script adds a `window.stellarAdmin` object, which you use to wait for the user to confirm an alert dialog, and to display toasts from your own JavaScript. The example below opens an alert dialog, and deletes the trip when the user confirms:
+`<sa-alert-dialog>` and `<sa-toaster>` attach helpers to `window.stellarAdmin`, which you use to wait for the user to confirm an alert dialog and to display toasts from your own JavaScript. The example below opens an alert dialog, and deletes the trip when the user confirms:
 
 ```js
 if (await window.stellarAdmin.alertDialog("#delete-trip").confirmAsync()) {
@@ -87,10 +81,10 @@ if (await window.stellarAdmin.alertDialog("#delete-trip").confirmAsync()) {
 
 | Member | Used to |
 | --- | --- |
-| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`. Its `confirmAsync()` method opens the alert dialog, and returns whether the user confirmed it. |
-| [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Display toasts. Its `fromResponse()` method displays the toasts that the server sent with a fetch or XHR response. |
+| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`. Its `confirmAsync()` method opens the alert dialog, and returns whether the user confirmed it. Available on pages that render `<sa-alert-dialog>`. |
+| [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Display toasts. Its `fromResponse()` method displays the toasts that the server sent with a fetch or XHR response. Available on pages that render `<sa-toaster>`. |
 
-If your page already has a `window.stellarAdmin` object, the script replaces it, and logs a warning in the browser console.
+Each module creates `window.stellarAdmin` if it doesn't exist yet and attaches its own member without replacing existing properties.
 
 ## Stability
 

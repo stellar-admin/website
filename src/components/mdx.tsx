@@ -70,7 +70,7 @@ function WebComponent({
           , built with <a href="https://ui-sdk.dev">ui-sdk</a>
         </>
       )}
-      . Interactive features require <code>stellar-admin.js</code>. See{" "}
+      . The Tag Helper loads its own script automatically. See{" "}
       <a href="/docs/ui/javascript#web-components">
         JavaScript &amp; Interactivity
       </a>{" "}

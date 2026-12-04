@@ -26,7 +26,7 @@ Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `
 
 <WebComponent tag="sa-rich-text-editor" element="sel-rich-text-editor" />
 
-The editor loads its editing script (`rich-text-editor.js`, about 138 KB compressed) lazily by rendering a `<script type="module">` tag inside the component, so you do not need to add it to your layout. Pages without an editor never download it, pages with multiple editors download it once, and editors swapped in by htmx load it on arrival. The toolbar, formatting toggles, block-type menu, link popover and tooltips are provided by `stellar-admin.js`.
+The editor loads its script (`rich-text-editor.js`, about 135 KB compressed) automatically by rendering a `<script type="module">` tag once per request, so you do not need to add it to your layout. Pages without an editor never download it, pages with multiple editors download it once, and editors swapped in by htmx load it on arrival.
 
 ## Examples
 
@@ -139,7 +139,7 @@ The table below maps each `RichTextEditorClassNames` property to its target elem
 
 ### `<sa-rich-text-editor>`
 
-Renders a `<sel-rich-text-editor>` custom element containing the formatting toolbar, editing surface, child `<textarea>` for form submission, link popover, slash menu, table handles, selection bubble and lazy-loaded module script.
+Renders a `<sel-rich-text-editor>` custom element containing the formatting toolbar, editing surface, child `<textarea>` for form submission, link popover, slash menu, table handles, selection bubble and module script.
 
 <TypeTable
   type={{

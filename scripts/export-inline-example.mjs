@@ -14,6 +14,8 @@ function visit(node, callback) {
   for (const child of node.childNodes ?? []) visit(child, callback);
 }
 
+const modules = {};
+
 for (const name of ["collapsible", "dialog"]) {
   const source = new URL(`public/demo/ui/${name}-intro.html`, root);
   const document = parse(await readFile(source, "utf8"));
@@ -31,13 +33,31 @@ for (const name of ["collapsible", "dialog"]) {
   // Remove demo-only centering/min-height wrappers, keeping component markup.
   const container = preview.childNodes.find((node) => node.tagName === "div");
   const ids = new Map();
+  const componentModules = new Set();
+  const scriptsToRemove = [];
   visit(container, (node) => {
     const id = node.attrs?.find((a) => a.name === "id");
     if (id) ids.set(id.value, `__INSTANCE__-${id.value}`);
   });
   visit(container, (node) => {
-    if (node.tagName === "script")
+    if (node.tagName === "script") {
+      const type = node.attrs?.find((a) => a.name === "type")?.value;
+      const src = node.attrs?.find((a) => a.name === "src")?.value;
+      const hasBody = (node.childNodes ?? []).some((child) =>
+        child.value?.trim(),
+      );
+      if (
+        type === "module" &&
+        src &&
+        /^\/demo\/ui\/assets\/[^/]+\.js$/.test(src) &&
+        !hasBody
+      ) {
+        componentModules.add(src);
+        scriptsToRemove.push(node);
+        return;
+      }
       throw new Error("Inline scripts need an explicit initializer");
+    }
     for (const attr of node.attrs ?? []) {
       if (
         [
@@ -62,14 +82,27 @@ for (const name of ["collapsible", "dialog"]) {
         attr.value = "/demo/ui/assets/kyoto.jpg";
     }
   });
+  for (const script of scriptsToRemove) {
+    const siblings = script.parentNode?.childNodes;
+    if (siblings) {
+      const index = siblings.indexOf(script);
+      if (index >= 0) siblings.splice(index, 1);
+    }
+  }
+  if (componentModules.size === 0)
+    throw new Error(`Expected at least one component module in ${source}`);
+  modules[name] = [...componentModules];
   await writeFile(new URL(`${name}.html`, output), serialize(container));
 }
 
 const assetNames = await readdir(new URL("public/demo/ui/assets/", root));
-const runtime = assetNames.filter((name) =>
-  /^stellar-admin\..*\.js$/.test(name),
-);
-if (runtime.length !== 1) throw new Error("Expected one exported runtime");
+for (const [name, srcs] of Object.entries(modules)) {
+  for (const src of srcs) {
+    const filename = src.slice("/demo/ui/assets/".length);
+    if (!assetNames.includes(filename))
+      throw new Error(`Missing exported module ${filename} for ${name}`);
+  }
+}
 const stylesheet = assetNames.filter((name) =>
   /^stellar-admin\.[a-z0-9]+\.css$/.test(name),
 );
@@ -77,7 +110,7 @@ if (stylesheet.length !== 1)
   throw new Error("Expected one exported stylesheet");
 await writeFile(
   new URL("assets.json", output),
-  JSON.stringify({ runtime: `/demo/ui/assets/${runtime[0]}` }, null, 2) + "\n",
+  JSON.stringify({ modules }, null, 2) + "\n",
 );
 
 // Parse the library stylesheet (the default theme). Scope top-level selectors; nested selectors retain
@@ -121,7 +154,7 @@ css.walkRules((rule) => {
   // The homepage supplies the surface around each example. Keep the document
   // background out of the fragment so it blends into its surrounding card.
   if (rule.selector === "body") {
-    rule.walkDecls("background-color", (decl) => decl.remove());
+    rule.walkDecls(/^background(?:-color)?$/, (decl) => decl.remove());
   }
   rule.selectors = rule.selectors.map((selector) => {
     if ([":root", ":host", "html", "body"].includes(selector)) return wrapper;
@@ -131,6 +164,11 @@ css.walkRules((rule) => {
     // Dark-mode component rules: the website's .dark is an ancestor of the wrapper.
     if (selector.startsWith(".dark "))
       return `:is(.dark ${wrapper}, ${wrapper}.dark) ${selector.slice(6)}`;
+    // ui-sdk's modal scroll lock sets --scrollbar-width on html; scope it to pages with an example.
+    if (selector === 'html[style*="--scrollbar-width"]')
+      return `html[style*="--scrollbar-width"]:has(${wrapper})`;
+    if (selector === "body:has(.sa-environment-banner)")
+      return `${wrapper}:has(.sa-environment-banner)`;
     // These are the supported document selectors in the current theme. Fail on
     // newly introduced root selectors instead of silently exporting broken CSS.
     if (/:root|:host|(^|[\s>+~])(html|body)(?=$|[\s>+~.#[:])/.test(selector))
