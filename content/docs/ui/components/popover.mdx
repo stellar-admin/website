@@ -1,9 +1,12 @@
 ---
 title: Popover
-description: Display additional information in a popover on click or hover
+description: Display additional content or controls in a floating panel anchored to a trigger
+uiSdk: popover
 ---
 
 import { Demo } from "@/components/demo";
+
+A popover opens a floating panel beside its trigger for a small task, form, or extra details without leaving the page.
 
 <Demo src="/demo/ui/popover-intro.html">
   <include>./_include/popover-intro.mdx</include>
@@ -15,18 +18,29 @@ Use the following structure for `<sa-popover>`:
 
 ```text
 sa-popover
-└── sa-popover-header
-    ├── sa-popover-title
-    └── sa-popover-description
+├── sa-popover-trigger
+│   └── sa-button
+│       └── sa-popover-shortcut
+└── sa-popover-content
+    ├── sa-popover-arrow
+    ├── sa-popover-header
+    │   ├── sa-popover-title
+    │   └── sa-popover-description
+    └── sa-popover-close
+        └── sa-button
 ```
 
-Give `<sa-popover>` an `id` and connect it to a trigger button with `popovertarget` using the [HTML Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API). `<sa-popover-header>`, `<sa-popover-title>` and `<sa-popover-description>` are optional, and body content sits directly inside `<sa-popover>`.
+`<sa-popover-trigger>` and `<sa-popover-close>` each wrap a single button, and `<sa-popover-shortcut>`, `<sa-popover-arrow>`, `<sa-popover-header>`, `<sa-popover-title>`, `<sa-popover-description>` and `<sa-popover-close>` are optional. Place any body content inside `<sa-popover-content>`. To place a trigger outside `<sa-popover>`, give `<sa-popover>` an `id` and set `for` on `<sa-popover-trigger>` to that `id`.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-popover" element="ui-popover" name="Popover" page="popover" />
 
 ## Examples
 
 ### With button group
 
-Create a split button that opens a popover using `<sa-button-group>`.
+You can place `<sa-popover>` inside an `<sa-button-group>` to create a split button whose secondary button opens a popover.
 
 <Demo src="/demo/ui/popover-button-group.html">
   <include>./_include/popover-button-group.mdx</include>
@@ -34,10 +48,10 @@ Create a split button that opens a popover using `<sa-button-group>`.
 
 ### Hover
 
-You can trigger the popover on hover using an [Interest Invokers](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using_interest_invokers).
+Set `open-on-hover="true"` on `<sa-popover>` to open the panel when the pointer rests on the trigger, while keeping click and keyboard activation for touch and keyboard users. Use `delay` and `close-delay` to configure the open and close delays in milliseconds.
 
-<Callout type="tip">
-  For more information on interest invokers, please see our [Tooltip](tooltip) documentation.
+<Callout type="info">
+  When placing a trigger inside a `<p>` element, put `<sa-popover-trigger for="...">` inside the paragraph and place `<sa-popover id="...">` after `</p>`. Block elements inside `<sa-popover-content>` would otherwise cause the HTML parser to close the paragraph early.
 </Callout>
 
 <Demo src="/demo/ui/popover-hover.html">
@@ -46,15 +60,23 @@ You can trigger the popover on hover using an [Interest Invokers](https://develo
 
 ### Position
 
-Control the position of the popover relative to the trigger element using the `side` and `align` attributes. `side` sets the side of the trigger the popover appears on and defaults to `PopoverSide.Bottom`. `align` sets how the popover lines up with the trigger along that side and defaults to `PopoverAlign.Center`.
+Set `side` and `align` on `<sa-popover-content>` to choose where the popover opens relative to its trigger. `side` defaults to `PopoverSide.Bottom` and `align` defaults to `PopoverAlign.Center`. When the requested position doesn't fit in the viewport, the popover flips or shifts automatically to stay visible.
 
 <Demo src="/demo/ui/popover-position.html">
   <include>./_include/popover-position.mdx</include>
 </Demo>
 
+### Arrow
+
+Add `<sa-popover-arrow />` inside `<sa-popover-content>` to display an arrow pointing toward the trigger. The arrow follows the side the popover lands on, including after flipping, and `arrow-padding` keeps it away from the panel's corners.
+
+<Demo src="/demo/ui/popover-arrow.html">
+  <include>./_include/popover-arrow.mdx</include>
+</Demo>
+
 ### Offset
 
-Control the offset of the popover from the trigger element using one of Tailwind's [margin utilities](https://tailwindcss.com/docs/margin).
+Set `side-offset` on `<sa-popover-content>` to change the gap between the popover and its trigger in pixels (default `8`), and `align-offset` to shift the popover along its trigger's edge.
 
 <Demo src="/demo/ui/popover-offset.html">
   <include>./_include/popover-offset.mdx</include>
@@ -62,7 +84,7 @@ Control the offset of the popover from the trigger element using one of Tailwind
 
 ### Manual dismiss
 
-By default, `<sa-popover>` is light dismissable - meaning you can hide the popover by clicking outside of it or pressing the `Esc` key. You can change this behavior by setting the `popover` attribute to `manual` which will require it to be explicitly closed using `popovertargetaction="hide"` or JavaScript.
+By default, pressing <kbd>Esc</kbd>, clicking outside the popover, or moving focus out of it closes the popover. Set `dismissible="false"` on `<sa-popover>` to keep the popover open until the user clicks the trigger, presses a button inside `<sa-popover-close>`, or your script closes it. When a dismissal is refused, `<sa-popover>` raises a `dismissattempt` event.
 
 <Demo src="/demo/ui/popover-manual-dismiss.html">
   <include>./_include/popover-manual-dismiss.mdx</include>
@@ -70,9 +92,9 @@ By default, `<sa-popover>` is light dismissable - meaning you can hide the popov
 
 ### JavaScript API
 
-Since `<sa-popover>` uses the [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using), you can use the `showPopover()`, `hidePopover()` and `togglePopover()` methods to control visibility of the popover.
+Give `<sa-popover>` an `id` and get the element with `document.getElementById()`. Set its `open` property to `true` or `false`, or call `api.open()`, `api.close()`, and `api.toggle()`.
 
-When opening a popover from JavaScript, pass the `source` element to `showPopover()` / `togglePopover()` so the popover is positioned relative to the element that opened it.
+To anchor a popover opened from script against another element on the page, set `anchor` to a CSS selector on `<sa-popover-content>`, or pass `{ anchor }` to `api.open()`.
 
 <Demo src="/demo/ui/popover-js-api.html">
   <include>./_include/popover-js-api.mdx</include>
@@ -80,23 +102,118 @@ When opening a popover from JavaScript, pass the `source` element to `showPopove
 
 ### JavaScript events
 
-The [Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using) fires the `beforetoggle` and `toggle` events on `<sa-popover>` before it is shown/hidden and after it is show/hidden respectively. You can prevent opening the popover by calling `event.preventDefault()` in the `beforetoggle` event handler.
+`<sa-popover>` raises an `openchange` event when it is about to open or close, with the next state in `event.detail.value` and the cause in `event.detail.reason`. Call `event.preventDefault()` in an `openchange` listener to cancel the change. Once the opening or closing animation finishes, `<sa-popover>` raises `openchangecomplete`.
+
+<Callout type="info">
+  The popover's events don't bubble, so attach listeners to the `<sa-popover>` element directly.
+</Callout>
 
 <Demo src="/demo/ui/popover-js-events.html">
   <include>./_include/popover-js-events.mdx</include>
 </Demo>
 
+`event.detail.reason` is one of the following:
+
+| Reason | The popover opened or closed because |
+| --- | --- |
+| `trigger-press` | The user clicked `<sa-popover-trigger>`, or pressed <kbd>Enter</kbd> or <kbd>Space</kbd> on it. |
+| `trigger-hover` | The pointer rested on or left a trigger when `open-on-hover="true"` is enabled. |
+| `close-press` | The user activated a button inside `<sa-popover-close>`, or submitted a `<form method="dialog">`. |
+| `escape-key` | The user pressed <kbd>Esc</kbd>. |
+| `outside-press` | The user clicked outside the popover. |
+| `focus-out` | Focus moved out of a non-modal popover. |
+| `shortcut` | The user pressed the trigger's `shortcut`. |
+| `swipe` | The user swiped down a popover presented as a sheet. |
+| `imperative` | Your script changed `open` or called `api.open()`, `api.close()`, or `api.toggle()`. |
+
 ## Accessibility
 
-`<sa-popover>` uses the native Popover API. Opening it from a button with `popovertarget` gives you light dismiss, so clicking outside the popover or pressing Escape closes it, and the browser exposes the open state on the trigger button. Focus stays on the trigger when the popover opens unless an element inside it has `autofocus`.
+`<sa-popover>` follows the [WAI-ARIA dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The trigger exposes `aria-haspopup="dialog"`, `aria-expanded`, and `aria-controls`, and `<sa-popover-content>` is labelled by `<sa-popover-title>` and described by `<sa-popover-description>`.
 
-Give the popover an accessible name when it contains more than a short message: put an `id` on `<sa-popover-title>` and reference it from `aria-labelledby` on `<sa-popover>`. Interactive content inside the popover is reached with Tab as usual.
+Opening a popover by click or keyboard moves focus to the first focusable element inside the panel (or to the panel itself when opened by touch so an on-screen keyboard doesn't appear). Opening on hover leaves focus where it is. Pressing <kbd>Esc</kbd> or clicking a `<sa-popover-close>` button closes the popover and returns focus to the trigger.
 
 ## API Reference
 
 ### `<sa-popover>`
 
-Renders a `<div>` element with a `popover` attribute (which you can override by supplying your own `popover` attribute, e.g. `popover="manual"`), opened by a button whose `popovertarget` attribute references the popover's `id`.
+Renders a `<ui-popover>` element that coordinates the trigger, floating panel, modality, and events.
+
+<TypeTable
+  type={{
+    open: {
+      description: "Whether the popover starts open.",
+      type: "bool?",
+      default: "false",
+    },
+    modal: {
+      description: "How the open popover treats the rest of the page.",
+      type: "PopoverModal",
+      typeDescription: "PopoverModal.NonModal | PopoverModal.TrapFocus | PopoverModal.Modal",
+      default: "PopoverModal.NonModal",
+    },
+    dismissible: {
+      description: "Whether pressing Esc, clicking outside, or moving focus out closes the popover.",
+      type: "bool?",
+      default: "true",
+    },
+    "open-on-hover": {
+      description: "Whether resting the pointer on the trigger opens the popover.",
+      type: "bool?",
+      default: "false",
+    },
+    delay: {
+      description: "Milliseconds the pointer rests on the trigger before opening when open-on-hover is enabled.",
+      type: "int?",
+      default: "300",
+    },
+    "close-delay": {
+      description: "Milliseconds before closing after the pointer leaves the trigger and content when open-on-hover is enabled.",
+      type: "int?",
+      default: "0",
+    },
+    presentation: {
+      description: "Whether the popover opens as a floating panel, a bottom sheet, or switches automatically on small touch screens.",
+      type: "PopoverPresentation",
+      typeDescription: "PopoverPresentation.Popover | PopoverPresentation.Sheet | PopoverPresentation.Auto",
+      default: "PopoverPresentation.Popover",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the popover's content instead of rendering it in place.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-popover-trigger>`
+
+Renders a `<ui-popover-trigger>` element around the button that opens and closes the popover.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-popover>` to open when the trigger is placed outside it.",
+      type: "string",
+    },
+    shortcut: {
+      description: "A keyboard shortcut that toggles the popover from anywhere on the page, such as `mod+i`.",
+      type: "string",
+    },
+    disabled: {
+      description: "Stops the trigger from opening the popover.",
+      type: "bool?",
+      default: "false",
+    },
+    "focusable-when-disabled": {
+      description: "Keeps a disabled trigger focusable in the tab order with `aria-disabled`.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-popover-content>`
+
+Renders a `<ui-popover-content>` element for the floating panel.
 
 <TypeTable
   type={{
@@ -108,15 +225,65 @@ Renders a `<div>` element with a `popover` attribute (which you can override by 
       default: "PopoverSide.Bottom",
     },
     align: {
-      description:
-        "How the popover lines up with the trigger along its side. Start and End line up with the trigger's start or end edge (its left edge above or below the trigger, its top edge to the left or right), Center centers on the trigger and extends past both edges as far as the content needs, and CenterWithin centers on the trigger and stays within its width or height.",
+      description: "How the popover lines up with the trigger along its side.",
       type: "PopoverAlign",
-      typeDescription:
-        "PopoverAlign.Start | PopoverAlign.Center | PopoverAlign.End | PopoverAlign.CenterWithin",
+      typeDescription: "PopoverAlign.Start | PopoverAlign.Center | PopoverAlign.End",
       default: "PopoverAlign.Center",
+    },
+    "side-offset": {
+      description: "Gap between the popover and its trigger, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "align-offset": {
+      description: "Shift along the trigger's edge, in pixels.",
+      type: "int?",
+      default: "0",
+    },
+    "collision-padding": {
+      description: "Space kept from the viewport edges, in pixels.",
+      type: "int?",
+      default: "8",
+    },
+    "arrow-padding": {
+      description: "Space kept between `<sa-popover-arrow>` and the panel's corners, in pixels.",
+      type: "int?",
+      default: "6",
+    },
+    anchor: {
+      description: "A CSS selector for the element to position the popover against instead of its trigger.",
+      type: "string",
+    },
+    "initial-focus": {
+      description: "Where focus goes when the popover opens: `auto`, `content`, `none`, or a CSS selector.",
+      type: "string",
+      default: "auto",
+    },
+    "final-focus": {
+      description: "Where focus goes when the popover closes: `none` or a CSS selector.",
+      type: "string",
+      default: "The trigger",
+    },
+    "keep-mounted": {
+      description: "Whether the closed panel stays mounted in the page, hidden.",
+      type: "bool?",
+      default: "false",
+    },
+    inline: {
+      description: "Renders the panel inside its parent's layout instead of floating in the top layer.",
+      type: "bool?",
+      default: "false",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the panel instead of rendering it in place.",
+      type: "string",
     },
   }}
 />
+
+### `<sa-popover-arrow>`
+
+Renders a `<ui-popover-arrow>` element pointing toward the trigger.
 
 ### `<sa-popover-header>`
 
@@ -124,8 +291,54 @@ Renders a `<div>` element that groups the popover's title and description.
 
 ### `<sa-popover-title>`
 
-Renders an `<h2>` element.
+Renders a `<ui-popover-title>` element that gives the popover its accessible name.
+
+<TypeTable
+  type={{
+    "as-child": {
+      description: "Binds the first child element, such as a heading, instead of rendering its own box.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
 
 ### `<sa-popover-description>`
 
-Renders a `<p>` element.
+Renders a `<ui-popover-description>` element that describes the popover.
+
+<TypeTable
+  type={{
+    "as-child": {
+      description: "Binds the first child element instead of rendering its own box.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-popover-close>`
+
+Renders a `<ui-popover-close>` element around a button or link that closes the popover.
+
+<TypeTable
+  type={{
+    for: {
+      description: "The `id` of the `<sa-popover>` to close when placed outside it.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-popover-shortcut>`
+
+Renders a `<ui-popover-shortcut>` element that displays a trigger's keyboard shortcut formatted for the user's platform.
+
+<TypeTable
+  type={{
+    shortcut: {
+      description: "The shortcut keys to display, such as `mod+i`. Defaults to the enclosing trigger's `shortcut`.",
+      type: "string",
+    },
+  }}
+/>
