@@ -20,7 +20,7 @@ Rich Text Editor lets users compose formatted HTML content with headings, lists,
 <sa-rich-text-editor asp-for="..." />
 ```
 
-Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `rows` to set the initial height in lines (8 by default); the editor expands with its content and scrolls once it reaches `32rem`.
+Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `rows` to set the initial height in lines (8 by default). The editor expands with its content and scrolls once it reaches `32rem`.
 
 ## Web component
 
@@ -102,7 +102,7 @@ To render saved HTML with the same typography, lists, code blocks and table styl
 
 ## JavaScript API
 
-Give `<sa-rich-text-editor>` an `id` and look up the rendered `<ui-sa-rich-text-editor>` element with `document.getElementById()` to read or replace its HTML, control focus, open the link popover or image picker, or listen for changes.
+Give `<sa-rich-text-editor>` an `id` and look up the rendered `<ui-sa-rich-text-editor>` element with `document.getElementById()` to read or replace its HTML, control focus, open the link popover or image picker, or listen for changes. Wait for `await customElements.whenDefined("ui-sa-rich-text-editor")` before reading properties or calling `api` right after page load.
 
 The example below reads the current HTML, listens for `valuechange`, updates the content programmatically and moves focus into the editor:
 
@@ -153,7 +153,7 @@ The table below lists the custom event dispatched by `<ui-sa-rich-text-editor>`:
 
 The editing area has `role="textbox"` and `aria-multiline="true"`, labeled by the field label and described by the field description and validation error. Activating the field label moves focus into the editing area. Upload errors are announced in a polite live region beneath the editing area.
 
-The toolbar uses the WAI-ARIA toolbar pattern with a single <kbd>Tab</kbd> stop. Formatting toggles report their state with `aria-pressed`, controls expose their keyboard shortcuts through `aria-keyshortcuts` and platform-formatted tooltips (showing `⌘`, `⇧` and `⌥` on Apple platforms), and the **Link** control opens a popover that focuses the URL input.
+The toolbar uses the WAI-ARIA toolbar pattern with a single <kbd>Tab</kbd> stop. Formatting toggles report their state with `aria-pressed`, controls expose their keyboard shortcuts through `aria-keyshortcuts` and platform-formatted tooltips (displaying `⌘`, `⇧` and `⌥` on Apple platforms), and the **Link** control opens a popover that focuses the URL input.
 
 Use the following keys while focus is inside the toolbar:
 
@@ -161,7 +161,7 @@ Use the following keys while focus is inside the toolbar:
 | --- | --- |
 | <kbd>←</kbd> / <kbd>→</kbd> | Move focus between toolbar controls. |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Move focus to the first or last toolbar control. |
-| <kbd>↓</kbd> (on **Text style**) | Open the block-type menu. |
+| <kbd>↓</kbd> (on the **Text style** trigger) | Open the block-type menu. |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button, toggle or menu trigger. |
 | <kbd>Esc</kbd> | Close an open menu or link popover and return focus to its trigger. |
 
@@ -182,7 +182,7 @@ The table below maps each `RichTextEditorClassNames` property to its target elem
 | `Editor` | The editing surface element. |
 | `Toolbar` | The formatting toolbar element. |
 
-`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
 
 ## API Reference
 

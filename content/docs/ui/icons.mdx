@@ -1,31 +1,31 @@
 ---
 title: Icons
-description: Use the built-in Lucide icons, add the Tabler icons, and add your own
+description: Use the built-in Lucide icons, add Tabler icon packs, register custom SVG icons, and customize semantic icon roles
 ---
 
-import { Demo } from "@/components/demo";
+StellarAdmin.UI registers the Lucide icon set by default and lets you add the built-in Tabler icon packs, register individual custom SVG icons, or create your own icon packs. You can also remap the semantic icons that built-in components render.
 
 ## Using the built-in icons
 
-`AddStellarAdminUI()` registers the [Lucide](https://lucide.dev/) icons, so you can use any Lucide icon in the [`<sa-icon>`](/docs/ui/components/icon) Tag Helper. Specify the icon's name in the `name` attribute:
+`AddStellarAdminUI()` registers the [Lucide](https://lucide.dev/) icon pack by default, so you can render any Lucide icon with the [`<sa-icon>`](/docs/ui/components/icon) Tag Helper. Pass the icon name in the `name` attribute:
 
 ```razor
-<sa-icon name="plane"/>
+<sa-icon name="plane" />
 ```
 
-To find an icon's name, search the [Lucide icons page](https://lucide.dev/icons/). The name is displayed when you hover over an icon:
+To find a Lucide icon's name, search the [Lucide icons page](https://lucide.dev/icons/). Hovering over an icon displays its name, as shown below:
 
 ![Searching for Lucide icons](search-lucide.png)
 
-Names aren't case sensitive. When no icon has the name you specify, `<sa-icon>` renders a placeholder icon, so that you can see the mistake on the page.
+Icon names are not case sensitive. When `name` does not match any registered icon, `<sa-icon>` renders a placeholder icon so you can spot the missing name on the page.
 
-`<sa-icon>` renders the icon as an inline `<svg>` element that uses `currentColor`, so the icon has the color and size of the text around it. See [icon](/docs/ui/components/icon) for how to change its size, color and stroke width.
+`<sa-icon>` renders an inline `<svg>` element at `24` by `24` pixels by default using `currentColor`, so the icon inherits the color of the surrounding text. See [Icon](/docs/ui/components/icon) to change an icon's size, color, or stroke width.
 
 ## Adding an icon pack
 
-An *icon pack* is a set of icons that you register together. Besides the Lucide icons, StellarAdmin.UI includes the [Tabler icons](https://tabler.io/icons), in two icon packs: `TablerOutlineIconPack` for the outline icons and `TablerFilledIconPack` for the filled icons.
+An *icon pack* is a collection of icons registered together. In addition to Lucide, StellarAdmin.UI ships with the [Tabler icons](https://tabler.io/icons) in two packs: `TablerOutlineIconPack` for outline icons and `TablerFilledIconPack` for filled icons.
 
-To register an icon pack, call `AddIconPack<TIconPack>()` in `AddStellarAdminUI()`. The example below registers the outline Tabler icons:
+Call `AddIconPack<TIconPack>()` inside `AddStellarAdminUI()` to register an icon pack. The example below registers the outline Tabler icons:
 
 ```cs
 using StellarAdmin.UI.Icons;
@@ -36,17 +36,19 @@ builder.Services.AddStellarAdminUI(ui =>
 });
 ```
 
-The icons in the pack replace any icons already registered with the same name, including the Lucide icons.
+Icons from a newly registered pack replace any previously registered icons with the same name, including Lucide icons.
 
-To find a Tabler icon's name, search the [Tabler icons page](https://tabler.io/icons). The name is displayed when you hover over an icon. To display only the outline or the filled icons, use the **Style** filter.
+To find a Tabler icon's name, search the [Tabler icons page](https://tabler.io/icons) and hover over an icon. Use the **Style** filter to display only outline or filled icons, as shown below:
 
 ![Searching for Tabler icons](search-tabler.png)
 
 ### Keeping the names of an icon pack separate
 
-To keep the icons of a pack from replacing icons with the same name, set a `Prefix` when you register the pack. The prefix is added to the start of each icon's name:
+Set `Prefix` on `IconPackOptions` to prevent a pack's icons from replacing icons that share the same name. StellarAdmin.UI prepends the prefix to every icon name in the pack, as shown below:
 
 ```cs
+using StellarAdmin.UI.Icons;
+
 builder.Services.AddStellarAdminUI(ui =>
 {
     ui.AddIconPack<TablerOutlineIconPack>(pack =>
@@ -56,11 +58,13 @@ builder.Services.AddStellarAdminUI(ui =>
 });
 ```
 
-With the prefix in the example above, you use the Tabler `plane` icon as `<sa-icon name="tabler:plane"/>`, and `<sa-icon name="plane"/>` is still the Lucide icon.
+With the prefix configured above, `<sa-icon name="tabler:plane" />` renders the Tabler icon while `<sa-icon name="plane" />` continues to render the Lucide icon. When `ImportSemanticMappings` stays `true`, StellarAdmin.UI applies the same prefix to the pack's semantic icon mappings automatically.
 
 ## Adding your own icons
 
-To add an icon, call `AddIcon()` with the icon's name and an `IconDefinition`. The `IconDefinition` contains the attributes of the `<svg>` element, and the shapes that draw the icon, such as `path`, `circle` and `rect` elements. The example below adds a suitcase icon:
+Call `AddIcon()` on `StellarAdminUIBuilder` with a name and an `IconDefinition` to register a single custom icon. `IconDefinition` holds the attributes for the `<svg>` element and the `SvgShape` elements drawn inside it, such as `path`, `circle`, and `rect`.
+
+The example below registers a custom suitcase icon:
 
 ```cs
 using StellarAdmin.UI.Icons;
@@ -95,21 +99,21 @@ builder.Services.AddStellarAdminUI(ui =>
 });
 ```
 
-You then use the icon by its name:
+Render the registered icon with `<sa-icon>`:
 
 ```razor
-<sa-icon name="voyager-suitcase"/>
+<sa-icon name="voyager-suitcase" />
 ```
 
 <Callout type="warn">
-  An icon replaces any icon already registered with the same name, including a Lucide icon.
+  `AddIcon()` replaces any icon already registered with the same name, including a built-in Lucide icon.
 </Callout>
 
-To make an icon easier to find in an [icon picker](/docs/ui/components/icon-picker), pass its keywords as the third argument of the `IconDefinition` constructor, such as `["luggage", "baggage", "travel"]`. The icon picker's search matches the keywords as well as the name. The Lucide and Tabler icons include the keywords of their projects.
+To make custom icons easier to find in an [Icon Picker](/docs/ui/components/icon-picker), pass search keywords as the third argument to the `IconDefinition` constructor, such as `["luggage", "baggage", "travel"]`. The icon picker matches both icon names and keywords. The built-in Lucide and Tabler packs include their upstream keywords automatically.
 
 ### Creating your own icon pack
 
-To add more than a few icons, create an icon pack. An icon pack is a class that implements `IIconPack` and has a parameterless constructor. Its `GetIcons()` method returns the icons, by name, and its `GetSemanticIconMappings()` method returns the [semantic icons](#changing-the-icons-the-components-use) it supplies.
+When you have more than a few custom icons, group them into an icon pack by implementing `IIconPack` on a class with a parameterless constructor. Return the icon definitions keyed by name from `GetIcons()`, and return any [semantic icon mappings](#changing-the-icons-the-components-use) from `GetSemanticIconMappings()`.
 
 The example below defines an icon pack with two icons:
 
@@ -166,7 +170,7 @@ public class VoyagerIconPack : IIconPack
 }
 ```
 
-To use the icon pack, register it with `AddIconPack<TIconPack>()`:
+Register the custom pack with `AddIconPack<TIconPack>()`:
 
 ```cs
 builder.Services.AddStellarAdminUI(ui =>
@@ -175,7 +179,7 @@ builder.Services.AddStellarAdminUI(ui =>
 });
 ```
 
-The example below uses the two icons from the pack:
+The demo below renders both icons from `VoyagerIconPack`:
 
 <Demo src="/demo/ui/icon-custom.html">
   <include>./components/_include/icon-custom.mdx</include>
@@ -183,9 +187,9 @@ The example below uses the two icons from the pack:
 
 ## Changing the icons the components use
 
-Some Tag Helpers render icons of their own. For example, [`<sa-pagination-ellipsis>`](/docs/ui/components/pagination#sa-pagination-ellipsis) renders an ellipsis icon. Instead of an icon name, these Tag Helpers use a *semantic icon*, an icon that an icon pack maps to a role, such as `SemanticIconRole.PaginationEllipsis`.
+Many Tag Helpers render built-in icons automatically, such as the ellipsis icon in [`<sa-pagination-ellipsis>`](/docs/ui/components/pagination#sa-pagination-ellipsis). Instead of hardcoding icon names, these components look up a *semantic icon* mapped to a `SemanticIconRole` value, such as `SemanticIconRole.PaginationEllipsis`.
 
-The icon packs map icons to the roles, and when you register an icon pack, its mappings replace the mappings of the icon packs registered before it. To keep the existing mappings, set `ImportSemanticMappings` to `false` when you register the pack:
+By default, registering an icon pack imports its semantic mappings and replaces any mappings registered by earlier packs. To keep existing semantic mappings when adding another pack, set `ImportSemanticMappings` to `false`:
 
 ```cs
 builder.Services.AddStellarAdminUI(ui =>
@@ -199,7 +203,7 @@ builder.Services.AddStellarAdminUI(ui =>
 
 ### Mapping icons in your own icon pack
 
-To map the icons of your own icon pack to roles, return the mappings from its `GetSemanticIconMappings()` method:
+Return a dictionary of `SemanticIconRole` entries from `GetSemanticIconMappings()` to supply semantic icons from your pack. The example below maps two roles to icons from the same pack:
 
 ```cs
 public IReadOnlyDictionary<SemanticIconRole, string> GetSemanticIconMappings()
@@ -212,24 +216,28 @@ public IReadOnlyDictionary<SemanticIconRole, string> GetSemanticIconMappings()
 }
 ```
 
-Each icon you map must be one of the icons the same pack's `GetIcons()` returns, even if an icon with that name is already registered. When it isn't, StellarAdmin.UI skips the mapping, and logs a warning when the app starts.
+Every icon name returned by `GetSemanticIconMappings()` must also be returned by the same pack's `GetIcons()` method, even if another pack already registered an icon with that name. When a pack maps a role to an icon it does not supply, StellarAdmin.UI skips that mapping and logs a warning at startup.
 
 ### Changing the icon of a single role
 
-To change the icon of a single role, call `MapSemanticIcon()` on the `IconOptions`, with the name of a registered icon:
+Call `MapSemanticIcon()` on `IconOptions` with a `SemanticIconRole` and the name of a registered icon to override a single role. Include the pack prefix if the target icon was registered with one.
+
+The example below maps `SemanticIconRole.PaginationEllipsis` to `"ellipsis-vertical"`:
 
 ```cs
+using StellarAdmin.UI.Icons;
+
 builder.Services.Configure<IconOptions>(icons =>
 {
     icons.MapSemanticIcon(SemanticIconRole.PaginationEllipsis, "ellipsis-vertical");
 });
 ```
 
-When no icon is registered with the name, StellarAdmin.UI keeps the role's previous icon, and logs a warning when the app starts.
+When no registered icon matches the specified name, StellarAdmin.UI keeps the role's previous icon and logs a warning at startup.
 
 ## Removing the Lucide icons
 
-To use only your own icons, call `ClearIcons()` before you register your icon pack. `ClearIcons()` removes all the icons and mappings registered before it, including the Lucide icons.
+Call `ClearIcons()` before registering your own icons or icon packs to remove all icons and semantic mappings registered earlier, including the default Lucide pack. The example below replaces Lucide with `VoyagerIconPack`:
 
 ```cs
 builder.Services.AddStellarAdminUI(ui =>
@@ -240,31 +248,32 @@ builder.Services.AddStellarAdminUI(ui =>
 ```
 
 <Callout type="info">
-  `ClearIcons()` also removes the semantic icon mappings. When no icon is mapped to a role, the Tag Helpers that use the role render the placeholder icon. Map your own icons to the roles, or register another icon pack that maps them.
+  `ClearIcons()` also removes all semantic icon mappings. Components that rely on an unmapped role render the placeholder icon until you map your own icons or register an icon pack that maps those roles.
 </Callout>
 
 ## API Reference
 
 ### `AddIcon(name, iconDefinition)`
 
-Registers an icon. The icon replaces any icon already registered with the same name. Names aren't case sensitive.
+Registers a single icon on `StellarAdminUIBuilder`. Icon names are not case sensitive, and registering an existing name replaces the previous icon.
 
 ### `AddIconPack<TIconPack>()`
 
-Creates an instance of `TIconPack`, and registers its icons and semantic icon mappings. `TIconPack` must have a parameterless constructor. The icons replace any icons already registered with the same name.
+Instantiates `TIconPack` and registers its icons and semantic icon mappings on `StellarAdminUIBuilder`. `TIconPack` must implement `IIconPack` and provide a public parameterless constructor. Pack icons replace any previously registered icons with the same names.
 
 ### `AddIconPack<TIconPack>(configure)`
 
-Registers an icon pack, like `AddIconPack<TIconPack>()`, with the options you set in `configure`:
+Registers an icon pack on `StellarAdminUIBuilder` using an `Action<IconPackOptions>` callback. The table below lists the properties on `IconPackOptions`:
 
 <TypeTable
   type={{
     Prefix: {
-      description: "The text added to the start of the name of each icon in the pack. By default, the icons keep their names.",
+      description: "Text prepended to every icon name and imported semantic mapping in the pack. When null, icons keep their original names.",
       type: "string?",
+      default: "null",
     },
     ImportSemanticMappings: {
-      description: "Whether the pack's semantic icon mappings replace the existing mappings.",
+      description: "Whether the pack's semantic icon mappings replace existing mappings.",
       type: "bool",
       default: "true",
     },
@@ -273,18 +282,24 @@ Registers an icon pack, like `AddIconPack<TIconPack>()`, with the options you se
 
 ### `ClearIcons()`
 
-Removes all the icons and semantic icon mappings registered before it, including the Lucide icons.
+Removes all icons and semantic icon mappings registered before the call on `StellarAdminUIBuilder`, including the default Lucide icon pack.
+
+### `IconOptions.MapSemanticIcon(role, name)`
+
+Maps a `SemanticIconRole` to the name of an already registered icon on `IconOptions`. If no icon is registered under `name`, the previous mapping stays active and StellarAdmin.UI logs a warning at startup.
 
 ### `IIconPack`
 
+Defines an icon pack in the `StellarAdmin.UI.Icons` namespace. The table below lists its methods:
+
 <TypeTable
   type={{
-    GetIcons: {
-      description: "Returns the icons in the pack, by name.",
+    "GetIcons()": {
+      description: "Returns the icons in the pack, keyed by icon name.",
       type: "IReadOnlyDictionary<string, IconDefinition>",
     },
-    GetSemanticIconMappings: {
-      description: "Returns the names of the pack's icons, by the semantic role they're mapped to. Return an empty dictionary if the pack doesn't map any roles.",
+    "GetSemanticIconMappings()": {
+      description: "Returns icon names supplied by the pack, keyed by semantic role. Return an empty dictionary if the pack maps no roles.",
       type: "IReadOnlyDictionary<SemanticIconRole, string>",
     },
   }}
@@ -292,19 +307,20 @@ Removes all the icons and semantic icon mappings registered before it, including
 
 ### `IconDefinition`
 
+Represents an SVG icon definition in the `StellarAdmin.UI.Icons` namespace. The table below lists its properties:
+
 <TypeTable
   type={{
     Attributes: {
-      description:
-        "The attributes rendered on the <svg> element, such as viewBox, fill and stroke. Attributes you specify on <sa-icon> take precedence.",
+      description: "Attributes rendered on the <svg> element, such as viewBox, fill, and stroke. Attributes set on <sa-icon> take precedence.",
       type: "IReadOnlyDictionary<string, string>",
     },
     Shapes: {
-      description: "The shapes rendered inside the <svg> element, in order.",
+      description: "SVG shapes rendered inside the <svg> element, in order.",
       type: "IReadOnlyList<SvgShape>",
     },
     Keywords: {
-      description: "The words that an icon picker's search matches, besides the name. Empty by default.",
+      description: "Additional search terms matched by an icon picker alongside the icon name. Empty by default.",
       type: "IReadOnlyList<string>",
     },
   }}
@@ -312,14 +328,16 @@ Removes all the icons and semantic icon mappings registered before it, including
 
 ### `SvgShape`
 
+Represents a single child element inside an `IconDefinition` in the `StellarAdmin.UI.Icons` namespace. The table below lists its properties:
+
 <TypeTable
   type={{
     Name: {
-      description: "The name of the SVG element, such as path, circle, rect, line or polyline.",
+      description: "The SVG element name, such as path, circle, rect, line, or polyline.",
       type: "string",
     },
     Attributes: {
-      description: "The attributes rendered on the element, such as d, cx, cy or r.",
+      description: "Attributes rendered on the shape element, such as d, cx, cy, or r.",
       type: "IReadOnlyDictionary<string, string>",
     },
   }}

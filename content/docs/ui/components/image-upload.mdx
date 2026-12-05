@@ -30,39 +30,6 @@ Bind it with `asp-for`, or pass `name` and `value` directly, and set `src` when 
 
 <WebComponent tag="sa-image-upload" element="ui-sa-image-upload" uiSdkCore />
 
-## The upload endpoint
-
-The control posts the file as the multipart field `file` to `upload-url`, sending the form's antiforgery token both as the `__RequestVerificationToken` field and in the `RequestVerificationToken` header. Outside a form, such as in an editing table row, it uses the nearest antiforgery token around the control.
-
-Store the uploaded file and return JSON in the following format:
-
-```json
-{ "value": "lisbon-4f2a.jpg", "url": "https://cdn.voyager.example/photos/lisbon-4f2a.jpg" }
-```
-
-The `value` field is written to the hidden input and saved with the form. When an upload fails, return an error status with `{ "error": "..." }` to display the message under the image.
-
-The example below validates the file size, stores the image and returns the expected JSON payload:
-
-```csharp
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken cancellationToken)
-{
-    if (file.Length > 5 * 1024 * 1024)
-    {
-        return StatusCode(StatusCodes.Status413PayloadTooLarge, new { error = $"{file.FileName} is larger than 5 MB." });
-    }
-
-    var value = await photoStore.SaveAsync(file, cancellationToken);
-    return Json(new { value, url = photoStore.GetUrl(value) });
-}
-```
-
-<Callout type="warning">
-  The control checks the file's type and size in the browser before uploading, but a request can come from anywhere. Always validate both on the server.
-</Callout>
-
 ## Examples
 
 ### Compact
@@ -117,29 +84,48 @@ Set `readonly="true"` to display the image alone, without the drop zone, buttons
   <include>./_include/image-upload-read-only.mdx</include>
 </Demo>
 
-### JavaScript API
+## The upload endpoint
 
-`<sa-image-upload>` renders a `<ui-sa-image-upload>` element that exposes `value` and `uploading` properties, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the element.
+The control posts the file as the multipart field `file` to `upload-url`, sending the form's antiforgery token both as the `__RequestVerificationToken` field and in the `RequestVerificationToken` header. Outside a form, such as in an editing table row, the control uses the nearest antiforgery token around it.
 
-The table below lists the methods available on `element.api`:
+Store the uploaded file and return JSON in the following format:
 
-| Method | Description |
-| --- | --- |
-| `getValue()` | Returns the current stored value, or an empty string when empty or removed. |
-| `setValue(value)` | Sets the stored value programmatically and updates the preview image. |
-| `getState()` | Returns the current state: `"empty"`, `"filled"`, `"uploading"` or `"removed"`. |
-| `isUploading()` | Returns `true` while an upload request is in flight. |
-| `isChanged()` | Returns `true` when the current value differs from the original server value. |
-| `open()` | Opens the system file picker. Must be called from a user gesture. |
-| `upload(file)` | Validates and uploads a `File` instance. |
-| `remove()` | Stages removal of the current image, or clears it immediately in `Cell` layout. |
-| `cancel()` | Aborts an in-flight upload and restores the previous state. |
-| `undo()` | Aborts any upload and restores the original server value and image. |
-| `focus()` | Moves focus to the active upload button. |
+```json
+{ "value": "lisbon-4f2a.jpg", "url": "https://cdn.voyager.example/photos/lisbon-4f2a.jpg" }
+```
+
+The `value` field is written to the hidden input and saved with the form. When an upload fails, return an error status with `{ "error": "..." }` to display the message under the image.
+
+The example below validates the file size, stores the image and returns the expected JSON payload:
+
+```csharp
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> UploadPhoto(IFormFile file, CancellationToken cancellationToken)
+{
+    if (file.Length > 5 * 1024 * 1024)
+    {
+        return StatusCode(StatusCodes.Status413PayloadTooLarge, new { error = $"{file.FileName} is larger than 5 MB." });
+    }
+
+    var value = await photoStore.SaveAsync(file, cancellationToken);
+    return Json(new { value, url = photoStore.GetUrl(value) });
+}
+```
+
+<Callout type="warn">
+  The control checks the file's type and size in the browser before uploading, but a request can come from anywhere. Always validate both on the server.
+</Callout>
+
+## JavaScript API
+
+Give `<sa-image-upload>` an `id` and look up the rendered `<ui-sa-image-upload>` element with `document.getElementById()` to inspect upload state, trigger or undo actions programmatically, or listen for changes. Wait for `await customElements.whenDefined("ui-sa-image-upload")` before reading properties or calling `api` right after page load.
 
 The example below listens for value changes, checks whether an upload is running before saving with `fetch`, and resets staged changes from JavaScript:
 
 ```js
+await customElements.whenDefined("ui-sa-image-upload");
+
 const upload = document.getElementById("cover-photo");
 
 upload.addEventListener("valuechange", (event) => {
@@ -153,13 +139,41 @@ if (!upload.uploading) {
 upload.api.undo();
 ```
 
-When the stored value changes, the hidden `<input>` also dispatches a bubbling `change` event for form and htmx listeners.
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-image-upload>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Current stored value, or an empty string when empty or removed. Assigning a string updates the value and preview through `api.setValue()`. |
+| `uploading` | Read-only boolean that is `true` while an upload request is in flight. |
+| `api.getValue()` | Returns the current stored value, or an empty string when empty or removed. |
+| `api.setValue(value)` | Sets the stored value programmatically and updates the preview image. |
+| `api.getState()` | Returns the current state: `"empty"`, `"filled"`, `"uploading"` or `"removed"`. |
+| `api.isUploading()` | Returns `true` while an upload request is in flight. |
+| `api.isChanged()` | Returns `true` when the current value differs from the original server value. |
+| `api.open()` | Opens the system file picker. Must be called from a user gesture. |
+| `api.upload(file)` | Validates and uploads a `File` instance. |
+| `api.remove()` | Stages removal of the current image, or clears it immediately in `Cell` layout. |
+| `api.cancel()` | Aborts an in-flight upload and restores the previous state. |
+| `api.undo()` | Aborts any upload and restores the original server value and image. |
+| `api.focus()` | Moves focus to the active upload button. |
+
+### Events
+
+The table below lists the custom event dispatched by `<ui-sa-image-upload>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired whenever the stored value changes via completing an upload (`"upload"`), removing (`"remove"`), undoing (`"undo"`), resetting the form (`"reset"`) or calling `api.setValue()` (`"imperative"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change. |
+
+Because `valuechange` does not bubble, attach listeners directly to the `<ui-sa-image-upload>` element. When the stored value changes, the hidden `<input>` also dispatches a bubbling `change` event for form and htmx listeners.
 
 ## Accessibility
 
 The control renders with `role="group"`, named by its label or `aria-label`. All actions, including the empty drop zone, are native `<button>` elements reachable with <kbd>Tab</kbd> and activated with <kbd>Enter</kbd> or <kbd>Space</kbd>, so users can upload without dragging. Users can also paste an image from the clipboard while focus is inside the control.
 
-Inside a disabled `<fieldset>`, the file picker, drop zone and action buttons disable automatically. The note under the control is a polite live region (`aria-live="polite"`, or `role="alert"` in `Cell` layout) that announces upload progress, validation errors and staged changes. Clicking a filled image opens it in a lightbox dialog, as [Image](/docs/ui/components/image) does.
+Inside a disabled `<fieldset>`, the file picker, drop zone and action buttons disable automatically. The note under the control is a polite live region (`aria-live="polite"`, or `role="alert"` in `Cell` layout) that announces upload progress, validation errors and staged changes. Selecting a filled image opens it in a lightbox dialog, as [Image](/docs/ui/components/image) does.
 
 ## Part classes
 
@@ -178,7 +192,7 @@ The table below maps each `ImageUploadClassNames` property to its target element
 | `Image` | The preview image element. |
 | `Note` | The note under the control, with the hint, progress, errors and staged changes. |
 
-`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`; see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
 
 ## API Reference
 
@@ -195,7 +209,7 @@ Renders a `<ui-sa-image-upload>` custom element containing a hidden `<input>` fo
     accept: {
       description: "The accepted image types, as a comma-separated list of media types or extensions.",
       type: "string",
-      default: "image/jpeg,image/png,image/webp,image/gif,image/avif",
+      default: '"image/jpeg,image/png,image/webp,image/gif,image/avif"',
     },
     "asp-for": {
       description: "An expression to be evaluated against the current model. Bind to a string property that stores the image's value.",

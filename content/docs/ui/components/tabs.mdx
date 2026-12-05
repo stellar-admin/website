@@ -1,10 +1,10 @@
 ---
 title: Tabs
-description: Allow users to switch between panels on the same page
+description: Switch between related content panels on the same page
 uiSdk: tabs
 ---
 
-import { Demo } from "@/components/demo";
+Tabs organize related views into separate panels on the same page so users can switch between them without navigating. For links to other pages styled as tabs, use [Tabbed Navigation](./tab-nav) instead.
 
 <Demo src="/demo/ui/tabs-panels.html">
   <include>./_include/tabs-panels.mdx</include>
@@ -23,7 +23,7 @@ sa-tabs
 └── sa-tab-panel
 ```
 
-Set each `<sa-tab>`'s `for` attribute to the `id` of its matching `<sa-tab-panel>`. Selecting a tab displays its panel in place without navigating. For links to other pages styled as tabs, use [Tabbed Navigation](./tab-nav) instead.
+Every `<sa-tab-panel>` requires an `id`, and every `<sa-tab>` requires a `for` attribute matching its panel's `id`. Place `<sa-tab-list>`, `<sa-tab>`, and `<sa-tab-panel>` inside `<sa-tabs>`.
 
 ## Built on ui-sdk
 
@@ -31,25 +31,25 @@ Set each `<sa-tab>`'s `for` attribute to the `id` of its matching `<sa-tab-panel
 
 ## Examples
 
-### Selected panel
+### Default selected panel and line variant
 
-The first enabled tab is selected by default. To select a different default tab, assign the `id` of its panel to the `value` attribute of `<sa-tabs>`.
+The first enabled tab is selected by default. Set `value` on `<sa-tabs>` to the `id` of a different `<sa-tab-panel>` to select that panel on page load, and set `variant="TabListVariant.Line"` on `<sa-tab-list>` for underline-style tabs.
 
 <Demo src="/demo/ui/tabs-panels-line.html">
   <include>./_include/tabs-panels-line.mdx</include>
 </Demo>
 
-### Vertical panels
+### Vertical orientation
 
-With a vertical tab list, the panels sit beside the tabs.
+Set `orientation="TabListOrientation.Vertical"` on `<sa-tab-list>` to stack the tabs vertically beside their panels.
 
 <Demo src="/demo/ui/tabs-panels-vertical.html">
   <include>./_include/tabs-panels-vertical.mdx</include>
 </Demo>
 
-### Panels that don't fit
+### Horizontal overflow
 
-A list of panel tabs scrolls in the same way. When a tab is selected from JavaScript, the list scrolls it into view.
+When a horizontal `<sa-tab-list>` is wider than its container, the tabs keep their natural width and the list scrolls horizontally. Selecting a tab from JavaScript scrolls the tab into view automatically.
 
 <Demo src="/demo/ui/tabs-panels-overflow.html">
   <include>./_include/tabs-panels-overflow.mdx</include>
@@ -57,7 +57,9 @@ A list of panel tabs scrolls in the same way. When a tab is selected from JavaSc
 
 ### Manual activation
 
-By default, the arrow keys select the tab they move to. Set `activation` to `TabsActivation.Manual` so the arrow keys only move focus, and Enter or Space selects the focused tab. Use it when showing a panel loads its content, so moving across the tabs doesn't load every panel on the way. The next example uses it.
+By default, moving focus with the arrow keys selects each tab immediately. Set `activation="TabsActivation.Manual"` on `<sa-tabs>` so arrow keys move focus only and pressing <kbd>Enter</kbd> or <kbd>Space</kbd> selects the focused tab. Prefer manual activation when displaying a panel triggers a network request so moving across tabs does not load intermediate panels.
+
+The following markup enables manual activation:
 
 ```razor
 <sa-tabs activation="TabsActivation.Manual">
@@ -65,19 +67,19 @@ By default, the arrow keys select the tab they move to. Set `activation` to `Tab
 </sa-tabs>
 ```
 
-### Loading a panel when it is shown
+### Loading a panel on demand
 
-Selecting a tab raises a `valuechange` event on `<sa-tabs>` before the panel changes. The event's `detail.value` holds the `id` of the panel being shown, and `detail.reason` says why, such as `"item-press"`. The panel shown when the page loads raises no event. This example listens for `valuechange` to fill the Documents panel the first time it opens.
+Selecting a tab dispatches a `valuechange` event on `<sa-tabs>` before the panel switches, carrying the target panel's `id` in `event.detail.value` and the cause in `event.detail.reason` (such as `"item-press"`). The initial panel selected on page load does not dispatch `valuechange`. The example below listens for `valuechange` to populate the **Documents** panel the first time it opens.
 
 <Callout type="info">
-  `valuechange` doesn't bubble, so listen on the `<sa-tabs>` element itself. Call `preventDefault()` to keep the current tab selected.
+  `valuechange` does not bubble, so attach listeners directly to the `<sa-tabs>` element. Call `event.preventDefault()` to keep the current tab selected.
 </Callout>
 
 <Demo src="/demo/ui/tabs-panels-load-on-show.html">
   <include>./_include/tabs-panels-load-on-show.mdx</include>
 </Demo>
 
-With htmx, put the attributes on the panel, and listen for the event on `<sa-tabs>` by its `id`. The filter in brackets matches the panel's `id`. The placeholder shows until the response arrives. Drop `once` to reload the panel every time it is shown.
+To fetch panel content with htmx, place the htmx attributes on `<sa-tab-panel>` and target the `<sa-tabs>` element's `id` in `hx-trigger`. The filter in brackets matches the panel's `id`, and removing `once` reloads the panel every time its tab is selected:
 
 ```razor
 <sa-tabs id="booking">
@@ -90,71 +92,107 @@ With htmx, put the attributes on the panel, and listen for the event on `<sa-tab
 </sa-tabs>
 ```
 
+## JavaScript API
+
+Give `<sa-tabs>` an `id` and look up the element with `document.getElementById()`. Wait for `customElements.whenDefined("ui-tabs")` before reading properties or calling methods on `element.api` immediately after page load.
+
+The following script selects the `"documents"` panel programmatically and logs selection changes:
+
+```js
+await customElements.whenDefined("ui-tabs");
+
+const tabs = document.getElementById("booking");
+tabs.addEventListener("valuechange", (event) => {
+  console.log("Selected panel:", event.detail.value, event.detail.reason);
+});
+
+tabs.value = "documents";
+```
+
+The table below lists the properties and `api` methods exposed on `<sa-tabs>`:
+
+| Member | Description |
+| --- | --- |
+| `value` | Gets or sets the `id` of the currently selected `<sa-tab-panel>`, or `null` when nothing is selected. |
+| `api.getValue()` | Returns the selected panel's `id`, or `null`. |
+| `api.setValue(value)` | Selects the tab for the given panel `id`, or `null` to clear selection. Returns `false` if canceled or disabled. |
+| `api.select(value)` | Selects the tab for the given panel `id`. |
+| `api.focus()` | Moves focus to the currently selected tab. |
+
+The table below lists the custom event dispatched on `<sa-tabs>`. The event does not bubble, so attach listeners directly to the `<sa-tabs>` element.
+
+| Event | Detail | Bubbles | Cancelable | Description |
+| --- | --- | --- | --- | --- |
+| `valuechange` | `{ value: string \| null, reason: string }` | <No /> | <Yes /> | Fires before the selected tab changes. `reason` is `"item-press"`, `"list-navigation"`, `"find-in-page"`, `"item-removed"`, or `"imperative"`. Call `event.preventDefault()` to cancel the change. |
+
 ## Accessibility
 
-`<sa-tabs>` follows the WAI-ARIA tabs pattern. The list renders `role="tablist"` with `aria-orientation`, and each tab has `role="tab"` and `aria-selected`. Only the selected tab is a Tab stop. The arrow keys move between the tabs and select the one they move to (Up and Down for a vertical list), or with manual activation only move focus, and Enter or Space selects, and Home and End move to the first and last. Disabled tabs can receive focus, but can't be selected.
+`<sa-tabs>` follows the [WAI-ARIA tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/). `<sa-tab-list>` renders `role="tablist"` with `aria-orientation`, each `<sa-tab>` renders a `<button role="tab">` with `aria-selected` and `aria-controls`, and each `<sa-tab-panel>` renders `role="tabpanel"` labeled by its tab.
 
-Give the list an accessible name with `aria-label` or `aria-labelledby` on `<sa-tab-list>`, and give every tab visible text.
+Only the selected tab participates in the <kbd>Tab</kbd> order, and pressing <kbd>Tab</kbd> from the selected tab moves focus into its panel. Pressing <kbd>←</kbd> and <kbd>→</kbd> (or <kbd>↑</kbd> and <kbd>↓</kbd> in a vertical tab list) moves between tabs, and <kbd>Home</kbd> and <kbd>End</kbd> move to the first and last tabs. With `TabsActivation.Automatic`, arrow keys select each tab as focus moves. With `TabsActivation.Manual`, arrow keys move focus only and <kbd>Enter</kbd> or <kbd>Space</kbd> selects the focused tab. Disabled tabs remain focusable but cannot be selected.
 
-Each `<sa-tab>` renders a `<button role="tab">` with `aria-controls`, and each panel renders `role="tabpanel"` labeled by its tab. Pressing Tab from the selected tab moves focus into its panel.
+Give `<sa-tab-list>` an accessible name with `aria-label` or `aria-labelledby`, and give every `<sa-tab>` visible text (or an `aria-label` for icon-only tabs).
 
 ## API Reference
 
-### `<sa-tab-list>`
-
-Renders a `<ui-tabs-list>` element with `role="tablist"`, which takes the attributes you give it, such as `class` and `aria-label`. Place it inside an `<sa-tabs>`.
-
-<TypeTable
-  type={{
-    orientation: {
-      description: "The orientation of the tab list.",
-      type: "TabListOrientation",
-      typeDescription:
-        "TabListOrientation.Horizontal | TabListOrientation.Vertical",
-      default: "TabListOrientation.Horizontal",
-    },
-    variant: {
-      description: "The visual style of the tab list.",
-      type: "TabListVariant",
-      typeDescription: "TabListVariant.Default | TabListVariant.Line",
-      default: "TabListVariant.Default",
-    },
-  }}
-/>
-
 ### `<sa-tabs>`
 
-Wraps an `<sa-tab-list>` of `<sa-tab>`s and their `<sa-tab-panel>`s, rendered as a `<ui-tabs>` element that takes the `id` you give it. It raises the `valuechange` event before the selected tab changes. From JavaScript, set the `value` property of the element with that `id` to a panel's `id` to select its tab.
+Renders a `<ui-tabs>` element that coordinates the tab list and panels, preserving a user-supplied `id` or generating one automatically.
 
 <TypeTable
   type={{
     value: {
-      description: "The `id` of the panel shown when the page loads.",
-      type: "string",
+      description:
+        "The id of the <sa-tab-panel> displayed when the page loads.",
+      type: "string?",
       default: "The first enabled tab's panel",
     },
     activation: {
-      description: "Whether the arrow keys select the tab they move to, or only move focus.",
-      type: "TabsActivation",
+      description:
+        "Whether arrow keys select tabs immediately or move focus until Enter or Space is pressed.",
+      type: "TabsActivation?",
       typeDescription: "TabsActivation.Automatic | TabsActivation.Manual",
       default: "TabsActivation.Automatic",
     },
   }}
 />
 
+### `<sa-tab-list>`
+
+Renders a `<ui-tabs-list>` element with `role="tablist"`, forwarding attributes such as `class` and `aria-label`. Must be placed inside `<sa-tabs>`.
+
+<TypeTable
+  type={{
+    orientation: {
+      description: "The direction in which the tabs are arranged.",
+      type: "TabListOrientation?",
+      typeDescription:
+        "TabListOrientation.Horizontal | TabListOrientation.Vertical",
+      default: "TabListOrientation.Horizontal",
+    },
+    variant: {
+      description: "The visual style of the tab list.",
+      type: "TabListVariant?",
+      typeDescription: "TabListVariant.Default | TabListVariant.Line",
+      default: "TabListVariant.Default",
+    },
+  }}
+/>
+
 ### `<sa-tab>`
 
-Renders a `<button>` element inside a `<ui-tabs-tab>` element. The button's `id` defaults to the panel's `id` followed by `-tab`.
+Renders a `<button type="button">` wrapped in `<ui-tabs-tab>`. The button's `id` defaults to its panel's `id` followed by `-tab`. Must be placed inside `<sa-tabs>`.
 
 <TypeTable
   type={{
     for: {
-      description: "The `id` of the `<sa-tab-panel>` the tab shows. Required.",
-      type: "string",
+      description:
+        "The id of the <sa-tab-panel> that this tab displays. Required.",
+      type: "string?",
     },
     disabled: {
-      description: "Disables the tab, so it cannot be selected.",
-      type: "bool",
+      description: "Whether the tab is disabled and prevented from selection.",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -162,4 +200,4 @@ Renders a `<button>` element inside a `<ui-tabs-tab>` element. The button's `id`
 
 ### `<sa-tab-panel>`
 
-Renders a `<ui-tabs-panel>` element, hidden until its tab is selected. It needs an `id`, which its tab's `for` attribute names.
+Renders a `<ui-tabs-panel>` element that stays hidden until its matching tab is selected. Must be placed inside `<sa-tabs>` and have an `id` matching its `<sa-tab>`'s `for` attribute.

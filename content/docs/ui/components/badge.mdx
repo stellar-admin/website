@@ -1,9 +1,9 @@
 ---
 title: Badge
-description: Badges can be used to highlight information such as status, category, and count.
+description: Display a compact label for a status, category, or count
 ---
 
-import { Demo } from "@/components/demo";
+A badge displays a compact inline label for highlighting a status, category, or count.
 
 <Demo src="/demo/ui/badge-intro.html">
   <include>./_include/badge-intro.mdx</include>
@@ -11,19 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap the label in an `<sa-badge>`:
+Wrap the badge text or content in `<sa-badge>`:
 
 ```razor
-<sa-badge variant="...">...</sa-badge>
+<sa-badge variant="BadgeVariant.Secondary">Beta</sa-badge>
 ```
 
-Set `variant` to choose the badge style.
+The `variant` attribute is optional and defaults to `BadgeVariant.Default`.
 
 ## Examples
 
 ### Variants
 
-Use variants to communicate different types of information categories.
+Set `variant` to choose from six visual styles that distinguish statuses, categories, or emphasis levels.
 
 <Demo src="/demo/ui/badge-variants.html">
   <include>./_include/badge-variants.mdx</include>
@@ -31,7 +31,7 @@ Use variants to communicate different types of information categories.
 
 ### Icon on the left
 
-Place an `<sa-icon>` before the text to show an icon on the left.
+Place an `<sa-icon>` before the text to display a leading icon.
 
 <Demo src="/demo/ui/badge-icon-left.html">
   <include>./_include/badge-icon-left.mdx</include>
@@ -39,7 +39,7 @@ Place an `<sa-icon>` before the text to show an icon on the left.
 
 ### Icon on the right
 
-Place the `<sa-icon>` after the text to show it on the right.
+Place an `<sa-icon>` after the text to display a trailing icon.
 
 <Demo src="/demo/ui/badge-icon-right.html">
   <include>./_include/badge-icon-right.mdx</include>
@@ -47,7 +47,7 @@ Place the `<sa-icon>` after the text to show it on the right.
 
 ### With spinner
 
-An `<sa-spinner>` inside a badge indicates an in-progress state.
+Place an `<sa-spinner>` inside `<sa-badge>` to indicate an in-progress state.
 
 <Demo src="/demo/ui/badge-spinner.html">
   <include>./_include/badge-spinner.mdx</include>
@@ -55,7 +55,7 @@ An `<sa-spinner>` inside a badge indicates an in-progress state.
 
 ### Long text
 
-A badge stays on one line and clips text that doesn't fit, so keep badge text short. If the text can be long, set a `max-width` on the badge and wrap the text in an element with the Tailwind utilities `min-w-0 truncate` to end it with an ellipsis, and put the full text in `title`.
+A badge stays on one line and clips overflowing text, so keep badge text short. When text can be long, set a `max-width` on `<sa-badge>`, wrap the text in an element with the Tailwind utilities `min-w-0 truncate` to end it with an ellipsis, and put the full text in a `title` attribute.
 
 <Demo src="/demo/ui/badge-long-text.html">
   <include>./_include/badge-long-text.mdx</include>
@@ -63,17 +63,23 @@ A badge stays on one line and clips text that doesn't fit, so keep badge text sh
 
 ### Custom colors
 
-Override the colors with your own utility classes on `class`. Include `dark:` variants so the badge holds up in dark mode.
+Override the default colors with utility classes on `class`. Include `dark:` variants so the badge remains legible in dark mode.
 
 <Demo src="/demo/ui/badge-custom-colors.html">
   <include>./_include/badge-custom-colors.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-badge>` renders a non-interactive `<span>` element. Do not rely on color or `variant` alone to communicate meaning, and make sure the label text conveys the status or category directly.
+
+When a badge updates dynamically to report a live change (such as a background task status or notification count), add `role="status"` or `aria-live="polite"` to the badge or its container.
+
 ## API Reference
 
 ### `<sa-badge>`
 
-Renders a `<span>` element.
+Renders a `<span>` element and forwards additional HTML attributes.
 
 <TypeTable
   type={{

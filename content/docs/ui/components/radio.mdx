@@ -4,7 +4,8 @@ description: Allow users to select from a list of choices
 ---
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { Demo } from "@/components/demo";
+
+A radio button lets the user pick a single option from a mutually exclusive set. Render individual radio buttons with `<sa-input type="radio" />` when you need custom markup or layout around each option.
 
 <Demo src="/demo/ui/radio-intro.html">
   <include>./_include/radio-intro.mdx</include>
@@ -12,11 +13,13 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Render a radio button using `<sa-input>` with `type="radio"`:
+Render a radio button with `<sa-input>` by setting `type="radio"`:
 
 ```razor
 <sa-input type="radio" />
 ```
+
+Bind each option in a set to the same model property with `asp-for` (or give them the same `name`) and assign a distinct `value` to each option.
 
 <Callout type="idea">
 Use a [Radio group](radio-group) to bind related options to one property with a shared label and validation message.
@@ -26,7 +29,7 @@ Use a [Radio group](radio-group) to bind related options to one property with a 
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. When using model binding, StellarAdmin will automatically wrap the input inside a [Field](field) with the correct label, description, and placeholder text derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind multiple `<sa-input type="radio" />` elements to the same property with `asp-for` and a unique `value` on each option. The option whose `value` matches the property starts selected, and each option is wrapped in an implicit [Field](field) unless you set `wrap-in-field="false"`.
 
 <Demo src="/demo/ui/radio-model-binding.html">
 <Tabs items={["Razor", "Model"]}>
@@ -47,13 +50,7 @@ Supports ASP.NET Core model binding via `asp-for`. When using model binding, Ste
 
 ### Model binding validation
 
-When using model binding, a radio button will reflect an error state for validation errors from [Model state](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation).
-
-However, the radio button **will not display the error message** - it will only indicate that the radio has an error state by adding a red border. To display the error message, you will need to explicitly add a `<sa-field-error>` Tag Helper that is bound to the same property using the `asp-for` attribute.
-
-The reason for this behavior is that multiple radio buttons are typically bound to the same property. Therefore, if the error message is displayed on the radio button, the same error message will be repeated for each individual radio button.
-
-Instead, the preferred behavior would be to display a single error message for the entire group of radio buttons that are bound to the same property. It is therefore up to you as developer to explicitly display the error message in the correct place in the user interface using the `<sa-field-error>` component.
+When a bound property has a validation error in `ModelState`, each bound radio button displays the invalid border state without rendering an individual error message, preventing the same message from repeating beside every option. Place one `<sa-field-error>` bound to the same `asp-for` property to display the validation message once for the entire group.
 
 <Demo src="/demo/ui/radio-validation.html">
     <Tabs items={["Razor", "Model"]}>
@@ -74,7 +71,7 @@ Instead, the preferred behavior would be to display a single error message for t
 
 ### With field
 
-If you are not using model binding, you can use the various [Field](field) Tag Helpers to wrap your input inside a field.
+When you are not using model binding, wrap each `<sa-input type="radio" />` inside explicit [Field](field) Tag Helpers to control the markup directly.
 
 <Demo src="/demo/ui/radio-field-explicit.html">
   <include>./_include/radio-field-explicit.mdx</include>
@@ -82,7 +79,7 @@ If you are not using model binding, you can use the various [Field](field) Tag H
 
 ### Implicit field
 
-You can also implicitly wrap the input inside a [Field](field) using the shorthand syntax and setting the `label` and `description` attributes.
+Set `label` and `description` directly on an unbound `<sa-input type="radio" />` to wrap the radio button in an implicit [Field](field) without writing the field tags yourself.
 
 <Demo src="/demo/ui/radio-field-implicit.html">
   <include>./_include/radio-field-implicit.mdx</include>
@@ -90,7 +87,7 @@ You can also implicitly wrap the input inside a [Field](field) using the shortha
 
 ### Choice cards
 
-Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the whole field into a clickable card. Because the label wraps the field, clicking anywhere on the card selects the radio, the selected card is highlighted, and keyboard focus outlines the card rather than the radio itself. Use `<sa-field-title>` for the option title, since the field label is now the wrapping element.
+Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the entire field into a selectable card. Activating anywhere on the card selects the radio button, the selected card is highlighted, and keyboard focus outlines the card rather than the radio button alone. Use `<sa-field-title>` for the option title because `<sa-field-label>` is the outer wrapper.
 
 <Demo src="/demo/ui/radio-choice-cards.html">
   <include>./_include/radio-choice-cards.mdx</include>
@@ -98,7 +95,7 @@ Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the whole 
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This will display a red border around the input. The error message can be displayed using either a `<sa-field-error>` Tag Helper.
+For unbound radio buttons, set `aria-invalid="true"` to highlight each radio button in its error state, and add a single `<sa-field-error>` element to display the group's validation message.
 
 <Demo src="/demo/ui/radio-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -113,7 +110,7 @@ If you're not using ASP.NET Core model binding, you can manually indicate valida
 
 ### Disabled
 
-Add `disabled` to a radio to prevent it from being selected.
+Add `disabled` to a radio button to prevent it from being selected and omit it from form submission.
 
 <Demo src="/demo/ui/radio-disabled.html">
   <include>./_include/radio-disabled.mdx</include>
@@ -121,7 +118,7 @@ Add `disabled` to a radio to prevent it from being selected.
 
 ### Read only
 
-Add `readonly` to each radio button to show the selection without letting the user change it. Read-only radio buttons look like editable ones, can still be focused and post their value. Browsers ignore `readonly` on radio buttons, so each also gets `onclick="return false"`.
+Add `readonly` to each radio button to display the selection without letting the user change it. Read-only radio buttons look like editable radio buttons, remain focusable, and post their selected value. Because browsers ignore `readonly` on radio buttons, `<sa-input>` adds `onclick="return false"` automatically.
 
 <Demo src="/demo/ui/radio-read-only.html">
   <include>./_include/radio-read-only.mdx</include>
@@ -129,13 +126,15 @@ Add `readonly` to each radio button to show the selection without letting the us
 
 ## Accessibility
 
-A radio button renders a native `<input type="radio">`, so a group of radios sharing a `name` is one Tab stop and the arrow keys move the selection between them. The visible indicator is decorative. With `asp-for` or the `label` attribute the label is wired to each radio for you.
+`<sa-input type="radio" />` renders a native `<input type="radio">`. Radio buttons sharing the same `name` form a single <kbd>Tab</kbd> stop, and pressing <kbd>Up Arrow</kbd>, <kbd>Down Arrow</kbd>, <kbd>Left Arrow</kbd>, or <kbd>Right Arrow</kbd> moves selection between options. The visible selection dot is decorative.
 
-Wrap a radio group in an `<sa-field-set>` with an `<sa-field-legend>` so the group has a name, and display validation errors once for the group with a single `<sa-field-error>` rather than on each radio. Set `aria-invalid="true"` on radios that are not model bound to expose their error state.
+When bound with `asp-for` and `value` (and without an explicit `id`), StellarAdmin.UI suffixes each radio button's generated `id` with its `value` so every option's `<label>` targets its own input. Implicit fields connect `<label for>` and `aria-describedby` automatically and set `aria-invalid="true"` when invalid.
+
+Wrap related radio buttons in an `<sa-field-set>` with an `<sa-field-legend>` to give the group an accessible name, display one `<sa-field-error>` for the group, and set `aria-invalid="true"` on unbound radio buttons to expose an error state.
 
 ## Part classes
 
-Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 <Demo src="/demo/ui/radio-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -180,89 +179,106 @@ Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties of `InputClassNames` and the elements they target for a radio button:
+
 | Property | Target |
 | --- | --- |
 | `Root` | The generated field wrapper, when the input renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
-| `Error` | The generated validation message element for an unbound radio. Model-bound radios omit this element; put `class` directly on the group's explicit `<sa-field-error>`. |
+| `Error` | The generated validation message element for an unbound radio button. Model-bound radio buttons omit this element, so apply `class` directly on the group's explicit `<sa-field-error>`. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The container around the radio input and its indicator. |
+| `Control` | The `<span>` container around the radio `<input>` and its visual indicator. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies to the radio wrapper. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
-For a choice card built with explicit fields, apply classes directly to the card's field and label. These input options only style the radio and any field elements it generates.
+For a choice card built with explicit fields, apply classes directly to the card's `<sa-field>` and `<sa-field-label>` elements because `class-names` only styles the radio wrapper and elements generated by `<sa-input>`.
 
 ## API Reference
 
 ### `<sa-input>`
 
-`<sa-input` with `type="radio"` renders a radio button.
+When `type="radio"` is set, `<sa-input>` renders a native `<input type="radio">` and a decorative indicator inside a wrapper `<span>`, forwarding standard `<input>` attributes (such as `checked`, `disabled`, `readonly`, `required`, and `aria-*`) to the `<input>` element.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "The model property that the radio button is bound to.",
+      type: "ModelExpression",
+    },
+    "asp-format": {
+      description: "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
+      type: "string",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "InputClassNames",
     },
-    "asp-for": {
-      description:
-        "An expression to be evaluated against the current model. Enables ASP.NET Core model binding.",
-      type: "ModelExpression",
-    },
-    "asp-format": {
-      description:
-        "The composite format string that formats the value bound via asp-for.",
-      type: "string",
-    },
-    description: {
-      description:
-        "The description text rendered by the implicit field wrapper.",
-      type: "string",
-    },
-    error: {
-      description:
-        "The error message rendered by the implicit field wrapper.",
-      type: "string",
-    },
-    form: {
-      description:
-        "The id of the form element the input is associated with.",
-      type: "string",
-    },
-    label: {
-      description: "The label text rendered by the implicit field wrapper.",
-      type: "string",
-    },
-    name: {
-      description: "The name of the rendered input element.",
-      type: "string",
-    },
-    "wrap-in-field": {
-      description:
-        "Whether to wrap the input in a Field with its label, description and error. When not set, the input is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
-      type: "bool",
-    },
     "column-span": {
-      description:
-        "The number of columns the field spans in an `<sa-grid>`, from 1 to 12, or `full` for every column. Use `column-span-sm`, `column-span-md` and `column-span-lg` for the span once the grid is at least 30rem, 40rem and 56rem wide.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
+    "column-span-sm": {
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
     "column-start": {
-      description:
-        "The column the field starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Use `column-start-sm`, `column-start-md` and `column-start-lg` for the start once the grid is at least 30rem, 40rem and 56rem wide.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
+    "column-start-sm": {
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      type: "string",
+    },
+    description: {
+      description: "The field's description rendered by the implicit field wrapper.",
+      type: "string",
+    },
+    error: {
+      description: "An error message rendered by the implicit field wrapper for an unbound radio button. Setting this attribute also marks the radio button invalid.",
+      type: "string",
+    },
+    form: {
+      description: "The id of the form element that the radio button belongs to.",
+      type: "string",
+    },
+    label: {
+      description: "The text of the option's label rendered by the implicit field wrapper.",
+      type: "string",
+    },
+    name: {
+      description: "The name shared by radio buttons in the same group. Defaults to the name of the bound property.",
+      type: "string",
+    },
     type: {
-      description:
-        "The type of the rendered input element. Set to radio to render a radio button.",
+      description: "The type of the rendered input element. Set to radio to render a radio button.",
       type: "string",
     },
     value: {
-      description: "The value of the rendered input element. A radio button bound with asp-for is selected when its value matches the property.",
+      description: "The value posted when this radio button is selected. A radio button bound with asp-for is selected when its value matches the property.",
       type: "string",
+    },
+    "wrap-in-field": {
+      description: "Whether to wrap the radio button in an implicit field with its label and description. When not set, the radio button is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
+      type: "bool",
     },
   }}
 />

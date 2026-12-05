@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-Icon Picker lets users select an icon from a searchable popup or an inline grid, and submits the selected icon's name with the form. You can list a fixed set of icons in markup or load a larger set on demand from a URL.
+Icon Picker lets users select an icon from a searchable popup or an inline grid. You can list a fixed set of icons in markup or load a larger set on demand from a URL.
 
 <Demo src="/demo/ui/icon-picker-intro.html">
   <include>./_include/icon-picker-intro.mdx</include>
@@ -40,7 +40,7 @@ Bind the selected icon name with `asp-for`, or pass `name` and `value` directly.
 
 Set `layout` to `IconPickerLayout.Inline` to display the icons in an inline grid instead of a popup. This layout works best for small sets of icons.
 
-The inline layout renders a single-select [toggle group](/docs/ui/components/toggle-group). When the field is optional, users can click the selected icon again to clear the selection.
+The inline layout renders a single-select [toggle group](/docs/ui/components/toggle-group). When the field is optional, users can activate the selected icon again to clear the selection.
 
 <Demo src="/demo/ui/icon-picker-inline.html">
   <include>./_include/icon-picker-inline.mdx</include>
@@ -79,27 +79,6 @@ Set `readonly="true"` to prevent users from changing the selection while still s
 <Demo src="/demo/ui/icon-picker-read-only.html">
   <include>./_include/icon-picker-read-only.mdx</include>
 </Demo>
-
-### JavaScript API
-
-`<sa-icon-picker>` renders a `<ui-sa-icon-picker>` element that exposes `value` and `open` properties, a controller on `api`, and cancelable `valuechange` and `openchange` events. Neither event bubbles, so attach listeners directly to the `<ui-sa-icon-picker>` element.
-
-The example below listens for selection changes, updates the value and opens or closes the popup from JavaScript:
-
-```js
-const picker = document.querySelector("ui-sa-icon-picker");
-
-picker.addEventListener("valuechange", (event) => {
-  console.log(event.detail.value, event.detail.reason);
-});
-
-picker.api.setValue("coffee");
-picker.api.clear();
-picker.api.setOpen(true);
-picker.api.close();
-```
-
-When the selection changes, the underlying form input also dispatches bubbling `input` and `change` events for form and htmx listeners.
 
 ## The icons endpoint
 
@@ -160,6 +139,57 @@ private static string ToSvg(IconDefinition icon)
   The full Lucide icon set with keywords is roughly 1 MB of JSON (about 150 KB compressed). Enable response compression or serve a precompressed copy, and let browsers cache the response. If your registered icons can change, include a version or hash in the URL so browsers fetch updated responses.
 </Callout>
 
+## JavaScript API
+
+Give `<sa-icon-picker>` an `id` and look up the rendered `<ui-sa-icon-picker>` element with `document.getElementById()` to read or change the selected icon, control the popup or listen for changes. Wait for `await customElements.whenDefined("ui-sa-icon-picker")` before reading properties or calling `api` right after page load.
+
+The example below listens for selection changes, updates the value and opens or closes the popup from JavaScript:
+
+```js
+await customElements.whenDefined("ui-sa-icon-picker");
+
+const picker = document.getElementById("amenity-icon");
+
+picker.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+picker.api.setValue("coffee");
+picker.api.clear();
+picker.api.setOpen(true);
+picker.api.close();
+```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-icon-picker>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Name of the currently selected icon, or an empty string when none is selected. Assigning a string updates the selection through `api.setValue()`. |
+| `open` | Whether the icon popup is currently open. Assigning a boolean opens or closes the popup through `api.setOpen()`. |
+| `api.getValue()` | Returns the selected icon's name, or an empty string when empty. |
+| `api.setValue(value, options?)` | Selects the named icon and dispatches a cancelable `valuechange` event. |
+| `api.clear(options?)` | Clears the current selection when the picker is not required. |
+| `api.isOpen()` | Returns `true` when the popup is open. |
+| `api.setOpen(open, options?)` | Opens or closes the popup and dispatches a cancelable `openchange` event. |
+| `api.open(options?)` | Opens the popup. |
+| `api.close(options?)` | Closes the popup. |
+| `api.toggle(options?)` | Toggles the popup open or closed. |
+| `api.focus()` | Moves focus to the trigger button. |
+| `api.search(query)` | Filters the popup icon grid using `query`. |
+
+### Events
+
+The table below lists the custom events dispatched by `<ui-sa-icon-picker>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired when the selected icon changes via choosing an icon (`"item-press"`), clearing (`"clear-press"`), resetting the form (`"reset"`) or calling `api` methods (`"imperative"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change. |
+| `openchange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired when the popup opens or closes. Calling `event.preventDefault()` or `event.detail.cancel()` rejects the state change. |
+
+Neither event bubbles, so attach listeners directly to the `<ui-sa-icon-picker>` element. When the selection changes, the underlying form input also dispatches bubbling `input` and `change` events for form and htmx listeners.
+
 ## Accessibility
 
 The trigger button announces the selected icon's name and opens a dialog popup. Opening the popup with a mouse or keyboard focuses the search input automatically. Opening it by touch focuses the popup container instead so the on-screen keyboard does not appear until requested. When the popup closes, focus returns to the trigger button. The match count in the footer uses `aria-live="polite"` to announce search results.
@@ -184,6 +214,8 @@ Typing a character while focused in the grid also returns focus to the search in
 
 Pass an `IconPickerClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
 
+The table below maps each `IconPickerClassNames` property to its target element:
+
 | Property | Target |
 | --- | --- |
 | `Root` | The generated field wrapper, when the control renders an implicit field. |
@@ -196,7 +228,7 @@ Pass an `IconPickerClassNames` instance from the `StellarAdmin.UI` namespace usi
 | `Popover` | The popup container. |
 | `Item` | Each icon option in the inline layout. |
 
-`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
 
 ## API Reference
 

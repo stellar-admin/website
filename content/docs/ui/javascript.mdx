@@ -1,63 +1,75 @@
 ---
 title: JavaScript & Interactivity
-description: How StellarAdmin.UI adds interactivity to the components with JavaScript
+description: How StellarAdmin.UI loads component scripts, uses web components, and exposes JavaScript APIs
 ---
 
-StellarAdmin.UI uses HTML and CSS features of the browser wherever it can. Where a component needs more, such as keyboard handling or state that changes in the browser, StellarAdmin.UI adds it with small [web components](https://developer.mozilla.org/en-US/docs/Web/API/Web_components).
+StellarAdmin.UI relies on native HTML and CSS wherever the browser supports a feature directly. When a component needs client-side state, positioning, or keyboard handling, StellarAdmin.UI loads a small ES module that upgrades the markup with a [web component](https://developer.mozilla.org/en-US/docs/Web/API/Web_components).
 
 ## Automatic script loading
 
-You don't need to add a `<script>` tag to your layout. Each interactive Tag Helper renders a `<script type="module">` tag for its own ES module under `/_content/StellarAdmin.UI/js/` once per HTTP request, sharing common code through hashed chunks.
+Interactive Tag Helpers load their own scripts automatically, so you do not need to add `<script>` tags to your layout. Each interactive Tag Helper emits a `<script type="module">` tag for its ES module under `/_content/StellarAdmin.UI/js/` once per HTTP request and shares common code through content-hashed chunks.
 
-Pages that use only static components download no JavaScript, pages with repeated components emit a single script tag for each component type, and components swapped in with htmx load their scripts on arrival.
+Pages that use only static components download no JavaScript. Repeated interactive components on the same page emit one script tag per component type. Partial responses swapped in with htmx include their component scripts on arrival, and the browser's ES module map prevents already-loaded modules from running twice.
 
-The component modules provide:
+The loaded modules provide the following capabilities:
 
-- The [web components](#web-components) the Tag Helpers use.
+- The [web components](#web-components) rendered by interactive Tag Helpers.
 - The [`window.stellarAdmin`](#the-windowstellaradmin-object) helpers attached by their owning components (`alertDialog()` when `<sa-alert-dialog>` is rendered, and `toast` when `<sa-toaster>` is rendered).
+- Loading states, hover previews, and on-demand lightbox dialogs for [`<sa-image>`](/docs/ui/components/image), which uses a lightweight module script without a custom element.
 
 ## Web components
 
-Some Tag Helpers render a custom element, such as `<ui-tabs>`, around their markup or in place of it. Each interactive Tag Helper loads its own module script, which registers the custom element and adds behavior to the HTML that the server renders.
+Interactive Tag Helpers render a custom element around or in place of their markup: `<ui-*>` elements come from [ui-sdk](https://ui-sdk.dev) (`@ui-sdk/web`), and `<ui-sa-*>` elements are StellarAdmin.UI primitives built on `@ui-sdk/core`. Each Tag Helper's module script defines its custom element and adds behavior to the server-rendered HTML.
 
-The table below lists the custom element each Tag Helper renders, and what it adds:
+The table below lists each Tag Helper, the custom element it renders, and the behavior its script adds:
 
 | Tag Helper | Custom element | What the script adds |
 | --- | --- | --- |
-| `<sa-carousel>` | ui-sdk's `<ui-carousel>` | Paging through the slides with the buttons, the indicators, the arrow keys and dragging, looping, rotation, the `page` property and `api`, and the `pagechange`, `pagechangecomplete` and `playingchange` events. |
-| `<sa-collapsible>` | ui-sdk's `<ui-collapsible>` | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, and the button's `aria-expanded` and `aria-controls` attributes. |
-| `<sa-list-editor>` | `<ui-sa-list-editor>` (ui-sdk primitive) | Adding, removing and reordering rows, keyboard shortcuts, multi-line paste, pointer dragging with container auto-scroll and screen-reader announcements, renumbering posted names, row validation, dropping blank rows on submit, the `value`, `count` and `api` properties, and the `valuechange` event. |
-| `<sa-dictionary-editor>` | `<ui-sa-dictionary-editor>` (ui-sdk primitive) | Adding and removing key-value rows, keyboard navigation, pair paste, key-select deduplication, renumbering `Key`/`Value` names, row validation, dropping blank rows on submit, the `value`, `count` and `api` properties (including `toObject()`), and the `valuechange` event. |
-| `<sa-command>` | `<ui-command>` | Filtering the items as you type, keyboard navigation, pages, item shortcuts, and the `action`, `querychange` and `pageschange` events. |
-| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>` | `<ui-dialog>`, `<ui-alert-dialog>` | Opening from triggers inside the dialog or anywhere on the page, focus trapping and returning focus, locking the page's scrolling, closing with <kbd>Esc</kbd> and outside presses, return values, the `open` property, `api.open()`, and the `openchange` and `openchangecomplete` events. |
-| `<sa-icon-picker>` | `<ui-sa-icon-picker>` (ui-sdk primitive) | Opening and positioning the popup, loading icons from `icons-url` the first time it opens, searching names and keywords, RTL-aware 2D grid navigation, click-to-deselect for inline tiles, syncing the hidden input, the `value`, `open` and `api` properties, and the `valuechange` and `openchange` events. |
-| `<sa-image-upload>` | `<ui-sa-image-upload>` (ui-sdk primitive wrapping `<ui-file-input>`) | Picking, dropping and pasting images with type and size validation via `<ui-file-input>`, immediate uploads with antiforgery tokens and progress reporting, staged replace, remove and undo, blocking form submission while uploading, the `value`, `uploading` and `api` properties, and the `valuechange` event. |
-| `<sa-input-otp>` | ui-sdk's `<ui-otp-input>` | Displaying the value of the `<input>` in the slots, with the active slot and the caret, and ignoring characters the `pattern` doesn't accept. |
-| `<sa-menu>` | `<ui-menu>` | Opening and closing the menu, keyboard navigation, checkbox and radio items, submenus, and the `action`, `openchange` and `dismissattempt` events. |
-| `<sa-message-scroller>` | ui-sdk's `<ui-scroll-area>` | Starting at the bottom and following new messages (`stick-to-end`), letting go when the reader scrolls up and re-sticking at the bottom, showing and hiding `<sa-message-scroller-button>`, making an overflowing viewport keyboard-focusable, and the `api` controller (`scrollToStart()`, `scrollToEnd()`, `isAtStart()`, `isAtEnd()`, `isSticking()`). |
-| `<sa-popover>` | ui-sdk's `<ui-popover>` | Opening and positioning the floating panel or bottom sheet, collision flipping and shifting, optional arrows, external `for` triggers and shortcuts, hover opening, modality, focus management, the `open` and `api` properties, and the `openchange`, `openchangecomplete`, `payloadchange` and `dismissattempt` events. |
-| `<sa-rich-text-editor>` | `<ui-sa-rich-text-editor>` (ui-sdk primitive with `<ui-toolbar>`, `<ui-toggle>`, `<ui-menu>`, `<ui-popover>`, `<ui-tooltip>`) | The whole editor: ProseKit editing surface, the toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, tooltips, platform-formatted shortcuts, selection bubble, `/` menu, tables, form-reset syncing and image uploads, writing the HTML to the `<textarea>` that the form posts, plus the `value` and `api` properties and the cancelable `valuechange` event. |
-| `<sa-questionnaire>` | `<ui-sa-questionnaire>` (ui-sdk primitive) | Shortcut keys for `<sa-questionnaire-choices>`, <kbd>ArrowUp</kbd>/<kbd>ArrowDown</kbd>/<kbd>Home</kbd>/<kbd>End</kbd> navigation across radios, checkboxes and empty free-text inputs, mutual exclusion for replacing free-text answers, the `value` and `api` properties, and the cancelable `valuechange` event. |
-| `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (ui-sdk primitive) | Expanding and collapsing the sidebar on desktop, opening and closing the mobile modal drawer with stacked <kbd>Esc</kbd> and backdrop dismissal, `inert` background and scroll lock, syncing triggers (including external `for` triggers), optional cookie persistence, the `open`, `openMobile`, `isMobile` and `api` properties, and the `openchange` and `openmobilechange` events. |
-| `<sa-slider>` | `<ui-slider>` | Moving the thumbs with the pointer and the keyboard, updating the range fill and `<sa-slider-value>`, posting the value, the `format` property, and the `valuechange` and `valuecommit` events. |
-| `<sa-table>` with `selection` or `row-details`, `<sa-data-grid>` | `<ui-sa-table>` (ui-sdk primitive) | The checkbox that selects all rows, Shift+click range selection, the highlight of selected rows, animated expanding and collapsing row details with focus recovery to the toggle, inline-editing column locking and cancel restoration, the `selectedValues`, `detailRows` and `api` properties, and the `rowselectionchange`, `rowdetailexpand` and `rowdetailcollapse` events. |
-| `<sa-tabs>` | `<ui-tabs>` | Displaying the selected tab's panel, moving between the tabs with the arrow keys, the `value` property and the `valuechange` event. |
-| `<sa-toaster>` | ui-sdk's `<ui-toast-region>` | Displaying, stacking and closing toasts, pausing their timers on hover and focus, keeping them usable above an open modal dialog, displaying the toasts the server queued for the page, and registering `window.stellarAdmin.toast`. |
-| `<sa-tooltip>` | ui-sdk's `<ui-tooltip>` | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional arrows and platform-formatted shortcuts, external `for` triggers, touch-friendly `toggleable` mode, the `open` and `api` properties, and the `openchange`, `openchangecomplete` and `payloadchange` events. |
+| `<sa-carousel>` | `<ui-carousel>` (ui-sdk) | Paging through slides with buttons, indicators, arrow keys, and pointer dragging, looping, auto-play rotation, the `page` property and `api`, and the `pagechange`, `pagechangecomplete`, and `playingchange` events. |
+| `<sa-collapsible>` | `<ui-collapsible>` (ui-sdk) | Opening and closing the panel from the button in `<sa-collapsible-trigger>`, and managing `aria-expanded` and `aria-controls` on the trigger button. |
+| `<sa-command>` | `<ui-command>` (ui-sdk) | Filtering items as you type, keyboard navigation, nested pages, item shortcuts, and the `action`, `querychange`, and `pageschange` events. |
+| `<sa-dialog>`, `<sa-alert-dialog>`, `<sa-sheet>`, `<sa-command-dialog>` | `<ui-dialog>`, `<ui-alert-dialog>` (ui-sdk) | Opening from internal or external `for` triggers, focus trapping and focus return, locking background scrolling, closing with <kbd>Esc</kbd> and outside presses (except alert dialogs), return values, the `open` property, `api.open()`, and the `openchange` and `openchangecomplete` events. |
+| `<sa-dictionary-editor>` | `<ui-sa-dictionary-editor>` (StellarAdmin.UI) | Adding and removing key-value rows, keyboard navigation, pair paste, key-select deduplication, renumbering `Key` and `Value` field names, row validation, dropping blank rows on submit, the `value`, `count`, and `api` properties (including `toObject()`), and the `valuechange` event. |
+| `<sa-icon-picker>` | `<ui-sa-icon-picker>` (StellarAdmin.UI) | Opening and positioning the popup, loading icons from `icons-url` on first open, searching names and keywords, RTL-aware 2D grid navigation, deselecting inline tiles, syncing the hidden input, the `value`, `open`, and `api` properties, and the `valuechange` and `openchange` events. |
+| `<sa-image-upload>` | `<ui-sa-image-upload>` (StellarAdmin.UI, wraps `<ui-file-input>`) | Selecting, dropping, and pasting images with type and size validation, immediate uploads with antiforgery tokens and progress reporting, staged replace, remove, and undo, blocking form submission while uploading, the `value`, `uploading`, and `api` properties, and the `valuechange` event. |
+| `<sa-input-otp>` | `<ui-otp-input>` (ui-sdk) | Displaying the `<input>` value across the slots with an active slot caret, and ignoring characters rejected by `pattern`. |
+| `<sa-list-editor>` | `<ui-sa-list-editor>` (StellarAdmin.UI) | Adding, removing, and reordering rows, keyboard shortcuts, multi-line paste, pointer dragging with container auto-scroll and screen-reader announcements, renumbering posted names, row validation, dropping blank rows on submit, the `value`, `count`, and `api` properties, and the `valuechange` event. |
+| `<sa-menu>` | `<ui-menu>` (ui-sdk) | Opening and closing the menu, keyboard navigation, checkbox and radio items, submenus, and the `action`, `openchange`, and `dismissattempt` events. |
+| `<sa-menubar>` | `<ui-menubar>` (ui-sdk) | Grouping `<sa-menu>` elements under a single tab stop, arrow-key navigation and hover switching between menus, horizontal or vertical layout, and the `api` controller (`focus()`, `isOpen()`, `close()`). |
+| `<sa-message-scroller>` | `<ui-scroll-area>` (ui-sdk) | Starting at the bottom and following new messages (`stick-to-end`), pausing auto-scroll when the user scrolls up and re-sticking at the bottom, showing and hiding `<sa-message-scroller-button>`, making an overflowing viewport keyboard-focusable, and the `api` controller (`scrollToStart()`, `scrollToEnd()`, `isAtStart()`, `isAtEnd()`, `isSticking()`). |
+| `<sa-popover>` | `<ui-popover>` (ui-sdk) | Opening and positioning the floating panel or bottom sheet, collision flipping and shifting, optional arrows, external `for` triggers and shortcuts, hover opening, modality, focus management, the `open` and `api` properties, and the `openchange`, `openchangecomplete`, `payloadchange`, and `dismissattempt` events. |
+| `<sa-questionnaire>` | `<ui-sa-questionnaire>` (StellarAdmin.UI) | Shortcut keys for `<sa-questionnaire-choices>`, <kbd>ArrowUp</kbd>, <kbd>ArrowDown</kbd>, <kbd>Home</kbd>, and <kbd>End</kbd> navigation across radios, checkboxes, and empty free-text inputs, mutual exclusion for replacing free-text answers, the `value` and `api` properties, and the cancelable `valuechange` event. |
+| `<sa-rich-text-editor>` | `<ui-sa-rich-text-editor>` (StellarAdmin.UI) | The ProseKit editing surface, toolbar with roving keyboard focus, formatting toggles, block-type menu, link popover, tooltips, platform-formatted shortcuts, selection bubble, `/` command menu, tables, form-reset syncing, image uploads, writing HTML to the posted `<textarea>`, the `value` and `api` properties, and the cancelable `valuechange` event. |
+| `<sa-sidebar-wrapper>` | `<ui-sa-sidebar>` (StellarAdmin.UI) | Expanding and collapsing the desktop sidebar, opening and closing the mobile modal drawer with stacked <kbd>Esc</kbd> and backdrop dismissal, `inert` background and scroll lock, syncing internal and external `for` triggers, optional cookie persistence, the `open`, `openMobile`, `isMobile`, and `api` properties, and the `openchange` and `openmobilechange` events. |
+| `<sa-slider>` | `<ui-slider>` (ui-sdk) | Moving thumbs with the pointer and keyboard, updating the range fill and `<sa-slider-value>`, submitting the value with forms, the `format` property, and the `valuechange` and `valuecommit` events. |
+| `<sa-table>` (with `selection` or `row-details`), `<sa-data-grid>` (with selection, row details, or inline editing) | `<ui-sa-table>` (StellarAdmin.UI) | Select-all header checkbox, <kbd>Shift</kbd>+click range selection, selected row highlighting, animated expanding and collapsing row details with focus recovery to the toggle, inline-editing column locking and cancel restoration, the `selectedValues`, `detailRows`, and `api` properties, and the `rowselectionchange`, `rowdetailexpand`, and `rowdetailcollapse` events. |
+| `<sa-tabs>` | `<ui-tabs>` (ui-sdk) | Displaying the active tab panel, moving between tabs with the arrow keys, the `value` property, and the `valuechange` event. |
+| `<sa-toaster>` | `<ui-toast-region>` (ui-sdk) | Displaying, stacking, and dismissing toasts, pausing timers on hover and focus, keeping toasts interactive above modal dialogs, displaying server-queued toasts, and registering `window.stellarAdmin.toast`. |
+| `<sa-tooltip>` | `<ui-tooltip>` (ui-sdk) | Opening on hover and keyboard focus, delay grouping across tooltips without a provider, top-layer collision flipping and shifting, optional arrows and platform-formatted shortcuts, external `for` triggers, touch-friendly `toggleable` mode, the `open` and `api` properties, and the `openchange`, `openchangecomplete`, and `payloadchange` events. |
 
 <Callout type="info">
-  The names of the custom elements are internal and can change in any version, so don't select or style them by name. To call a component's JavaScript API, give its Tag Helper an `id`, and get the element with `document.getElementById()`. The `id` is rendered on the element that has the API.
+  Custom element tag names are internal and can change in any release, so do not select or style components by custom element name. Give the Tag Helper an `id` and retrieve it with `document.getElementById()`. StellarAdmin.UI renders the `id` on the element that exposes the JavaScript API.
 </Callout>
 
-The custom elements don't use a shadow root, so your CSS, Tailwind CSS and your own scripts can reach the markup inside them. Some components also work without JavaScript. For example, a `<sa-table selection="true">` still posts its checked rows.
+All custom elements render into the light DOM without a shadow root, so your stylesheets, Tailwind CSS utilities, and scripts can reach their inner markup directly. Several components also work without JavaScript, such as `<sa-table selection="true">`, which still submits checked rows in a standard form post.
 
 ### Waiting for the custom elements
 
-Each component script is an ES module, so it runs after the browser has parsed the page, and only then adds behavior to the custom elements. If your own code uses one of them, such as to read `selectedValues` from a table with `selection`, run your code in a `DOMContentLoaded` listener, in a module script after the component, or after awaiting `customElements.whenDefined()`.
+Component scripts load as ES modules, which execute after HTML parsing finishes. If your script reads component properties or calls `.api` right after page load, run your code inside a `DOMContentLoaded` listener, in a `<script type="module">` after the component, or after awaiting `customElements.whenDefined()`.
+
+The example below waits for a table element to upgrade before reading `selectedValues`:
+
+```js
+const table = document.getElementById("bookings-table");
+await customElements.whenDefined(table.localName);
+console.log(table.selectedValues);
+```
 
 ## Trigger parts
 
-Sidebars, dialogs, alert dialogs, sheets, popovers, tooltips, collapsibles, menus and message scrollers open or toggle from their trigger parts, such as `<sa-sidebar-trigger>`, `<sa-dialog-trigger>`, `<sa-popover-trigger>` or `<sa-tooltip-trigger>`. Place the trigger inside the component, or set `for` to the component's `id` when placing it elsewhere on the page:
+Dialogs, alert dialogs, sheets, command dialogs, popovers, tooltips, menus, sidebars, carousels, and message scrollers accept a `for` attribute on their trigger and control parts, such as `<sa-sidebar-trigger>`, `<sa-dialog-trigger>`, `<sa-popover-trigger>`, and `<sa-tooltip-trigger>`. Place the trigger inside the component, or place it elsewhere on the page and set `for` to the target component's `id`.
+
+The example below connects an external trigger to a sidebar by `id`:
 
 ```razor
 <sa-sidebar-trigger for="app-sidebar" />
@@ -69,33 +81,36 @@ Sidebars, dialogs, alert dialogs, sheets, popovers, tooltips, collapsibles, menu
 
 ## The `window.stellarAdmin` object
 
-`<sa-alert-dialog>` and `<sa-toaster>` attach helpers to `window.stellarAdmin`, which you use to wait for the user to confirm an alert dialog and to display toasts from your own JavaScript. The example below opens an alert dialog, and deletes the trip when the user confirms:
+`<sa-alert-dialog>` and `<sa-toaster>` attach helpers to `window.stellarAdmin` so your JavaScript can await alert dialog confirmations and display toasts.
+
+The example below opens an alert dialog and deletes a trip when the user confirms:
 
 ```js
-if (await window.stellarAdmin.alertDialog("#delete-trip").confirmAsync()) {
+const dialog = window.stellarAdmin.alertDialog(document.getElementById("delete-trip"));
+if (await dialog.confirmAsync()) {
     // delete the trip
 }
 ```
 
-`window.stellarAdmin` has the following members:
+The table below lists the members attached to `window.stellarAdmin`:
 
-| Member | Used to |
+| Member | Purpose |
 | --- | --- |
-| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Open a `<sa-alert-dialog>`. Its `confirmAsync()` method opens the alert dialog, and returns whether the user confirmed it. Available on pages that render `<sa-alert-dialog>`. |
-| [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Display toasts. Its `fromResponse()` method displays the toasts that the server sent with a fetch or XHR response. Available on pages that render `<sa-toaster>`. |
+| [`alertDialog()`](/docs/ui/components/js-alert-dialog) | Wraps an `<sa-alert-dialog>` element. Its `confirmAsync()` method opens the dialog and resolves to whether the user confirmed. Available on pages that render `<sa-alert-dialog>`. |
+| [`toast`](/docs/ui/components/toast#windowstellaradmintoast) | Displays toasts in the page's `<sa-toaster>`. Its `fromResponse()` method displays server-queued toasts from a `fetch` or `XMLHttpRequest` response. Available on pages that render `<sa-toaster>`. |
 
-Each module creates `window.stellarAdmin` if it doesn't exist yet and attaches its own member without replacing existing properties.
+Each module creates `window.stellarAdmin` if it does not exist yet and attaches only its own member without overwriting other properties.
 
 ## Stability
 
-The following only change in a breaking release:
+The following APIs only change in a breaking release:
 
-- The `window.stellarAdmin` object, with `alertDialog()` and `toast`.
-- The name of the `SA-Toasts` response header.
-- The [names and the order of the CSS layers](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css).
+- The `window.stellarAdmin` object, including `alertDialog()` and `toast`.
+- The `SA-Toasts` response header name.
+- The [names and order of the CSS layers](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css).
 
-The following are internal, and can change in any version:
+The following details are internal and can change in any release:
 
-- The names of the custom elements.
-- The `data-*` attributes the custom elements set.
-- The JSON in the `SA-Toasts` header. To read it, use [`toast.fromResponse()`](/docs/ui/components/toast#windowstellaradmintoast).
+- Custom element tag names.
+- The `data-*` attributes set by custom elements.
+- The JSON payload inside the `SA-Toasts` header. Read the header with [`toast.fromResponse()`](/docs/ui/components/toast#windowstellaradmintoast).

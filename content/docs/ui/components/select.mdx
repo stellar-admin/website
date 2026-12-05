@@ -3,8 +3,9 @@ title: Select
 description: Displays a list of options for the user to pick from
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+A select lets the user choose an option from a native dropdown list. Use `<sa-select>` for styled `<select>` controls with option groups, sizing, validation states, and implicit field wrappers.
 
 <Demo src="/demo/ui/select-intro.html">
   <include>./_include/select-intro.mdx</include>
@@ -20,13 +21,13 @@ Place native `<option>` elements inside `<sa-select>`:
 </sa-select>
 ```
 
-`<sa-select>` renders a styled `<select>` element and supports `asp-for`, `asp-items` and standard `<select>` attributes.
+Bind `<sa-select>` with `asp-for` and populate options with `<option>` child elements, `asp-items`, or both (child options render before `asp-items`).
 
 ## Examples
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for` and `asp-items`. When using model binding, StellarAdmin will automatically wrap the select inside a [Field](field) with the correct label, description, and placeholder text derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`
+Bind `<sa-select>` with `asp-for` and `asp-items` to populate options from an enum or collection and wrap the select in an implicit [Field](field) with its label and description derived from `[Display]` metadata. Set `wrap-in-field="false"` to opt out of the implicit field wrapper.
 
 <Demo src="/demo/ui/select-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -50,7 +51,7 @@ Supports ASP.NET Core model binding via `asp-for` and `asp-items`. When using mo
 
 ### Model binding validation
 
-When using model binding, validation errors from [Model state](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation) are displayed correctly.
+When a bound select fails ASP.NET Core model validation, the implicit field marks the select invalid and displays the validation message from `ModelState`.
 
 <Demo src="/demo/ui/select-validation.html">
     <Tabs items={["Razor", "Model"]}>
@@ -75,7 +76,7 @@ When using model binding, validation errors from [Model state](https://learn.mic
 
 ### With field
 
-If you are not using model binding, you can use the various [Field](field) Tag Helpers to wrap your select inside a field.
+When you are not using model binding, wrap `<sa-select>` inside explicit [Field](field) Tag Helpers to control the markup directly.
 
 <Demo src="/demo/ui/select-field-explicit.html">
   <include>./_include/select-field-explicit.mdx</include>
@@ -83,7 +84,7 @@ If you are not using model binding, you can use the various [Field](field) Tag H
 
 ### Implicit field
 
-You can also implicitly wrap the select inside a [Field](field) using the shorthand syntax and setting the `label` and `description` attributes.
+Set `label` and `description` directly on an unbound `<sa-select>` to wrap it in an implicit [Field](field) without writing the field tags yourself.
 
 <Demo src="/demo/ui/select-field-implicit.html">
   <include>./_include/select-field-implicit.mdx</include>
@@ -91,9 +92,7 @@ You can also implicitly wrap the select inside a [Field](field) using the shorth
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This will display a red border around the select.
-
-The error message can be displayed using either a `<sa-field-error>` Tag Helper (when using explicit fields) or the `error` attribute (when using implicit fields).
+For an unbound select, set `aria-invalid="true"` to highlight the select in its error state. Display the error message with `<sa-field-error>` in an explicit field, or with the `error` attribute in an implicit field (which also sets `aria-invalid="true"` automatically).
 
 <Demo src="/demo/ui/select-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -108,7 +107,7 @@ The error message can be displayed using either a `<sa-field-error>` Tag Helper 
 
 ### Sizes
 
-Use the `size` attribute to control the size of the select.
+Set `size` to `SelectSize.Default` (the default) or `SelectSize.Small` for a more compact control.
 
 <Demo src="/demo/ui/select-sizes.html">
   <include>./_include/select-sizes.mdx</include>
@@ -116,7 +115,7 @@ Use the `size` attribute to control the size of the select.
 
 ### Groups
 
-Native `<optgroup>` elements are supported for grouping options.
+Use native `<optgroup>` elements inside `<sa-select>` to group related options under headings.
 
 <Demo src="/demo/ui/select-groups.html">
   <include>./_include/select-groups.mdx</include>
@@ -124,7 +123,7 @@ Native `<optgroup>` elements are supported for grouping options.
 
 ### Disabled
 
-Add `disabled` to the select to prevent interaction.
+Add `disabled` to prevent the user from opening the select and omit its value from form submission.
 
 <Demo src="/demo/ui/select-disabled.html">
   <include>./_include/select-disabled.mdx</include>
@@ -132,7 +131,7 @@ Add `disabled` to the select to prevent interaction.
 
 ### Read only
 
-Add `readonly` to show the selection without letting the user change it. A read-only select looks like an editable one without its dropdown icon, can still be focused and posts its value, but doesn't open. Browsers ignore `readonly` on a select, so it also gets inline `onmousedown` and `onkeydown` handlers that keep it closed and its option unchanged.
+Add `readonly` to display the selected option without letting the user change it. A read-only select hides its dropdown icon, remains focusable, and posts its value without opening. Because browsers ignore `readonly` on `<select>`, `<sa-select>` adds inline `onmousedown` and `onkeydown` handlers and sets `aria-readonly="true"` automatically.
 
 <Demo src="/demo/ui/select-read-only.html">
   <include>./_include/select-read-only.mdx</include>
@@ -140,11 +139,15 @@ Add `readonly` to show the selection without letting the user change it. A read-
 
 ## Accessibility
 
-`<sa-select>` renders a native `<select>`, so keyboard navigation and screen reader support are the browser's own. The chevron is decorative and hidden from assistive technology. With `asp-for` or the `label` attribute the label is wired to the select for you. Set `aria-invalid="true"` on a select that is not model bound to expose its error state.
+`<sa-select>` renders a native `<select>` element, so focus movement with <kbd>Tab</kbd>, opening with <kbd>Space</kbd>, choosing options with <kbd>Up Arrow</kbd> and <kbd>Down Arrow</kbd>, confirming with <kbd>Enter</kbd>, closing with <kbd>Esc</kbd>, and screen reader announcements follow native browser behavior. The dropdown icon is marked `aria-hidden="true"`.
+
+When `<sa-select>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI automatically connects the `<label>` via `for`, links the generated description and error message via `aria-describedby`, and sets `aria-invalid="true"` when invalid. Adding `readonly` also sets `aria-readonly="true"` unless you provide your own value.
+
+When rendering `<sa-select>` without an implicit field, associate a `<label>` using `for` (or supply `aria-label`), link explicit help text or errors with `aria-describedby`, and set `aria-invalid="true"` manually for unbound validation errors.
 
 ## Part classes
 
-Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-select>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-select>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 <Demo src="/demo/ui/select-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -187,62 +190,87 @@ Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties of `SelectClassNames` and the elements they target:
+
 | Property | Target |
 | --- | --- |
-| `Root` | The generated field wrapper, when the input renders an implicit field. |
+| `Root` | The generated field wrapper, when the select renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The container around the select and dropdown icon. |
+| `Control` | The wrapper `<div>` around the `<select>` and its dropdown icon. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-select>`
 
-Renders a native `<select>` element inside a wrapper `<div>`. When `asp-for` or `asp-items` is set, it delegates to the built-in [ASP.NET Core Select Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-select-tag-helper) to generate the options and selected value.
+Renders a native `<select>` element and a decorative dropdown icon inside a wrapper `<div>`. Standard `<select>` attributes (such as `id`, `disabled`, `readonly`, `required`, `multiple`, and `aria-*`) are forwarded to the `<select>` element, while `class` is applied to the wrapper `<div>`. When `asp-for` or `asp-items` is set, `<sa-select>` delegates to the [ASP.NET Core Select Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-select-tag-helper) to generate options and select the current value.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "The model property that the select is bound to.",
+      type: "ModelExpression",
+    },
+    "asp-items": {
+      description: "A collection of SelectListItem objects used to populate the options. Child option elements, if any, render before these options.",
+      type: "IEnumerable<SelectListItem>",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "SelectClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
-    },
-    "asp-items": {
-      description:
-        "A collection of SelectListItem objects used to populate the options.",
-      type: "IEnumerable<SelectListItem>",
-    },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
+    "column-span-sm": {
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
     "column-start": {
-      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
+    "column-start-sm": {
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      type: "string",
+    },
     description: {
-      description: "Description text for the implicit Field wrapper.",
+      description: "The field's description. Defaults to the description from the bound property's metadata.",
       type: "string",
     },
     error: {
-      description: "Error text for the implicit Field wrapper.",
+      description: "An error message to display for the field. Setting this attribute also marks the select as invalid.",
       type: "string",
     },
     label: {
-      description: "Label text for the implicit Field wrapper.",
+      description: "The text of the field's label. Defaults to the display name of the bound property.",
       type: "string",
     },
     name: {
-      description: "The name of the rendered <select> element.",
+      description: "The name that the select's value is posted under. Defaults to the name of the bound property.",
       type: "string",
     },
     size: {
@@ -252,8 +280,7 @@ Renders a native `<select>` element inside a wrapper `<div>`. When `asp-for` or 
       default: "SelectSize.Default",
     },
     "wrap-in-field": {
-      description:
-        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
+      description: "Whether to wrap the select in an implicit field with its label, description, and error. When not set, the select is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
       type: "bool",
     },
   }}

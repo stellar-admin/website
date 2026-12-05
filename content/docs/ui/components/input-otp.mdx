@@ -1,13 +1,12 @@
 ---
 title: Input OTP
-description: An input for one-time passwords and verification codes, rendered as individual character slots
+description: An input for one-time passwords and verification codes rendered as individual character slots
 uiSdk: otp-input
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-Input OTP is an input for one-time codes, such as a sign-in or verification code sent by text or email. Each character of the code has its own slot, and a pasted or autofilled code fills every slot at once.
+Input OTP is a form control for one-time codes, such as a sign-in or verification code sent by text or email. Each character of the code is displayed in its own slot, and a pasted or autofilled code fills every slot at once.
 
 <Demo src="/demo/ui/input-otp-intro.html">
   <include>./_include/input-otp-intro.mdx</include>
@@ -15,13 +14,13 @@ Input OTP is an input for one-time codes, such as a sign-in or verification code
 
 ## Usage
 
-**Generated.** Pass `maxlength` (and optionally `groups`) on a self-closing tag so `<sa-input-otp>` renders the slots automatically:
+**Generated.** Pass `maxlength` (and optionally `groups`) on a self-closing tag so `<sa-input-otp>` generates the slots automatically:
 
 ```razor
 <sa-input-otp asp-for="..." maxlength="6" groups="3,3" />
 ```
 
-**Composed.** Lay out the slot groups and optional `<sa-input-otp-separator>` elements yourself:
+**Composed.** Place slot groups and optional `<sa-input-otp-separator>` elements inside `<sa-input-otp>`:
 
 ```text
 sa-input-otp
@@ -34,7 +33,7 @@ sa-input-otp
     └── sa-input-otp-slot
 ```
 
-Each `<sa-input-otp-slot>` displays one character of the code in document order unless you set its `index`.
+Each `<sa-input-otp-slot>` displays one character of the code in document order unless you set its `index`. `<sa-input-otp-separator>` is optional, and all groups and slots share one underlying `<input>` element.
 
 ## Built on ui-sdk
 
@@ -44,7 +43,7 @@ Each `<sa-input-otp-slot>` displays one character of the code in document order 
 
 ### Number of digits
 
-Use the `maxlength` attribute to set the number of slots. It defaults to the sum of the group sizes, or `6` when no groups are set.
+Set `maxlength` to configure the number of slots. When omitted, `maxlength` defaults to the sum of the `groups` sizes, or `6` when `groups` is not set.
 
 <Demo src="/demo/ui/input-otp-four-digits.html">
   <include>./_include/input-otp-four-digits.mdx</include>
@@ -52,7 +51,7 @@ Use the `maxlength` attribute to set the number of slots. It defaults to the sum
 
 ### Groups
 
-Use the `groups` attribute to split the slots into groups, separated by a separator. Provide a comma-separated list of group sizes — the sizes must add up to `maxlength` (when both are set), otherwise the total is taken from the groups.
+Set `groups` to a comma-separated list of positive integers to split the slots into groups separated by a separator. When you set both `groups` and `maxlength`, the group sizes must add up to `maxlength`.
 
 <Demo src="/demo/ui/input-otp-groups.html">
   <include>./_include/input-otp-groups.mdx</include>
@@ -60,7 +59,7 @@ Use the `groups` attribute to split the slots into groups, separated by a separa
 
 ### Separator
 
-A separator is rendered automatically between groups. Supply more than two groups to add multiple separators.
+A separator is rendered automatically between groups. Supply more than two group sizes in `groups` to render multiple separators.
 
 <Demo src="/demo/ui/input-otp-separator.html">
   <include>./_include/input-otp-separator.mdx</include>
@@ -68,7 +67,7 @@ A separator is rendered automatically between groups. Supply more than two group
 
 ### Size
 
-Increase the size of the slots by applying utility classes to the groups. Target the slots from the group with the `*:data-[slot=otp-input-slot]:` variant so the sizing applies to every slot inside it.
+Apply utility classes to `<sa-input-otp-group>` to resize its slots. Target the slots from the group with the `*:data-[slot=otp-input-slot]:` variant so the sizing applies to every slot in the group.
 
 <Demo src="/demo/ui/input-otp-size.html">
   <include>./_include/input-otp-size.mdx</include>
@@ -76,7 +75,7 @@ Increase the size of the slots by applying utility classes to the groups. Target
 
 ### Pattern
 
-Use the `pattern` attribute to set which characters the code accepts: `digits` (the default), `letters`, `alphanumeric`, or a regular expression that each character must match, such as `[0-9A-Fa-f]`. Characters that don't match are ignored when they're typed or pasted. The on-screen keyboard follows the pattern. To choose a different one, set `inputmode`.
+Set `pattern` to restrict which characters the code accepts: `"digits"` (the default), `"letters"`, `"alphanumeric"`, or a regular expression that each character must match, such as `"[0-9A-Fa-f]"`. Characters that do not match are ignored when typed or pasted. The on-screen keyboard follows `pattern`, and you can override the keyboard with `inputmode`.
 
 <Demo src="/demo/ui/input-otp-pattern.html">
   <include>./_include/input-otp-pattern.mdx</include>
@@ -84,7 +83,7 @@ Use the `pattern` attribute to set which characters the code accepts: `digits` (
 
 ### Composed
 
-For full control over the layout, compose the slots by hand with the `<sa-input-otp-group>`, `<sa-input-otp-slot>`, and `<sa-input-otp-separator>` Tag Helpers instead of letting `groups` generate them. Slots take their position automatically in document order.
+Compose slots manually with `<sa-input-otp-group>`, `<sa-input-otp-slot>`, and `<sa-input-otp-separator>` for custom layouts instead of using `groups`. Slots take their character position automatically in document order.
 
 <Demo src="/demo/ui/input-otp-composition.html">
   <include>./_include/input-otp-composition.mdx</include>
@@ -92,7 +91,7 @@ For full control over the layout, compose the slots by hand with the `<sa-input-
 
 ### Custom separator
 
-Compose the slots by hand and supply child content to `<sa-input-otp-separator>` to replace the default separator glyph. The example below uses `<sa-icon>` to render a different icon between the groups.
+Place child content inside `<sa-input-otp-separator>` to replace the default minus icon. The following example uses `<sa-icon>` to render a custom separator between groups.
 
 <Demo src="/demo/ui/input-otp-custom-separator.html">
   <include>./_include/input-otp-custom-separator.mdx</include>
@@ -100,9 +99,7 @@ Compose the slots by hand and supply child content to `<sa-input-otp-separator>`
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. Bind it to a `string` and the whole code posts straight back to the property.
-
-When using model binding, StellarAdmin will automatically wrap the input inside a [Field](field) with the correct label and description derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-input-otp>` to a `string` property with `asp-for` so the full code posts back to that property. StellarAdmin wraps bound controls in a [Field](field) with the label and description from model metadata. Set `wrap-in-field="false"` to render only the control.
 
 <Demo src="/demo/ui/input-otp-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -126,9 +123,7 @@ When using model binding, StellarAdmin will automatically wrap the input inside 
 
 ### Validation
 
-Validation works like any other model-bound field. Add validation attributes to your model and the slots reflect the invalid state, with the error message rendered below.
-
-The browser also won't submit a code that only fills some of the slots.
+Add standard data annotation attributes to the bound property to validate the code through ASP.NET Core model validation. When validation fails, the slots display the invalid state and the validation message renders below the input. The browser also prevents submitting a partial code that fills only some of the slots.
 
 <Demo src="/demo/ui/input-otp-validation.html">
   <Tabs items={["Razor", "Model"]}>
@@ -154,9 +149,7 @@ The browser also won't submit a code that only fills some of the slots.
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This applies the destructive styling to the slots.
-
-The error message can be displayed using either a `<sa-field-error>` Tag Helper (when using explicit fields) or the `error` attribute (when using implicit fields).
+When you are not using model binding, set `aria-invalid="true"` to apply the invalid styling to the slots. Display the error message with `<sa-field-error>` in an explicit [Field](field), or with the `error` attribute for an implicit field.
 
 <Demo src="/demo/ui/input-otp-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -171,7 +164,7 @@ The error message can be displayed using either a `<sa-field-error>` Tag Helper 
 
 ### Disabled
 
-Set `disabled="true"` to prevent the user from interacting with the input.
+Set `disabled="true"` to prevent users from focusing or editing the code. A disabled input is excluded from form submission.
 
 <Demo src="/demo/ui/input-otp-disabled.html">
   <include>./_include/input-otp-disabled.mdx</include>
@@ -179,21 +172,59 @@ Set `disabled="true"` to prevent the user from interacting with the input.
 
 ### Read only
 
-Set `readonly="true"` to show the code without letting the user change it. A read-only input looks like an editable one, can still be focused and posts its code.
+Set `readonly="true"` to display the code without letting users change it. A read-only input keeps editable styling, remains focusable, and posts its code when the form is submitted.
 
 <Demo src="/demo/ui/input-otp-read-only.html">
   <include>./_include/input-otp-read-only.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give a model-bound `<sa-input-otp>` an `id` and look up the custom element with `document.getElementById()`. Await `customElements.whenDefined("ui-otp-input")` before reading properties or calling `api` right after page load. On an unbound `<sa-input-otp>` without `asp-for`, the `id` moves to the underlying `<input>` so labels target the focusable control, so reach the custom element with `document.getElementById("...").closest('[data-slot="otp-input"]')`.
+
+The following script listens for a completed code and clears the input from another button:
+
+```js
+await customElements.whenDefined("ui-otp-input");
+
+const otp = document.getElementById("verification-code");
+
+otp.addEventListener("valuecommit", (event) => {
+  console.log("Submitted code:", event.detail.value);
+});
+
+document.getElementById("clear-code").addEventListener("click", () => {
+  otp.api.clear();
+  otp.api.focus();
+});
+```
+
+The following table lists the properties and controller methods exposed by the rendered `<ui-otp-input>` element.
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `value` | `string` | Reads or sets the current code. Setting `value` updates the code without raising `valuechange`. |
+| `api.getValue()` | `() => string` | Returns the current code. |
+| `api.setValue(value, options?)` | `(string, object?) => boolean` | Filters `value` against `pattern`, updates the code, and raises `valuechange`. Returns `false` when canceled or unchanged. |
+| `api.clear(options?)` | `(object?) => boolean` | Clears the code and raises `valuechange`. Returns `false` when canceled or unchanged. |
+| `api.focus()` | `() => void` | Moves focus to the underlying `<input>` element. |
+
+The following table lists the custom events raised by `<ui-otp-input>`. Attach listeners directly to the element because neither event bubbles.
+
+| Event | Detail | Bubbles | Cancelable | When it fires |
+| --- | --- | --- | --- | --- |
+| `valuechange` | `{ value, reason, event }` | <No /> | <Yes /> | Raised whenever the code changes. Call `event.preventDefault()` to cancel the change. |
+| `valuecommit` | `{ value, reason, event }` | <No /> | <No /> | Raised when a change fills every slot, or updates a code that is already full. |
+
 ## Accessibility
 
-`<sa-input-otp>` renders a single native `<input>` behind the visible slots, so typing, Backspace, the arrow keys and pasting behave like a normal text input. Its on-screen keyboard follows the `pattern`, so mobile keyboards show digits by default, and it sets `autocomplete="one-time-code"` so browsers can offer a code they received. Screen readers only reach the input; the slots, groups and separators are hidden from them. With `asp-for` or the `label` attribute the label is wired to the input for you.
+`<sa-input-otp>` renders a single native `<input>` inside `<ui-otp-input-control>` behind the visual slots. Typing, pasting, <kbd>Backspace</kbd>, <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, and browser undo shortcuts behave like a standard text input. The input sets `autocomplete="one-time-code"` and derives `inputmode` from `pattern` so touch devices display an appropriate keyboard.
 
-When the field has a model state error, or when you set `aria-invalid="true"`, the input renders `aria-invalid="true"`.
+Visual slots, groups, and separators are hidden from assistive technology so screen readers encounter a single input for the full code. When you set `asp-for` or `label`, StellarAdmin associates the label with the input automatically. When you omit both, supply an accessible name using `<sa-field-label>`, `aria-label`, or `aria-labelledby`. Validation errors and `aria-invalid="true"` set `aria-invalid="true"` on the underlying input.
 
 ## Part classes
 
-Pass an `InputOtpClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input-otp>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass an `InputOtpClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input-otp>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
 
 <Demo src="/demo/ui/input-otp-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -249,6 +280,8 @@ Pass an `InputOtpClassNames` instance from the `StellarAdmin.UI` namespace to `<
   </Tabs>
 </Demo>
 
+The following table lists the properties on `InputOtpClassNames` and the element each one targets.
+
 | Property | Target |
 | --- | --- |
 | `Root` | The generated field wrapper, when the input renders an implicit field. |
@@ -256,43 +289,45 @@ Pass an `InputOtpClassNames` instance from the `StellarAdmin.UI` namespace to `<
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The element that holds the slots and the input. |
+| `Control` | The `<ui-otp-input>` element that holds the slots and input. |
 | `Group` | Every group of character slots. |
 | `Slot` | Every character slot. |
 | `Separator` | Every separator between groups. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while the control-specific parts continue to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
-Group, Slot, and Separator apply to both automatically generated parts and child Tag Helpers you compose inside the OTP input. Classes on individual child elements are added alongside these shared classes.
+`Group`, `Slot`, and `Separator` apply to both generated parts and child Tag Helpers you compose inside `<sa-input-otp>`. Classes set directly on individual child tags are combined with these shared classes.
 
 ## API Reference
 
 ### `<sa-input-otp>`
 
-Renders ui-sdk's `<ui-otp-input>` web component, containing the slots and a single transparent `<input>` element that holds the whole code and posts it as one form value. When `asp-for` is set, it delegates to the built-in [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) to resolve the input's name, value, and validation attributes.
+Renders ui-sdk's `<ui-otp-input>` custom element containing the slot groups, separators, and a single native `<input type="text">` that posts the full code as one form value. Standard HTML attributes remain on `<ui-otp-input>`, except `aria-describedby` (and `id` when `asp-for` is not set), which move to the underlying `<input>`.
 
 <TypeTable
   type={{
+    "aria-invalid": {
+      description:
+        "Forces the invalid styling and sets aria-invalid on the underlying input. When omitted, the invalid state is derived from ModelState and error.",
+      type: "bool?",
+    },
+    "asp-for": {
+      description: "An expression to evaluate against the current model.",
+      type: "ModelExpression",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "InputOtpClassNames",
     },
-    "aria-invalid": {
-      description:
-        "Forces the invalid (error) styling. Set to true for manual validation when not model binding. Otherwise the invalid state is derived from the bound field's ModelState.",
-      type: "bool",
-    },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
-    },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      description:
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
       type: "string",
       default: "1",
     },
     "column-start": {
-      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
       type: "string",
       default: "auto",
     },
@@ -301,7 +336,7 @@ Renders ui-sdk's `<ui-otp-input>` web component, containing the slots and a sing
       type: "string",
     },
     disabled: {
-      description: "Whether the input is disabled.",
+      description: "Whether the input is disabled and excluded from form submission.",
       type: "bool?",
       default: "false",
     },
@@ -315,11 +350,11 @@ Renders ui-sdk's `<ui-otp-input>` web component, containing the slots and a sing
     },
     groups: {
       description:
-        'Splits the slots into groups separated by a separator, e.g. "3,3". The sizes must sum to maxlength when both are set.',
+        'Splits the slots into groups separated by a separator, such as "3,3". The sizes must sum to maxlength when both are set.',
       type: "string",
     },
     inputmode: {
-      description: "The on-screen keyboard: decimal, none, numeric, tel or text.",
+      description: "The on-screen keyboard: decimal, none, numeric, tel, or text.",
       type: "string",
       default: "numeric for digits, otherwise text",
     },
@@ -327,9 +362,9 @@ Renders ui-sdk's `<ui-otp-input>` web component, containing the slots and a sing
       description: "Label text for the implicit Field wrapper.",
       type: "string",
     },
-    "maxlength": {
-      description: "The number of characters in the code, and so the number of slots.",
-      type: "int",
+    maxlength: {
+      description: "The number of characters in the code and the number of slots rendered.",
+      type: "int?",
       default: "The sum of the group sizes, or 6",
     },
     name: {
@@ -343,40 +378,40 @@ Renders ui-sdk's `<ui-otp-input>` web component, containing the slots and a sing
       default: "digits",
     },
     readonly: {
-      description: "Shows the code without letting the user change it. It can still be focused, and the code is posted.",
+      description: "Displays the code without letting users change it. The input remains focusable and posts its value.",
       type: "bool?",
       default: "false",
     },
     value: {
-      description: "The initial code when not bound via asp-for.",
+      description: "The initial code when not bound with asp-for.",
       type: "string",
     },
     "wrap-in-field": {
       description:
-        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
-      type: "bool",
+        "Whether to wrap the control in a Field with its label, description, and error. By default the control is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
     },
   }}
 />
 
 ### `<sa-input-otp-group>`
 
-Renders a `<ui-otp-input-group>` element that groups a run of slots.
+Renders a `<ui-otp-input-group>` element that groups a run of character slots and forwards standard HTML attributes such as `class`.
 
 ### `<sa-input-otp-slot>`
 
-Renders a `<ui-otp-input-slot>` element that displays one character of the code and the active caret.
+Renders a `<ui-otp-input-slot>` element that displays one character of the code and the active caret, forwarding standard HTML attributes such as `class`.
 
 <TypeTable
   type={{
     index: {
       description:
         "The zero-based position of this slot. When omitted, the slot takes the next position in document order.",
-      type: "int",
+      type: "int?",
     },
   }}
 />
 
 ### `<sa-input-otp-separator>`
 
-Renders a `<ui-otp-input-separator>` element, containing a minus icon by default — supply child content to override it.
+Renders a `<ui-otp-input-separator>` element containing a minus icon by default and forwards standard HTML attributes such as `class`. Supply child content to replace the default icon.

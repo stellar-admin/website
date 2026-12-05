@@ -1,9 +1,9 @@
 ---
 title: Link Button
-description: Render an anchor styled as a button for navigating to other URLs
+description: Render an anchor styled as a button for navigating to another URL
 ---
 
-import { Demo } from "@/components/demo";
+Link Button renders an anchor (`<a>`) element styled with the same visual variants and sizes as a button. Use it for navigating to another URL or route rather than triggering an in-page action.
 
 <Demo src="/demo/ui/link-button-intro.html">
   <include>./_include/link-button-intro.mdx</include>
@@ -17,30 +17,25 @@ Wrap the link text in `<sa-link-button>`:
 <sa-link-button href="...">Proceed</sa-link-button>
 ```
 
-`<sa-link-button>` renders an `<a>` element styled as a button and accepts `href` or ASP.NET Core routing attributes.
+`<sa-link-button>` renders a native `<a>` element and accepts either `href` or ASP.NET Core `asp-*` routing attributes.
 
 ## Examples
 
 ### URL
 
-The URL of a link button can be specified a couple of ways:
-
-1. You can use the `href` property to specify any valid URL [as per the `href` property of the anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
-2. You can use any of the attributes that are valid for specifying the URL for the ASP.NET Core Anchor Tag Helper, such as `asp-controller`, `asp-action`, `asp-page`, etc. Please refer to the [Anchor Tag Helper documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for more examples.
+Specify the destination URL using either `href` or ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) routing attributes such as `asp-controller`, `asp-action`, and `asp-page`.
 
 <Demo src="/demo/ui/link-button-url.html">
   <include>./_include/link-button-url.mdx</include>
 </Demo>
 
 <Callout type="warn">
-  The same rules as for the `AnchorTagHelper` are applicable in that you cannot specify overlapping URL-related attributes. For example, if you specify an `href` attribute along with any of the `asp-*` attributes, an exception will be thrown. Likewise, if you specify an `asp-controller` attribute, as well as an `asp-page` attribute, an exception will be thrown.
+  Do not combine overlapping URL attributes. Passing `href` together with any `asp-*` routing attribute, or combining `asp-controller` with `asp-page`, throws an exception just like ASP.NET Core's `AnchorTagHelper`.
 </Callout>
 
 ### Sizes and variants
 
-Specify the size and variant using the `size` and `variant` attribute.
-
-Use `ButtonVariant.OutlineDestructive` for a destructive action beside a primary button, such as **Delete** beside **Edit**, so that it doesn't compete with the primary action.
+Set `size` and `variant` to control the link button's dimensions and visual emphasis. Prefer `ButtonVariant.OutlineDestructive` for a destructive link placed next to a primary button (such as a **Delete** link beside an **Edit** button) so the destructive link does not compete visually with the primary action.
 
 <Demo src="/demo/ui/link-button-sizes-variants.html">
   <include>./_include/link-button-sizes-variants.mdx</include>
@@ -48,7 +43,7 @@ Use `ButtonVariant.OutlineDestructive` for a destructive action beside a primary
 
 ### Icon right
 
-Place an `<sa-icon>` after the label to show it on the right.
+Place an `<sa-icon>` after the text label to display the icon on the right.
 
 <Demo src="/demo/ui/link-button-icon-right.html">
   <include>./_include/link-button-icon-right.mdx</include>
@@ -56,7 +51,7 @@ Place an `<sa-icon>` after the label to show it on the right.
 
 ### Icon left
 
-Place the `<sa-icon>` before the label to show it on the left.
+Place an `<sa-icon>` before the text label to display the icon on the left.
 
 <Demo src="/demo/ui/link-button-icon-left.html">
   <include>./_include/link-button-icon-left.mdx</include>
@@ -64,7 +59,7 @@ Place the `<sa-icon>` before the label to show it on the left.
 
 ### Icon only
 
-Use one of the `Icon*` sizes for a square icon-only link, and give it an accessible name with `aria-label` or visually hidden text.
+Use one of the `ButtonSize.Icon*` sizes for a square icon-only link button, and supply an accessible name with `aria-label` or visually hidden text.
 
 <Demo src="/demo/ui/link-button-icon-only.html">
   <include>./_include/link-button-icon-only.mdx</include>
@@ -72,7 +67,7 @@ Use one of the `Icon*` sizes for a square icon-only link, and give it an accessi
 
 ### Additional attributes
 
-Since the Link Button Tag Helper is a wrapper around the HTML Anchor (`<a>`) element, you can use any of the [Anchor element attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes).
+Because `<sa-link-button>` renders a native `<a>` element, you can pass any standard [HTML `<a>` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes) such as `target`, `rel`, or `download`.
 
 <Demo src="/demo/ui/link-button-additional-attributes.html">
   <include>./_include/link-button-additional-attributes.mdx</include>
@@ -80,30 +75,30 @@ Since the Link Button Tag Helper is a wrapper around the HTML Anchor (`<a>`) ele
 
 ## Accessibility
 
-`<sa-link-button>` renders an `<a>` element, so it is announced as a link and activated with Enter. Use it for navigation and use [Button](/docs/ui/components/button) for actions. A link cannot be disabled, so render a button, or omit the link, when the destination is not available.
+`<sa-link-button>` renders a native `<a>` element, so assistive technology announces it as a link, <kbd>Tab</kbd> moves focus to it, and <kbd>Enter</kbd> activates it. Use `<sa-link-button>` for navigation and [Button](/docs/ui/components/button) for actions. Because links cannot be disabled, render a disabled `<sa-button>` or omit the link when a destination is unavailable.
 
-An icon-only link button has no accessible name. Give it one with `aria-label`, or add the text in a `<span class="sr-only">`.
+An icon-only link button has no accessible name, so supply one with `aria-label` or visually hidden text inside `<span class="sr-only">`.
 
 ## API Reference
 
 ### `<sa-link-button>`
 
-Renders an `<a>` element styled as a button.
+Renders a native `<a>` element styled as a button and forwards standard HTML `<a>` attributes such as `href`, `target`, `rel`, `class`, and `aria-*`.
 
 <TypeTable
   type={{
     size: {
-      description: "The size of the button.",
-      type: "ButtonSize",
+      description: "The size of the link button.",
+      type: "ButtonSize?",
       typeDescription:
         "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge",
       default: "ButtonSize.Default",
     },
     variant: {
-      description: "The visual style of the button.",
-      type: "ButtonVariant",
+      description: "The visual style of the link button.",
+      type: "ButtonVariant?",
       typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
       default: "ButtonVariant.Default",
     },
   }}
@@ -111,6 +106,6 @@ Renders an `<a>` element styled as a button.
 
 #### Routing attributes
 
-The link button also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+`<sa-link-button>` also accepts the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate `href`. Supply either `href` or routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>

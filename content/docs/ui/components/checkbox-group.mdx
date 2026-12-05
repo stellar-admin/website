@@ -3,7 +3,7 @@ title: Checkbox group
 description: Select multiple options bound to a collection
 ---
 
-import { Demo } from "@/components/demo";
+A checkbox group presents a set of related checkboxes that bind to a single array or collection. Use it when the user can select any number of options under a shared label, description, and validation message.
 
 <Demo src="/demo/ui/checkbox-group-intro.html">
   <include>./_include/checkbox-group-intro.mdx</include>
@@ -20,15 +20,15 @@ sa-checkbox-group
 └── sa-checkbox-group-item
 ```
 
-Bind `<sa-checkbox-group>` to an array or collection with `asp-for`, or pass `name` and `values` directly, and give each `<sa-checkbox-group-item>` a unique `value`. `<sa-checkbox-group-item-media>` is optional. For a single boolean property, use [Checkbox](checkbox) instead.
+Bind `<sa-checkbox-group>` to an array or collection with `asp-for`, or pass `name` and optional `values` directly. Give each `<sa-checkbox-group-item>` a unique `value`, or supply options with `asp-items` instead of child items. `<sa-checkbox-group-item-media>` is optional and an item can contain at most one media element. For a single boolean property, use [Checkbox](checkbox) instead.
 
 ## Examples
 
 ### Model binding
 
-Bind to an array or a collection of strings, enums, GUIDs, booleans, or numeric primitives. Supported collection types include `List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>`, and `IReadOnlyCollection<T>`. Nullable value-type elements, `byte[]`, sets, and immutable collections are not supported. Clearing every checkbox binds an empty collection: `AddStellarAdminUI()` registers the binder that handles the hidden group-presence marker.
+Bind `<sa-checkbox-group>` to a one-dimensional array or a collection of strings, enums, `Guid` values, booleans, or numeric primitives. Supported collection types are `List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>`, and `IReadOnlyCollection<T>`. Nullable value-type elements, `byte[]`, sets, immutable collections, date/time types, and complex model types are not supported.
 
-Labels and descriptions are derived from `[Display]` metadata. Submitted ModelState values take precedence when redisplaying the form. Do not combine `asp-for` with `name` or `values`. Date/time and complex model types are not supported.
+Clearing every checkbox binds an empty collection because `AddStellarAdminUI()` registers the model binder that reads the group's hidden presence marker. Labels and descriptions come from `[Display]` metadata, and submitted `ModelState` values take precedence when redisplaying the form. Do not combine `asp-for` with `name` or `values`.
 
 <Demo src="/demo/ui/checkbox-group-collection-binding.html">
   <include>./_include/checkbox-group-collection-binding.mdx</include>
@@ -42,11 +42,11 @@ The example binds to this model property:
 public int[] Extras { get; set; } = [1, 2];
 ```
 
-In a Razor Page, expose the containing model with `[BindProperty]` to receive form submissions. These exported previews demonstrate the rendered state; the DocsSamples application contains the working POST form.
+In a Razor Page, expose the containing model with `[BindProperty]` to receive form submissions. The DocsSamples application contains the working POST form for these previews.
 
 ### Choice cards
 
-Set `variant="CheckboxGroupVariant.ChoiceCard"` to make each option a clickable card. The default is `CheckboxGroupVariant.Default`.
+Set `variant="CheckboxGroupVariant.ChoiceCard"` to render each option as a selectable card. The default is `CheckboxGroupVariant.Default`.
 
 <Demo src="/demo/ui/checkbox-group-choice-cards.html">
   <include>./_include/checkbox-group-choice-cards.mdx</include>
@@ -54,7 +54,7 @@ Set `variant="CheckboxGroupVariant.ChoiceCard"` to make each option a clickable 
 
 ### Items
 
-Use `asp-items` with `SelectListItem` objects as an alternative to child tags. `Selected` sets the initial selection for an unbound group when `values` is not supplied. `Disabled` disables an individual option. Do not combine `asp-items` with child items; `SelectListGroup` is not supported.
+Pass `SelectListItem` instances to `asp-items` as an alternative to `<sa-checkbox-group-item>` child tags. `SelectListItem.Selected` sets the initial selection for an unbound group when `values` is not supplied, and `SelectListItem.Disabled` disables an individual option. Do not combine `asp-items` with child items, and do not use `SelectListGroup` because option groups are not supported.
 
 <Demo src="/demo/ui/checkbox-group-items.html">
   <include>./_include/checkbox-group-items.mdx</include>
@@ -62,7 +62,7 @@ Use `asp-items` with `SelectListItem` objects as an alternative to child tags. `
 
 ### Media
 
-Put a `<sa-checkbox-group-item-media>` inside an item to show an icon, avatar, image or other media with the option. The media sits before the option's text, or leads the card in the choice card variant. Size the media with classes on its content. Use one media tag per item; options supplied with `asp-items` have no media. This example adds icons to plain options.
+Place `<sa-checkbox-group-item-media>` inside a `<sa-checkbox-group-item>` to display an icon, avatar, image, or other media with the option. The media appears before the option text in the default variant, or leads the card in the choice card variant. Size the media with classes on its content, and use at most one media tag per item. Options supplied with `asp-items` do not support media.
 
 <Demo src="/demo/ui/checkbox-group-media.html">
   <include>./_include/checkbox-group-media.mdx</include>
@@ -70,7 +70,7 @@ Put a `<sa-checkbox-group-item-media>` inside an item to show an icon, avatar, i
 
 ### Columns
 
-Set `columns` to show the options in columns at every width, or `columns-sm`, `columns-md` and `columns-lg` to set the number of columns once the field is at least 30rem, 40rem and 56rem wide; a width without a value uses the value of the next smaller width, and `columns` defaults to one column. The widths are measured against the field, so a group in a narrow column of an `<sa-grid>` stays in one column. The options fill each row in turn; set `flow="CheckboxGroupFlow.Down"` to fill each column from top to bottom before the next.
+Set `columns` to arrange the options in multiple columns at every width, or set `columns-sm`, `columns-md`, and `columns-lg` to change the column count once the field is at least `30rem`, `40rem`, and `56rem` wide. A width without a value inherits the next smaller width, and `columns` defaults to `1`. Widths are measured against the field container, so a group inside a narrow `<sa-grid>` column stays in one column. By default options fill each row left to right, and setting `flow="CheckboxGroupFlow.Down"` fills each column top to bottom before starting the next.
 
 <Demo src="/demo/ui/checkbox-group-columns.html">
   <include>./_include/checkbox-group-columns.mdx</include>
@@ -78,30 +78,30 @@ Set `columns` to show the options in columns at every width, or `columns-sm`, `c
 
 ### Validation
 
-The group displays one ModelState error and marks its inputs invalid. StellarAdmin does not provide client-side validation; use server-side validation or add your own client validation.
+When the bound property is invalid, `<sa-checkbox-group>` displays one `ModelState` error message for the group and marks all its checkboxes invalid. StellarAdmin.UI relies on server-side model validation unless you add your own client-side validation.
 
 <Demo src="/demo/ui/checkbox-group-validation.html">
   <include>./_include/checkbox-group-validation.mdx</include>
 </Demo>
 
-Use validation attributes on the bound property:
+Add validation attributes to the bound property to validate the selection:
 
 ```csharp
 [MinLength(1, ErrorMessage = "Choose at least one extra.")]
 public int[] Extras { get; set; } = [];
 ```
 
-This preview is rendered with an empty selection and a seeded ModelState error. Its partial is rendered with the `PartialModel` prefix, so the error uses the full field name:
+The preview above renders an empty selection with a seeded `ModelState` error using the partial's `PartialModel` prefix:
 
 ```csharp
 ModelState.AddModelError("PartialModel.Extras", "Choose at least one extra.");
 ```
 
-For an unbound group, use `error` to display a group error.
+For an unbound group, set `error` to display a group validation message.
 
 ### Read only
 
-Set `readonly="true"` to show the selection without letting the user change it. A read-only group looks like an editable one, can still be focused and posts its selection.
+Set `readonly="true"` to display the selection without letting the user change it. A read-only checkbox group looks like an editable group, remains focusable, and posts its selected values.
 
 <Demo src="/demo/ui/checkbox-group-read-only.html">
   <include>./_include/checkbox-group-read-only.mdx</include>
@@ -109,50 +109,176 @@ Set `readonly="true"` to show the selection without letting the user change it. 
 
 ## Accessibility
 
-The group renders an element with `role="group"`, named by the field label, around native checkbox inputs with associated labels. The group's description and validation message are associated with the group, and each option's description with its input. Set `disabled="true"` on the group or an item to disable it. Avoid interactive elements inside item labels. Media sits inside the label, so keep it decorative: an avatar without a `name` and an image with an empty `alt` leave the option text as its name.
+`<sa-checkbox-group>` renders a `<div>` with `role="group"` around native `<input type="checkbox">` controls and their associated `<label>` elements. Users move between options with <kbd>Tab</kbd> and toggle the focused option with <kbd>Space</kbd>.
+
+The group `<div>` is labeled via `aria-labelledby` pointing to the generated field `<label>` (or via `aria-label` when no field label is rendered), and linked to the group description and validation message via `aria-describedby`. Each option's description is linked to its checkbox `<input>` via `aria-describedby`. Invalid groups set `aria-invalid="true"` on the group and every checkbox, disabled groups set `aria-disabled="true"` on the group and `disabled` on every checkbox, and read-only groups set `aria-readonly="true"` on every checkbox.
+
+Avoid placing interactive elements inside option labels. Because media sits inside the option label, keep media decorative by omitting `name` on avatars and setting an empty `alt=""` on images so the option text remains the accessible name.
+
+## Part classes
+
+Pass a `ChoiceGroupClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-checkbox-group>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
+
+The following table lists the properties of `ChoiceGroupClassNames` and the elements they target:
+
+| Property | Target |
+| --- | --- |
+| `Root` | The generated field wrapper, when the group renders an implicit field. |
+| `Label` | The generated field label, when rendered. |
+| `Description` | The generated group help text, when rendered. |
+| `Error` | The generated group validation message element, when rendered. |
+| `Content` | Inherited from `FieldClassNames` for horizontal implicit fields (unused by `<sa-checkbox-group>`, which uses a vertical field layout). |
+| `Control` | The `<div>` element with `role="group"` that holds the options. |
+| `Item` | Each option's field wrapper `<div>` in `CheckboxGroupVariant.Default`, or each option's outer `<label>` in `CheckboxGroupVariant.ChoiceCard`. |
+
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` and `Item` still apply. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-checkbox-group>`
 
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `asp-for` | `ModelExpression` | Model property bound to the group. |
-| `asp-items` | `IEnumerable<SelectListItem>` | Options supplied instead of child tags. |
-| `name` | `string` | Submitted field name for an unbound group. |
-| `values` | `IEnumerable<string>` | Selected values for an unbound group. |
-| `variant` | `CheckboxGroupVariant` | `Default` or `ChoiceCard`. Defaults to `Default`. |
-| `columns` | `int` | Number of columns at the smallest width, from 1 to 12. Wider widths use this count unless they set their own. Defaults to 1. |
-| `columns-sm` | `int` | Number of columns once the field is at least 30rem wide. Defaults to the smaller width's value. |
-| `columns-md` | `int` | Number of columns once the field is at least 40rem wide. Defaults to the smaller width's value. |
-| `columns-lg` | `int` | Number of columns once the field is at least 56rem wide. Defaults to the smaller width's value. |
-| `flow` | `CheckboxGroupFlow` | `Across` or `Down`: the order in which the options fill the columns, when there is more than one. Defaults to `Across`. |
-| `label` | `string` | Group label; overrides model metadata. |
-| `description` | `string` | Supporting text; overrides model metadata. |
-| `error` | `string` | Explicit group error message. |
-| `disabled` | `bool` | Disables every option. Defaults to `false`. |
-| `readonly` | `bool` | Shows the selection without letting the user change it. It can still be focused and is posted. Defaults to `false`. |
-| `wrap-in-field` | `bool` | Whether to wrap the group in a field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field. |
-| `column-span` | `string` | Number of columns the group spans in an `<sa-grid>`, from 1 to 12, or `full`. Defaults to 1. |
-| `column-span-sm` | `string` | Column span once the grid is at least 30rem wide. Defaults to the smaller width's value. |
-| `column-span-md` | `string` | Column span once the grid is at least 40rem wide. Defaults to the smaller width's value. |
-| `column-span-lg` | `string` | Column span once the grid is at least 56rem wide. Defaults to the smaller width's value. |
-| `column-start` | `string` | Column the group starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Defaults to `auto`. |
-| `column-start-sm` | `string` | Start column once the grid is at least 30rem wide. Defaults to the smaller width's value. |
-| `column-start-md` | `string` | Start column once the grid is at least 40rem wide. Defaults to the smaller width's value. |
-| `column-start-lg` | `string` | Start column once the grid is at least 56rem wide. Defaults to the smaller width's value. |
-| `class-names` | `ChoiceGroupClassNames` | Additional CSS classes for the parts of the group: `Root`, `Label`, `Description`, `Error`, `Content`, `Control` (the element that holds the options) and `Item` (each option). |
-| `class` | `string` | Additional classes for the element that holds the options. |
+Renders a `<div>` element with `role="group"` containing the checkbox options (and a hidden presence marker `<input>` when not disabled), forwarding other HTML attributes (such as `id`, `class`, and `aria-*`) to that `<div>`.
+
+<TypeTable
+  type={{
+    "asp-for": {
+      description: "The array or collection model property bound to the group. Cannot be combined with name or values.",
+      type: "ModelExpression",
+    },
+    "asp-items": {
+      description: "A collection of SelectListItem objects rendered instead of child option tags. Cannot be combined with child items. SelectListGroup is not supported.",
+      type: "IEnumerable<SelectListItem>",
+    },
+    "class-names": {
+      description: "Additional CSS classes for individual parts. See Part classes above.",
+      type: "ChoiceGroupClassNames",
+    },
+    columns: {
+      description: "The number of option columns at the smallest width, from 1 to 12. Wider widths use this count unless they set their own.",
+      type: "int",
+      default: "1",
+    },
+    "columns-sm": {
+      description: "The number of option columns when the field is at least 30rem wide, from 1 to 12. Defaults to the smaller width's value.",
+      type: "int",
+    },
+    "columns-md": {
+      description: "The number of option columns when the field is at least 40rem wide, from 1 to 12. Defaults to the smaller width's value.",
+      type: "int",
+    },
+    "columns-lg": {
+      description: "The number of option columns when the field is at least 56rem wide, from 1 to 12. Defaults to the smaller width's value.",
+      type: "int",
+    },
+    "column-span": {
+      description: "The number of columns the group spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
+      type: "string",
+      default: "1",
+    },
+    "column-span-sm": {
+      description: "The number of columns the group spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the group spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the group spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
+    "column-start": {
+      description: "The column the group starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the group would extend past the last column.",
+      type: "string",
+      default: "auto",
+    },
+    "column-start-sm": {
+      description: "The column the group starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the group starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the group starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      type: "string",
+    },
+    description: {
+      description: "Supporting text displayed above the options. Overrides model metadata.",
+      type: "string",
+    },
+    disabled: {
+      description: "Whether every option in the group is disabled.",
+      type: "bool",
+      default: "false",
+    },
+    error: {
+      description: "An explicit group validation error message. Setting this attribute also marks the group and its options invalid.",
+      type: "string",
+    },
+    flow: {
+      description: "The order in which options fill multiple columns.",
+      type: "CheckboxGroupFlow",
+      typeDescription: "CheckboxGroupFlow.Across | CheckboxGroupFlow.Down",
+      default: "CheckboxGroupFlow.Across",
+    },
+    label: {
+      description: "The group label text. Overrides model metadata.",
+      type: "string",
+    },
+    name: {
+      description: "The submitted field name for an unbound group. Cannot be combined with asp-for.",
+      type: "string",
+    },
+    readonly: {
+      description: "Whether the selection cannot be changed. A read-only group remains focusable and posts its selection.",
+      type: "bool",
+      default: "false",
+    },
+    values: {
+      description: "The selected values for an unbound group. Cannot be combined with asp-for.",
+      type: "IEnumerable<string>",
+    },
+    variant: {
+      description: "How the options are displayed.",
+      type: "CheckboxGroupVariant",
+      typeDescription: "CheckboxGroupVariant.Default | CheckboxGroupVariant.ChoiceCard",
+      default: "CheckboxGroupVariant.Default",
+    },
+    "wrap-in-field": {
+      description: "Whether to wrap the group in an implicit field with its label, description, and error. When not set, the group is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
+      type: "bool",
+    },
+  }}
+/>
 
 ### `<sa-checkbox-group-item>`
 
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `value` | `string` | Required submitted option value. Each option in a group needs a different value. |
-| `description` | `string` | Supporting text below the option label. |
-| `disabled` | `bool` | Disables this option. Defaults to `false`. |
-| `class` | `string` | Additional classes for the field, or the outer label in `ChoiceCard`. |
+Renders an option inside `<sa-checkbox-group>` as a horizontal field `<div>` in `CheckboxGroupVariant.Default`, or as an outer `<label>` in `CheckboxGroupVariant.ChoiceCard`. Only `class` is forwarded to the rendered option container.
+
+<TypeTable
+  type={{
+    class: {
+      description: "Additional CSS classes applied to the option's field wrapper in Default, or to the outer label in ChoiceCard.",
+      type: "string",
+    },
+    description: {
+      description: "Supporting text displayed below the option label.",
+      type: "string",
+    },
+    disabled: {
+      description: "Whether this option is disabled.",
+      type: "bool",
+      default: "false",
+    },
+    value: {
+      description: "Required submitted option value. Every option in a group must have a unique value.",
+      type: "string",
+    },
+  }}
+/>
 
 ### `<sa-checkbox-group-item-media>`
 
-Media shown with an option, placed inside `<sa-checkbox-group-item>`. It renders no element of its own and takes no attributes; its content is placed in the option.
+Captures media content (such as an icon, avatar, or image) placed inside `<sa-checkbox-group-item>` and renders it directly inside the option without adding a wrapper element of its own.

@@ -3,7 +3,7 @@ title: App Header
 description: The application's top navigation bar, composed with a sidebar trigger, breadcrumb, and trailing actions
 ---
 
-import { Demo } from "@/components/demo";
+An app header displays the top navigation bar of an application, holding a sidebar trigger, breadcrumb or page title on the leading side and global actions on the trailing side.
 
 <Demo src="/demo/ui/app-header-intro.html">
   <include>./_include/app-header-intro.mdx</include>
@@ -20,13 +20,13 @@ sa-app-header
     └── sa-button
 ```
 
-Place leading items such as a brand name or `<sa-breadcrumb>` directly inside `<sa-app-header>`, separated with optional `<sa-app-header-separator>` elements, and place trailing controls inside `<sa-app-header-actions>`.
+Place leading content such as an `<sa-sidebar-trigger>`, a brand name or an `<sa-breadcrumb>` directly inside `<sa-app-header>`. `<sa-app-header-separator>` and `<sa-app-header-actions>` are optional, and `<sa-app-header-actions>` aligns trailing controls to the end of the bar.
 
 ## Examples
 
 ### Trailing actions
 
-Use `<sa-app-header-actions>` for the right-aligned area at the end of the header.
+Use `<sa-app-header-actions>` to align trailing controls such as icon buttons, primary actions and an avatar to the end of the header.
 
 <Demo src="/demo/ui/app-header-actions.html">
   <include>./_include/app-header-actions.mdx</include>
@@ -34,7 +34,7 @@ Use `<sa-app-header-actions>` for the right-aligned area at the end of the heade
 
 ### Custom height
 
-Override the header height by passing a height utility in the `class` attribute.
+Override the default header height by passing a Tailwind height utility in the `class` attribute on `<sa-app-header>`.
 
 <Demo src="/demo/ui/app-header-custom-height.html">
   <include>./_include/app-header-custom-height.mdx</include>
@@ -42,22 +42,28 @@ Override the header height by passing a height utility in the `class` attribute.
 
 ### With sidebar
 
-The app header is typically placed at the top of `<sa-sidebar-inset>`, with an `<sa-sidebar-trigger>` as its first child followed by an `<sa-app-header-separator>`.
+Place `<sa-app-header>` as the first child of `<sa-sidebar-inset>`, starting with `<sa-sidebar-trigger>` followed by `<sa-app-header-separator>` and an `<sa-breadcrumb>`.
 
 <Demo src="/demo/ui/app-header-with-sidebar.html" mode="fullscreen">
   <include>./_include/app-header-with-sidebar.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-app-header>` renders a native `<header>` landmark element, and `<sa-app-header-separator>` renders a `<div>` with `role="separator"` and `aria-orientation="vertical"`.
+
+When a page contains more than one `<header>` element (such as both `<sa-app-header>` and `<sa-page-header>`), add an `aria-label` to `<sa-app-header>` so screen reader users can distinguish the application bar from the page header. Give every icon-only button inside `<sa-app-header-actions>` an accessible name using `aria-label` or visually hidden text.
+
 ## API Reference
 
 ### `<sa-app-header>`
 
-Renders a `<header>` element.
+Renders a `<header>` element for the application's top bar, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-app-header-actions>`
 
-Renders a `<div>` element aligned to the end of the header, for trailing content such as buttons or an avatar.
+Renders a `<div>` element aligned to the end of the header for trailing controls such as buttons or an avatar, forwarding any global attributes.
 
 ### `<sa-app-header-separator>`
 
-Renders a vertical [separator](./separator) sized for use inside the app header, typically between the sidebar trigger and the content that follows it.
+Renders a vertical [Separator](./separator) (`<div>` with `role="separator"` and `aria-orientation="vertical"`) sized for use inside an app header, forwarding any global attributes.

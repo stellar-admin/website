@@ -1,10 +1,10 @@
 ---
 title: Sheet
-description: A sheet slides in from the edge of the screen to display supplementary content or actions without leaving the current page.
+description: A slide-over panel from the edge of the screen for supplementary content or actions
 uiSdk: dialog
 ---
 
-import { Demo } from "@/components/demo";
+A sheet slides in from an edge of the screen to display supplementary content, forms, or actions without leaving the current page. It shares the same modal focus management and lifecycle events as a dialog.
 
 <Demo src="/demo/ui/sheet-intro.html">
   <include>./_include/sheet-intro.mdx</include>
@@ -27,7 +27,7 @@ sa-sheet
             └── sa-button
 ```
 
-The trigger and close parts each wrap a single button, and `<sa-sheet-description>` and `<sa-sheet-footer>` are optional. Place body content inside `<sa-sheet-content>` between the header and footer, and set `for` on `<sa-sheet-trigger>` to the sheet's `id` to place the trigger outside `<sa-sheet>`.
+`<sa-sheet-trigger>` and `<sa-sheet-close>` each wrap a single button, and `<sa-sheet-description>` and `<sa-sheet-footer>` are optional. Place body content inside `<sa-sheet-content>` between the header and footer. To place a trigger outside `<sa-sheet>`, give `<sa-sheet>` an `id` and set `for` on `<sa-sheet-trigger>` to that `id`.
 
 ## Built on ui-sdk
 
@@ -37,7 +37,7 @@ The trigger and close parts each wrap a single button, and `<sa-sheet-descriptio
 
 ### Sides
 
-Set the `side` attribute of `<sa-sheet-content>` to choose the edge of the screen the sheet slides in from: `SheetSide.Top`, `SheetSide.Right` (the default), `SheetSide.Bottom` or `SheetSide.Left`.
+Set `side` on `<sa-sheet-content>` to choose the edge of the screen the sheet slides in from: `SheetSide.Top`, `SheetSide.Right` (the default), `SheetSide.Bottom`, or `SheetSide.Left`.
 
 <Demo src="/demo/ui/sheet-sides.html">
   <include>./_include/sheet-sides.mdx</include>
@@ -45,7 +45,7 @@ Set the `side` attribute of `<sa-sheet-content>` to choose the edge of the scree
 
 ### Dismissing the sheet
 
-By default, pressing <kbd>Esc</kbd> or a close button closes the sheet. Set `close-on-outside-press="true"` to also close it when the user clicks outside the sheet (light dismiss), or `dismissible="false"` so that only the close buttons close it.
+By default, pressing <kbd>Esc</kbd> or activating a close button closes the sheet. Set `close-on-outside-press="true"` on `<sa-sheet>` to also close it on an outside press, or set `dismissible="false"` so that only close buttons or script can close it.
 
 <Demo src="/demo/ui/sheet-dismissing.html">
   <include>./_include/sheet-dismissing.mdx</include>
@@ -53,67 +53,85 @@ By default, pressing <kbd>Esc</kbd> or a close button closes the sheet. Set `clo
 
 ### Without a close button
 
-By default, the sheet shows a close button in its top-right corner. Set `show-close-button="false"` on `<sa-sheet-content>` to hide it.
+`<sa-sheet-content>` displays a close button in its top-right corner by default. Set `show-close-button="false"` on `<sa-sheet-content>` to omit that corner button.
 
 <Demo src="/demo/ui/sheet-no-close-button.html">
   <include>./_include/sheet-no-close-button.mdx</include>
 </Demo>
 
-### Reading the form's values
+### Reading form values
 
-A `<form method="dialog">` only closes the sheet when its fields are valid. To read the values the user entered, listen for the `openchange` event, check `event.detail.returnValue` to find out which button closed the sheet, and read the form with `FormData`. The form is still on the page while the event runs.
+A `<form method="dialog">` closes the sheet only when its fields pass validation. To read the submitted values synchronously, listen for `openchange`, check `event.detail.returnValue` to see which button submitted the form, and read the inputs with `FormData`.
 
-To wait for the values with async/await instead, call `api.open()`, which resolves once the sheet closes (see the [JavaScript API](#javascript-api)), and read the form after it resolves. The form stays on the page after the sheet closes.
+To read the values with async/await instead, await `api.open()`, which resolves once the sheet closes, and read the form after it resolves. The form remains in the DOM after the sheet closes.
 
 <Demo src="/demo/ui/sheet-return-form-value.html">
   <include>./_include/sheet-return-form-value.mdx</include>
 </Demo>
 
-### JavaScript API
+## JavaScript API
 
-Get the sheet with `document.getElementById()`, using the `id` you gave `<sa-sheet>`. Set its `open` property to `true` or `false` to open or close it.
+Give `<sa-sheet>` an `id` and retrieve the element with `document.getElementById()`. When reading properties or calling `.api` immediately on page load, await `customElements.whenDefined("ui-dialog")` first.
 
-To open the sheet and wait until it closes, call `api.open()`. It returns a promise that resolves when the sheet closes, with an object containing the `reason` the sheet closed and its `returnValue`. To close the sheet from your code with a return value, call `api.close({ returnValue })`.
+Set the element's `open` property to `true` or `false` to open or close the sheet. To open the sheet and await its result, call `api.open()`, which returns a promise that resolves when the sheet closes with an object containing `reason` and `returnValue`. Call `api.close({ returnValue })` to close the sheet from script with a specific return value.
 
 <Demo src="/demo/ui/sheet-js-api.html">
   <include>./_include/sheet-js-api.mdx</include>
 </Demo>
 
-### JavaScript events
+The table below lists the properties and controller methods exposed on the `<sa-sheet>` element.
 
-The sheet raises the same `openchange` and `openchangecomplete` events as a [dialog](dialog#javascript-events), with the same `detail.reason` values. Call `preventDefault()` in an `openchange` listener to keep the sheet from opening or closing.
+| Member | Type | Description |
+| --- | --- | --- |
+| `open` | `boolean` | Gets or sets whether the sheet is open. |
+| `api.isOpen()` | `() => boolean` | Returns whether the sheet is open (`false` once closing begins). |
+| `api.open(options?)` | `(options?) => Promise<{ reason, returnValue }>` | Opens the sheet and resolves when it closes with the closing `reason` and `returnValue`. |
+| `api.close(options?)` | `(options?: { returnValue?: string }) => boolean` | Closes the sheet with an optional `returnValue` and returns whether the close succeeded. |
+| `api.toggle(options?)` | `(options?) => boolean` | Opens the sheet when closed or closes it when open, returning whether the change succeeded. |
+
+### Events
+
+`<sa-sheet>` raises the same `openchange`, `openchangecomplete`, and `dismissattempt` events as a dialog, with the same `detail.reason` values documented in [Dialog events](dialog#events). Call `event.preventDefault()` in an `openchange` listener to cancel opening or closing.
 
 <Callout type="info">
-  The sheet's events don't bubble, so listen on the element you get with the sheet's `id`.
+  Sheet events do not bubble, so attach listeners directly to the `<sa-sheet>` element retrieved with `document.getElementById()`.
 </Callout>
 
 <Demo src="/demo/ui/sheet-js-events.html">
   <include>./_include/sheet-js-events.mdx</include>
 </Demo>
 
+The table below lists the custom events raised on `<sa-sheet>`.
+
+| Event | Detail | Bubbles | Cancelable |
+| --- | --- | --- | --- |
+| `openchange` | `{ value, reason, event, returnValue }` | <No /> | <Yes /> |
+| `openchangecomplete` | `{ value }` | <No /> | <No /> |
+| `dismissattempt` | `{ reason, event }` | <No /> | <No /> |
+
 ## Accessibility
 
-The sheet follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). It's labelled by `<sa-sheet-title>` and described by `<sa-sheet-description>`, so screen readers announce both when it opens.
+`<sa-sheet>` follows the [WAI-ARIA modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). The sheet content sets `aria-modal="true"`, is labeled by `<sa-sheet-title>`, and is described by `<sa-sheet-description>` so screen readers announce both when the sheet opens.
 
-Opening the sheet moves focus to its first focusable element. While the sheet is open, <kbd>Tab</kbd> stays inside it, the rest of the page is inert, and the page doesn't scroll. <kbd>Esc</kbd> closes the sheet, and focus returns to the trigger. The close button in the corner has a "Close" label for screen readers.
+Opening the sheet moves focus to its first focusable element (or to the sheet content when opened by touch so an on-screen keyboard does not appear). While the sheet is open, <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> wrap inside it, the rest of the page is inert, and page scrolling is locked. Pressing <kbd>Esc</kbd> closes the topmost sheet when `dismissible` is `true` and returns focus to the trigger. A sheet opened from inside another sheet or dialog stacks above it, and closing the parent sheet also closes any nested sheets above it.
 
-A sheet opened from inside another sheet or dialog stacks above it. <kbd>Esc</kbd> closes only the top one, and closing a sheet also closes the ones above it.
+The default corner close button includes a visually hidden `"Close"` label for screen readers. Always include `<sa-sheet-title>`, and if you set `show-close-button="false"`, provide another visible close control inside the sheet.
 
 ## API Reference
 
 ### `<sa-sheet>`
 
-Renders a `<ui-dialog>` element, which holds the sheet's trigger and content. It takes the `id` you give it, and raises the `openchange` and `openchangecomplete` events.
+Renders a `<ui-dialog>` element that coordinates the trigger, slide-over content, and events, forwarding standard HTML attributes such as `id`.
 
 <TypeTable
   type={{
     "close-on-outside-press": {
-      description: "Whether clicking outside the sheet closes it.",
+      description: "Whether an outside press closes the sheet.",
       type: "bool?",
       default: "false",
     },
     dismissible: {
-      description: "Whether pressing Esc or clicking outside the sheet can close it. When false, only the close buttons close it.",
+      description: "Whether pressing Esc or an outside press can close the sheet. When false, only close buttons or script close it.",
       type: "bool?",
       default: "true",
     },
@@ -122,35 +140,35 @@ Renders a `<ui-dialog>` element, which holds the sheet's trigger and content. It
 
 ### `<sa-sheet-trigger>`
 
-Renders a `<ui-dialog-trigger>` element around the button that opens the sheet. Put a single button inside it, such as an `<sa-button>`.
+Renders a `<ui-dialog-trigger>` element around the single button that opens the sheet.
 
 <TypeTable
   type={{
     for: {
-      description: "The `id` of the `<sa-sheet>` that the trigger opens, when the trigger isn't inside it.",
-      type: "string",
+      description: "The id of the <sa-sheet> to open when the trigger is placed outside it.",
+      type: "string?",
     },
     shortcut: {
-      description: "A keyboard shortcut that opens the sheet from anywhere on the page, such as `mod+k`. `mod` is the Command key on a Mac and Ctrl elsewhere.",
-      type: "string",
+      description: "A keyboard shortcut that opens the sheet from anywhere on the page, such as mod+k. mod maps to Command on Apple platforms and Ctrl elsewhere.",
+      type: "string?",
     },
   }}
 />
 
 ### `<sa-sheet-content>`
 
-Renders a `<ui-dialog-content>` element, the panel that slides in, which holds the sheet's header, content and footer. To change the sheet's size, set `class` on it.
+Renders a `<ui-dialog-content>` element for the slide-over panel, holding the sheet's header, body content, and footer. Set `class` on `<sa-sheet-content>` to adjust the sheet's size.
 
 <TypeTable
   type={{
     "show-close-button": {
-      description: "Whether to show a close button in the top-right corner of the sheet.",
+      description: "Whether to render a close button in the top-right corner of the sheet.",
       type: "bool?",
       default: "true",
     },
     side: {
       description: "The edge of the screen the sheet slides in from.",
-      type: "SheetSide",
+      type: "SheetSide?",
       typeDescription: "SheetSide.Top | SheetSide.Right | SheetSide.Bottom | SheetSide.Left",
       default: "SheetSide.Right",
     },
@@ -159,13 +177,13 @@ Renders a `<ui-dialog-content>` element, the panel that slides in, which holds t
 
 ### `<sa-sheet-close>`
 
-Renders a `<ui-dialog-close>` element around a button that closes the sheet. Put a single button inside it, such as an `<sa-button>`.
+Renders a `<ui-dialog-close>` element around a single button that closes the sheet.
 
 <TypeTable
   type={{
     value: {
-      description: "The sheet's `returnValue` when this button closes it.",
-      type: "string",
+      description: "The returnValue reported when this button closes the sheet.",
+      type: "string?",
     },
   }}
 />
@@ -176,12 +194,12 @@ Renders a `<div>` element that groups the sheet's title and description.
 
 ### `<sa-sheet-title>`
 
-Renders a `<ui-dialog-title>` element, which labels the sheet.
+Renders a `<ui-dialog-title>` element that provides the sheet's accessible name.
 
 ### `<sa-sheet-description>`
 
-Renders a `<ui-dialog-description>` element, which describes the sheet.
+Renders a `<ui-dialog-description>` element that provides the sheet's accessible description.
 
 ### `<sa-sheet-footer>`
 
-Renders a `<div>` element pinned to the bottom of the sheet that hosts the sheet's action buttons.
+Renders a `<div>` element pinned to the bottom of the sheet that lays out the sheet's action buttons.

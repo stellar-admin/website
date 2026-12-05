@@ -1,9 +1,9 @@
 ---
 title: Spinner
-description: Indicates a loading or busy state
+description: Displays an animated icon indicating a loading or busy state
 ---
 
-import { Demo } from "@/components/demo";
+A spinner displays an animated loading icon to indicate an ongoing operation or busy state. Place spinners inline inside buttons, badges, input groups, or empty states.
 
 <Demo src="/demo/ui/spinner-intro.html">
   <include>./_include/spinner-intro.mdx</include>
@@ -11,19 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-spinner>` is a self-closing tag that renders an animated loading indicator:
+Use `<sa-spinner>` as a self-closing tag to render an animated loading indicator:
 
 ```razor
 <sa-spinner />
 ```
 
-Its size and color inherit from the surrounding text unless overridden with utility classes.
+The spinner defaults to the standard control icon size and inherits its color from the surrounding text. Override either with Tailwind utility classes on `class`.
 
 ## Examples
 
 ### Size
 
-Control the size with the Tailwind size utilities.
+Adjust the spinner dimensions using Tailwind `size-*` utility classes.
 
 <Demo src="/demo/ui/spinner-size.html">
   <include>./_include/spinner-size.mdx</include>
@@ -31,7 +31,7 @@ Control the size with the Tailwind size utilities.
 
 ### Color
 
-Control the color with the Tailwind text color utilities.
+Change the spinner color using Tailwind text color utility classes.
 
 <Demo src="/demo/ui/spinner-color.html">
   <include>./_include/spinner-color.mdx</include>
@@ -39,7 +39,7 @@ Control the color with the Tailwind text color utilities.
 
 ### In buttons
 
-Place an `<sa-spinner>` inside a button to show a pending action.
+Place `<sa-spinner>` inside `<sa-button>` to indicate a pending action.
 
 <Demo src="/demo/ui/spinner-in-buttons.html">
   <include>./_include/spinner-in-buttons.mdx</include>
@@ -47,7 +47,7 @@ Place an `<sa-spinner>` inside a button to show a pending action.
 
 ### In badges
 
-A spinner inside a badge, in each variant.
+Place `<sa-spinner>` inside `<sa-badge>` to indicate an in-progress status across badge variants.
 
 <Demo src="/demo/ui/spinner-in-badges.html">
   <include>./_include/spinner-in-badges.mdx</include>
@@ -55,7 +55,7 @@ A spinner inside a badge, in each variant.
 
 ### In an input group
 
-A spinner in an input group addon shows that the field is busy.
+Place `<sa-spinner>` inside an input group addon to indicate that a field is validating or loading results.
 
 <Demo src="/demo/ui/spinner-in-input-group.html">
   <include>./_include/spinner-in-input-group.mdx</include>
@@ -63,14 +63,20 @@ A spinner in an input group addon shows that the field is busy.
 
 ### In an empty state
 
-A spinner as the media of an empty state while content loads.
+Use `<sa-spinner>` as the media inside `<sa-empty>` while initial page or section data is loading.
 
 <Demo src="/demo/ui/spinner-in-empty.html">
   <include>./_include/spinner-in-empty.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-spinner>` renders an `<svg>` element with `role="status"` and `aria-label="Loading"` so assistive technology announces the busy state. Override `aria-label` when a more specific description helps (such as `"Saving changes"`), or add `aria-hidden="true"` when adjacent visible text already describes the loading state (such as a **Saving...** button).
+
+When the user prefers reduced motion, the spin animation slows down rather than stopping so the spinner continues to indicate ongoing activity.
+
 ## API Reference
 
 ### `<sa-spinner>`
 
-Renders an `<svg>` element containing a spinner icon, with `role="status"` and `aria-label="Loading"` applied.
+Renders an `<svg>` element using the configured `SemanticIconRole.Loading` icon with `role="status"` and `aria-label="Loading"`, forwarding [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).

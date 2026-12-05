@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-Dictionary Editor lets users add, edit and remove key-value entries in a form. Each row submits indexed `Key` and `Value` fields that ASP.NET Core binds directly to a dictionary property.
+Dictionary Editor lets users add, edit and remove key-value entries in a form. Use it for editing structured mappings such as localized labels, headers, metadata or rates.
 
 <Demo src="/demo/ui/dictionary-editor-intro.html">
   <include>./_include/dictionary-editor-intro.mdx</include>
@@ -92,28 +92,15 @@ Set `disabled="true"` to disable all inputs, selects and buttons in the editor. 
   <include>./_include/dictionary-editor-disabled.mdx</include>
 </Demo>
 
-### JavaScript API
+## JavaScript API
 
-`<sa-dictionary-editor>` renders a `<ui-sa-dictionary-editor>` element that exposes a `value` property (an array of `{ key, value }` objects), a read-only `count` property, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the `<ui-sa-dictionary-editor>` element. Structural edits such as adding, removing or pasting entries also dispatch a bubbling native `change` event for form-level listeners.
-
-The table below lists the methods available on `element.api`:
-
-| Method | Description |
-| --- | --- |
-| `getValue()` | Returns the current entries as an array of `{ key, value }` objects. |
-| `setValue(entries)` | Replaces all rows with the given `{ key, value }` array, truncated to `max-items`. |
-| `toObject()` | Returns a plain object mapping each non-blank key to its value. |
-| `getCount()` | Returns the current number of rows. |
-| `add(key, value)` | Appends a new row with an optional initial key and value. Also accepts a `{ key, value }` object as the first argument. |
-| `remove(index)` | Removes the row at the zero-based `index`. |
-| `clear()` | Removes all rows. |
-| `dropBlankRows()` | Removes rows where both key and value are blank. |
-| `validate()` | Runs client-side validation on all rows and entry count constraints, returning `true` when valid. |
-| `focus(index, part)` | Moves focus to the specified row index (default `0`) and column (`"key"` or `"value"`), or to the add button when empty. |
+Give `<sa-dictionary-editor>` an `id` and look up the rendered `<ui-sa-dictionary-editor>` element with `document.getElementById()` to read entries, modify rows programmatically or listen for changes. Wait for `await customElements.whenDefined("ui-sa-dictionary-editor")` before reading properties or calling `api` right after page load.
 
 The example below listens for changes, appends an entry and reads the dictionary as a plain object:
 
 ```js
+await customElements.whenDefined("ui-sa-dictionary-editor");
+
 const editor = document.getElementById("local-names");
 
 editor.addEventListener("valuechange", (event) => {
@@ -123,6 +110,35 @@ editor.addEventListener("valuechange", (event) => {
 editor.api.add("fr", "Visite de Lisbonne");
 console.log(editor.api.toObject());
 ```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-dictionary-editor>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Current entries as an array of `{ key, value }` objects. Assigning an array replaces all rows through `api.setValue()`. |
+| `count` | Read-only number of rows currently in the editor. |
+| `api.getValue()` | Returns the current entries as an array of `{ key, value }` objects. |
+| `api.setValue(entries)` | Replaces all rows with the given `{ key, value }` array, truncated to `max-items`. |
+| `api.toObject()` | Returns a plain object mapping each non-blank key to its value. |
+| `api.getCount()` | Returns the current number of rows. |
+| `api.add(key, value)` | Appends a new row with an optional initial key and value. Also accepts a `{ key, value }` object as the first argument. |
+| `api.remove(index)` | Removes the row at the zero-based `index`. |
+| `api.clear()` | Removes all rows. |
+| `api.dropBlankRows()` | Removes rows where both key and value are blank. |
+| `api.validate()` | Runs client-side validation on all rows and entry count constraints, returning `true` when valid. |
+| `api.focus(index, part)` | Moves focus to the specified row index (default `0`) and column (`"key"` or `"value"`), or to the add button when empty. |
+
+### Events
+
+The table below lists the custom event dispatched by `<ui-sa-dictionary-editor>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired whenever entries change via editing (`"input"`), adding (`"add"`), removing (`"remove"`), pasting (`"paste"`), removing blank rows (`"drop-blank"`) or calling `api` methods (`"imperative"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change. |
+
+Because `valuechange` does not bubble, attach listeners directly to the `<ui-sa-dictionary-editor>` element. Structural edits such as adding, removing or pasting entries also dispatch a bubbling native `change` event for form-level listeners.
 
 ## Accessibility
 
@@ -155,7 +171,7 @@ The table below maps each `DictionaryEditorClassNames` property to its target el
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
 | `Control` | The `<ui-sa-dictionary-editor>` root element. |
 
-`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
 
 ## API Reference
 

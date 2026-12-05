@@ -3,8 +3,9 @@ title: Field
 description: Easily create form fields with labels, help text and input controls
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+A field pairs a form control with its label, help text, and validation message in a consistent layout. Compose fields explicitly with the field Tag Helpers, or let StellarAdmin.UI generate them implicitly around bound or labeled form controls.
 
 <Demo src="/demo/ui/field-intro.html">
   <include>./_include/field-intro.mdx</include>
@@ -31,51 +32,63 @@ sa-field-set
         └── sa-switch
 ```
 
-Wrap a single form control with `<sa-field>`, `<sa-field-label>`, and optional `<sa-field-description>` and `<sa-field-error>`. Use `<sa-field-content>` to stack the label and description in horizontal fields, `<sa-field-group>` with optional `<sa-field-separator>` dividers to space related fields, and `<sa-field-set>` with `<sa-field-legend>` for semantic grouping.
+Wrap a single form control inside `<sa-field>` with `<sa-field-label>`, and optionally add `<sa-field-description>` and `<sa-field-error>`. Use `<sa-field-content>` to stack the label and description beside a control in a horizontal field. Use `<sa-field-group>` with optional `<sa-field-separator>` dividers to space related fields, and wrap them in `<sa-field-set>` with `<sa-field-legend>` for semantic grouping.
+
+## Examples
+
+### Basic field
+
+Combine `<sa-field>`, `<sa-field-label>`, `<sa-field-description>`, and `<sa-field-error>` around any StellarAdmin.UI form control to lay out a vertical field explicitly.
 
 <Demo src="/demo/ui/field-usage-field.html">
   <include>./_include/field-usage-field.mdx</include>
 </Demo>
 
+### Horizontal field content
+
+Set `orientation="FieldOrientation.Horizontal"` on `<sa-field>` and wrap `<sa-field-label>` and `<sa-field-description>` in `<sa-field-content>` to stack the text beside a checkbox or switch.
+
 <Demo src="/demo/ui/field-usage-field-content.html">
   <include>./_include/field-usage-field-content.mdx</include>
 </Demo>
+
+### Field set with group
+
+Combine `<sa-field-set>`, `<sa-field-legend>`, and `<sa-field-group>` to caption and space a section of related fields.
 
 <Demo src="/demo/ui/field-usage-field-group.html">
   <include>./_include/field-usage-field-group.mdx</include>
 </Demo>
 
-## Explicit and implicit fields
+### Explicit and implicit fields
 
-The usage examples demonstrated so far require a lot of boilerplate when creating fields by specifying `<sa-field>`, `<sa-field-label>`, `<sa-field-description>`, etc. To improve the developer experience, all the StellarAdmin input controls such as `<sa-input>`, `<sa-select>`, `<sa-textarea>`, etc. can implicitly create fields using one of the following two techniques.
+All StellarAdmin.UI form controls (such as `<sa-input>`, `<sa-select>`, and `<sa-textarea>`) can generate an implicit `<sa-field>` wrapper automatically so you do not need to repeat the field markup for every control.
 
-1. When using model binding (with the `asp-for` attribute), StellarAdmin will implicitly wrap the input inside a `<sa-field>` with the corresponding `<sa-field-label>` and `<sa-field-description>` inferred from data annotations. If your model contains errors related to the bound property, a `<sa-field-error>` component with the error message will also be added.
+1. When you bind a control with `asp-for`, StellarAdmin.UI wraps the control in an implicit field with a label and description inferred from `[Display]` metadata and a validation error element bound to `ModelState`:
 
    ```razor
-   <sa-input asp-for="Model.Name"/>
+   <sa-input asp-for="Model.Name" />
    ```
 
-2. If you are not using model binding, you can also opt in to implicit fields by specifying any combination of the `label`, `description`, and `error` attributes. When doing this, your input will be wrapped inside a `<sa-field>` with the corresponding `<sa-field-label>`, `<sa-field-description>`, and `<sa-field-error>` automatically added.
+2. When you are not using model binding, setting `label`, `description`, or `error` on a control wraps it in an implicit field with the corresponding parts:
 
    ```razor
    <sa-input label="First Name"
              description="First name as displayed on card"
-             error="Enter the name exactly as it appears on the card"/>
+             error="Enter the name exactly as it appears on the card" />
    ```
 
-In both cases mentioned above, you can opt out of implicit fields by setting the `wrap-in-field` attribute to `false`. In the example below, StellarAdmin will not create an implicit field, even though we're using model binding.
+To opt out of implicit field wrapping in either mode, set `wrap-in-field="false"`:
 
 ```razor
-<sa-input wrap-in-field="false" asp-for="Model.Name"/>
+<sa-input wrap-in-field="false" asp-for="Model.Name" />
 ```
 
-Most of the examples in this document demonstrate both explicit and implicit mode. Notice how compact the implicit examples are compared to their explicit counterparts.
-
-## Examples
+The examples below compare explicit field composition with implicit fields for each control type.
 
 ### Implicit fields
 
-Whenever you use any of the various field input Tag Helpers (such as `<sa-input>`, `<sa-textarea>`, `<sa-select>` etc.) along with data binding, StellarAdmin will implicitly create a field with a label, description, and placeholder for you. You can see this demonstrated in the example below which implements the same form as above, but using data binding.
+Using model binding with `asp-for` creates the same payment form as the intro example while deriving labels, descriptions, and placeholders from model attributes.
 
 <Demo src="/demo/ui/field-implicit.html">
 <Tabs items={["Razor", "Model"]}>
@@ -118,7 +131,7 @@ public string? Month { get; set; }
 
 ### Input
 
-Text and password inputs inside fields, each with a description below the control.
+Text and password inputs inside vertical fields display their descriptions below each control.
 
 <Demo src="/demo/ui/field-input.html">
     <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -157,7 +170,7 @@ Text and password inputs inside fields, each with a description below the contro
 
 ### Textarea
 
-A field with a textarea and a description.
+A multi-line textarea inside a vertical field displays its description below the control.
 
 <Demo src="/demo/ui/field-textarea.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -186,7 +199,7 @@ A field with a textarea and a description.
 
 ### Select
 
-A select inside a field. The description sits below the control.
+A select inside a vertical field displays its description below the control.
 
 <Demo src="/demo/ui/field-select.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -211,7 +224,7 @@ A select inside a field. The description sits below the control.
 
 ### Checkbox
 
-Horizontal fields place the checkbox before its label. The field set groups related options, and a separator divides the sections.
+Horizontal fields place each checkbox before its label. The field set groups related options, and `<sa-field-separator>` divides the sections.
 
 <Demo src="/demo/ui/field-checkbox.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -251,7 +264,7 @@ Horizontal fields place the checkbox before its label. The field set groups rela
 
 ### Radio
 
-Radios use horizontal fields inside a field set and share a `name` so only one can be selected.
+Radio buttons use horizontal fields inside a field set and share a `name` so only one option can be selected.
 
 <Demo src="/demo/ui/field-radio.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -275,7 +288,7 @@ Radios use horizontal fields inside a field set and share a `name` so only one c
 
 ### Fieldset
 
-Use `<sa-field-set>` with an `<sa-field-legend>` to group related fields under a heading, and lay them out with your own grid classes.
+Use `<sa-field-set>` with `<sa-field-legend>` to group related fields under a heading and arrange them with your own grid classes or [`<sa-grid>`](grid).
 
 <Demo src="/demo/ui/field-fieldset.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -306,7 +319,7 @@ Use `<sa-field-set>` with an `<sa-field-legend>` to group related fields under a
 
 ### Field group
 
-Stack `<sa-field>` components with `<sa-field-group>`. Add `<sa-field-separator>` to divide them. When grouping checkboxes or radio buttons, you can add `data-slot="checkbox-group"` or `data-slot="radio-group"` to tighten up spacing between the individual inputs.
+Stack `<sa-field>` elements with `<sa-field-group>` and add `<sa-field-separator>` to divide sections. When grouping checkboxes or radio buttons, set `data-slot="checkbox-group"` or `data-slot="radio-group"` on `<sa-field-group>` to tighten the spacing between options.
 
 <Demo src="/demo/ui/field-field-group.html">
   <Tabs items={["Using Explicit Fields", "Using Implicit Fields", "Model"]}>
@@ -337,15 +350,17 @@ Stack `<sa-field>` components with `<sa-field-group>`. Add `<sa-field-separator>
 
 ## Accessibility
 
-`<sa-field-label>` renders a real `<label>`. With `asp-for`, or with the `label` attribute on an input, the label's `for` attribute is wired to the input's `id` for you. When you write the label yourself without `asp-for`, set `for` to the input's `id`. `<sa-field-set>` and `<sa-field-legend>` render a native `<fieldset>` and `<legend>`, which is the right way to name a group of related inputs such as radio buttons.
+`<sa-field-label>` renders a native `<label>` element, and `<sa-field-set>` with `<sa-field-legend>` render a native `<fieldset>` and `<legend>` to name a group of related controls. `<sa-field-error>` renders a `<div>` with `role="alert"`.
 
-`<sa-field-error>` renders with `role="alert"`. The description and error are not linked to the input automatically. If you want them announced together with the input, give them an `id` and reference it from `aria-describedby` on the input. Set `aria-invalid="true"` on an input that is not model bound to expose its error state.
+When a form control generates an implicit field, StellarAdmin.UI automatically wires the `<label>` element's `for` attribute to the control's `id`, links the generated description and error message to the control with `aria-describedby`, and sets `aria-invalid="true"` when the field has a validation error.
+
+When you compose an explicit `<sa-field>` manually, set `for` on `<sa-field-label>` to match the control's `id` unless you use `asp-for`. Explicitly composed `<sa-field-description>` and `<sa-field-error>` elements are not linked automatically, so add `id` attributes and reference them from `aria-describedby` on the control, and set `aria-invalid="true"` on unbound controls to expose an error state.
 
 ## Part classes
 
-Use the input's `class-names` attribute to style individual parts of an implicit field. Each input has its own options type in the `StellarAdmin.UI` namespace, such as `InputClassNames` for `<sa-input>`. These types inherit the shared field parts from `FieldClassNames`.
+Use the `class-names` attribute on a form control to style individual parts of its implicit field. Each control exposes its own options type in the `StellarAdmin.UI` namespace (such as `InputClassNames` for `<sa-input>`) that inherits the shared field properties from `FieldClassNames`.
 
-The example gives the field wrapper a tinted background, outlines the input, changes the label to uppercase, and italicizes the help text. It shows both an implicit field and an explicitly composed field using the same classes.
+The following example styles an implicit field and an explicitly composed field with the same CSS classes, giving the field wrapper a tinted background, outlining the input, transforming the label to uppercase, and italicizing the help text.
 
 <Demo src="/demo/ui/field-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -389,23 +404,23 @@ The example gives the field wrapper a tinted background, outlines the input, cha
   </Tabs>
 </Demo>
 
-All properties below are optional strings containing space-separated CSS classes. Classes are added to the component's existing classes.
+The following table lists the shared properties of `FieldClassNames`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 | Property | Target | When applied |
 | --- | --- | --- |
-| `Root` | The generated `<sa-field>` wrapper. | When the input renders an implicit field. |
+| `Root` | The generated `<sa-field>` wrapper. | When the control renders an implicit field. |
 | `Label` | The generated `<sa-field-label>`. | When a label is rendered. |
 | `Description` | The generated `<sa-field-description>` help text. | When a description is rendered. |
 | `Error` | The generated `<sa-field-error>` validation message. | When a validation message element is rendered. |
 | `Content` | The generated `<sa-field-content>` container around the label and help text. | When the implicit field uses horizontal orientation. |
 
-Input-specific properties target the control itself. For example, `InputClassNames.Control` styles the native `<input>` in this example.
+Control-specific properties target the control itself, such as `InputClassNames.Control` styling the native `<input>` in the example above.
 
-With `wrap-in-field="false"`, the shared field parts have no generated elements to style; input-specific parts still apply. For explicitly composed fields, put `class` directly on `<sa-field>`, `<sa-field-label>`, and the other elements you write, as shown above. The input's `class-names` options do not style parent or sibling elements.
+With `wrap-in-field="false"`, the shared field properties have no generated elements to style, while control-specific properties still apply. For explicitly composed fields, add `class` directly on `<sa-field>`, `<sa-field-label>`, and the other elements you write, because `class-names` does not style parent or sibling elements.
 
 ## Your own field inputs
 
-To build a control that gets the label, description, error and [`<sa-grid>`](./grid) placement of `<sa-input>`, derive from `FieldInputBaseTagHelper`. Render the control in `RenderInput`, call `ApplyFieldAttributes` so the control points at its description and error, and return the layout of the field's parts:
+To build a custom form control that gets the same implicit label, description, error, and [`<sa-grid>`](grid) placement as `<sa-input>`, derive from `FieldInputBaseTagHelper`. Override `RenderInput()`, call `ApplyFieldAttributes()` so the control points to its description and error, and return the `FieldLayout` describing how the field parts are arranged:
 
 ```csharp
 [HtmlTargetElement("app-color-input", TagStructure = TagStructure.WithoutEndTag)]
@@ -441,7 +456,7 @@ public sealed class ColorInputTagHelper : FieldInputBaseTagHelper
 }
 ```
 
-Register the assembly with `@addTagHelper *, MyApp` and use it like any input. `asp-for`, `name`, `label`, `description`, `error`, `wrap-in-field` and the `column-span-*` and `column-start-*` attributes all work:
+Register your assembly with `@addTagHelper *, MyApp` to use the custom Tag Helper with `asp-for`, `name`, `label`, `description`, `error`, `wrap-in-field`, `column-span-*`, and `column-start-*`:
 
 ```razor
 <sa-grid columns-md="2">
@@ -449,46 +464,71 @@ Register the assembly with `@addTagHelper *, MyApp` and use it like any input. `
 </sa-grid>
 ```
 
-- Bind with the framework's `IHtmlGenerator`, as above, so a bound control gets the `id` and `name` that its label and validation expect. Without `asp-for`, the base class gives the control an `id` and copies `name` for you.
-- `FieldLayout.Stacked`, `FieldLayout.StackedDescriptionFirst` and `FieldLayout.ControlFirst` cover the usual arrangements. Build a `FieldLayout` to choose other parts, order or orientation.
-- To accept `class-names` for the field's parts, derive from `FieldInputBaseTagHelper<TClassNames>` with a class that inherits `FieldClassNames`, and add `ClassNames?.Control` to the control's classes yourself.
+Keep the following implementation details in mind when extending `FieldInputBaseTagHelper`:
+
+- Bind with ASP.NET Core's `IHtmlGenerator` so bound controls receive the `id` and `name` expected by labels and validation. Without `asp-for`, `FieldInputBaseTagHelper` assigns an `id` and copies `name` automatically.
+- Use `FieldLayout.Stacked`, `FieldLayout.StackedDescriptionFirst`, or `FieldLayout.ControlFirst` for common layouts, or construct a custom `FieldLayout` to choose other parts, order, or orientation.
+- To support `class-names`, derive from `FieldInputBaseTagHelper<TClassNames>` with a class that inherits from `FieldClassNames`, and append `ClassNames?.Control` to your control's CSS classes.
 
 ## API Reference
 
 ### `<sa-field>`
 
-Renders a `<div>` element that wraps a single form field.
+Renders a `<div>` element that wraps a single form field, forwarding standard HTML attributes (such as `id`, `class`, and `aria-*`).
 
 <TypeTable
   type={{
     orientation: {
-      description: "How the field arranges its label, control and supporting text.",
+      description: "How the field arranges its label, control, and supporting text.",
       type: "FieldOrientation",
       typeDescription: "FieldOrientation.Vertical | FieldOrientation.Horizontal",
       default: "FieldOrientation.Vertical",
     },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
+    "column-span-sm": {
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
     "column-start": {
-      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
+    },
+    "column-start-sm": {
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      type: "string",
     },
   }}
 />
 
 ### `<sa-field-label>`
 
-Renders a `<label>` element.
+Renders a `<label>` element for a field control, forwarding standard HTML attributes (such as `for` and `class`).
 
 <TypeTable
   type={{
     "asp-for": {
-      description:
-        "An expression to be evaluated against the current model. When the tag has no content, the label text is inferred from the bound property's [Display] metadata.",
+      description: "The model property that the label is for. When the element has no child content, the label text is inferred from the bound property's [Display] metadata.",
       type: "ModelExpression",
     },
   }}
@@ -496,13 +536,12 @@ Renders a `<label>` element.
 
 ### `<sa-field-description>`
 
-Renders a `<p>` element with help text for a field, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<p>` element with help text for a field, forwarding standard HTML attributes. Renders nothing when both child content and model metadata description are empty.
 
 <TypeTable
   type={{
     "asp-for": {
-      description:
-        "An expression to be evaluated against the current model. When the tag has no content, the description is inferred from the bound property's [Display] metadata. Nothing is rendered if there is none.",
+      description: "The model property whose description is displayed when the element has no child content.",
       type: "ModelExpression",
     },
   }}
@@ -510,13 +549,12 @@ Renders a `<p>` element with help text for a field, forwarding any [global attri
 
 ### `<sa-field-error>`
 
-Renders a `<div>` element with `role="alert"` that displays a validation message, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It is hidden unless a validation error is present.
+Renders a `<div>` element with `role="alert"` that displays a validation message, forwarding standard HTML attributes. When bound with `asp-for`, `<sa-field-error>` displays the validation message from `ModelState` only when the property is invalid.
 
 <TypeTable
   type={{
     "asp-for": {
-      description:
-        "An expression to be evaluated against the current model. When the tag has no content, the validation message for the bound property is rendered.",
+      description: "The model property whose validation message is displayed when the element has no child content.",
       type: "ModelExpression",
     },
   }}
@@ -524,27 +562,27 @@ Renders a `<div>` element with `role="alert"` that displays a validation message
 
 ### `<sa-field-title>`
 
-Renders a `<div>` element for a non-`<label>` field title, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element styled like a field label without associating it as a `<label>` for a control, forwarding standard HTML attributes.
 
 ### `<sa-field-content>`
 
-Renders a `<div>` element that groups the label and description of a horizontal field, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element that stacks a field's label and description beside its control in a horizontal field, forwarding standard HTML attributes.
 
 ### `<sa-field-group>`
 
-Renders a `<div>` element that stacks related fields, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element that stacks related fields with consistent spacing, forwarding standard HTML attributes (including custom `data-slot` values such as `checkbox-group` or `radio-group`).
 
 ### `<sa-field-separator>`
 
-Renders a `<div>` element containing a horizontal separator, with any child content rendered as text on top of the line.
+Renders a `<div>` element containing a horizontal divider between fields, with any child content displayed in a `<span>` centered over the line, forwarding standard HTML attributes.
 
 ### `<sa-field-set>`
 
-Renders a `<fieldset>` element.
+Renders a native `<fieldset>` element that groups related fields, forwarding standard HTML attributes.
 
 ### `<sa-field-legend>`
 
-Renders a `<legend>` element for a `<sa-field-set>`.
+Renders a native `<legend>` element that captions an `<sa-field-set>`, forwarding standard HTML attributes.
 
 <TypeTable
   type={{

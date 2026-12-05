@@ -3,7 +3,7 @@ title: Page Header
 description: A header section at the top of a page's content with a title, description, actions, breadcrumb, and navigation
 ---
 
-import { Demo } from "@/components/demo";
+A page header displays the title, optional description, breadcrumb, primary actions and section navigation at the top of a page's content area.
 
 <Demo src="/demo/ui/page-header-intro.html" mode="fullscreen">
   <include>./_include/page-header-intro.mdx</include>
@@ -23,13 +23,13 @@ sa-page-header
 └── sa-page-header-nav
 ```
 
-`<sa-breadcrumb>`, `<sa-page-header-description>`, `<sa-page-header-actions>` and `<sa-page-header-nav>` are optional.
+`<sa-breadcrumb>`, `<sa-page-header-description>`, `<sa-page-header-actions>` and `<sa-page-header-nav>` are optional. Place the child elements in the order listed above so the header grid aligns on regular viewports and stacks cleanly on narrow viewports.
 
 ## Examples
 
 ### Title and actions
 
-The actions area is aligned to the end of the title row on regular viewports and moves below the title and description on narrow viewports.
+`<sa-page-header-actions>` aligns to the end of the title row on regular viewports and moves below the title and description on narrow viewports.
 
 <Demo src="/demo/ui/page-header-title-only.html" mode="fullscreen">
   <include>./_include/page-header-title-only.mdx</include>
@@ -37,7 +37,7 @@ The actions area is aligned to the end of the title row on regular viewports and
 
 ### With breadcrumb
 
-Place an [`<sa-breadcrumb>`](./breadcrumb) before the title to show the page's location in the application.
+Place an [`<sa-breadcrumb>`](./breadcrumb) before `<sa-page-header-title>` to display the page's location in the application hierarchy.
 
 <Demo src="/demo/ui/page-header-breadcrumb.html" mode="fullscreen">
   <include>./_include/page-header-breadcrumb.mdx</include>
@@ -45,7 +45,7 @@ Place an [`<sa-breadcrumb>`](./breadcrumb) before the title to show the page's l
 
 ### With navigation
 
-Use `<sa-page-header-nav>` for a full-width navigation area at the bottom of the header — typically an [`<sa-tab-list>`](./tabs).
+Use `<sa-page-header-nav>` to place a full-width navigation bar such as an [`<sa-tab-list>`](./tabs) along the bottom edge of the header.
 
 <Demo src="/demo/ui/page-header-nav.html" mode="fullscreen">
   <include>./_include/page-header-nav.mdx</include>
@@ -53,7 +53,7 @@ Use `<sa-page-header-nav>` for a full-width navigation area at the bottom of the
 
 ### Title badge
 
-Inline trailing content such as an [`<sa-badge>`](./badge) can be placed directly after the title text.
+Place inline trailing content such as an [`<sa-badge>`](./badge) directly after the title text inside `<sa-page-header-title>`.
 
 <Demo src="/demo/ui/page-header-badge.html" mode="fullscreen">
   <include>./_include/page-header-badge.mdx</include>
@@ -61,10 +61,10 @@ Inline trailing content such as an [`<sa-badge>`](./badge) can be placed directl
 
 ### Sticky header
 
-On a long page, set `sticky` to `true` to keep the header at the top of the page as it scrolls, so that its title and actions stay in view. The content scrolls under the header, which has a rule along its bottom edge.
+Set `sticky="true"` on `<sa-page-header>` to keep the header pinned to the top of a scrolling page so its title and actions remain in view, separated from scrolling content by a bottom border.
 
 <Callout type="info">
-  Placed directly inside an [`<sa-page-container>`](./page-container), the sticky header reaches the edges of the container. On narrow viewports, it hides the breadcrumb and the description.
+  When placed directly inside an [`<sa-page-container>`](./page-container), a sticky header spans to the container's edges. On viewports narrower than `48rem`, a sticky header hides the breadcrumb and description to preserve vertical space.
 </Callout>
 
 <Demo src="/demo/ui/page-header-sticky.html" mode="fullscreen">
@@ -73,30 +73,46 @@ On a long page, set `sticky` to `true` to keep the header at the top of the page
 
 ### Full page
 
-A page header composed with a sidebar, app header, and page container into a complete page layout.
+Compose `<sa-page-header>` with a sidebar, an [App Header](./app-header) and a [Page Container](./page-container) to build a complete admin page layout.
 
 <Demo src="/demo/ui/page-header-full-page.html" mode="fullscreen">
   <include>./_include/page-header-full-page.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-page-header>` renders a `<header>` element, `<sa-page-header-title>` renders the page's `<h1>` heading, `<sa-page-header-description>` renders a `<p>` element and `<sa-page-header-nav>` renders a `<nav>` landmark.
+
+Use `<sa-page-header-title>` once per page so the document has a single top-level `<h1>` heading. Because pages with a sidebar or breadcrumb contain multiple `<nav>` landmarks, add an `aria-label` (such as `aria-label="Page sections"`) to `<sa-page-header-nav>` to distinguish it for screen reader users. When `sticky="true"` is set, `<sa-breadcrumb>` and `<sa-page-header-description>` are hidden with `display: none` on viewports narrower than `48rem`, so avoid placing essential interactive controls inside `<sa-page-header-description>`.
+
 ## API Reference
 
 ### `<sa-page-header>`
 
-Renders a `<header>` element at the top of a page's content. Set `sticky` to `true` to keep the header at the top of the page as it scrolls.
+Renders a `<header>` element at the top of a page's content, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+
+<TypeTable
+  type={{
+    sticky: {
+      description: "Keeps the header pinned at the top of the page while scrolling, with a bottom border separating it from scrolling content.",
+      type: "bool",
+      default: "false",
+    },
+  }}
+/>
 
 ### `<sa-page-header-title>`
 
-Renders the page title as the page's `<h1>` element.
+Renders the page title as an `<h1>` element, forwarding any global attributes.
 
 ### `<sa-page-header-description>`
 
-Renders a short description below the title as a `<p>` element.
+Renders a supporting description below the title as a `<p>` element, forwarding any global attributes.
 
 ### `<sa-page-header-actions>`
 
-Renders a `<div>` element for content such as buttons, aligned to the end of the title row on regular viewports and placed below the title and description on narrow viewports.
+Renders a `<div>` element for actions such as buttons, aligned to the end of the title row on regular viewports and stacked below the title and description on narrow viewports, forwarding any global attributes.
 
 ### `<sa-page-header-nav>`
 
-Renders a full-width `<nav>` element at the bottom of the header. It positions whatever navigation the page provides without imposing any styling of its own.
+Renders a full-width `<nav>` element at the bottom of the header that positions navigation controls without adding its own styling, forwarding any global attributes.

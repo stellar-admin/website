@@ -1,9 +1,9 @@
 ---
 title: Avatar
-description: An image element or initials representing the user.
+description: Display a user's image or initials, with optional status badges and overlapping groups
 ---
 
-import { Demo } from "@/components/demo";
+An avatar represents a person or entity with an image or fallback initials, and can include a status badge or be stacked in an overlapping group.
 
 <Demo src="/demo/ui/avatar-intro.html">
   <include>./_include/avatar-intro.mdx</include>
@@ -27,13 +27,13 @@ sa-avatar-group
 └── sa-avatar-group-count
 ```
 
-Pass `src` and `alt` (or `fallback`) on `<sa-avatar>`. `<sa-avatar-badge>` and `<sa-avatar-group-count>` are optional.
+Pass `src` and `name` on `<sa-avatar>` for an image avatar, or pass `name` or `initials` when no image is available. `<sa-avatar-badge>` and `<sa-avatar-group-count>` are optional.
 
 ## Examples
 
 ### Sizes
 
-Set `size` to `AvatarSize.Small` or `AvatarSize.Large`. The sizes apply to image and initials avatars alike.
+Set `size` to `AvatarSize.Small` or `AvatarSize.Large` to override the default `AvatarSize.Default`. Each size applies to both image and initials avatars.
 
 <Demo src="/demo/ui/avatar-sizes.html">
   <include>./_include/avatar-sizes.mdx</include>
@@ -41,7 +41,7 @@ Set `size` to `AvatarSize.Small` or `AvatarSize.Large`. The sizes apply to image
 
 ### Name or initials
 
-Display the initials of a user using the `initials` attribute. You can specify the `name` attribute instead, and the initials will be automatically determined.
+Set `initials` to display explicit initials when `src` is not set. Set `name` without `src` or `initials` to derive initials automatically from the first letters of the first two words, or the first two letters of a single word.
 
 <Demo src="/demo/ui/avatar-name-or-initials.html">
   <include>./_include/avatar-name-or-initials.mdx</include>
@@ -49,7 +49,7 @@ Display the initials of a user using the `initials` attribute. You can specify t
 
 ### Badge
 
-Nest an `<sa-avatar-badge>` inside the avatar to show a status dot that scales with the avatar size.
+Nest `<sa-avatar-badge>` inside `<sa-avatar>` to display a status dot that scales with the avatar size.
 
 <Demo src="/demo/ui/avatar-badge.html">
   <include>./_include/avatar-badge.mdx</include>
@@ -57,7 +57,7 @@ Nest an `<sa-avatar-badge>` inside the avatar to show a status dot that scales w
 
 ### Badge with icon
 
-The badge can hold an icon instead of a plain dot.
+Place an `<sa-icon>` inside `<sa-avatar-badge>` to display an icon instead of a plain dot.
 
 <Demo src="/demo/ui/avatar-badge-with-icon.html">
   <include>./_include/avatar-badge-with-icon.mdx</include>
@@ -65,7 +65,7 @@ The badge can hold an icon instead of a plain dot.
 
 ### Group
 
-Add a group of avatars using `<sa-avatar-group>`.
+Wrap multiple `<sa-avatar>` elements in `<sa-avatar-group>` to stack them in an overlapping row.
 
 <Demo src="/demo/ui/avatar-group.html">
   <include>./_include/avatar-group.mdx</include>
@@ -73,7 +73,7 @@ Add a group of avatars using `<sa-avatar-group>`.
 
 ### Group with count
 
-Add an `<sa-avatar-group-count>` as the last child of the group to show how many more people are not pictured.
+Add `<sa-avatar-group-count>` as the last child of `<sa-avatar-group>` to display how many additional people are not pictured.
 
 <Demo src="/demo/ui/avatar-group-with-count.html">
   <include>./_include/avatar-group-with-count.mdx</include>
@@ -81,7 +81,7 @@ Add an `<sa-avatar-group-count>` as the last child of the group to show how many
 
 ### Group with icon count
 
-The count element accepts any content, such as an icon for an "add" affordance.
+`<sa-avatar-group-count>` accepts arbitrary content, such as an `<sa-icon>` for an add affordance.
 
 <Demo src="/demo/ui/avatar-group-with-icon-count.html">
   <include>./_include/avatar-group-with-icon-count.mdx</include>
@@ -89,28 +89,36 @@ The count element accepts any content, such as an icon for an "add" affordance.
 
 ### In an empty state
 
-Avatars and avatar groups can serve as the media of an [Empty](/docs/ui/components/empty) state.
+Avatars and avatar groups can serve as the media inside an [Empty](/docs/ui/components/empty) state.
 
 <Demo src="/demo/ui/avatar-in-empty.html">
   <include>./_include/avatar-in-empty.mdx</include>
 </Demo>
 
+## Accessibility
+
+When `src` is set, `<sa-avatar>` renders a native `<img>` element and sets its `alt` attribute from `name`. Provide `name` for standalone image avatars so screen readers announce who the image represents, or omit `name` when an adjacent visible label already identifies the person.
+
+When `src` is omitted, `<sa-avatar>` renders fallback initials inside a `<span>`. Because initials alone can be ambiguous to assistive technology, pair initials avatars with visible names or add an `aria-label` on `<sa-avatar>` when an avatar stands alone.
+
+`<sa-avatar-badge>` and `<sa-avatar-group-count>` render non-interactive `<span>` and `<div>` elements. Add `aria-label` or visually hidden text when a badge status or overflow count conveys information not stated elsewhere on the page.
+
 ## API Reference
 
 ### `<sa-avatar>`
 
-Renders a `<span>` element containing either an `<img>` (when `src` is set) or a fallback `<span>` with the initials.
+Renders a `<span>` element containing either an `<img>` (when `src` is set) or a fallback `<span>` displaying the initials, followed by any child content such as `<sa-avatar-badge>`, and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     initials: {
       description:
-        "The initials to display when no image source is set. Takes precedence over initials derived from name.",
+        "The initials displayed when src is not set. Takes precedence over initials derived from name.",
       type: "string",
     },
     name: {
       description:
-        "The user's name. Used as the image's alt text and, without an image or initials, to derive the initials from the first letters of the first two words (or the first two letters of a single word).",
+        "The user's name. Sets the image alt text, and derives fallback initials from the first letters of the first two words (or the first two letters of a single word) when neither src nor initials is set.",
       type: "string",
     },
     size: {
@@ -120,7 +128,8 @@ Renders a `<span>` element containing either an `<img>` (when `src` is set) or a
       default: "AvatarSize.Default",
     },
     src: {
-      description: "The URL of the avatar image. Without it, the avatar shows initials.",
+      description:
+        "The URL of the avatar image. When omitted, the avatar displays initials.",
       type: "string",
     },
   }}
@@ -128,12 +137,12 @@ Renders a `<span>` element containing either an `<img>` (when `src` is set) or a
 
 ### `<sa-avatar-badge>`
 
-Renders a `<span>` element positioned in the bottom-right corner of the parent avatar, sized to match the avatar's `size`.
+Renders a `<span>` element positioned in the bottom-right corner of the parent `<sa-avatar>`, sized to match the avatar's `size`, and forwards additional HTML attributes.
 
 ### `<sa-avatar-group>`
 
-Renders a `<div>` element that overlaps its child avatars.
+Renders a `<div>` element that stacks its child `<sa-avatar>` elements in an overlapping row and forwards additional HTML attributes.
 
 ### `<sa-avatar-group-count>`
 
-Renders a `<div>` element displaying its child content (such as `+3`) at the end of an avatar group.
+Renders a `<div>` element displaying its child content (such as `+3`) at the end of an `<sa-avatar-group>`, and forwards additional HTML attributes.

@@ -129,7 +129,7 @@ Place multiple `<sa-questionnaire-item>` elements inside a single `<sa-questionn
 
 ## JavaScript API
 
-Give `<sa-questionnaire>` an `id` and look up the rendered `<ui-sa-questionnaire>` element with `document.getElementById()` to read answers, update selections programmatically or listen for changes.
+Give `<sa-questionnaire>` an `id` and look up the rendered `<ui-sa-questionnaire>` element with `document.getElementById()` to read answers, update selections programmatically or listen for changes. Wait for `await customElements.whenDefined("ui-sa-questionnaire")` before reading properties or calling `api` right after page load.
 
 The example below reads the current answers, listens for `valuechange`, selects choices programmatically and clears a question:
 
@@ -181,7 +181,7 @@ The table below lists the custom event dispatched by `<ui-sa-questionnaire>`:
 ## Accessibility
 
 - **Semantic form controls:** Each `<sa-questionnaire-item>` renders a native `<fieldset>` with `<sa-questionnaire-title>` as its `<legend>`, and each `<sa-questionnaire-choice>` pairs a native `<input type="radio">` or `<input type="checkbox">` with a `<label for>`.
-- **Keyboard navigation:** Within a question, press <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> to move across radio buttons, checkboxes and empty free-text inputs (wrapping at either end), and press <kbd>Home</kbd> and <kbd>End</kbd> to jump to the first or last answer. Arriving at a radio button selects it; checkboxes are focused without toggling. Once text is entered into a free-text input, arrow, <kbd>Home</kbd> and <kbd>End</kbd> keys stay bound to caret navigation.
+- **Keyboard navigation:** Within a question, press <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> to move across radio buttons, checkboxes and empty free-text inputs (wrapping at either end), and press <kbd>Home</kbd> and <kbd>End</kbd> to jump to the first or last answer. Arriving at a radio button selects it, while checkboxes receive focus without toggling. Once text is entered into a free-text input, arrow, <kbd>Home</kbd> and <kbd>End</kbd> keys stay bound to caret navigation.
 - **Shortcuts and IME safety:** Decorative shortcut badges use `aria-hidden="true"`, while each choice's native input exposes its key through `aria-keyshortcuts`. Shortcut matching ignores modified keystrokes, editable fields and active IME composition.
 - **Progress reporting:** Setting `current` and `total` on `<sa-questionnaire-progress>` sets `role="progressbar"`, `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.
 
@@ -193,7 +193,7 @@ Renders `<ui-sa-questionnaire>` holding one or more questions, forwarding any [g
 
 ### `<sa-questionnaire-progress>`
 
-Renders a `<div>` showing progress through a multi-step questionnaire. Provide `current` and `total` to render an accessible progress bar, or provide child content to customize the visual display.
+Renders a `<div>` displaying progress through a multi-step questionnaire. Provide `current` and `total` to render an accessible progress bar, or provide child content to customize the visual display.
 
 <TypeTable
   type={{
@@ -332,7 +332,7 @@ Renders a free-text `<input>` alongside a question's fixed choices, forwarding a
     type: {
       description: "HTML input type attribute.",
       type: "string",
-      default: "text",
+      default: '"text"',
     },
     value: {
       description: "Initial value of the input.",
@@ -343,7 +343,7 @@ Renders a free-text `<input>` alongside a question's fixed choices, forwarding a
 
 ### `<sa-questionnaire-error>`
 
-Renders a `<div>` displaying the validation message for a question or free-text input. Bound items render this automatically; place `<sa-questionnaire-error>` explicitly to reposition the message or supply custom text.
+Renders a `<div>` displaying the validation message for a question or free-text input. Bound items render this element automatically. Place `<sa-questionnaire-error>` explicitly to reposition the message or supply custom text.
 
 ### `<sa-questionnaire-actions>`
 

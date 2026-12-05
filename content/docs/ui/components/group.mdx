@@ -3,21 +3,26 @@ title: Group
 description: Arrange elements and components within a horizontal flex container
 ---
 
-import { Demo } from "@/components/demo";
+A group arranges child elements in a horizontal flex row with consistent spacing, alignment and distribution.
 
 ## Usage
 
-Wrap children in `<sa-group>` to lay them out horizontally with a consistent gap:
+Wrap child elements in `<sa-group>` to lay them out in a row:
 
 ```razor
-<sa-group>...</sa-group>
+<sa-group>
+    <sa-button>Save</sa-button>
+    <sa-button variant="ButtonVariant.Outline">Cancel</sa-button>
+</sa-group>
 ```
+
+By default, `<sa-group>` uses `GroupGap.Default`, `GroupAlign.Start` and `GroupJustify.Start`. Set `gap`, `align` or `justify` when you need different spacing or positioning along either axis.
 
 ## Examples
 
 ### Gap
 
-Control the horizontal gap between items with the `gap` attribute. You can specify a custom gap by adding a `class` from [Tailwind's `gap-` utility](https://tailwindcss.com/docs/gap).
+Set `gap` to adjust the horizontal space between items, or pass a [Tailwind `gap-` utility](https://tailwindcss.com/docs/gap) in the `class` attribute for a custom spacing value.
 
 <Demo src="/demo/ui/group-gap.html">
   <include>./_include/group-gap.mdx</include>
@@ -25,7 +30,7 @@ Control the horizontal gap between items with the `gap` attribute. You can speci
 
 ### Justify
 
-Control how items are positioned along a group's horizontal axis.
+Set `justify` to control how items are distributed along the group's horizontal axis.
 
 <Demo src="/demo/ui/group-justify.html">
   <include>./_include/group-justify.mdx</include>
@@ -33,38 +38,42 @@ Control how items are positioned along a group's horizontal axis.
 
 ### Align
 
-Control how items are positioned along a group's vertical axis.
+Set `align` to control how items align along the group's vertical axis.
 
 <Demo src="/demo/ui/group-align.html">
   <include>./_include/group-align.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-group>` renders a generic `<div>` element for visual layout and adds no ARIA roles or keyboard behavior.
+
+Keep child elements in the DOM order that matches the expected reading and <kbd>Tab</kbd> order for keyboard and screen reader users. When the grouped items represent a semantic region (such as a toolbar or navigation bar), add an explicit `role` and `aria-label` or wrap them in an appropriate landmark element such as `<nav>`.
+
 ## API Reference
 
 ### `<sa-group>`
 
-Renders a `<div>` element laid out as a horizontal flex container.
+Renders a `<div>` element laid out as a horizontal flex container, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     align: {
-      description:
-        "How the children align vertically.",
+      description: "How the children align vertically.",
       type: "GroupAlign",
       typeDescription:
         "GroupAlign.Stretch | GroupAlign.Center | GroupAlign.Start | GroupAlign.End | GroupAlign.Baseline",
       default: "GroupAlign.Start",
     },
     gap: {
-      description: "The space between the children.",
+      description: "The horizontal space between the children.",
       type: "GroupGap",
       typeDescription:
         "GroupGap.Default | GroupGap.ExtraSmall | GroupGap.Small | GroupGap.Large | GroupGap.ExtraLarge",
       default: "GroupGap.Default",
     },
     justify: {
-      description:
-        "How the children are spread horizontally.",
+      description: "How the children are distributed horizontally.",
       type: "GroupJustify",
       typeDescription:
         "GroupJustify.Center | GroupJustify.Start | GroupJustify.End | GroupJustify.SpaceBetween | GroupJustify.SpaceAround",

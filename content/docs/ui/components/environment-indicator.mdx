@@ -1,9 +1,9 @@
 ---
 title: Environment Indicator
-description: Shows which environment the application runs in, such as production, staging or a developer's machine.
+description: Displays which environment the application runs in, such as production, staging, or a developer's machine
 ---
 
-import { Demo } from "@/components/demo";
+Environment Indicator displays which environment the application is running in, such as staging, testing, or production. Choose from three viewport-fixed presentations: a top stripe, a full-window frame, or a top banner.
 
 <Demo src="/demo/ui/environment-indicator-intro.html" mode="fullscreen">
   <include>./_include/environment-indicator-intro.mdx</include>
@@ -11,7 +11,7 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Add `<sa-environment-stripe>`, `<sa-environment-frame>` or `<sa-environment-banner>` to your layout in the environments that should display an indicator:
+Add `<sa-environment-stripe>`, `<sa-environment-frame>`, or `<sa-environment-banner>` to your layout for the environments that should display an indicator:
 
 ```razor
 @if (environmentName is not null)
@@ -20,13 +20,13 @@ Add `<sa-environment-stripe>`, `<sa-environment-frame>` or `<sa-environment-bann
 }
 ```
 
-Each indicator is fixed to the viewport and automatically chooses dark or light text for contrast against its color.
+The `label` attribute is required and must be non-empty. Each indicator is fixed to the viewport and automatically selects dark or light foreground text for contrast against its background color.
 
 ## Examples
 
 ### Frame
 
-A border around the whole window, with the name of the environment on a tab at the top.
+Use `<sa-environment-frame>` to display a colored border around the entire viewport with a centered top tab naming the environment.
 
 <Demo src="/demo/ui/environment-indicator-frame.html" mode="fullscreen">
   <include>./_include/environment-indicator-frame.mdx</include>
@@ -34,7 +34,7 @@ A border around the whole window, with the name of the environment on a tab at t
 
 ### Banner
 
-A bar across the top of the window, with room for a `description` after the name. The page and the sidebar move down by the banner's height, so nothing is hidden under it.
+Use `<sa-environment-banner>` to display a full-width bar across the top of the viewport with an optional `description` after the environment name. The page content and fixed sidebar shift down automatically by the banner's height so nothing is obscured behind it.
 
 <Demo src="/demo/ui/environment-indicator-banner.html" mode="fullscreen">
   <include>./_include/environment-indicator-banner.mdx</include>
@@ -42,7 +42,7 @@ A bar across the top of the window, with room for a `description` after the name
 
 ### Custom color
 
-Set `custom-color` to any CSS color to use it in place of the theme colors, and `custom-dark-color` to use another color in dark mode.
+Set `custom-color` to any valid CSS color to override the theme palette, and set `custom-dark-color` to provide a separate color for dark mode.
 
 <Demo src="/demo/ui/environment-indicator-custom-color.html" mode="fullscreen">
   <include>./_include/environment-indicator-custom-color.mdx</include>
@@ -50,17 +50,23 @@ Set `custom-color` to any CSS color to use it in place of the theme colors, and 
 
 ### Tab size
 
-Set `tab-size` on a stripe or frame to make the tab that names the environment smaller or larger.
+Set `tab-size` on `<sa-environment-stripe>` or `<sa-environment-frame>` to adjust the size of the tab displaying the environment name.
 
 <Demo src="/demo/ui/environment-indicator-tab-size.html" mode="fullscreen">
   <include>./_include/environment-indicator-tab-size.mdx</include>
 </Demo>
 
+## Accessibility
+
+All three environment indicators render non-interactive `<div>` elements and compute contrasting light or dark text automatically from the background color in both light and dark mode. `<sa-environment-stripe>` and `<sa-environment-frame>` apply `pointer-events: none` so they never intercept interactions with underlying controls, while `<sa-environment-banner>` offsets the page and fixed sidebar so content remains unobstructed.
+
+Do not rely on color alone to distinguish environments. Provide a clear, recognizable `label` (and a `description` on `<sa-environment-banner>` when extra context helps) so every user can identify the active environment.
+
 ## API Reference
 
 ### `<sa-environment-stripe>`
 
-Renders a `<div>` element fixed to the top of the window, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element fixed to the top of the window and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -78,11 +84,12 @@ Renders a `<div>` element fixed to the top of the window, forwarding any [global
     },
     "custom-color": {
       description: "A CSS color that overrides color.",
-      type: "string",
+      type: "string?",
     },
     "custom-dark-color": {
-      description: "A CSS color used in dark mode. Without it, custom-color is used in dark mode too.",
-      type: "string",
+      description:
+        "A CSS color used in dark mode. Without it, custom-color is used in dark mode as well.",
+      type: "string?",
     },
     "tab-size": {
       description: "The size of the tab that names the environment.",
@@ -96,7 +103,7 @@ Renders a `<div>` element fixed to the top of the window, forwarding any [global
 
 ### `<sa-environment-frame>`
 
-Renders a `<div>` element that borders the window, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element bordering the window and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -114,11 +121,12 @@ Renders a `<div>` element that borders the window, forwarding any [global attrib
     },
     "custom-color": {
       description: "A CSS color that overrides color.",
-      type: "string",
+      type: "string?",
     },
     "custom-dark-color": {
-      description: "A CSS color used in dark mode. Without it, custom-color is used in dark mode too.",
-      type: "string",
+      description:
+        "A CSS color used in dark mode. Without it, custom-color is used in dark mode as well.",
+      type: "string?",
     },
     "tab-size": {
       description: "The size of the tab that names the environment.",
@@ -132,7 +140,7 @@ Renders a `<div>` element that borders the window, forwarding any [global attrib
 
 ### `<sa-environment-banner>`
 
-Renders a `<div>` element fixed to the top of the window, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element fixed to the top of the window and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -142,8 +150,8 @@ Renders a `<div>` element fixed to the top of the window, forwarding any [global
       required: true,
     },
     description: {
-      description: "The text shown after the name of the environment.",
-      type: "string",
+      description: "The text displayed after the name of the environment.",
+      type: "string?",
     },
     color: {
       description: "The color of the indicator.",
@@ -154,11 +162,12 @@ Renders a `<div>` element fixed to the top of the window, forwarding any [global
     },
     "custom-color": {
       description: "A CSS color that overrides color.",
-      type: "string",
+      type: "string?",
     },
     "custom-dark-color": {
-      description: "A CSS color used in dark mode. Without it, custom-color is used in dark mode too.",
-      type: "string",
+      description:
+        "A CSS color used in dark mode. Without it, custom-color is used in dark mode as well.",
+      type: "string?",
     },
   }}
 />

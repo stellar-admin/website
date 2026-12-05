@@ -1,22 +1,24 @@
 ---
 title: Templated Views & Slots
-description: Build your own Tag Helpers whose markup is a Razor view, and pass content into named slots
+description: Build custom Tag Helpers backed by Razor views and accept caller-supplied markup through named slots
 ---
 
-import { Demo } from "@/components/demo";
+In ASP.NET Core, custom Tag Helpers typically construct HTML in C#. StellarAdmin.UI provides two mechanisms for authoring reusable Tag Helpers with Razor markup instead:
 
-In ASP.NET Core, a Tag Helper builds its HTML in C#. StellarAdmin.UI lets you write the markup of your own Tag Helpers in Razor instead:
-
-- A *templated Tag Helper* renders a Razor view, which you write like a partial view.
-- A *named slot* lets the page that uses a Tag Helper pass content to a specific place in the Tag Helper's markup.
+- A *templated Tag Helper* renders a Razor view resolved like a partial view.
+- A *named slot* lets a page inject markup into a specific position inside a Tag Helper's output.
 
 ## Creating a templated Tag Helper
 
-To create a templated Tag Helper, derive your Tag Helper from `StellarAdminTemplatedTagHelperBase`. Return the name of the view in the `ViewName` property, and the model of the view from the `GetViewModel()` method.
+Derive your Tag Helper from `StellarAdminTemplatedTagHelperBase` in the `StellarAdmin.UI` namespace and inject `ICompositeViewEngine` into the constructor. Return the default view name from `ViewName` and the view's model from `GetViewModel()`.
 
-The example below defines a `<docs-trip-card>` Tag Helper that renders the `_TripCard` view, with the booking as the model:
+The example below defines a `<docs-trip-card>` Tag Helper that renders the `_TripCard` view with a `Booking` model:
 
 ```cs
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Razor.TagHelpers;
+using StellarAdmin.UI;
+
 [HtmlTargetElement("docs-trip-card")]
 public class TripCardTagHelper : StellarAdminTemplatedTagHelperBase
 {
@@ -35,7 +37,7 @@ public class TripCardTagHelper : StellarAdminTemplatedTagHelperBase
 }
 ```
 
-The Tag Helper finds the view the same way as a partial view. The example below defines the view in `Pages/Shared/_TripCard.cshtml`:
+`StellarAdminTemplatedTagHelperBase` resolves the view using ASP.NET Core's standard partial view discovery rules and throws an `InvalidOperationException` if the view cannot be found. The example below defines the view in `Pages/Shared/_TripCard.cshtml`:
 
 ```razor title="Pages/Shared/_TripCard.cshtml"
 @model DocsSamples.Booking
@@ -54,19 +56,19 @@ The Tag Helper finds the view the same way as a partial view. The example below 
 </sa-card>
 ```
 
-The page that uses the Tag Helper only needs the `<docs-trip-card>` element:
+Calling pages render the card with a single `<docs-trip-card>` element, as shown below:
 
 <Demo src="/demo/ui/templated-tag-helper-intro.html">
   <include>./components/_include/templated-tag-helper-intro.mdx</include>
 </Demo>
 
-The Tag Helper doesn't render an element of its own, only the view. It also doesn't render its child content, except for [slot content](#passing-content-to-a-slot).
+`StellarAdminTemplatedTagHelperBase` renders only the view's markup with no wrapper element of its own. Any child content outside [`<sa-slot-content>`](#passing-content-to-a-slot) is discarded.
 
 ### Rendering a different view
 
-To render a different view for one use of a templated Tag Helper, specify the view's name in the `view` attribute. You can also specify a path relative to the root of your app.
+Set the `view` attribute on a templated Tag Helper to render a different view for a single usage. Pass either a view name or an application-relative path.
 
-The example below renders the `_TripCardCompact` view:
+The example below overrides the default view with `_TripCardCompact`:
 
 <Demo src="/demo/ui/templated-tag-helper-view-override.html">
   <include>./components/_include/templated-tag-helper-view-override.mdx</include>
@@ -74,9 +76,9 @@ The example below renders the `_TripCardCompact` view:
 
 ## Passing content to a slot
 
-To let the page that uses your templated Tag Helper supply part of its markup, add a `<sa-slot-outlet>` to the view, with the slot's name. The content of `<sa-slot-outlet>` is the *fallback content*, which is rendered when the page doesn't supply content for the slot.
+Add `<sa-slot-outlet>` with a `name` attribute inside a templated Tag Helper's Razor view to accept caller-supplied markup. Any child content inside `<sa-slot-outlet>` serves as *fallback content*, which renders when the caller does not supply that slot.
 
-The example below is the footer of the `_BookingCard` view of a `<docs-booking-card>` Tag Helper. It adds an `actions` slot, with a **View details** button as the fallback content:
+The example below adds an `actions` slot to the footer of `Pages/Shared/_BookingCard.cshtml`, with a **View details** button as fallback content:
 
 ```razor title="Pages/Shared/_BookingCard.cshtml"
 <sa-card-footer>
@@ -86,13 +88,13 @@ The example below is the footer of the `_BookingCard` view of a `<docs-booking-c
 </sa-card-footer>
 ```
 
-To supply the content for the slot, add a `<sa-slot-content>` with the slot's name inside the Tag Helper. The example below replaces the **View details** button with **Check in** and **Cancel trip** buttons:
+To fill the slot from a page, place `<sa-slot-content>` with the matching `name` inside the Tag Helper. Slot names are case sensitive. The example below replaces the **View details** button with **Check in** and **Cancel trip** buttons:
 
 <Demo src="/demo/ui/slot-outlet-intro.html">
   <include>./components/_include/slot-outlet-intro.mdx</include>
 </Demo>
 
-When the page doesn't supply content for the slot, the view renders the fallback content:
+When the page omits `<sa-slot-content>` for a slot, `<sa-slot-outlet>` renders its fallback content instead:
 
 <Demo src="/demo/ui/slot-outlet-fallback.html">
   <include>./components/_include/slot-outlet-fallback.mdx</include>
@@ -100,11 +102,14 @@ When the page doesn't supply content for the slot, the view renders the fallback
 
 ## Using slots in a Tag Helper that builds its HTML in C#
 
-A Tag Helper that derives from `StellarAdminTagHelperBase` can also receive slot content, and render it where you want in C#. Call `GetChildContentAsync()` first, which runs the `<sa-slot-content>` elements in the child content, and then get the content of a slot with `TryGetNamedSlot()`. The `<sa-slot-content>` elements don't render anything in the child content.
+Custom Tag Helpers that derive from `StellarAdminTagHelperBase` can also accept named slots while building their HTML in C#. Call `await output.GetChildContentAsync()` first so any `<sa-slot-content>` children run and register themselves on the Tag Helper. After awaiting `output.GetChildContentAsync()`, call `TryGetNamedSlot()` to read a slot's content. `<sa-slot-content>` suppresses its own output, so it does not appear in `childContent`.
 
-The example below defines a `<docs-booking-summary>` Tag Helper that renders the `actions` slot in its header, and the rest of the child content in its body:
+The example below defines a `<docs-booking-summary>` Tag Helper that renders the `actions` slot in its header and the remaining child content in its body:
 
 ```cs
+using Microsoft.AspNetCore.Razor.TagHelpers;
+using StellarAdmin.UI;
+
 [HtmlTargetElement("docs-booking-summary")]
 public class BookingSummaryTagHelper : StellarAdminTagHelperBase
 {
@@ -134,7 +139,7 @@ public class BookingSummaryTagHelper : StellarAdminTagHelperBase
 }
 ```
 
-The page that uses the Tag Helper can put the `<sa-slot-content>` anywhere in the child content:
+The calling page can place `<sa-slot-content>` anywhere among the Tag Helper's children, as shown below:
 
 <Demo src="/demo/ui/slot-content-intro.html">
   <include>./components/_include/slot-content-intro.mdx</include>
@@ -144,12 +149,14 @@ The page that uses the Tag Helper can put the `<sa-slot-content>` anywhere in th
 
 ### `<sa-slot-content>`
 
-Supplies its child content for a named slot of the closest StellarAdmin.UI Tag Helper it's in. It doesn't render anything where it is. Supplying content for the same slot twice in the same Tag Helper throws an exception.
+Supplies its child content to a named slot on the closest enclosing `StellarAdminTagHelperBase` and renders nothing in place. Omitting `name`, leaving `name` blank, or supplying the same slot name twice throws an `ArgumentException`. Using `<sa-slot-content>` outside a `StellarAdminTagHelperBase` throws an `InvalidOperationException`.
+
+The table below lists the attributes of `<sa-slot-content>`:
 
 <TypeTable
   type={{
     name: {
-      description: "The name of the slot.",
+      description: "The case-sensitive name of the slot to fill.",
       type: "string",
       required: true,
     },
@@ -158,14 +165,30 @@ Supplies its child content for a named slot of the closest StellarAdmin.UI Tag H
 
 ### `<sa-slot-outlet>`
 
-Renders the content supplied for the named slot of the templated Tag Helper that renders the view. When no content is supplied, or the view is rendered as a partial view instead of by a templated Tag Helper, it renders its own child content. It doesn't render an element of its own.
+Renders the content supplied for a named slot on the templated Tag Helper that rendered the view, without adding a wrapper element. When slot content is supplied, fallback child content is not executed. When no slot content is supplied, or when the view is rendered directly as a partial view, `<sa-slot-outlet>` renders its own child content.
+
+The table below lists the attributes of `<sa-slot-outlet>`:
 
 <TypeTable
   type={{
     name: {
-      description: "The name of the slot.",
+      description: "The case-sensitive name of the slot to render.",
       type: "string",
       required: true,
+    },
+  }}
+/>
+
+### `StellarAdminTemplatedTagHelperBase`
+
+Abstract base class in `StellarAdmin.UI` for Tag Helpers that render a Razor view. Derived Tag Helpers implement `ViewName` and `GetViewModel()` and inherit the attribute listed below:
+
+<TypeTable
+  type={{
+    view: {
+      description: "The name or application-relative path of a Razor view that overrides the Tag Helper's default ViewName for one usage.",
+      type: "string?",
+      default: "The Tag Helper's ViewName",
     },
   }}
 />

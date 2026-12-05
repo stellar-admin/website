@@ -1,9 +1,9 @@
 ---
 title: Breadcrumb
-description: Breadcrumbs provide navigation context and allow users to quickly navigate the current page's hierarchy
+description: Display the current page's location within a navigation hierarchy
 ---
 
-import { Demo } from "@/components/demo";
+A breadcrumb displays the path of parent pages leading to the current page so users can see where they are and move back up the hierarchy.
 
 <Demo src="/demo/ui/breadcrumb-intro.html">
   <include>./_include/breadcrumb-intro.mdx</include>
@@ -25,37 +25,37 @@ sa-breadcrumb
     └── sa-breadcrumb-page
 ```
 
-Place each ancestor link in an `<sa-breadcrumb-item>`, separate entries with `<sa-breadcrumb-separator>`, and mark the current page with `<sa-breadcrumb-page>`. Use `<sa-breadcrumb-ellipsis>` inside an `<sa-breadcrumb-item>` to represent collapsed levels.
+Place each ancestor `<sa-breadcrumb-link>` inside an `<sa-breadcrumb-item>`, separate entries with `<sa-breadcrumb-separator>`, and mark the current page with `<sa-breadcrumb-page>`. Place `<sa-breadcrumb-ellipsis>` inside an `<sa-breadcrumb-item>` when collapsing middle levels of a deep hierarchy.
 
 ## Examples
 
 ### Custom separator
 
-Use the Icon Tag Helper for a custom separator.
+Provide child content inside `<sa-breadcrumb-separator>`, such as an `<sa-icon>`, to replace the default chevron separator.
 
 <Demo src="/demo/ui/breadcrumb-custom-separator.html">
   <include>./_include/breadcrumb-custom-separator.mdx</include>
 </Demo>
 
-### Collapsed
+### Collapsed hierarchy
 
-Use the `<sa-breadcrumb-ellipsis>` component to collapse a large navigation hierarchy.
+Use `<sa-breadcrumb-ellipsis>` inside an `<sa-breadcrumb-item>` to stand in for collapsed levels of a long path.
 
 <Demo src="/demo/ui/breadcrumb-collapsed.html">
   <include>./_include/breadcrumb-collapsed.mdx</include>
 </Demo>
 
-### Custom CSS
+### Custom styling
 
-Use the `class` attribute to add custom CSS styling to any of the breadcrumb components.
+Add the `class` attribute to any breadcrumb Tag Helper to customize spacing, borders, or typography.
 
 <Demo src="/demo/ui/breadcrumb-custom-css.html">
   <include>./_include/breadcrumb-custom-css.mdx</include>
 </Demo>
 
-### Icons
+### Icons alongside links
 
-Use the Icon Tag Helper and custom CSS to display icons next to navigation items.
+Include `<sa-icon>` elements inside `<sa-breadcrumb-link>` and `<sa-breadcrumb-page>` to display icons beside navigation labels.
 
 <Demo src="/demo/ui/breadcrumb-icons.html">
   <include>./_include/breadcrumb-icons.mdx</include>
@@ -63,42 +63,42 @@ Use the Icon Tag Helper and custom CSS to display icons next to navigation items
 
 ## Accessibility
 
-`<sa-breadcrumb>` renders a `<nav>` landmark labeled "breadcrumb". Use `<sa-breadcrumb-page>` for the current page so it renders `aria-current="page"`, and use `<sa-breadcrumb-link>` for every other item. Separators and the ellipsis are decorative and hidden from assistive technology.
+`<sa-breadcrumb>` renders a `<nav>` landmark with `aria-label="breadcrumb"`, and `<sa-breadcrumb-list>` renders an `<ol>` to convey the ordered hierarchy. Use `<sa-breadcrumb-page>` for the current page so it renders `role="link"`, `aria-disabled="true"`, and `aria-current="page"`, and use `<sa-breadcrumb-link>` for every navigable ancestor.
 
-When the ellipsis opens a menu of collapsed items, give its trigger an accessible name, for example `aria-label="More pages"`.
+Users move between breadcrumb links with <kbd>Tab</kbd> and follow a focused link with <kbd>Enter</kbd>. Both `<sa-breadcrumb-separator>` and `<sa-breadcrumb-ellipsis>` render `role="presentation"` and `aria-hidden="true"` so assistive technology skips them. When `<sa-breadcrumb-ellipsis>` sits inside a button or menu trigger that opens collapsed items, give that trigger an accessible name such as `aria-label="More pages"`.
 
 ## API Reference
 
 ### `<sa-breadcrumb>`
 
-Renders a [`<nav>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav) with `aria-label="breadcrumb"`.
+Renders a [`<nav>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav) with `aria-label="breadcrumb"` and forwards global HTML attributes.
 
 ### `<sa-breadcrumb-list>`
 
-Renders an [`<ol>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol) containing the breadcrumb items.
+Renders an [`<ol>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol) containing the breadcrumb items and separators.
 
 ### `<sa-breadcrumb-item>`
 
-Renders an [`<li>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/li).
+Renders an [`<li>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/li) wrapping a single breadcrumb link or ellipsis.
 
 ### `<sa-breadcrumb-link>`
 
-Renders an `<a>` element.
+Renders an [`<a>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) for an ancestor page.
 
 #### Routing attributes
 
-The breadcrumb link also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+`<sa-breadcrumb-link>` accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate the `href`. Supply either an `href` or routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
 ### `<sa-breadcrumb-page>`
 
-Renders a `<span>` element with `aria-current="page"` representing the current page.
+Renders a `<span>` element with `role="link"`, `aria-disabled="true"`, and `aria-current="page"` representing the current page.
 
 ### `<sa-breadcrumb-separator>`
 
-Renders an [`<li>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/li) that is hidden from assistive technology. It displays a chevron icon by default, or its child content when supplied.
+Renders an [`<li>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/li) with `role="presentation"` and `aria-hidden="true"`. It displays a chevron icon by default, or its child content when supplied.
 
 ### `<sa-breadcrumb-ellipsis>`
 
-Renders a `<span>` element containing an ellipsis icon, used to indicate collapsed items.
+Renders a `<span>` element with `role="presentation"` and `aria-hidden="true"` containing an ellipsis icon and visually hidden `"More"` text.

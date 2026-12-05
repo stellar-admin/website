@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-List Editor lets users add, edit, remove and optionally reorder a list of text or numeric values in a form. Each row submits an indexed form field that ASP.NET Core binds directly to an array or list property.
+List Editor lets users add, edit, remove and optionally reorder a list of text or numeric values in a form. Use it for collections such as tour highlights, tags, URLs or numeric thresholds.
 
 <Demo src="/demo/ui/list-editor-intro.html">
   <include>./_include/list-editor-intro.mdx</include>
@@ -110,28 +110,15 @@ Set `disabled="true"` to disable all inputs and buttons in the editor. Like nati
   <include>./_include/list-editor-disabled.mdx</include>
 </Demo>
 
-### JavaScript API
+## JavaScript API
 
-`<sa-list-editor>` renders a `<ui-sa-list-editor>` element that exposes a `value` property (a `string[]`), a read-only `count` property, a controller on `api`, and a cancelable `valuechange` event. The `valuechange` event does not bubble, so attach listeners directly to the `<ui-sa-list-editor>` element. Structural edits such as adding, removing, reordering or pasting items also dispatch a bubbling native `change` event for form-level listeners.
-
-The table below lists the methods available on `element.api`:
-
-| Method | Description |
-| --- | --- |
-| `getValue()` | Returns the current items as a `string[]`. |
-| `setValue(items)` | Replaces all rows with the given `string[]`, truncated to `max-items`. |
-| `getCount()` | Returns the current number of rows. |
-| `add(value)` | Appends a new row with an optional initial value. |
-| `remove(index)` | Removes the row at the zero-based `index`. |
-| `move(fromIndex, toIndex)` | Moves a row to a new zero-based position when `sortable` is enabled. |
-| `clear()` | Removes all rows. |
-| `dropBlankRows()` | Removes rows whose input is blank. |
-| `validate()` | Runs client-side validation on all rows and item count constraints, returning `true` when valid. |
-| `focus(index)` | Moves focus to the input at `index` (default `0`), or to the add button when empty. |
+Give `<sa-list-editor>` an `id` and look up the rendered `<ui-sa-list-editor>` element with `document.getElementById()` to read items, modify rows programmatically or listen for changes. Wait for `await customElements.whenDefined("ui-sa-list-editor")` before reading properties or calling `api` right after page load.
 
 The example below listens for changes, appends an item, moves it to the top and replaces the full list:
 
 ```js
+await customElements.whenDefined("ui-sa-list-editor");
+
 const editor = document.getElementById("highlights");
 
 editor.addEventListener("valuechange", (event) => {
@@ -142,6 +129,35 @@ editor.api.add("Tram 28");
 editor.api.move(editor.count - 1, 0);
 editor.api.setValue(["Fado in Alfama", "Pastéis de nata"]);
 ```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-list-editor>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Current items as a `string[]`. Assigning an array replaces all rows through `api.setValue()`. |
+| `count` | Read-only number of rows currently in the editor. |
+| `api.getValue()` | Returns the current items as a `string[]`. |
+| `api.setValue(items)` | Replaces all rows with the given `string[]`, truncated to `max-items`. |
+| `api.getCount()` | Returns the current number of rows. |
+| `api.add(value)` | Appends a new row with an optional initial value. |
+| `api.remove(index)` | Removes the row at the zero-based `index`. |
+| `api.move(fromIndex, toIndex)` | Moves a row to a new zero-based position when `sortable` is enabled. |
+| `api.clear()` | Removes all rows. |
+| `api.dropBlankRows()` | Removes rows whose input is blank. |
+| `api.validate()` | Runs client-side validation on all rows and item count constraints, returning `true` when valid. |
+| `api.focus(index)` | Moves focus to the input at `index` (default `0`), or to the add button when empty. |
+
+### Events
+
+The table below lists the custom event dispatched by `<ui-sa-list-editor>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired whenever items change via editing (`"input"`), adding (`"add"`), removing (`"remove"`), reordering (`"reorder"`), pasting (`"paste"`), removing blank rows (`"drop-blank"`) or calling `api` methods (`"imperative"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change. |
+
+Because `valuechange` does not bubble, attach listeners directly to the `<ui-sa-list-editor>` element. Structural edits such as adding, removing, reordering or pasting items also dispatch a bubbling native `change` event for form-level listeners.
 
 ## Accessibility
 
@@ -176,7 +192,7 @@ The table below maps each `ListEditorClassNames` property to its target element:
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
 | `Control` | The `<ui-sa-list-editor>` root element. |
 
-`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`. See [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
 
 ## API Reference
 

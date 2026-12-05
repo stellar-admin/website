@@ -1,9 +1,9 @@
 ---
 title: Progress
-description: Indicates the progress of a task
+description: Displays a progress bar indicating how far a task has progressed
 ---
 
-import { Demo } from "@/components/demo";
+A progress bar displays how far a task has progressed between a minimum and maximum value. Add an optional label and percentage readout above the track.
 
 <Demo src="/demo/ui/progress-intro.html">
   <include>./_include/progress-intro.mdx</include>
@@ -19,13 +19,13 @@ sa-progress
 └── sa-progress-value
 ```
 
-Set `value` on `<sa-progress>`. `<sa-progress-label>` and `<sa-progress-value>` are optional.
+Set `value` on `<sa-progress>` to a number between `min` (default `0`) and `max` (default `100`). `<sa-progress-label>` and `<sa-progress-value>` are optional, and passing a `min` greater than or equal to `max` or a `value` outside that range throws an `ArgumentOutOfRangeException`.
 
 ## Examples
 
 ### Minimum and maximum values
 
-Specify custom `min` and `max` values. The default values are `0` and `100` respectively.
+By default, `min` is `0` and `max` is `100`. Set `min` and `max` on `<sa-progress>` to measure progress on a custom numeric scale.
 
 <Demo src="/demo/ui/progress-min-max.html">
   <include>./_include/progress-min-max.mdx</include>
@@ -33,7 +33,7 @@ Specify custom `min` and `max` values. The default values are `0` and `100` resp
 
 ### With label
 
-Add an `<sa-progress-label>` and an `<sa-progress-value>`, which renders the current value as a percentage.
+Add `<sa-progress-label>` to name the task and a self-closing `<sa-progress-value />` to display the calculated completion percentage automatically.
 
 <Demo src="/demo/ui/progress-with-label.html">
   <include>./_include/progress-with-label.mdx</include>
@@ -41,36 +41,41 @@ Add an `<sa-progress-label>` and an `<sa-progress-value>`, which renders the cur
 
 ### File upload list
 
-Progress bars compose with [Item](/docs/ui/components/item) to build an upload list.
+Compose `<sa-progress>` inside [Item](/docs/ui/components/item) to display per-file progress in an upload list.
 
 <Demo src="/demo/ui/progress-file-upload-list.html">
   <include>./_include/progress-file-upload-list.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-progress>` renders a `<div>` container with nested track and indicator `<div>` elements and does not add ARIA progress attributes automatically. To expose progress to assistive technology, add `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` to `<sa-progress>`, along with `aria-label` or `aria-labelledby` referencing the `id` of `<sa-progress-label>`.
+
+Width transitions on the progress indicator are disabled automatically when the user prefers reduced motion.
+
 ## API Reference
 
 ### `<sa-progress>`
 
-Renders a `<div>` element containing the progress track and indicator.
+Renders a `<div>` element containing the progress track and indicator and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     max: {
       description:
-        "The value at which the task is complete. Must be greater than `min`.",
-      type: "double",
+        "The value at which the task is complete. Must be greater than min.",
+      type: "double?",
       default: "100",
     },
     min: {
       description:
-        "The value at which the task has not started. Must be less than `max`.",
-      type: "double",
+        "The value at which the task has not started. Must be less than max.",
+      type: "double?",
       default: "0",
     },
     value: {
-      description:
-        "The current progress. Must be from `min` to `max`.",
-      type: "double",
+      description: "The current progress. Must be between min and max.",
+      type: "double?",
       default: "0",
     },
   }}
@@ -78,8 +83,8 @@ Renders a `<div>` element containing the progress track and indicator.
 
 ### `<sa-progress-label>`
 
-Renders a `<span>` element containing the label text.
+Renders a `<span>` element containing the label text and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-progress-value>`
 
-Renders a `<span>` element. When it has no content, it displays the percentage completed, calculated from the parent `<sa-progress>` values.
+Renders a `<span>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). When empty, it displays the percentage completed calculated from the parent `<sa-progress>` values.

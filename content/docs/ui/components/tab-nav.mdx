@@ -1,9 +1,9 @@
 ---
 title: Tabbed Navigation
-description: Links to other pages, displayed as tabs
+description: Navigation links to other pages styled as tabs
 ---
 
-import { Demo } from "@/components/demo";
+Tabbed navigation renders a strip of anchor links styled like tabs for moving between related pages without client-side JavaScript. For interactive tabs that switch panels in place on the same page, use [Tabs](./tabs) instead.
 
 <Demo src="/demo/ui/tab-nav-intro.html">
   <include>./_include/tab-nav-intro.mdx</include>
@@ -19,74 +19,74 @@ sa-tab-nav
 └── sa-tab-nav-link
 ```
 
-Place `<sa-tab-nav-link>` items inside `<sa-tab-nav>` for page-to-page navigation tabs with no JavaScript. For interactive panels that switch content in place, use [Tabs](./tabs) instead.
+Place one `<sa-tab-nav-link>` inside `<sa-tab-nav>` for each destination page. Give `<sa-tab-nav>` an `aria-label` or `aria-labelledby` attribute to name the navigation region.
 
 ## Examples
 
-### Variant
+### Line variant
 
-Create underline tabs by setting the `variant` attribute.
+Set `variant="TabNavVariant.Line"` on `<sa-tab-nav>` to display underline-style navigation tabs instead of the default pill background.
 
 <Demo src="/demo/ui/tab-nav-line.html">
   <include>./_include/tab-nav-line.mdx</include>
 </Demo>
 
-### Orientation
+### Vertical orientation
 
-Create vertical tabs by setting the `orientation` attribute.
+Set `orientation="TabNavOrientation.Vertical"` on `<sa-tab-nav>` to stack navigation links vertically.
 
 <Demo src="/demo/ui/tab-nav-orientation.html">
   <include>./_include/tab-nav-orientation.mdx</include>
 </Demo>
 
-### Icons
+### Icons with text
 
-Use icons along with the text.
+Include `<sa-icon>` elements alongside link labels inside `<sa-tab-nav-link>`.
 
 <Demo src="/demo/ui/tab-nav-icons.html">
   <include>./_include/tab-nav-icons.mdx</include>
 </Demo>
 
-### Icons only
+### Icon-only links
 
-Tabs can contain only an icon. Give each one an accessible name.
+`<sa-tab-nav-link>` can contain only an icon. Give every icon-only link an `aria-label` so screen readers announce its destination.
 
 <Demo src="/demo/ui/tab-nav-icons-only.html">
   <include>./_include/tab-nav-icons-only.mdx</include>
 </Demo>
 
-### Active item
+### Explicit active link
 
-Set the currently active item using the `active` attribute.
+Set `active="true"` on an `<sa-tab-nav-link>` to mark it as the current page explicitly.
 
 <Demo src="/demo/ui/tab-nav-active.html">
   <include>./_include/tab-nav-active.mdx</include>
 </Demo>
 
-### URL
+### Specifying link URLs and automatic active state
 
-The URL of `<sa-tab-nav-link>` can be specified a couple of ways:
+Specify the destination URL of `<sa-tab-nav-link>` in one of two ways:
 
-1. You can use the `href` property to specify any valid URL [as per the `href` property of the anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
-2. You can use any of the attributes that are valid for specifying the URL for the ASP.NET Core Anchor Tag Helper, such as `asp-controller`, `asp-action`, `asp-page`, etc. Please refer to the [Anchor Tag Helper documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for more examples.
+1. Set `href` to any valid [anchor `href` URL](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
+2. Use ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) routing attributes such as `asp-controller`, `asp-action`, and `asp-page`.
 
 <Demo src="/demo/ui/tab-nav-url.html">
   <include>./_include/tab-nav-url.mdx</include>
 </Demo>
 
-When specifying the URL, StellarAdmin will automatically set the `active` attribute for the link representing the currently active route, so you should not need to specify the `active` attribute explicitly. However, StellarAdmin can not always determine this correctly - especially if the URL contains query string parameters. In such cases, you can explicitly set the `active` attribute to either `true` or `false`.
+When `active` is omitted, StellarAdmin marks `<sa-tab-nav-link>` as current automatically whenever its page or action routing attributes match the current request. When the active state depends on query string parameters or custom matching rules, set `active` explicitly to `true` or `false`.
 
-### Disabled
+### Disabled link
 
-Disable a tab using the `disabled` attribute.
+Set `disabled="true"` on `<sa-tab-nav-link>` to remove its `href` and prevent navigation.
 
 <Demo src="/demo/ui/tab-nav-disabled.html">
   <include>./_include/tab-nav-disabled.mdx</include>
 </Demo>
 
-### Overflow
+### Horizontal overflow
 
-When a horizontal tab list is wider than the space it has, the tabs keep their width and the list scrolls sideways.
+When a horizontal `<sa-tab-nav>` is wider than its container, the links keep their natural width and the strip scrolls horizontally.
 
 <Demo src="/demo/ui/tab-nav-overflow.html">
   <include>./_include/tab-nav-overflow.mdx</include>
@@ -94,26 +94,28 @@ When a horizontal tab list is wider than the space it has, the tabs keep their w
 
 ## Accessibility
 
-`<sa-tab-nav>` renders a `<nav>` element of links, and the current link has `aria-current="page"`. Users move between the links with the Tab key, like any other links. Give the navigation an accessible name with `aria-label` or `aria-labelledby`. A disabled link has its `href` removed and `aria-disabled="true"`, so it can't be followed.
+`<sa-tab-nav>` renders a `<nav>` landmark containing `<a>` elements, and the active link renders `aria-current="page"`. Users move between links with <kbd>Tab</kbd> and follow the focused link with <kbd>Enter</kbd>, matching standard link navigation.
+
+Give `<sa-tab-nav>` an accessible name with `aria-label` or `aria-labelledby`, and give icon-only links an `aria-label`. A disabled `<sa-tab-nav-link>` has its `href` removed and renders `aria-disabled="true"` so it cannot be followed.
 
 ## API Reference
 
 ### `<sa-tab-nav>`
 
-Renders a `<nav>` element, which takes the attributes you give it, such as `id`, `class` and `aria-label`.
+Renders a `<nav>` element and forwards global attributes such as `id`, `class`, and `aria-label`.
 
 <TypeTable
   type={{
     orientation: {
-      description: "The orientation of the navigation.",
-      type: "TabNavOrientation",
+      description: "The direction in which the navigation links are arranged.",
+      type: "TabNavOrientation?",
       typeDescription:
         "TabNavOrientation.Horizontal | TabNavOrientation.Vertical",
       default: "TabNavOrientation.Horizontal",
     },
     variant: {
-      description: "The visual style of the navigation.",
-      type: "TabNavVariant",
+      description: "The visual style of the navigation strip.",
+      type: "TabNavVariant?",
       typeDescription: "TabNavVariant.Default | TabNavVariant.Line",
       default: "TabNavVariant.Default",
     },
@@ -122,26 +124,26 @@ Renders a `<nav>` element, which takes the attributes you give it, such as `id`,
 
 ### `<sa-tab-nav-link>`
 
-Renders an `<a>` element.
+Renders an [`<a>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) inside `<sa-tab-nav>`.
 
 <TypeTable
   type={{
     disabled: {
       description:
-        "Disables the link. A disabled link has its href removed and does not respond to interaction.",
-      type: "bool",
+        "Whether the link is disabled. A disabled link has its href removed and sets aria-disabled=\"true\".",
+      type: "bool?",
       default: "false",
     },
     active: {
       description:
-        "Whether the link is the current one. When not set, the link is current when its page or action routing attributes match the current request.",
-      type: "bool",
+        "Whether the link represents the current page. When omitted, the link is active when its page or action routing attributes match the current request.",
+      type: "bool?",
     },
   }}
 />
 
 #### Routing attributes
 
-The link also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+`<sa-tab-nav-link>` accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate the `href`. Supply either an `href` or routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>

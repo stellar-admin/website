@@ -1,9 +1,9 @@
 ---
 title: Kbd
-description: Displays keystrokes or keyboard shortcuts
+description: Display keyboard keys and key combinations
 ---
 
-import { Demo } from "@/components/demo";
+The Kbd component displays individual keyboard keys and multi-key shortcuts using styled keyboard input elements.
 
 <Demo src="/demo/ui/kbd-intro.html">
   <include>./_include/kbd-intro.mdx</include>
@@ -11,10 +11,10 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-**Single key.** Wrap a key name in `<sa-kbd>`:
+**Single key.** Wrap a key label or symbol in `<sa-kbd>`:
 
 ```razor
-<sa-kbd>...</sa-kbd>
+<sa-kbd>K</sa-kbd>
 ```
 
 **Key combination.** Group multiple keys inside `<sa-kbd-group>`:
@@ -25,11 +25,13 @@ sa-kbd-group
 └── sa-kbd
 ```
 
+Place `<sa-kbd>` elements and any separator text (such as `+`) inside `<sa-kbd-group>` to format a shortcut as a single unit.
+
 ## Examples
 
 ### Basic
 
-Single keys, and combinations either inside one `<sa-kbd>` or as separate keys.
+Display single keys, or display key combinations either inside one `<sa-kbd>` or as separate `<sa-kbd>` elements.
 
 <Demo src="/demo/ui/kbd-basic.html">
   <include>./_include/kbd-basic.mdx</include>
@@ -37,7 +39,7 @@ Single keys, and combinations either inside one `<sa-kbd>` or as separate keys.
 
 ### Modifier keys
 
-Modifier symbols such as ⌘ render like any other key.
+Modifier symbols such as ⌘ render like any other key inside `<sa-kbd>`.
 
 <Demo src="/demo/ui/kbd-modifier-keys.html">
   <include>./_include/kbd-modifier-keys.mdx</include>
@@ -45,7 +47,7 @@ Modifier symbols such as ⌘ render like any other key.
 
 ### Group
 
-Use `<sa-kbd-group>` to group keyboard keys together.
+Wrap multiple `<sa-kbd>` elements in `<sa-kbd-group>` to group a shortcut sequence together.
 
 <Demo src="/demo/ui/kbd-kbd-group.html">
   <include>./_include/kbd-kbd-group.mdx</include>
@@ -53,7 +55,7 @@ Use `<sa-kbd-group>` to group keyboard keys together.
 
 ### Arrow keys
 
-Arrow symbols work the same way.
+Arrow symbols work inside `<sa-kbd>` to represent directional keys.
 
 <Demo src="/demo/ui/kbd-arrow-keys.html">
   <include>./_include/kbd-arrow-keys.mdx</include>
@@ -61,7 +63,7 @@ Arrow symbols work the same way.
 
 ### With icons
 
-An `<sa-icon>` can stand in for a key symbol.
+Place an `<sa-icon>` inside `<sa-kbd>` to represent a key symbol with an icon.
 
 <Demo src="/demo/ui/kbd-with-icons.html">
   <include>./_include/kbd-with-icons.mdx</include>
@@ -69,7 +71,7 @@ An `<sa-icon>` can stand in for a key symbol.
 
 ### With icons and text
 
-Icons and text can be combined in one key.
+Combine an `<sa-icon>` and text inside the same `<sa-kbd>` element.
 
 <Demo src="/demo/ui/kbd-with-icon-and-text.html">
   <include>./_include/kbd-with-icon-and-text.mdx</include>
@@ -77,7 +79,7 @@ Icons and text can be combined in one key.
 
 ### Input group
 
-Show a shortcut hint inside an [Input Group](/docs/ui/components/input-group) addon.
+Display a shortcut hint inside an [Input Group](/docs/ui/components/input-group) addon.
 
 <Demo src="/demo/ui/kbd-input-group.html">
   <include>./_include/kbd-input-group.mdx</include>
@@ -85,18 +87,24 @@ Show a shortcut hint inside an [Input Group](/docs/ui/components/input-group) ad
 
 ### Tooltip
 
-Show the shortcut for an action inside its [Tooltip](/docs/ui/components/tooltip).
+Display the shortcut for an action inside its [Tooltip](/docs/ui/components/tooltip).
 
 <Demo src="/demo/ui/kbd-tooltip.html">
   <include>./_include/kbd-tooltip.mdx</include>
 </Demo>
 
+## Accessibility
+
+Both `<sa-kbd>` and `<sa-kbd-group>` render native `<kbd>` elements, preserving semantic keyboard input markup for assistive technology.
+
+When a key contains only an icon or an ambiguous symbol (such as an arrow or platform modifier glyph), add an `aria-label` or visually hidden text naming the key so screen readers announce the shortcut clearly.
+
 ## API Reference
 
 ### `<sa-kbd>`
 
-Renders a `<kbd>` element representing a single key.
+Renders a `<kbd>` element representing a single key and forwards additional HTML attributes.
 
 ### `<sa-kbd-group>`
 
-Renders a `<kbd>` element that groups multiple keys together.
+Renders an outer `<kbd>` element that groups multiple `<sa-kbd>` keys together and forwards additional HTML attributes.

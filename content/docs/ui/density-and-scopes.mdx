@@ -5,24 +5,24 @@ description: Change the density or the theme of one part of a page
 
 import { Demo } from "@/components/demo";
 
-A theme sets its [theme variables](/docs/ui/theme-variables) on `:root`, so they apply to the whole page. You can also set them on a single element. The content of that element then uses the new values, and the rest of the page keeps the theme. For example, you can make a table denser than the rest of the page, or give a panel your brand colors.
+A theme declares [theme variables](/docs/ui/theme-variables) on `:root` so those values apply across the entire page. To override density or theme variables for a single section, apply scope attributes to a container element. Descendants of that container use the overridden values while the rest of the page keeps the root theme, letting you display a dense table on a roomy page or a branded card in different colors.
 
 ## Changing the density
 
-To change the spacing and the size of the controls inside an element, add the `data-sa-density` attribute to it, with one of the following values:
+To adjust spacing and control sizes inside an element without changing text sizes, add the `data-sa-density` attribute with one of the values in the table below:
 
-| Value | Density |
+| Value | Density multiplier |
 | --- | --- |
-| `compact` | The theme's density multiplied by 0.8 |
-| `comfortable` | The theme's density multiplied by 1.2 |
+| `compact` | Multiplies the active `--sa-density` value by `0.8`. |
+| `comfortable` | Multiplies the active `--sa-density` value by `1.2`. |
 
-The size of the text stays the same. The cards below use the `compact` density, the default density and the `comfortable` density:
+The example below compares `compact`, default and `comfortable` density on three identical cards:
 
 <Demo src="/demo/ui/theming-density-levels.html">
   <include>./components/_include/theming-density-levels.mdx</include>
 </Demo>
 
-The example below makes a table of bookings `compact`, so it fits more rows, and leaves the search above it at the theme's density:
+In the example below, the bookings table section sets `data-sa-density="compact"` to fit more rows while the search bar above remains at the theme's default density:
 
 <Demo src="/demo/ui/theming-compact-section.html">
   <include>./components/_include/theming-compact-section.mdx</include>
@@ -30,24 +30,24 @@ The example below makes a table of bookings `compact`, so it fits more rows, and
 
 ## Setting a specific density
 
-To set a density other than `compact` and `comfortable`, add the `data-sa-scope` attribute to the element, and set `--sa-density` on it. We suggest a value between 0.7 and 1.4, the range of the theme builder.
+To set an exact density value instead of a relative multiplier, add the `data-sa-scope` attribute to the container element and set `--sa-density` on that element in a `style` attribute or CSS rule. Prefer a value between `0.7` and `1.4` so control padding and heights stay within the range used by the theme builder.
 
-The example below sets `--sa-density` to 0.7, 1 and 1.4:
+The example below sets `--sa-density` to `0.7`, `1` and `1.4`:
 
 <Demo src="/demo/ui/theming-custom-density.html">
   <include>./components/_include/theming-custom-density.mdx</include>
 </Demo>
 
-`--sa-density` on a `data-sa-scope` element replaces the theme's density. A `data-sa-density` attribute multiplies the density of the element it's in, including a `data-sa-scope` element's.
+Setting `--sa-density` on a `data-sa-scope` element replaces the theme's density for that subtree. Adding `data-sa-density` inside the page or inside a `data-sa-scope` element multiplies the active `--sa-density` value.
 
 ## Theming part of a page
 
-To give an element its own theme, add the `data-sa-scope` attribute to it, and set the theme variables on it, either in a `style` attribute or in your own CSS. Everything inside the element uses them, such as the accent color, the grays, the corner radius and the density.
+To apply a different theme to one section of a page, add the `data-sa-scope` attribute to the container element and set theme variables on that element in a `style` attribute or CSS rule. The `data-sa-scope` attribute causes StellarAdmin.UI to recalculate derived colors, corner radii, spacing and shadows for every descendant inside that container.
 
-The example below gives the rewards card a green accent, green-tinted grays and pill-shaped controls and badges, and leaves the card next to it in the theme:
+In the example below, the Voyager Rewards card uses `data-sa-scope` to apply a green accent, green-tinted grays and pill-shaped controls and badges while the neighboring trip card keeps the page theme:
 
 <Demo src="/demo/ui/theming-branded-panel.html">
   <include>./components/_include/theming-branded-panel.mdx</include>
 </Demo>
 
-StellarAdmin.UI adjusts the contrast inside the element too. For example, it makes the text on the green accent white or near-black, as it does for the theme's accent.
+Automatic contrast adjustments also apply inside a `data-sa-scope` container. StellarAdmin.UI selects white or near-black text for solid accent fills and adjusts accent fills and accent text to meet the WCAG 4.5:1 contrast ratio.

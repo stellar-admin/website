@@ -1,20 +1,24 @@
 ---
 title: Introduction
-description: First, a little bit of background on StellarAdmin.UI and why I created it.
+description: What StellarAdmin.UI is and how it works with ASP.NET Core MVC and Razor Pages
 ---
 
-StellarAdmin.UI is a suite of ASP.NET Core Tag Helpers that allows you to rapidly create beautiful CRUD screens for ASP.NET Core MVC and Razor Pages applications. It is built on modern HTML and CSS features with a few lightweight web components sprinkled in when even the modern web falls short.
+StellarAdmin.UI is a library of ASP.NET Core Tag Helpers for building interfaces in ASP.NET Core MVC and Razor Pages applications. The library ships as the `StellarAdmin.UI` NuGet package for .NET 10 or later, with component structures and styling inspired by [shadcn/ui](https://ui.shadcn.com/).
 
-<Callout type="idea">
-If you are not familiar with the capabilities built into modern HTML and CSS, I strongly suggest you have a look at [Una Kravets' website](https://una.im/). Specifically, take some time to read through her [blog posts](https://una.im/blog) and [watch some of her talks](https://una.im/speaking).
-</Callout>
+ASP.NET Core Tag Helpers run in Razor views and pages (`.cshtml`). Blazor `.razor` components do not support ASP.NET Core Tag Helpers.
 
-_I created StellarAdmin first and foremost for myself._ I spent a lot of time over the past few years in the React world and have been impressed with the wonderfully rich ecosystem of component libraries that are available on that side of the fence - libraries such as [shadcn/ui](https://ui.shadcn.com/), [Mantine](https://mantine.dev/), and dozens of others.
+## How StellarAdmin.UI works
 
-However, React (and its fellow JS frameworks) are overkill for most applications...
+Every component is a `<sa-*>` Tag Helper that renders HTML on the server and styles it through a single plain-CSS stylesheet, `stellar-admin.css`, without a JavaScript framework or client-side build pipeline.
 
-I believe that, when using the features built into modern browsers, and considering the fact that most applications us ASP.NET Core developers have to write are, let's face it, CRUD apps, you do not need those JS frameworks. And you don't need Blazor. Good old ASP.NET Core MVC and Razor Pages with standard HTML and CSS and a little bit of JS sprinkled in can handle most of your needs.
+StellarAdmin.UI provides the following features:
 
-I am not a designer and did not want to spend too much time reinventing the wheel. So, the styling and components of StellarAdmin.UI are, for the most part, lifted from the popular [shadcn/ui](https://ui.shadcn.com/) library. I just converted it to work in the ASP.NET Core world with Tag Helpers.
+- **Automatic interactivity.** Components that need browser behavior, such as dialogs, popovers, menus, tabs, and rich text editors, render lightweight web components and load their own ES modules automatically. Pages that render only static components download no JavaScript.
+- **ASP.NET Core integration.** Form Tag Helpers bind through `asp-for` and read metadata and validation state from `[Display]` attributes and `ModelState`. Link Tag Helpers accept either `href` or the standard ASP.NET Core routing attributes (`asp-page`, `asp-controller`, `asp-action`, and `asp-route-*`).
+- **Token-driven theming.** The stylesheet includes a default theme derived from CSS [theme variables](/docs/ui/theme-variables) with built-in [dark mode](/docs/ui/dark-mode). You can change colors, corner radii, typography, and density across every component from a short CSS file or the [theme builder](/theme-builder).
+- **Plain CSS or Tailwind CSS.** Style your own markup with the library's [design tokens](/docs/ui/design-tokens) in plain CSS. If your application runs a Tailwind CSS v4 build, the included Tailwind adapter maps Tailwind utility classes to the same design tokens.
+- **Built-in icons.** The library includes the [Lucide](https://lucide.dev/) icons by default and ships optional [Tabler](https://tabler.io/icons) outline and filled [icon packs](/docs/ui/icons).
 
-I understand MVC and Razor Pages is not everyone's cup of tea, but if this approach vibes with you, welcome to the club!
+## Getting started
+
+Follow the [installation guide](/docs/ui/installation) to add `StellarAdmin.UI` to your application. Read the [conventions](/docs/ui/conventions) to learn the attribute, styling, model binding, and routing rules that every Tag Helper follows. If you work with a coding agent such as Claude Code or Codex, install the [agent skills](/docs/ui/agent-skills) so your agent can set up StellarAdmin.UI, build pages, and create themes.

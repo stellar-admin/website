@@ -1,9 +1,9 @@
 ---
 title: Image
-description: Displays an image as a thumbnail or a figure, with a placeholder when there is none and a broken-image tile when it can't be loaded
+description: Display an image as a thumbnail or figure with built-in lightbox, hover preview, and empty or error fallbacks
 ---
 
-import { Demo } from "@/components/demo";
+The Image component displays an image as a compact thumbnail or a full-width figure, with automatic empty placeholders, broken-image fallbacks, and an optional lightbox or hover preview.
 
 <Demo src="/demo/ui/image-intro.html">
   <include>./_include/image-intro.mdx</include>
@@ -11,19 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-image>` is a self-closing tag:
+Render an image with a self-closing `<sa-image>` tag:
 
 ```razor
-<sa-image src="..." alt="..." />
+<sa-image src="/images/lisbon.jpg" alt="Lisbon tram overlooking the river" />
 ```
 
-Pass the image URL in `src` and alternative text in `alt`. Images render as thumbnails by default. Set `variant="ImageVariant.Figure"` for a full-size record image.
+Pass the image URL in `src` and descriptive alternative text in `alt`. By default, `<sa-image>` renders as a small square thumbnail (`ImageVariant.Thumbnail`) that opens a lightbox dialog on activation. Set `variant="ImageVariant.Figure"` for a larger record image.
 
 ## Examples
 
 ### Sizes
 
-Set `size` to `ImageSize.ExtraSmall`, `Small`, `Medium` or `Large`. A thumbnail is 24, 32, 40 or 64 pixels tall, and `Small` is the default, which fits a table row.
+Set `size` to `ImageSize.ExtraSmall`, `ImageSize.Small`, `ImageSize.Medium`, or `ImageSize.Large`. Thumbnails render at heights of `24px`, `32px`, `40px`, or `64px` and default to `ImageSize.Small`, which aligns with table rows.
 
 <Demo src="/demo/ui/image-sizes.html">
   <include>./_include/image-sizes.mdx</include>
@@ -31,7 +31,7 @@ Set `size` to `ImageSize.ExtraSmall`, `Small`, `Medium` or `Large`. A thumbnail 
 
 ### Aspect ratio
 
-Set `aspect-ratio` to `ImageAspectRatio.Square`, `Landscape` (4:3), `Widescreen` (16:9) or `Portrait` (3:4) to choose the box's shape; `size` sets its height. By default the image covers the box and its edges are cropped. Set `fit` to `ImageFit.Contain` to show the whole image inside the box on a quiet backdrop instead, as the last image here does. `ImageAspectRatio.Original` keeps the image's own shape.
+Set `aspect-ratio` to `ImageAspectRatio.Square` (1:1), `ImageAspectRatio.Landscape` (4:3), `ImageAspectRatio.Widescreen` (16:9), `ImageAspectRatio.Portrait` (3:4), or `ImageAspectRatio.Original`. The `size` attribute controls the height while `aspect-ratio` sets the box proportions. By default, `fit` is `ImageFit.Cover`, which fills the box and crops overflowing edges. Set `fit="ImageFit.Contain"` to display the entire image inside the box on a muted backdrop instead, as shown on the last thumbnail below.
 
 <Demo src="/demo/ui/image-aspect-ratio.html">
   <include>./_include/image-aspect-ratio.mdx</include>
@@ -39,7 +39,7 @@ Set `aspect-ratio` to `ImageAspectRatio.Square`, `Landscape` (4:3), `Widescreen`
 
 ### Figure
 
-A figure keeps the image's own shape by default and grows to the width of its container, up to a maximum height that `size` sets: 8, 10, 15 or 20rem, with `Medium` as the default. Corners follow the theme's radius for boxes. A figure without an image reads "No image", so it suits a details page where every record has the same layout.
+Set `variant="ImageVariant.Figure"` to display a larger image in the page flow, such as on a record details page. A figure preserves the image's natural aspect ratio (`ImageAspectRatio.Original`) by default and scales up to its container width, capped at a maximum height set by `size` (`8rem`, `10rem`, `15rem`, or `20rem`, defaulting to `ImageSize.Medium`). When `src` is empty, a figure displays a `"No image"` placeholder to keep page layouts consistent.
 
 <Demo src="/demo/ui/image-figure.html">
   <include>./_include/image-figure.mdx</include>
@@ -47,67 +47,82 @@ A figure keeps the image's own shape by default and grows to the width of its co
 
 ### Interaction
 
-An image with a `src` is a button that opens the image larger in a dialog, which closes with its close button, Escape or a click outside. The first image of a page that can open it writes the dialog's template, so a page with many images still has one dialog. Set `interaction` to `ImageInteraction.Preview` to show the larger image beside the thumbnail on hover instead, or to `ImageInteraction.None` for an image that does neither.
+By default (`interaction="ImageInteraction.Lightbox"`), an image with a `src` renders as a button that opens a full-size view in a shared modal dialog. Users can close the dialog with the **Close** button, by pressing <kbd>Esc</kbd>, or by activating outside the image. Set `interaction="ImageInteraction.Preview"` to display a larger floating preview beside the thumbnail on pointer hover instead, or set `interaction="ImageInteraction.None"` to disable both interactions.
 
 <Demo src="/demo/ui/image-interaction.html">
   <include>./_include/image-interaction.mdx</include>
 </Demo>
 
-The button is named by `alt`, so always describe the image; without `alt` it is named "View image".
-
 ### Empty and broken images
 
-Without a `src` the image shows a placeholder, and an image that fails to load shows a broken-image tile in its place, which the script sets from the image's `error` event. A figure adds a short message to either. The tile replaces the button, so a broken image cannot open an empty dialog.
+When `src` is omitted or empty, `<sa-image>` displays an empty placeholder. When an image URL fails to load, the client script switches the element into its error state and displays a broken-image tile. On `ImageVariant.Figure`, these states include `"No image"` and `"Couldn't load the image"` labels. For lightbox images, a load failure also disables the button so it cannot open an empty dialog.
 
 <Demo src="/demo/ui/image-states.html">
   <include>./_include/image-states.mdx</include>
 </Demo>
 
+## Accessibility
+
+When `src` is set and `interaction` is `ImageInteraction.Lightbox`, `<sa-image>` renders a native `<button type="button">` with `aria-haspopup="dialog"` and sets `aria-label` from `alt` (defaulting to `"View image"` when `alt` is omitted). Always provide descriptive `alt` text so assistive technology announces what the button opens. Users can activate the button with <kbd>Enter</kbd> or <kbd>Space</kbd> and dismiss the lightbox dialog with <kbd>Esc</kbd> or the **Close** button.
+
+When `src` is omitted, `<sa-image>` renders a `<span>` with `role="img"` and `aria-label="No image"`, and marks decorative fallback icons with `aria-hidden="true"`. If a lightbox image fails to load, the script disables the `<button>` and updates its `aria-label` to `"Couldn't load the image"`.
+
+The hover preview (`ImageInteraction.Preview`) renders as a non-interactive popover with `aria-hidden="true"` and responds only to pointer hover. Prefer `ImageInteraction.Lightbox` when keyboard and touch users need to inspect the full-size image.
+
 ## API Reference
 
 ### `<sa-image>`
 
-Renders a `<button>` element for an image that opens a dialog, and a `<span>` element otherwise, holding an `<img>` and the placeholder and broken-image fallbacks, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<button>` element when `src` is set and `interaction` is `ImageInteraction.Lightbox`, or a `<span>` element otherwise, containing the `<img>` and fallback tiles, and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     alt: {
-      description: "A description of the image, which also names the button that opens it.",
+      description:
+        "Alternative text describing the image. Also sets aria-label on the button that opens the lightbox (defaulting to \"View image\" when omitted).",
       type: "string",
     },
     "aspect-ratio": {
-      description: "The shape of the image's box.",
+      description:
+        "The proportions of the image container. For thumbnails with ImageAspectRatio.Original, width stays between half and three times the height.",
       type: "ImageAspectRatio",
       typeDescription:
         "ImageAspectRatio.Square | ImageAspectRatio.Landscape | ImageAspectRatio.Widescreen | ImageAspectRatio.Portrait | ImageAspectRatio.Original",
-      default: "Square for a thumbnail, Original for a figure",
+      default:
+        "ImageAspectRatio.Square for thumbnails, ImageAspectRatio.Original for figures",
     },
     fit: {
-      description: "How the image fills a box whose shape differs from its own.",
+      description:
+        "How the image fills a box whose aspect ratio differs from the image's own. Ignored when aspect-ratio is ImageAspectRatio.Original.",
       type: "ImageFit",
       typeDescription: "ImageFit.Cover | ImageFit.Contain",
       default: "ImageFit.Cover",
     },
     interaction: {
-      description: "What happens when the user clicks or hovers over the image.",
+      description:
+        "What happens when a user activates or hovers over a loaded image.",
       type: "ImageInteraction",
       typeDescription:
         "ImageInteraction.Lightbox | ImageInteraction.Preview | ImageInteraction.None",
       default: "ImageInteraction.Lightbox",
     },
     size: {
-      description: "The height of a thumbnail, or the maximum height of a figure.",
+      description:
+        "The fixed height of a thumbnail (24px, 32px, 40px, or 64px) or the maximum height of a figure (8rem, 10rem, 15rem, or 20rem).",
       type: "ImageSize",
       typeDescription:
         "ImageSize.ExtraSmall | ImageSize.Small | ImageSize.Medium | ImageSize.Large",
-      default: "Small for a thumbnail, Medium for a figure",
+      default:
+        "ImageSize.Small for thumbnails, ImageSize.Medium for figures",
     },
     src: {
-      description: "The image's URL. Without it, the image shows a placeholder.",
+      description:
+        "The URL of the image. Displays the empty placeholder when omitted or blank.",
       type: "string",
     },
     variant: {
-      description: "Whether the image is a thumbnail or a figure.",
+      description:
+        "Whether the image renders as a compact thumbnail or a full-width figure.",
       type: "ImageVariant",
       typeDescription: "ImageVariant.Thumbnail | ImageVariant.Figure",
       default: "ImageVariant.Thumbnail",

@@ -1,9 +1,9 @@
 ---
 title: Marker
-description: Displays an inline note in a conversation, such as a status update, a system message or a labeled divider
+description: Displays an inline note in a conversation, such as a status update, a system message, or a labeled divider
 ---
 
-import { Demo } from "@/components/demo";
+A marker displays a muted inline note in a conversation or feed, such as a status update, a system message, or a labeled divider. Markers can also render as a link or button when the note navigates or triggers an action.
 
 <Demo src="/demo/ui/marker-intro.html">
   <include>./_include/marker-intro.mdx</include>
@@ -19,13 +19,13 @@ sa-marker
 └── sa-marker-content
 ```
 
-`<sa-marker-icon>` is optional. Place `<sa-marker-link>` or `<sa-marker-button>` inside `<sa-marker-content>` for inline actions.
+`<sa-marker-icon>` is optional. Replace `<sa-marker>` with `<sa-marker-link>` or `<sa-marker-button>` when the entire marker should act as a link or button, keeping `<sa-marker-icon>` and `<sa-marker-content>` inside it.
 
 ## Examples
 
 ### Variant
 
-Set `variant` to pick the layout. `Default` is the plain inline marker for a status update or a note, `Border` adds a rule under the row to separate it from what follows, and `Separator` centers the content with a divider line running out to each side.
+Set `variant` to choose the marker layout. `MarkerVariant.Default` renders a plain inline row, `MarkerVariant.Border` adds a bottom divider beneath the row, and `MarkerVariant.Separator` centers the content between two horizontal lines.
 
 <Demo src="/demo/ui/marker-variants.html">
   <include>./_include/marker-variants.mdx</include>
@@ -33,7 +33,7 @@ Set `variant` to pick the layout. `Default` is the plain inline marker for a sta
 
 ### Icon
 
-Put an icon in `<sa-marker-icon>` to say at a glance what kind of note the marker is. The icon is decorative — it renders with `aria-hidden` — so the meaning has to be carried by the `<sa-marker-content>` text next to it. For a marker that is only an icon, give the `<sa-marker>` an `aria-label` so it is not announced as empty.
+Place an icon inside `<sa-marker-icon>` to indicate the kind of note at a glance.
 
 <Demo src="/demo/ui/marker-icon.html">
   <include>./_include/marker-icon.mdx</include>
@@ -41,17 +41,15 @@ Put an icon in `<sa-marker-icon>` to say at a glance what kind of note the marke
 
 ### Separator
 
-The `Separator` variant is the labeled divider you would use for a date or a section break in a thread.
+Use `variant="MarkerVariant.Separator"` for date breaks or section labels inside a conversation thread.
 
 <Demo src="/demo/ui/marker-separator.html">
   <include>./_include/marker-separator.mdx</include>
 </Demo>
 
-Do not add `role="separator"` to a labeled divider. A separator takes its accessible name from `aria-label` rather than from its content, and its contents are treated as presentational, so the visible label would not be announced. The divider lines here are decorative CSS pseudo-elements and the label is ordinary text, so the marker needs no role at all.
-
 ### Status
 
-For a marker that reports something in progress, set `role="status"` so assistive technology announces it when it appears and again when the text changes. Pair it with a `<sa-spinner>` in the icon slot.
+Pair a marker with `<sa-spinner>` inside `<sa-marker-icon>` and set `role="status"` on `<sa-marker>` to report ongoing activity in a thread.
 
 <Demo src="/demo/ui/marker-status.html">
   <include>./_include/marker-status.mdx</include>
@@ -59,32 +57,31 @@ For a marker that reports something in progress, set `role="status"` so assistiv
 
 ### Link
 
-Use `<sa-marker-link>` instead of `<sa-marker>` to render the marker as an `<a>`, making the whole row a link. This is the marker for a note that points somewhere — an attached document, a booking, a route on a map. Its accessible name comes from the marker text.
+Use `<sa-marker-link>` in place of `<sa-marker>` to render the entire row as an `<a>` element for linked items such as itineraries, documents, or maps. Specify the destination with `href` or ASP.NET Core Anchor Tag Helper routing attributes.
 
 <Demo src="/demo/ui/marker-link.html">
   <include>./_include/marker-link.mdx</include>
 </Demo>
 
-The URL can be specified a couple of ways:
-
-1. You can use the `href` property to specify any valid URL [as per the `href` property of the anchor element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#href).
-2. You can use any of the attributes that are valid for specifying the URL for the ASP.NET Core Anchor Tag Helper, such as `asp-controller`, `asp-action`, `asp-page`, etc. Please refer to the [Anchor Tag Helper documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for more examples.
-
 ### Button
 
-Use `<sa-marker-button>` to render the marker as a `<button>`, for a marker that acts rather than reads — retrying a message that failed to send, loading the earlier part of a conversation.
+Use `<sa-marker-button>` in place of `<sa-marker>` to render the entire row as a `<button>` for inline actions such as retrying a failed message or loading earlier history.
 
 <Demo src="/demo/ui/marker-button.html">
   <include>./_include/marker-button.mdx</include>
 </Demo>
 
-Prefer these over attaching a click handler to a plain `<sa-marker>`: rendering a real `<a>` or `<button>` is what makes the marker reachable by keyboard and announced as interactive.
+## Accessibility
+
+`<sa-marker>` renders a `<div>`, `<sa-marker-content>` renders a `<span>`, and `<sa-marker-icon>` renders a `<span>` with `aria-hidden="true"`. Because the icon is hidden from assistive technology, communicate the meaning in `<sa-marker-content>`, or add an `aria-label` on `<sa-marker>` when displaying an icon-only marker.
+
+Do not add `role="separator"` to a marker using `MarkerVariant.Separator`. The divider lines are decorative CSS pseudo-elements, and `role="separator"` treats descendant text as presentational so screen readers ignore the visible label. For markers that report in-progress activity, add `role="status"` so assistive technology announces updates. Prefer `<sa-marker-link>` and `<sa-marker-button>` over attaching a `click` listener to `<sa-marker>` so interactive markers are keyboard-focusable, activatable with <kbd>Enter</kbd> (and <kbd>Space</kbd> for buttons), and announced with native `<a>` and `<button>` roles.
 
 ## API Reference
 
 ### `<sa-marker>`
 
-Renders a `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -100,15 +97,15 @@ Renders a `<div>` element, forwarding any [global attributes](https://developer.
 
 ### `<sa-marker-icon>`
 
-Renders a `<span>` element holding a decorative icon, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It is hidden from assistive technology with `aria-hidden`.
+Renders a `<span>` element holding a decorative icon with `aria-hidden="true"` and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-marker-content>`
 
-Renders a `<span>` element holding the marker text, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<span>` element holding the marker text and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-marker-link>`
 
-Renders an `<a>` element in place of `<sa-marker>`, making the whole marker a link.
+Renders an `<a>` element in place of `<sa-marker>`, making the whole marker a link, and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -124,13 +121,13 @@ Renders an `<a>` element in place of `<sa-marker>`, making the whole marker a li
 
 #### Routing attributes
 
-The link marker also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+The link marker accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
 ### `<sa-marker-button>`
 
-Renders a `<button>` element in place of `<sa-marker>`, making the whole marker activatable. The `type` defaults to `button` so a marker inside a form does not submit it; set `type` explicitly to override that.
+Renders a `<button>` element in place of `<sa-marker>`, making the whole marker activatable, and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `type` attribute defaults to `"button"` so a marker inside a form does not submit it. Set `type` explicitly to override this behavior.
 
 <TypeTable
   type={{

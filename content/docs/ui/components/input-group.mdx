@@ -3,7 +3,7 @@ title: Input Group
 description: Display additional information or actions to an input or textarea
 ---
 
-import { Demo } from "@/components/demo";
+An input group combines an input or textarea with add-ons such as icons, prefixes, suffixes, or action buttons inside one unified field border.
 
 <Demo src="/demo/ui/input-group-intro.html">
   <include>./_include/input-group-intro.mdx</include>
@@ -16,18 +16,19 @@ Use the following structure for `<sa-input-group>`:
 ```text
 sa-input-group
 ├── sa-input-group-input
+├── sa-input-group-addon
+│   ├── sa-input-group-text
+│   └── sa-input-group-button
 └── sa-input-group-addon
-    ├── sa-input-group-text
-    └── sa-input-group-button
 ```
 
-Place `<sa-input-group-input>` or `<sa-input-group-textarea>` inside `<sa-input-group>` alongside one or more `<sa-input-group-addon>` elements positioned with `align`. Each addon can contain `<sa-input-group-text>`, `<sa-input-group-button>`, icons or other inline elements.
+Place `<sa-input-group-input>` or `<sa-input-group-textarea>` inside `<sa-input-group>` alongside one or more `<sa-input-group-addon>` elements positioned with `align`. Each add-on can contain `<sa-input-group-text>`, `<sa-input-group-button>`, `<sa-label>`, icons, or other inline elements.
 
 ## Examples
 
 ### Icons
 
-Display icons inside inputs.
+Place `<sa-icon>` elements inside `<sa-input-group-addon>` to display leading or trailing icons inside the input border.
 
 <Demo src="/demo/ui/input-group-icons.html">
   <include>./_include/input-group-icons.mdx</include>
@@ -35,7 +36,7 @@ Display icons inside inputs.
 
 ### Text
 
-Display additional text information alongside inputs.
+Use `<sa-input-group-text>` inside an add-on to display static text prefixes, currency symbols, domains, or character counters.
 
 <Demo src="/demo/ui/input-group-text.html">
   <include>./_include/input-group-text.mdx</include>
@@ -43,7 +44,7 @@ Display additional text information alongside inputs.
 
 ### Textarea
 
-Input groups also work with textarea components. Use `InputGroupAddonAlign.Top` or `InputGroupAddonAlign.Bottom` for alignment.
+Replace `<sa-input-group-input>` with `<sa-input-group-textarea>` and use `InputGroupAddonAlign.Top` or `InputGroupAddonAlign.Bottom` to attach header or footer toolbars above and below a multi-line editor.
 
 <Demo src="/demo/ui/input-group-textarea.html">
   <include>./_include/input-group-textarea.mdx</include>
@@ -51,7 +52,7 @@ Input groups also work with textarea components. Use `InputGroupAddonAlign.Top` 
 
 ### Buttons
 
-Add buttons to perform actions within the input group.
+Place `<sa-input-group-button>` inside an add-on to trigger inline actions such as copying a value, toggling visibility, or running a search.
 
 <Demo src="/demo/ui/input-group-buttons.html">
   <include>./_include/input-group-buttons.mdx</include>
@@ -59,7 +60,7 @@ Add buttons to perform actions within the input group.
 
 ### Spinner
 
-Show loading indicators while processing input.
+Place `<sa-spinner>` inside an add-on to display a loading indicator while processing input.
 
 <Demo src="/demo/ui/input-group-spinner.html">
   <include>./_include/input-group-spinner.mdx</include>
@@ -67,7 +68,7 @@ Show loading indicators while processing input.
 
 ### Label
 
-Add labels within input groups to improve accessibility.
+Place `<sa-label>` inside an add-on with its `for` attribute matching the input's `id` to label the input inline or in a top header row.
 
 <Demo src="/demo/ui/input-group-label.html">
   <include>./_include/input-group-label.mdx</include>
@@ -75,31 +76,38 @@ Add labels within input groups to improve accessibility.
 
 ### Button group
 
-Wrap input groups with button groups to create prefixes and suffixes.
+Combine `<sa-input-group>` with `<sa-button-group>` to attach adjacent prefixes, suffixes, or external controls flush against the input border.
 
 <Demo src="/demo/ui/input-group-button-group.html">
   <include>./_include/input-group-button-group.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-input-group>` and `<sa-input-group-addon>` render `<div>` elements with `role="group"`, wrapping a native `<input>` or `<textarea>` and native `<button>` elements. Users move focus between the input and any add-on buttons with <kbd>Tab</kbd> and activate buttons with <kbd>Enter</kbd> or <kbd>Space</kbd>.
+
+`<sa-input-group-button>` sets `type="button"` by default so inline actions do not submit an enclosing form unless you set `type="submit"`. Selecting an `<sa-input-group-addon>` outside its buttons moves focus to the group's `<input>`.
+
+Always give `<sa-input-group-input>` or `<sa-input-group-textarea>` an accessible name using an associated `<sa-label>`, `<sa-field-label>`, or `aria-label`. Supply `aria-label` on any icon-only `<sa-input-group-button>`.
+
 ## API Reference
 
 ### `<sa-input-group>`
 
-Renders a `<div>` element with `role="group"` that wraps the input and its add-ons.
+Renders a `<div>` element with `role="group"` that wraps the input or textarea and its add-ons, forwarding standard HTML attributes.
 
 ### `<sa-input-group-input>`
 
-Renders an `<input>` element styled for use inside an input group.
+Renders a native `<input>` element styled to blend into `<sa-input-group>` without an implicit field wrapper, forwarding standard `<input>` attributes (such as `id`, `name`, `placeholder`, `disabled`, `readonly`, and `aria-*`).
 
 <TypeTable
   type={{
     "asp-for": {
-      description: "An expression to be evaluated against the current model.",
+      description: "The model property that the input is bound to.",
       type: "ModelExpression",
     },
     "asp-format": {
-      description:
-        "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
+      description: "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
       type: "string",
     },
     form: {
@@ -107,7 +115,7 @@ Renders an `<input>` element styled for use inside an input group.
       type: "string",
     },
     type: {
-      description: "The type of the input, such as text or email. Defaults to the type that suits the bound property, or text when the input isn't bound.",
+      description: "The type of the input, such as text or email. Defaults to the type that suits the bound property, or text when the input is unbound.",
       type: "string",
     },
     value: {
@@ -119,12 +127,12 @@ Renders an `<input>` element styled for use inside an input group.
 
 ### `<sa-input-group-textarea>`
 
-Renders a `<textarea>` element styled for use inside an input group.
+Renders a native `<textarea>` element styled to blend into `<sa-input-group>` without an implicit field wrapper, forwarding standard `<textarea>` attributes (such as `id`, `name`, `rows`, `placeholder`, `disabled`, `readonly`, and `aria-*`).
 
 <TypeTable
   type={{
     "asp-for": {
-      description: "An expression to be evaluated against the current model.",
+      description: "The model property that the textarea is bound to.",
       type: "ModelExpression",
     },
   }}
@@ -132,15 +140,14 @@ Renders a `<textarea>` element styled for use inside an input group.
 
 ### `<sa-input-group-addon>`
 
-Renders a `<div>` element with `role="group"` that holds text, icons, or buttons alongside the input. Clicking the add-on, outside its buttons, focuses the group's input.
+Renders a `<div>` element with `role="group"` that holds text, icons, labels, or buttons alongside the control, forwarding standard HTML attributes. Selecting the add-on outside its buttons moves focus to the group's `<input>`.
 
 <TypeTable
   type={{
     align: {
       description: "Where the add-on is placed relative to the input: before or after it on the same row, or on its own row above or below it.",
       type: "InputGroupAddonAlign",
-      typeDescription:
-        "InputGroupAddonAlign.Start | InputGroupAddonAlign.End | InputGroupAddonAlign.Top | InputGroupAddonAlign.Bottom",
+      typeDescription: "InputGroupAddonAlign.Start | InputGroupAddonAlign.End | InputGroupAddonAlign.Top | InputGroupAddonAlign.Bottom",
       default: "InputGroupAddonAlign.Start",
     },
   }}
@@ -148,26 +155,24 @@ Renders a `<div>` element with `role="group"` that holds text, icons, or buttons
 
 ### `<sa-input-group-text>`
 
-Renders a `<span>` element for displaying text inside an add-on.
+Renders a `<span>` element for displaying text or icons inside an add-on, forwarding standard HTML attributes.
 
 ### `<sa-input-group-button>`
 
-Renders a `<button>` element sized for use inside an add-on. The button doesn't submit its form unless it has `type="submit"`.
+Renders a `<button>` element sized for use inside an add-on, forwarding standard `<button>` attributes (such as `type`, `disabled`, and `aria-label`). Defaults to `type="button"` so it does not submit an enclosing form unless `type="submit"` is specified.
 
 <TypeTable
   type={{
     size: {
       description: "The size of the button.",
       type: "InputGroupButtonSize",
-      typeDescription:
-        "InputGroupButtonSize.ExtraSmall | InputGroupButtonSize.Small | InputGroupButtonSize.IconExtraSmall | InputGroupButtonSize.IconSmall",
+      typeDescription: "InputGroupButtonSize.ExtraSmall | InputGroupButtonSize.Small | InputGroupButtonSize.IconExtraSmall | InputGroupButtonSize.IconSmall",
       default: "InputGroupButtonSize.ExtraSmall",
     },
     variant: {
       description: "The visual style of the button.",
       type: "ButtonVariant",
-      typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+      typeDescription: "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
       default: "ButtonVariant.Ghost",
     },
   }}

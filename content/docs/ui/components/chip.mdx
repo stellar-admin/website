@@ -1,9 +1,9 @@
 ---
 title: Chip
-description: A compact token for a selected or entered value, with optional media and a remove button.
+description: Display compact tokens for selected or entered values, with optional media and remove buttons
 ---
 
-import { Demo } from "@/components/demo";
+A chip displays a compact token representing a selected or entered value, with optional leading media and a remove button.
 
 <Demo src="/demo/ui/chip-intro.html">
   <include>./_include/chip-intro.mdx</include>
@@ -22,13 +22,13 @@ sa-chip-group
 └── sa-button
 ```
 
-Each `<sa-chip>` holds optional media, its label and an optional `<sa-chip-remove>` button, and `<sa-chip-group>` can end with optional actions such as `<sa-button>`. Chips include no script of their own, so name the group with `aria-labelledby`, give each `<sa-chip-remove>` an `aria-label`, and handle removal on your page.
+Each `<sa-chip>` holds optional leading media, a text label, and an optional `<sa-chip-remove>` button, and can also be used outside a group. `<sa-chip-group>` accepts optional trailing controls such as `<sa-button>`. Every `<sa-chip-remove>` requires an `aria-label` attribute.
 
 ## Examples
 
 ### Media
 
-Place media directly in the chip, before the label. An `<sa-icon>`, an `<sa-avatar>` with a photo or initials, an `<img>` and a `<code>` element are each sized to fit the chip, and their corners follow the chip's shape in every theme. An image beside the label is decorative, so give it an empty `alt`.
+Place leading media directly inside `<sa-chip>` before the label. `<sa-icon>`, `<sa-avatar>`, `<img>`, and `<code>` elements are sized to fit the chip and inherit its corner shape. Give decorative `<img>` elements an empty `alt=""` attribute when the chip label already identifies the item.
 
 <Demo src="/demo/ui/chip-media.html">
   <include>./_include/chip-media.mdx</include>
@@ -36,7 +36,7 @@ Place media directly in the chip, before the label. An `<sa-icon>`, an `<sa-avat
 
 ### Removable
 
-Chips with remove buttons work on the page's own background too, without the input box. Here they show the filters applied to a list, with a Clear all button beside them.
+Chips with `<sa-chip-remove>` buttons work on the page background with the default `ChipGroupAppearance.Plain` appearance, without an input frame. The example below displays active list filters alongside a **Clear all** button. `<sa-chip-remove>` renders a button without built-in removal script, so handle activation on your page to update the list.
 
 <Demo src="/demo/ui/chip-removable.html">
   <include>./_include/chip-removable.mdx</include>
@@ -44,7 +44,7 @@ Chips with remove buttons work on the page's own background too, without the inp
 
 ### Read-only
 
-Leave out `<sa-chip-remove>` to show a fixed set of values. Add `role="list"` to the group and `role="listitem"` to each chip so screen readers announce the set and its size. The input-styled group usually also holds a button, which a list does not allow, so the group sets no role by default.
+Omit `<sa-chip-remove>` to display a fixed set of values. Add `role="list"` to `<sa-chip-group>` and `role="listitem"` to each `<sa-chip>` so screen readers announce the set and its count.
 
 <Demo src="/demo/ui/chip-read-only.html">
   <include>./_include/chip-read-only.mdx</include>
@@ -52,7 +52,7 @@ Leave out `<sa-chip-remove>` to show a fixed set of values. Add `role="list"` to
 
 ### Disabled
 
-Set `disabled` on the group to disable every chip's remove button, or on a single `<sa-chip>` to disable just that one. Disabled chips are dimmed.
+Set `disabled="true"` on `<sa-chip-group>` to dim all chips and disable every `<sa-chip-remove>` button in the group, or set `disabled="true"` on an individual `<sa-chip>` to disable only that chip.
 
 <Demo src="/demo/ui/chip-disabled.html">
   <include>./_include/chip-disabled.mdx</include>
@@ -60,35 +60,43 @@ Set `disabled` on the group to disable every chip's remove button, or on a singl
 
 ### Invalid
 
-Set `aria-invalid="true"` on the group to show the input box's invalid ring, and point `aria-describedby` at the error message.
+Set `aria-invalid="true"` on an input-styled `<sa-chip-group>` to display the invalid ring, and reference the validation message with `aria-describedby`.
 
 <Demo src="/demo/ui/chip-invalid.html">
   <include>./_include/chip-invalid.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-chip-group>` renders a `<div>` with no implicit ARIA role because input-styled groups often include action controls such as buttons alongside chips. Name a chip group with `aria-labelledby` or `aria-label`. For read-only chip sets that contain only chips, add `role="list"` on `<sa-chip-group>` and `role="listitem"` on each `<sa-chip>`.
+
+`<sa-chip-remove>` renders a native `<button type="button">` element and requires an `aria-label` that identifies which chip the button removes (such as `"Remove Lisbon"`). Rendering throws an `InvalidOperationException` when `aria-label` is omitted. When removing a chip from script, move focus to the next remaining remove button, the previous remove button, or an appropriate fallback control so focus is not lost.
+
 ## API Reference
 
 ### `<sa-chip-group>`
 
-Renders a `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element that lays out chips and optional controls, forwarding additional HTML attributes.
 
 <TypeTable
   type={{
     appearance: {
-      description: "How the group looks: a wrapping row of chips on the background that contains it, or a box styled like an input with a focus ring and an invalid ring.",
+      description:
+        "How the group is styled: a wrapping row of chips on the parent background, or an input-styled box with focus and invalid rings.",
       type: "ChipGroupAppearance",
       typeDescription: "ChipGroupAppearance.Plain | ChipGroupAppearance.Input",
       default: "ChipGroupAppearance.Plain",
     },
-    disabled: {
-      description: "Whether the chips in the group are dimmed and their remove buttons disabled. A chip can override this with its own disabled attribute.",
-      type: "bool",
-      default: "false",
-    },
     "aria-invalid": {
       description:
-        "Whether the group's value is invalid, which shows the invalid ring on an input-styled group.",
-      type: "bool",
+        "Marks the group's value as invalid and displays the invalid ring on an input-styled group.",
+      type: "bool?",
+      default: "false",
+    },
+    disabled: {
+      description:
+        "Dims all chips in the group and disables their remove buttons. Individual chips can override this setting.",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -96,19 +104,18 @@ Renders a `<div>` element, forwarding any [global attributes](https://developer.
 
 ### `<sa-chip>`
 
-Renders a `<span>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<span>` element for an individual chip and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     disabled: {
       description:
-        "Whether the chip is disabled, which dims it and disables its remove button.",
-      type: "bool",
-      default: "The containing group's setting",
+        "Dims the chip and disables its remove button. Defaults to the enclosing group's disabled setting, or false when used standalone.",
+      type: "bool?",
     },
   }}
 />
 
 ### `<sa-chip-remove>`
 
-Renders a `<button>` element styled as a ghost icon button, with a close icon when it has no content. The `type` defaults to `button` so a chip inside a form does not submit it. An `aria-label` is required, and rendering fails without one.
+Renders a `<button>` element styled as an extra-small ghost icon button, defaulting `type` to `"button"` so a chip inside a form does not submit it, and forwarding additional HTML attributes. Displays the configured close icon when empty, disables itself when its enclosing `<sa-chip>` is disabled, and requires an `aria-label` attribute.

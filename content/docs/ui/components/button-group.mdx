@@ -1,9 +1,9 @@
 ---
 title: Button Group
-description: Group related buttons together into a single section
+description: Group related buttons and form controls into a single joined bar
 ---
 
-import { Demo } from "@/components/demo";
+Button Group joins related buttons and form controls into one visual bar with shared borders and outer corner radii. Use it for toolbars, split buttons, compact pagers, and inputs paired with adjacent actions.
 
 <Demo src="/demo/ui/button-group-intro.html">
   <include>./_include/button-group-intro.mdx</include>
@@ -21,13 +21,13 @@ sa-button-group
 └── sa-button
 ```
 
-Place `<sa-button>` controls directly inside `<sa-button-group>` to join their borders and radii into one control. `<sa-button-group-separator>` and `<sa-button-group-text>` are optional.
+Place `<sa-button>` controls (or compatible controls such as `<sa-input>`, `<sa-select>`, `<sa-input-group>`, `<sa-popover>`, or nested `<sa-button-group>` elements) directly inside `<sa-button-group>` to join their borders and outer radii. `<sa-button-group-separator>` and `<sa-button-group-text>` are optional.
 
 ## Examples
 
 ### Basic
 
-Two outline buttons joined into a single segmented control.
+Place outline buttons inside `<sa-button-group>` to join them into one control.
 
 <Demo src="/demo/ui/button-group-basic.html">
   <include>./_include/button-group-basic.mdx</include>
@@ -35,7 +35,7 @@ Two outline buttons joined into a single segmented control.
 
 ### Sizes
 
-Control the size of the buttons using the `size` property of the individual buttons.
+Control the size of the grouped controls by setting `size` on the individual buttons.
 
 <Demo src="/demo/ui/button-group-sizes.html">
   <include>./_include/button-group-sizes.mdx</include>
@@ -43,7 +43,7 @@ Control the size of the buttons using the `size` property of the individual butt
 
 ### Separator
 
-When using button variants without a border (such as `Default` or `Secondary`), you can add a separator to visually separate buttons.
+Add `<sa-button-group-separator>` between borderless button variants (such as `ButtonVariant.Default` or `ButtonVariant.Secondary`) to visually divide adjacent actions.
 
 <Demo src="/demo/ui/button-group-separator.html">
   <include>./_include/button-group-separator.mdx</include>
@@ -51,7 +51,7 @@ When using button variants without a border (such as `Default` or `Secondary`), 
 
 ### With input
 
-An `<sa-input>` can sit inside the group, before or after a button, and takes on the same joined borders.
+Place an `<sa-input>` before or after a button inside `<sa-button-group>` so it shares the group's joined borders.
 
 <Demo src="/demo/ui/button-group-with-input.html">
   <include>./_include/button-group-with-input.mdx</include>
@@ -59,7 +59,7 @@ An `<sa-input>` can sit inside the group, before or after a button, and takes on
 
 ### With text
 
-Use `<sa-button-group-text>` for a non-interactive segment such as a label or unit. It can also wrap an `<sa-label>` for the adjacent input.
+Use `<sa-button-group-text>` for a non-interactive segment such as a label or unit. It can also wrap an `<sa-label>` targeting an adjacent input.
 
 <Demo src="/demo/ui/button-group-with-text.html">
   <include>./_include/button-group-with-text.mdx</include>
@@ -67,7 +67,7 @@ Use `<sa-button-group-text>` for a non-interactive segment such as a label or un
 
 ### With select
 
-An `<sa-select>` joins the group in the same way as an input, here as a currency prefix for the amount.
+Combine an `<sa-select>` with an `<sa-input>` or button inside `<sa-button-group>`, such as a currency prefix beside an amount input.
 
 <Demo src="/demo/ui/button-group-with-select.html">
   <include>./_include/button-group-with-select.mdx</include>
@@ -75,7 +75,7 @@ An `<sa-select>` joins the group in the same way as an input, here as a currency
 
 ### With icons
 
-Icon-only buttons in a group make a compact toolbar.
+Group icon-only buttons together to build a compact toolbar.
 
 <Demo src="/demo/ui/button-group-with-icons.html">
   <include>./_include/button-group-with-icons.mdx</include>
@@ -83,7 +83,7 @@ Icon-only buttons in a group make a compact toolbar.
 
 ### With input group
 
-For a single input with an addon, use an [Input Group](/docs/ui/components/input-group) on its own. The next example joins one to buttons.
+For a single input with addons, use [Input Group](/docs/ui/components/input-group) on its own. The following example joins an input group with adjacent buttons inside `<sa-button-group>`.
 
 <Demo src="/demo/ui/button-group-with-input-group.html">
   <include>./_include/button-group-with-input-group.mdx</include>
@@ -91,7 +91,7 @@ For a single input with an addon, use an [Input Group](/docs/ui/components/input
 
 ### With fields
 
-Wrap the group in an `<sa-field>` with an `<sa-label>` to give it a label. Here an input group with unit addons is joined to stepper buttons.
+Wrap `<sa-button-group>` inside `<sa-field>` with an `<sa-label>` to label the combined control. The following example joins an input group with stepper buttons.
 
 <Demo src="/demo/ui/button-group-with-fields.html">
   <include>./_include/button-group-with-fields.mdx</include>
@@ -99,7 +99,7 @@ Wrap the group in an `<sa-field>` with an `<sa-label>` to give it a label. Here 
 
 ### With like
 
-Combine a button with `<sa-button-group-text>` to show a count next to the action.
+Pair an `<sa-button>` with `<sa-button-group-text>` to display a count beside the action.
 
 <Demo src="/demo/ui/button-group-with-like.html">
   <include>./_include/button-group-with-like.mdx</include>
@@ -107,7 +107,7 @@ Combine a button with `<sa-button-group-text>` to show a count next to the actio
 
 ### With select and input
 
-A select and an input can be joined without any button at all.
+Join an `<sa-select>` and an `<sa-input>` inside `<sa-button-group>` without adding any buttons.
 
 <Demo src="/demo/ui/button-group-with-select-and-input.html">
   <include>./_include/button-group-with-select-and-input.mdx</include>
@@ -115,7 +115,7 @@ A select and an input can be joined without any button at all.
 
 ### With popover
 
-The trailing icon button opens a [Popover](/docs/ui/components/popover) via `popovertarget`, giving a split-button style dropdown.
+Place an `<sa-popover>` inside `<sa-button-group>` with a trailing icon button wrapped in `<sa-popover-trigger>` to build a split button.
 
 <Demo src="/demo/ui/button-group-with-popover.html">
   <include>./_include/button-group-with-popover.mdx</include>
@@ -123,7 +123,7 @@ The trailing icon button opens a [Popover](/docs/ui/components/popover) via `pop
 
 ### Nested
 
-You can nest button groups to create multiple groupings.
+Nest `<sa-button-group>` elements inside a parent `<sa-button-group>` to separate related sets of buttons with a gap.
 
 <Demo src="/demo/ui/button-group-nested.html">
   <include>./_include/button-group-nested.mdx</include>
@@ -131,7 +131,7 @@ You can nest button groups to create multiple groupings.
 
 ### Pagination
 
-Small outline buttons in a group make a compact pager.
+Combine small outline buttons inside `<sa-button-group>` to build a compact pager.
 
 <Demo src="/demo/ui/button-group-pagination.html">
   <include>./_include/button-group-pagination.mdx</include>
@@ -139,7 +139,7 @@ Small outline buttons in a group make a compact pager.
 
 ### Pagination split
 
-Nest groups inside a group to split the pager into separately bordered segments.
+Nest `<sa-button-group>` elements to split a pager into separately bordered segments.
 
 <Demo src="/demo/ui/button-group-pagination-split.html">
   <include>./_include/button-group-pagination-split.mdx</include>
@@ -147,7 +147,7 @@ Nest groups inside a group to split the pager into separately bordered segments.
 
 ### Vertical
 
-Use the `orientation` property to switch to a vertical layout.
+Set `orientation="ButtonGroupOrientation.Vertical"` to stack the grouped controls vertically instead of the default `ButtonGroupOrientation.Horizontal`.
 
 <Demo src="/demo/ui/button-group-vertical.html">
   <include>./_include/button-group-vertical.mdx</include>
@@ -155,7 +155,7 @@ Use the `orientation` property to switch to a vertical layout.
 
 ### Vertical nested
 
-Vertical groups can be nested too, giving a stacked toolbar with a gap between the sections.
+Nest vertical `<sa-button-group>` elements inside a vertical parent group to build a stacked toolbar with gaps between sections.
 
 <Demo src="/demo/ui/button-group-vertical-nested.html">
   <include>./_include/button-group-vertical-nested.mdx</include>
@@ -163,19 +163,21 @@ Vertical groups can be nested too, giving a stacked toolbar with a gap between t
 
 ## Accessibility
 
-`<sa-button-group>` renders a `<div role="group">`. Give it an `aria-label` that describes the set of actions, and give every icon-only button inside it an accessible name with `aria-label` or a `<span class="sr-only">`. The buttons themselves keep their native focus and keyboard behavior.
+`<sa-button-group>` renders a `<div role="group">`. Supply an `aria-label` on `<sa-button-group>` that describes the group of actions, and give every icon-only button inside the group an accessible name with `aria-label` or `<span class="sr-only">`.
+
+Each button and form control inside the group keeps its native focus order with <kbd>Tab</kbd> and native keyboard activation with <kbd>Enter</kbd> and <kbd>Space</kbd>. `<sa-button-group-separator>` renders a `<div role="separator">` with `aria-orientation` matching its `orientation`.
 
 ## API Reference
 
 ### `<sa-button-group>`
 
-The wrapper element that groups related buttons. Renders a `<div role="group">`.
+Renders a `<div role="group">` element that joins related buttons and form controls, forwarding standard HTML attributes such as `id`, `class`, and `aria-label`.
 
 <TypeTable
   type={{
     orientation: {
-      description: "The layout direction of the grouped buttons.",
-      type: "ButtonGroupOrientation",
+      description: "The layout direction of the grouped controls.",
+      type: "ButtonGroupOrientation?",
       typeDescription:
         "ButtonGroupOrientation.Horizontal | ButtonGroupOrientation.Vertical",
       default: "ButtonGroupOrientation.Horizontal",
@@ -185,13 +187,13 @@ The wrapper element that groups related buttons. Renders a `<div role="group">`.
 
 ### `<sa-button-group-separator>`
 
-An optional divider placed between buttons in a group. Renders a separator and takes no attributes other than `orientation`.
+Renders a `<div role="separator">` divider between items in a button group and forwards standard HTML attributes such as `class`.
 
 <TypeTable
   type={{
     orientation: {
       description: "The orientation of the separator.",
-      type: "ButtonGroupSeparatorOrientation",
+      type: "ButtonGroupSeparatorOrientation?",
       typeDescription:
         "ButtonGroupSeparatorOrientation.Horizontal | ButtonGroupSeparatorOrientation.Vertical",
       default: "ButtonGroupSeparatorOrientation.Vertical",
@@ -201,4 +203,4 @@ An optional divider placed between buttons in a group. Renders a separator and t
 
 ### `<sa-button-group-text>`
 
-Wraps inline text or labels within a button group. Renders a `<div>` and takes no additional attributes beyond the standard HTML attributes (such as `class`).
+Renders a `<div>` element for non-interactive text or labels inside a button group and forwards standard HTML attributes such as `class`.

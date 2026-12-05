@@ -1,9 +1,9 @@
 ---
 title: Attachment
-description: Displays a file or image with its media, metadata, upload state and actions
+description: Displays a file or image with its media, metadata, upload state, and actions
 ---
 
-import { Demo } from "@/components/demo";
+An attachment displays a file or image card with its media preview, metadata, upload state, and actions. Use attachments for files attached to a message, pending uploads above a composer, or a document list.
 
 <Demo src="/demo/ui/attachment-intro.html">
   <include>./_include/attachment-intro.mdx</include>
@@ -26,13 +26,13 @@ sa-attachment-group
 └── sa-attachment
 ```
 
-Every part inside `<sa-attachment>` is optional, and spacing adjusts to whichever parts are present. Add `<sa-attachment-trigger-button>` or `<sa-attachment-trigger-link>` to make the whole card clickable, and wrap multiple attachments in `<sa-attachment-group>` for a scrolling row.
+Every part inside `<sa-attachment>` is optional, and spacing adjusts to whichever parts are present. Add `<sa-attachment-trigger-button>` or `<sa-attachment-trigger-link>` to make the whole card interactive, and wrap multiple attachments in `<sa-attachment-group>` to display them in a horizontally scrolling row.
 
 ## Examples
 
 ### State
 
-Set `state` to indicate the upload or processing state. `Idle` draws a dashed border, for a card standing in as a drop target before anything has been attached. `Uploading` and `Processing` shimmer the title. `Error` turns the border and the description red, and `Done` — the default — is a completed, uploaded file.
+Set `state` on `<sa-attachment>` to indicate upload or processing progress. `AttachmentState.Done` is the default for a completed file. `AttachmentState.Idle` draws a dashed border for an empty drop target, `AttachmentState.Uploading` and `AttachmentState.Processing` shimmer the title, and `AttachmentState.Error` highlights the border, media region, and description in the danger color.
 
 <Demo src="/demo/ui/attachment-states.html">
   <include>./_include/attachment-states.mdx</include>
@@ -40,7 +40,7 @@ Set `state` to indicate the upload or processing state. `Idle` draws a dashed bo
 
 ### Size
 
-Set `size` to `AttachmentSize.ExtraSmall` or `AttachmentSize.Small` to compact the attachment card. The smaller sizes suit a dense list or the row of pending files above a message composer, where the attachment is supporting content rather than the subject of the screen. Consider leaving `<sa-attachment-description>` out at smaller sizes.
+Set `size` to `AttachmentSize.Small` or `AttachmentSize.ExtraSmall` for compact cards in dense lists or above a message composer. Leave out `<sa-attachment-description>` at smaller sizes when space is tight.
 
 <Demo src="/demo/ui/attachment-sizes.html">
   <include>./_include/attachment-sizes.mdx</include>
@@ -48,9 +48,7 @@ Set `size` to `AttachmentSize.ExtraSmall` or `AttachmentSize.Small` to compact t
 
 ### Image
 
-Set `variant` on `<sa-attachment-media>` to `AttachmentMediaVariant.Image` and add an `<img>` inside it to show a preview of the file itself instead of an icon standing in for its type. The image is cropped to a square and fills the media region, so it needs no sizing classes of its own.
-
-When using `orientation="AttachmentOrientation.Vertical"` the preview is stacked above the filename as a card. Vertical attachments move the actions row on top of the media, in the top corner.
+Set `variant="AttachmentMediaVariant.Image"` on `<sa-attachment-media>` and place an `<img>` inside it to display a square-cropped preview of the file instead of an icon. Set `orientation="AttachmentOrientation.Vertical"` on `<sa-attachment>` to stack the preview above the filename as a card, moving `<sa-attachment-actions>` over the top corner of the media.
 
 <Demo src="/demo/ui/attachment-image.html">
   <include>./_include/attachment-image.mdx</include>
@@ -58,31 +56,31 @@ When using `orientation="AttachmentOrientation.Vertical"` the preview is stacked
 
 ### Group
 
-`<sa-attachment-group>` lays attachments out in a horizontally scrolling row that snaps each one into place and fades the content at the edges as it scrolls, which is how a set of files attached to a single message usually reads.
+Wrap attachments in `<sa-attachment-group>` to arrange them in a horizontally scrolling row that snaps each card into view and fades the scrolling edges.
 
 <Demo src="/demo/ui/attachment-group.html">
   <include>./_include/attachment-group.mdx</include>
 </Demo>
 
-Attachments scrolled out of view are still reachable by keyboard when they contain a link, a button or an action. When they do not — as in the group above, where the cards are purely presentational — give the group `tabindex="0"`, `role="group"` and an `aria-label`, so a keyboard user can focus the row and scroll it.
-
 ### Trigger
 
-A trigger covers the whole attachment with a control that activates it, while leaving the buttons in `<sa-attachment-actions>` clickable. Use it for the primary thing the card does — opening a preview, downloading the file — and keep the actions row for everything else.
-
-`<sa-attachment-trigger-button>` renders a `<button>` element, for a card that acts — opening a preview dialog or expanding the file in place. `<sa-attachment-trigger-link>` renders an `<a>` element, for a card that navigates, and takes the same routing attributes as the ASP.NET Core Anchor Tag Helper.
+Add `<sa-attachment-trigger-button>` or `<sa-attachment-trigger-link>` to cover the entire card with a primary interactive control while keeping buttons in `<sa-attachment-actions>` independently activatable. Use `<sa-attachment-trigger-button>` to render a `<button>` for in-page actions such as opening a preview dialog, and use `<sa-attachment-trigger-link>` to render an `<a>` for navigation or downloads.
 
 <Demo src="/demo/ui/attachment-trigger.html">
   <include>./_include/attachment-trigger.mdx</include>
 </Demo>
 
-The trigger has no visible label of its own, so give it an `aria-label` that says what activating the card will do, and name the file in it. Do the same for each icon-only `<sa-attachment-action>`, since "Remove" on its own does not say which file is being removed.
+## Accessibility
+
+`<sa-attachment-trigger-button>` and `<sa-attachment-trigger-link>` render native `<button>` and `<a>` elements that are keyboard-focusable and activatable with <kbd>Enter</kbd> (and <kbd>Space</kbd> for buttons). Because whole-card triggers have no visible text of their own, provide an `aria-label` that names both the action and the file (such as `"Preview kyoto-itinerary.pdf"`). Give each icon-only `<sa-attachment-action>` a specific `aria-label` naming the file as well, and provide descriptive `alt` text on thumbnail images inside `<sa-attachment-media>`.
+
+Attachments scrolled out of view inside `<sa-attachment-group>` remain reachable by keyboard when they contain a trigger or action control. When a group holds purely presentational attachments without interactive controls, add `tabindex="0"`, `role="group"`, and an `aria-label` to `<sa-attachment-group>` so keyboard users can move focus to the row and scroll it. When the user prefers reduced motion, hover transitions are disabled and the upload shimmer slows down.
 
 ## API Reference
 
 ### `<sa-attachment>`
 
-Renders a `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -113,12 +111,12 @@ Renders a `<div>` element, forwarding any [global attributes](https://developer.
 
 ### `<sa-attachment-media>`
 
-Renders a `<div>` element holding a file-type icon or a thumbnail preview, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element holding a file-type icon or a thumbnail preview and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     variant: {
-      description: "The kind of media shown, which controls its sizing and styling.",
+      description: "The kind of media displayed, which controls its sizing and styling.",
       type: "AttachmentMediaVariant",
       typeDescription:
         "AttachmentMediaVariant.Icon | AttachmentMediaVariant.Image",
@@ -129,23 +127,23 @@ Renders a `<div>` element holding a file-type icon or a thumbnail preview, forwa
 
 ### `<sa-attachment-content>`
 
-Renders a `<div>` element holding the title and description, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element holding the title and description and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-attachment-title>`
 
-Renders a `<span>` element holding the name of the attachment, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The text is truncated to fit, and shimmers while the attachment is uploading or processing.
+Renders a `<span>` element holding the attachment name and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Long text truncates with an ellipsis and shimmers while the attachment is uploading or processing.
 
 ### `<sa-attachment-description>`
 
-Renders a `<span>` element holding the supporting text of the attachment, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<span>` element holding supporting text for the attachment and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-attachment-actions>`
 
-Renders a `<div>` element holding the attachment's action controls, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It sits above the trigger, so its controls stay clickable when the whole card is activatable.
+Renders a `<div>` element holding the attachment's action controls and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Action controls sit above the card trigger so they remain independently activatable.
 
 ### `<sa-attachment-action>`
 
-Renders a `<button>` element styled as a button, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `type` defaults to `button` so an action inside a form does not submit it; set `type` explicitly to override that.
+Renders a `<button>` element styled as a button and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `type` attribute defaults to `"button"` so actions inside a form do not submit it. Set `type` explicitly to override this behavior.
 
 <TypeTable
   type={{
@@ -160,7 +158,7 @@ Renders a `<button>` element styled as a button, forwarding any [global attribut
       description: "The visual style of the action button.",
       type: "ButtonVariant",
       typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
       default: "ButtonVariant.Ghost",
     },
   }}
@@ -168,18 +166,18 @@ Renders a `<button>` element styled as a button, forwarding any [global attribut
 
 ### `<sa-attachment-trigger-button>`
 
-Renders a `<button>` element covering the whole attachment, making it activatable, and forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `type` defaults to `button` so a trigger inside a form does not submit it; set `type` explicitly to override that.
+Renders a `<button>` element covering the whole attachment and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `type` attribute defaults to `"button"` so triggers inside a form do not submit it. Set `type` explicitly to override this behavior.
 
 ### `<sa-attachment-trigger-link>`
 
-Renders an `<a>` element in place of `<sa-attachment-trigger-button>`, making the whole attachment a link.
+Renders an `<a>` element in place of `<sa-attachment-trigger-button>`, making the whole attachment a link, and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 #### Routing attributes
 
-The link trigger also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+The link trigger accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
 ### `<sa-attachment-group>`
 
-Renders a `<div>` element that lays attachments out in a horizontally scrolling, snapping row, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element that arranges attachments in a horizontally scrolling, snapping row and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).

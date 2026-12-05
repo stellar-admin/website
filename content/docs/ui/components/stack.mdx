@@ -3,21 +3,26 @@ title: Stack
 description: Arrange elements and components within a vertical flex container
 ---
 
-import { Demo } from "@/components/demo";
+A stack arranges child elements in a vertical flex column with consistent spacing, alignment and distribution.
 
 ## Usage
 
-Wrap children in `<sa-stack>` to lay them out vertically with a consistent gap:
+Wrap child elements in `<sa-stack>` to lay them out in a column:
 
 ```razor
-<sa-stack>...</sa-stack>
+<sa-stack>
+    <sa-card>...</sa-card>
+    <sa-card>...</sa-card>
+</sa-stack>
 ```
+
+By default, `<sa-stack>` uses `StackGap.Default`, `StackAlign.Stretch` and `StackJustify.Start`. Set `gap`, `align` or `justify` when you need different spacing or positioning along either axis.
 
 ## Examples
 
 ### Gap
 
-Control the vertical gap between items with the `gap` attribute. You can specify a custom gap using [Tailwind's `gap-` utility](https://tailwindcss.com/docs/gap).
+Set `gap` to adjust the vertical space between items, or pass a [Tailwind `gap-` utility](https://tailwindcss.com/docs/gap) in the `class` attribute for a custom spacing value.
 
 <Demo src="/demo/ui/stack-gap.html">
   <include>./_include/stack-gap.mdx</include>
@@ -25,7 +30,7 @@ Control the vertical gap between items with the `gap` attribute. You can specify
 
 ### Justify
 
-Control how items are positioned along a stack's vertical axis.
+Set `justify` to control how items are distributed along the stack's vertical axis.
 
 <Demo src="/demo/ui/stack-justify.html">
   <include>./_include/stack-justify.mdx</include>
@@ -33,38 +38,42 @@ Control how items are positioned along a stack's vertical axis.
 
 ### Align
 
-Control how items are positioned along a stack's horizontal axis.
+Set `align` to control how items align along the stack's horizontal axis.
 
 <Demo src="/demo/ui/stack-align.html">
   <include>./_include/stack-align.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-stack>` renders a generic `<div>` element for visual layout and adds no ARIA roles or keyboard behavior.
+
+Keep child elements in the DOM order that matches the expected reading and <kbd>Tab</kbd> order for keyboard and screen reader users. When stacked elements form a distinct landmark or form group, wrap them in a semantic element such as `<section>` or `<fieldset>`.
+
 ## API Reference
 
 ### `<sa-stack>`
 
-Renders a `<div>` element laid out as a vertical flex container.
+Renders a `<div>` element laid out as a vertical flex container, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     align: {
-      description:
-        "How items are positioned along the stack's horizontal axis.",
+      description: "How items align along the stack's horizontal axis.",
       type: "StackAlign",
       typeDescription:
         "StackAlign.Stretch | StackAlign.Center | StackAlign.Start | StackAlign.End",
       default: "StackAlign.Stretch",
     },
     gap: {
-      description: "The vertical gap between items.",
+      description: "The vertical space between items.",
       type: "StackGap",
       typeDescription:
         "StackGap.Default | StackGap.ExtraSmall | StackGap.Small | StackGap.Large | StackGap.ExtraLarge",
       default: "StackGap.Default",
     },
     justify: {
-      description:
-        "How items are positioned along the stack's vertical axis.",
+      description: "How items are distributed along the stack's vertical axis.",
       type: "StackJustify",
       typeDescription:
         "StackJustify.Center | StackJustify.Start | StackJustify.End | StackJustify.SpaceBetween | StackJustify.SpaceAround",

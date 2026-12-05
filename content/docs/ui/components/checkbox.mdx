@@ -4,7 +4,8 @@ description: Capture boolean input from user
 ---
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { Demo } from "@/components/demo";
+
+A checkbox lets the user toggle a single boolean option on or off. Render it with `<sa-input>` using `type="checkbox"`, or bind `<sa-input>` to a `bool` property with `asp-for`.
 
 <Demo src="/demo/ui/checkbox-intro.html">
   <include>./_include/checkbox-intro.mdx</include>
@@ -12,13 +13,13 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Render a checkbox using `<sa-input>` with `type="checkbox"`:
+Render a checkbox with `<sa-input>` by setting `type="checkbox"`:
 
 ```razor
 <sa-input type="checkbox" />
 ```
 
-When bound to a `bool` property with `asp-for`, `type="checkbox"` is inferred automatically.
+When you bind `<sa-input>` to a `bool` property with `asp-for`, `type="checkbox"` is inferred automatically. For an unbound checkbox, set `name` and optionally `value`.
 
 <Callout type="idea">
 Use a [Checkbox group](checkbox-group) when multiple selected options should bind to a single array or collection.
@@ -28,7 +29,7 @@ Use a [Checkbox group](checkbox-group) when multiple selected options should bin
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. When you bind a `<sa-input>` to a model with a `bool` data type, StellarAdmin will render a checkbox. StellarAdmin will automatically wrap the input inside a [Field](field) with the correct label, description, and placeholder text derived from data attributes. You can opt out of the field wrapping by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-input>` to a `bool` model property with `asp-for` to render a checkbox wrapped in an implicit [Field](field) with its label and description derived from `[Display]` metadata. Set `wrap-in-field="false"` to opt out of the implicit field wrapper.
 
 <Demo src="/demo/ui/checkbox-model-binding.html">
 <Tabs items={["Razor", "Model"]}>
@@ -53,7 +54,7 @@ Supports ASP.NET Core model binding via `asp-for`. When you bind a `<sa-input>` 
 
 ### Model binding validation
 
-When using model binding, validation errors from the [Model state](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation) are displayed correctly.
+When a bound checkbox fails ASP.NET Core model validation, the implicit field marks the checkbox invalid and displays the validation message from `ModelState`.
 
 <Demo src="/demo/ui/checkbox-validation.html">
     <Tabs items={["Razor", "Model"]}>
@@ -78,7 +79,7 @@ When using model binding, validation errors from the [Model state](https://learn
 
 ### With field
 
-If you are not using model binding, you can use the various [Field](field) Tag Helpers to wrap your input inside a field.
+When you are not using model binding, wrap `<sa-input type="checkbox" />` inside explicit [Field](field) Tag Helpers to control the markup directly.
 
 <Demo src="/demo/ui/checkbox-field-explicit.html">
   <include>./_include/checkbox-field-explicit.mdx</include>
@@ -86,7 +87,7 @@ If you are not using model binding, you can use the various [Field](field) Tag H
 
 ### Implicit field
 
-You can also implicitly wrap the input inside a [Field](field) using the shorthand syntax and setting the `label` and `description` attributes.
+Set `label` and `description` directly on an unbound `<sa-input type="checkbox" />` to wrap the checkbox in an implicit [Field](field) without writing the field tags yourself.
 
 <Demo src="/demo/ui/checkbox-field-implicit.html">
   <include>./_include/checkbox-field-implicit.mdx</include>
@@ -94,7 +95,7 @@ You can also implicitly wrap the input inside a [Field](field) using the shortha
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This will display a red border around the input. The error message can be displayed using either a `<sa-field-error>` Tag Helper (when using explicit fields) or the `error` attribute (when using implicit fields).
+For an unbound checkbox, set `aria-invalid="true"` to highlight the checkbox in its error state. Display the error message with `<sa-field-error>` in an explicit field, or with the `error` attribute in an implicit field (which also sets `aria-invalid="true"` automatically).
 
 <Demo src="/demo/ui/checkbox-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -109,7 +110,7 @@ If you're not using ASP.NET Core model binding, you can manually indicate valida
 
 ### Disabled
 
-Add the `disabled` attribute to prevent user interaction.
+Add the `disabled` attribute to prevent the user from toggling the checkbox and omit its value from form submission.
 
 <Demo src="/demo/ui/checkbox-disabled.html">
   <include>./_include/checkbox-disabled.mdx</include>
@@ -117,7 +118,7 @@ Add the `disabled` attribute to prevent user interaction.
 
 ### Read only
 
-Add `readonly` to show the value without letting the user change it. A read-only checkbox looks like an editable one, can still be focused and posts its value. Browsers ignore `readonly` on checkboxes, so the checkbox also gets `onclick="return false"`.
+Add `readonly` to display the checked state without letting the user change it. A read-only checkbox looks like an editable checkbox, remains focusable, and posts its value. Because browsers ignore `readonly` on checkboxes, `<sa-input>` adds `onclick="return false"` and `aria-readonly="true"` automatically.
 
 <Demo src="/demo/ui/checkbox-read-only.html">
   <include>./_include/checkbox-read-only.mdx</include>
@@ -125,7 +126,7 @@ Add `readonly` to show the value without letting the user change it. A read-only
 
 ### Group
 
-Group related checkboxes using `<sa-field-set>` and `<sa-field-group>`.
+Group related checkboxes with `<sa-field-set>` and `<sa-field-group>` when each option binds to its own `bool` property.
 
 <Demo src="/demo/ui/checkbox-group.html">
   <Tabs items={["Using Explicit Field", "Using Model Binding", "Model"]}>
@@ -159,7 +160,7 @@ Group related checkboxes using `<sa-field-set>` and `<sa-field-group>`.
 
 ### Choice cards
 
-Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the whole field into a clickable card. Because the label wraps the field, clicking anywhere on the card toggles the checkbox, checked cards are highlighted, and keyboard focus outlines the card rather than the checkbox itself. Use `<sa-field-title>` for the option title, since the field label is now the wrapping element.
+Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the entire field into a selectable card. Activating anywhere on the card toggles the checkbox, checked cards are highlighted, and keyboard focus outlines the card rather than the checkbox alone. Use `<sa-field-title>` for the option title because `<sa-field-label>` is the outer wrapper.
 
 <Demo src="/demo/ui/checkbox-choice-cards.html">
   <include>./_include/checkbox-choice-cards.mdx</include>
@@ -167,13 +168,15 @@ Wrap each option's `<sa-field>` inside its `<sa-field-label>` to turn the whole 
 
 ## Accessibility
 
-A checkbox renders a native `<input type="checkbox">`, so it is focused with Tab, toggled with Space and announced with its checked state. The visible indicator is decorative. With `asp-for` or the `label` attribute the label is wired to the input for you.
+`<sa-input type="checkbox" />` renders a native `<input type="checkbox">`, so users move focus to it with <kbd>Tab</kbd>, toggle it with <kbd>Space</kbd>, and hear its checked state from assistive technology. The visual check indicator is decorative.
 
-Group related checkboxes in an `<sa-field-set>` with an `<sa-field-legend>` so the group has a name. Set `aria-invalid="true"` on a checkbox that is not model bound to expose its error state.
+When `<sa-input>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI automatically connects the `<label>` via `for`, links the description and error message via `aria-describedby`, and sets `aria-invalid="true"` when invalid. Adding `readonly` also sets `aria-readonly="true"` unless you provide your own value.
+
+When composing checkboxes manually without an implicit field, associate a `<label>` via `for` (or provide `aria-label`), group related checkboxes in an `<sa-field-set>` with an `<sa-field-legend>`, and set `aria-invalid="true"` to expose an error state on an unbound checkbox.
 
 ## Part classes
 
-Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 <Demo src="/demo/ui/checkbox-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -218,6 +221,8 @@ Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties of `InputClassNames` and the elements they target for a checkbox:
+
 | Property | Target |
 | --- | --- |
 | `Root` | The generated field wrapper, when the input renders an implicit field. |
@@ -225,87 +230,74 @@ Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The container around the checkbox input and its indicator. |
+| `Control` | The `<span>` container around the checkbox `<input>` and its visual indicator. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies to the checkbox wrapper. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-input>`
 
-`<sa-input` with `type="checkbox"`, renders a checkbox. The `type` can also be inferred from a bound `bool` model property.
+When `type="checkbox"` is set or inferred from a bound `bool` property, `<sa-input>` renders a native `<input type="checkbox">` and a decorative indicator inside a wrapper `<span>`, forwarding standard `<input>` attributes (such as `checked`, `disabled`, `readonly`, `required`, and `aria-*`) to the `<input>` element.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "The model property that the checkbox is bound to. A bool property infers type checkbox automatically.",
+      type: "ModelExpression",
+    },
+    "asp-format": {
+      description: "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
+      type: "string",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "InputClassNames",
     },
-    "asp-for": {
-      description:
-        "The model property that the input is bound to. Enables ASP.NET Core model binding.",
-      type: "ModelExpression",
-    },
-    "asp-format": {
-      description:
-        "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
-      type: "string",
-    },
     "column-span": {
-      description:
-        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. The span is limited to the grid's column count at each width.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
     "column-span-sm": {
-      description:
-        "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
       type: "string",
     },
     "column-span-md": {
-      description:
-        "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
       type: "string",
     },
     "column-span-lg": {
-      description:
-        "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
       type: "string",
     },
     "column-start": {
-      description:
-        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored at a width where the grid has one column or the field would extend past the last column.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
     "column-start-sm": {
-      description:
-        "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
       type: "string",
     },
     "column-start-md": {
-      description:
-        "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
       type: "string",
     },
     "column-start-lg": {
-      description:
-        "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
       type: "string",
     },
     description: {
-      description:
-        "The field's description. Defaults to the description from the bound property's metadata.",
+      description: "The field's description. Defaults to the description from the bound property's metadata.",
       type: "string",
     },
     error: {
-      description:
-        "An error message to show for the field. Setting it also marks the input as invalid.",
+      description: "An error message to display for the field. Setting this attribute also marks the checkbox as invalid.",
       type: "string",
     },
     form: {
-      description:
-        "The id of the form that the input belongs to.",
+      description: "The id of the form that the checkbox belongs to.",
       type: "string",
     },
     label: {
@@ -313,21 +305,19 @@ Root, Label, Description, Error, and Content are inherited from `FieldClassNames
       type: "string",
     },
     name: {
-      description: "The name that the input's value is posted under. Defaults to the name of the bound property.",
+      description: "The name that the checkbox's value is posted under. Defaults to the name of the bound property.",
       type: "string",
     },
     type: {
-      description:
-        "The type of the input. Set to checkbox to render a checkbox. Defaults to the type that suits the bound property, or text when the input isn't bound.",
+      description: "The type of the input. Set to checkbox to render a checkbox. Defaults to the type that suits the bound property, or text when the input is unbound.",
       type: "string",
     },
     value: {
-      description: "The value of the input.",
+      description: "The value posted when the checkbox is checked.",
       type: "string",
     },
     "wrap-in-field": {
-      description:
-        "Whether to wrap the input in a field with its label, description and error. When not set, the input is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
+      description: "Whether to wrap the checkbox in an implicit field with its label, description, and error. When not set, the checkbox is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
       type: "bool",
     },
   }}

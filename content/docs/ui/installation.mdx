@@ -1,18 +1,18 @@
 ---
 title: Installation
-description: Add StellarAdmin.UI to an ASP.NET Core app
+description: Add StellarAdmin.UI to an ASP.NET Core MVC or Razor Pages application
 ---
 
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-To install StellarAdmin.UI, you need an ASP.NET Core MVC or Razor Pages app running on .NET 10 or later.
+StellarAdmin.UI requires an ASP.NET Core MVC or Razor Pages application targeting .NET 10 or later.
 
 <Steps>
     <Step>
         ### Install the package
 
-        Add the `StellarAdmin.UI` package:
+        Add the `StellarAdmin.UI` NuGet package to your project using one of the commands below:
 
         <Tabs items={['.NET CLI', 'Package Manager']}>
             <Tab>
@@ -30,7 +30,7 @@ To install StellarAdmin.UI, you need an ASP.NET Core MVC or Razor Pages app runn
     <Step>
         ### Register the services
 
-        Call `AddStellarAdminUI()` in `Program.cs` to register the services the Tag Helpers need.
+        Call `AddStellarAdminUI()` in `Program.cs` to register the services that the Tag Helpers require, including the default icon registry, toast notifier, and form model binding:
 
         ```cs
         using StellarAdmin.UI;
@@ -39,23 +39,29 @@ To install StellarAdmin.UI, you need an ASP.NET Core MVC or Razor Pages app runn
         ```
 
         <Callout type="info">
-            `AddStellarAdminUI()` changes the MVC options for your whole app, including pages that don't use StellarAdmin.UI. It adds a model binder and a value provider that bind [checkbox groups](/docs/ui/components/checkbox-group), and a global result filter that sends queued [toasts](/docs/ui/components/toast) in a response header for fetch and XHR requests.
+            `AddStellarAdminUI()` modifies `MvcOptions` for the entire application, including pages that do not use StellarAdmin.UI. The method adds a model binder and value providers for empty multi-value form controls ([checkbox groups](/docs/ui/components/checkbox-group), multiple-select [toggle groups](/docs/ui/components/toggle-group), [list editors](/docs/ui/components/list-editor), and [dictionary editors](/docs/ui/components/dictionary-editor)) and range [sliders](/docs/ui/components/slider), and adds a global result filter that sends queued [toasts](/docs/ui/components/toast) in the `SA-Toasts` response header for fetch and XHR requests.
         </Callout>
     </Step>
     <Step>
         ### Register the Tag Helpers
 
-        Add the following lines to your `_ViewImports.cshtml` to register the Tag Helpers and import the `StellarAdmin.UI` namespace:
+        Add the following directives to `_ViewImports.cshtml` to import the `StellarAdmin.UI` namespace and register the Tag Helpers:
 
         ```razor
         @using StellarAdmin.UI
         @addTagHelper *, StellarAdmin.UI
         ```
+
+        Keep `@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers` in `_ViewImports.cshtml`, because StellarAdmin.UI relies on the built-in ASP.NET Core Tag Helpers for `asp-for`, routing attributes, and `asp-append-version`.
     </Step>
     <Step>
         ### Add the stylesheet
 
-        Add the StellarAdmin.UI stylesheet to the `<head>` of your layout. The stylesheet contains the styles of every component and the default theme. You don't need to add a script tag: interactive components load their own [JavaScript modules](/docs/ui/javascript) automatically.
+        The `stellar-admin.css` stylesheet contains the styles for every component and the default theme. Interactive Tag Helpers render their own `<script type="module">` tags for per-component [JavaScript modules](/docs/ui/javascript) automatically, so no separate `<script>` tag is required in the layout.
+
+        The stylesheet and component modules are served as static web assets under `/_content/StellarAdmin.UI/`, which requires `app.MapStaticAssets()` or `app.UseStaticFiles()` in `Program.cs`. Default ASP.NET Core templates already register static asset serving.
+
+        Add the stylesheet link to the `<head>` of your layout file, such as `Views/Shared/_Layout.cshtml` or `Pages/Shared/_Layout.cshtml`:
 
         ```razor
         <!DOCTYPE html>
@@ -71,13 +77,13 @@ To install StellarAdmin.UI, you need an ASP.NET Core MVC or Razor Pages app runn
         ```
 
         <Callout type="idea">
-            To give your app its own look, create a theme file in the [theme builder](/theme-builder) and link it after the stylesheet. See [theming](/docs/ui/theming) for more.
+            To customize the look of your application, create a theme file in the [theme builder](/theme-builder) and link it after `stellar-admin.css`, as described on the [Theming](/docs/ui/theming) page.
         </Callout>
     </Step>
     <Step>
         ### Use the Tag Helpers
 
-        Add a Tag Helper to one of your pages or views to check that everything works. The example below adds an alert:
+        Add an `<sa-alert>` Tag Helper to a page or view to confirm that the Tag Helpers and stylesheet are configured:
 
         ```razor
         <sa-alert>
@@ -89,4 +95,4 @@ To install StellarAdmin.UI, you need an ASP.NET Core MVC or Razor Pages app runn
 
 ## Next steps
 
-Read the [conventions](/docs/ui/conventions) that all the Tag Helpers follow, then browse the components in the sidebar.
+Read the [conventions](/docs/ui/conventions) that all Tag Helpers follow. From there, browse the component pages in the sidebar or install the [agent skills](/docs/ui/agent-skills) if you use a coding agent.

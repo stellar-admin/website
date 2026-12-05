@@ -1,9 +1,9 @@
 ---
 title: Separator
-description: Visually divides or groups content
+description: Visually divide or group sections of content with a horizontal or vertical line
 ---
 
-import { Demo } from "@/components/demo";
+A separator renders a thin horizontal or vertical rule that visually divides adjacent sections or inline items.
 
 <Demo src="/demo/ui/separator-intro.html">
   <include>./_include/separator-intro.mdx</include>
@@ -11,17 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-separator>` is a self-closing tag that renders a horizontal or vertical divider:
+Render `<sa-separator />` as a self-closing tag between sections or inline items:
 
 ```razor
 <sa-separator />
 ```
 
+By default, `<sa-separator>` renders a horizontal rule (`SeparatorOrientation.Horizontal`). Set `orientation="SeparatorOrientation.Vertical"` to divide side-by-side items inside a container with an explicit height.
+
 ## Examples
 
 ### Horizontal
 
-A horizontal separator between blocks of text.
+Use the default horizontal separator to divide stacked blocks of content.
 
 <Demo src="/demo/ui/separator-horizontal.html">
   <include>./_include/separator-horizontal.mdx</include>
@@ -29,7 +31,7 @@ A horizontal separator between blocks of text.
 
 ### Vertical
 
-Set `orientation="SeparatorOrientation.Vertical"` to divide inline items. The container needs a height for the line to be visible.
+Set `orientation="SeparatorOrientation.Vertical"` to divide inline items. The enclosing container must have a height for the vertical line to be visible.
 
 <Demo src="/demo/ui/separator-vertical.html">
   <include>./_include/separator-vertical.mdx</include>
@@ -37,7 +39,7 @@ Set `orientation="SeparatorOrientation.Vertical"` to divide inline items. The co
 
 ### Vertical menu
 
-Vertical separators between the entries of a horizontal menu.
+Place vertical separators between items in a horizontal menu or link bar.
 
 <Demo src="/demo/ui/separator-vertical-menu.html">
   <include>./_include/separator-vertical-menu.mdx</include>
@@ -45,17 +47,23 @@ Vertical separators between the entries of a horizontal menu.
 
 ### In a list
 
-Horizontal separators between the rows of a definition list.
+Place horizontal separators between rows of a definition list or summary breakdown.
 
 <Demo src="/demo/ui/separator-in-list.html">
   <include>./_include/separator-in-list.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-separator>` renders a `<div>` element with `role="separator"` and sets `aria-orientation` to `"horizontal"` or `"vertical"` to match `orientation`.
+
+Because the separator is a static divider rather than a focusable splitter, it has no keyboard interaction. When a separator is purely decorative and should not be announced as a structural boundary by assistive technology, add `aria-hidden="true"` or `role="none"`.
+
 ## API Reference
 
 ### `<sa-separator>`
 
-Renders a `<div>` element with `role="separator"`.
+Renders a `<div>` element with `role="separator"` and `aria-orientation`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{

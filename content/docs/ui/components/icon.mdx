@@ -1,10 +1,11 @@
 ---
 title: Icon
-description: Displays an SVG icon from the Lucide icon toolkit
+description: Render inline SVG icons by name from Lucide or custom registered icon packs
 ---
 
-import { Demo } from "@/components/demo";
 import Lucide from "./images/lucide.png";
+
+The Icon component renders an inline SVG icon by name from the built-in Lucide icon pack or any custom icons registered with StellarAdmin.UI.
 
 <Demo src="/demo/ui/icon-intro.html">
   <include>./_include/icon-intro.mdx</include>
@@ -12,23 +13,23 @@ import Lucide from "./images/lucide.png";
 
 ## Usage
 
-`<sa-icon>` is a self-closing tag that renders a registered icon by name:
+Render an icon with a self-closing `<sa-icon>` tag and the registered icon `name`:
 
 ```razor
-<sa-icon name="..." />
+<sa-icon name="compass" />
 ```
 
-To find the `name` of a built-in Lucide icon, search on the [Lucide icons page](https://lucide.dev/icons/) and hover over an icon to see its name.
+When `name` does not match a registered icon, StellarAdmin.UI renders a fallback placeholder icon. To find the name of a built-in Lucide icon, search the [Lucide icons catalog](https://lucide.dev/icons/) and hover over an icon to view its name, as illustrated below.
 
-<img src={Lucide.src} />
+<img src={Lucide.src} alt="Lucide icon catalog showing an icon's name tooltip on hover" />
 
-To register custom icons or an icon pack, see [Icons](/docs/ui/icons).
+To register custom icons or switch icon packs, see [Icons](/docs/ui/icons).
 
 ## Examples
 
 ### Size
 
-The default width and height of an icon is 24px. You can change the size of an icon using the Tailwind size classes.
+Built-in icons render at `24` by `24` pixels by default. Resize an icon with Tailwind size utilities such as `size-4` or `size-8`, or by setting `width` and `height` attributes.
 
 <Demo src="/demo/ui/icon-size.html">
   <include>./_include/icon-size.mdx</include>
@@ -36,7 +37,7 @@ The default width and height of an icon is 24px. You can change the size of an i
 
 ### Color
 
-Change the color of an icon by setting the font color.
+Icons inherit the current text color (`currentColor`). Apply a text color utility class to change the icon's color.
 
 <Demo src="/demo/ui/icon-color.html">
   <include>./_include/icon-color.mdx</include>
@@ -44,23 +45,29 @@ Change the color of an icon by setting the font color.
 
 ### Stroke width
 
-By default, icons use a stroke width of 2 px. The stroke width can be changed using the `stroke-width` attribute.
+Built-in outline icons use a default stroke width of `2`. Override the stroke thickness with the `stroke-width` SVG attribute.
 
 <Demo src="/demo/ui/icon-stroke-width.html">
   <include>./_include/icon-stroke-width.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-icon>` renders an inline `<svg>` element without `aria-hidden` by default. Add `aria-hidden="true"` to decorative icons that accompany visible text or sit inside a labeled control so screen readers skip the SVG.
+
+When an icon stands alone and communicates meaning that is not present in surrounding text, add `role="img"` and a descriptive `aria-label` to `<sa-icon>`.
+
 ## API Reference
 
 ### `<sa-icon>`
 
-Renders an inline [`<svg>` element](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/svg). Any `<svg>` attributes you supply take precedence over the icon's default attributes.
+Renders an inline [`<svg>` element](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/svg). Any `<svg>` or global HTML attributes supplied on `<sa-icon>` take precedence over the icon's default attributes.
 
 <TypeTable
   type={{
     name: {
       description:
-        "The name of the icon to render. When the icon is not found, a fallback placeholder icon is rendered instead.",
+        "The name of the registered icon to render. Renders a fallback placeholder icon when no matching icon is found.",
       type: "string",
     },
   }}

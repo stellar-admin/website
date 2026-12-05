@@ -5,17 +5,19 @@ description: Display your pages in dark mode, following a saved choice or the op
 
 import { Demo } from "@/components/demo";
 
-To display a page in dark mode, add the `dark` class to the `<html>` element:
+Pages display in light mode by default. To display a page in dark mode, add the `dark` class to the `<html>` element:
 
 ```razor
 <html lang="en" class="dark">
 ```
 
-The StellarAdmin.UI stylesheet contains the styles for both modes, and derives dark mode from the same [theme variables](/docs/ui/theme-variables) as light mode, so your theme works in dark mode too.
+The StellarAdmin.UI stylesheet includes styles for both modes and derives dark mode from the same [theme variables](/docs/ui/theme-variables) as light mode, so custom themes work in dark mode without extra CSS.
 
 ## Following the operating system setting
 
-You can add the `dark` class on the server, such as from a setting the user saved, or in the browser. The script below adds it in the browser. It uses the choice saved in `localStorage`, and if there isn't one, the operating system setting. Put it in the `<head>` of your layout, before the stylesheets, so that it runs before the page is displayed:
+You can apply the `dark` class on the server from a saved user preference, or apply the class in the browser.
+
+To apply dark mode in the browser without flashing light mode first, place the script below inside the `<head>` of your layout before any stylesheets. The script checks `localStorage.getItem("theme")` for a saved `"dark"` or `"light"` value and falls back to the operating system preference via `window.matchMedia()`:
 
 ```html
 <script>
@@ -30,15 +32,15 @@ You can add the `dark` class on the server, such as from a setting the user save
 </script>
 ```
 
-The script also sets the `color-scheme` property, so that the browser displays its own controls, such as scrollbars, in the same mode as the page.
+The script also sets `document.documentElement.style.colorScheme` so native browser controls, such as scrollbars and form widgets, match the active mode.
 
 ## Displaying part of a page in dark mode
 
-The `dark` class also works on any other element, such as a promotion or a sidebar. Everything inside the element is displayed in dark mode, and the rest of the page keeps its mode. To display part of a dark page in light mode, add the `light` class to the element.
+Add the `dark` class to any container element, such as a promotion banner or a sidebar, to display that subtree in dark mode while the rest of the page keeps its current mode. To display a section of a dark page in light mode, add the `light` class to that container.
 
-You can nest the two classes. For example, a `dark` element inside a `light` element on a dark page is displayed in dark mode.
+You can nest `dark` and `light` containers to any depth for StellarAdmin.UI components. For example, a `dark` element inside a `light` element on a dark page displays in dark mode.
 
-In the example below, the first section has the `dark` class and the second the `light` class. The sections set their background with the `bg-background` class from the [Tailwind adapter](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css), which is the page color of the section's mode. Without Tailwind CSS, use `background: var(--sa-color-canvas)`.
+Adding `dark` or `light` updates the design tokens for that container without applying a background or text color to the container element itself. In the example below, the first section uses `dark`, the second uses `light` and the third inherits the page mode. The first two sections apply `bg-background` and `text-foreground` from the [Tailwind adapter](/docs/ui/design-tokens#using-the-design-tokens-with-tailwind-css) to paint their surface and text colors. Without Tailwind CSS, set `background` to `var(--sa-color-canvas)` and `color` to `var(--sa-color-ink)`.
 
 <Demo src="/demo/ui/theming-dark-section.html">
   <include>./components/_include/theming-dark-section.mdx</include>

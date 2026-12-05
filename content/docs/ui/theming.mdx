@@ -5,7 +5,7 @@ description: Use the default theme, or give StellarAdmin.UI your own look by set
 
 import { Demo } from "@/components/demo";
 
-The StellarAdmin.UI stylesheet includes a default theme, so the components are styled as soon as you add the stylesheet to your layout:
+The StellarAdmin.UI stylesheet includes a default theme, so components are styled as soon as you link the stylesheet in your layout:
 
 ```razor
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
@@ -18,14 +18,14 @@ The components below use the default theme:
 
 ## Changing the theme
 
-To change the theme, you set *theme variables*. These are CSS variables, such as `--sa-accent` for the accent color, `--sa-radius` for the corner radius and `--sa-density` for the spacing. StellarAdmin.UI derives every color, size and shadow of the components from them. The [theme variables](/docs/ui/theme-variables) page lists all of them.
+To change the theme, set *theme variables* in a custom CSS file. Theme variables are CSS variables, such as `--sa-accent` for the accent color, `--sa-radius` for the corner radius and `--sa-density` for the spacing. StellarAdmin.UI derives every component color, size and shadow from these variables. See [Theme Variables](/docs/ui/theme-variables) for every supported variable, default and range.
 
 The card below uses the default theme:
 
 <Demo src="/demo/ui/theme-override-standard.html">
 </Demo>
 
-The theme file below sets seven theme variables, which give the same card a warm, orange, square and monospaced look:
+The theme file below sets seven theme variables:
 
 ```css title="wwwroot/css/theme.css"
 @layer sa.theme {
@@ -41,28 +41,30 @@ The theme file below sets seven theme variables, which give the same card a warm
 }
 ```
 
+With those variables applied, the same card displays with warm grays, an orange accent, sharper corners and a monospace font:
+
 <Demo src="/demo/ui/theme-override.html">
 </Demo>
 
-To use a theme file, link it in your layout after the StellarAdmin.UI stylesheet:
+To apply a theme file, link the stylesheet in your layout after the StellarAdmin.UI stylesheet:
 
 ```razor
 <link rel="stylesheet" href="/_content/StellarAdmin.UI/stellar-admin.css" asp-append-version="true"/>
 <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true"/>
 ```
 
-When you write a theme file:
+Follow these guidelines when writing a theme file:
 
-- Set the theme variables on `:root`, inside `@layer sa.theme`. The layer gives your values precedence over the defaults.
-- Set only the theme variables you want to change. Most themes set between four and ten.
-- Don't set values for dark mode. StellarAdmin.UI derives [dark mode](/docs/ui/dark-mode) from the same theme variables. To use a different value in dark mode, set the theme variable's `-dark` version, such as `--sa-accent-dark`.
-- You don't need to check the contrast of the accent color. StellarAdmin.UI makes text on the accent white or near-black, and adjusts the accent's fills and text to meet the WCAG contrast ratio of 4.5:1.
+- Declare theme variables on `:root` inside `@layer sa.theme` so your values take precedence over the defaults in `@layer sa.tokens` while staying below utility classes and `@layer sa.overrides`.
+- Set only the theme variables you want to change. Unset variables keep their default values, and most themes set between four and ten variables.
+- Rely on automatic [dark mode](/docs/ui/dark-mode) derivation instead of writing separate `.dark` rules. To use a different value in dark mode, set the variable's `-dark` variant, such as `--sa-accent-dark`.
+- Rely on automatic contrast adjustments for accent colors. StellarAdmin.UI chooses white or near-black text for solid accent fills and adjusts accent fills and accent text to meet the WCAG 4.5:1 contrast ratio.
 
 ## Creating a theme
 
 ### Using the theme builder
 
-The [theme builder](/theme-builder) displays StellarAdmin.UI components while you change the theme variables, and downloads the theme file when you're done. Besides the default theme, you can start from one of the following presets:
+The [theme builder](/theme-builder) displays live StellarAdmin.UI components while you adjust theme variables and downloads a complete theme file when you finish. Alongside the default theme, you can start from any of the presets in the table below:
 
 | Preset | Look |
 | --- | --- |
@@ -70,25 +72,25 @@ The [theme builder](/theme-builder) displays StellarAdmin.UI components while yo
 | Ops | Dense and sharp, with strong lines, a safety-orange accent, banded table headers and an offset focus ring. Uses the IBM Plex Sans font. |
 | Soft | Pill-shaped controls, roomy spacing, floating surfaces and a violet accent. Uses the Figtree font. |
 
-The presets aren't included in the package. To use one, change it as you like, and download your own theme file.
+StellarAdmin.UI ships only the default theme. To use a preset, select that preset in the theme builder and download the generated theme file. You can customize any of the preset's variables before downloading.
 
 ### Using a coding agent
 
-The `stellar-admin-theme` [agent skill](/docs/ui/agent-skills) teaches coding agents, such as Claude Code and Codex, to write a theme file from a description, your brand colors or a look you want to match. Ask your agent for the look you want:
+The `stellar-admin-theme` [agent skill](/docs/ui/agent-skills) teaches coding agents, such as Claude Code and Codex, to write a theme file from a plain-English description, your brand colors or a reference look. Prompt your agent with the look you want:
 
 > Use the stellar-admin-theme skill to give this app a warm, editorial, dense theme with a green accent.
 
-The agent writes the theme file, links it in your layout and loads its fonts. It also gives you a link to the theme builder, where you can preview the theme and adjust it.
+The agent writes the theme file, links the file in your layout and loads any required fonts. The agent also returns a link to the theme builder so you can preview and fine-tune the theme.
 
 ### Writing a theme file yourself
 
-A theme file is plain CSS, so you can also write one yourself, using the [theme variables](/docs/ui/theme-variables) reference. You can write colors in any CSS color syntax. We suggest `oklch()`, because it's the easiest to adjust.
+A theme file is plain CSS, so you can write one by hand using the [Theme Variables](/docs/ui/theme-variables) reference. Color variables accept any valid CSS color syntax. Prefer `oklch()` because you can adjust lightness, chroma and hue independently.
 
 ## Adding fonts
 
-StellarAdmin.UI doesn't load any fonts. Each font theme variable is a list of fonts that ends with the system fonts, so the text uses a system font until a web font loads, or if it never does. The default theme uses Inter when it's available. To use Inter instead of the system font, load it in your layout.
+Each font theme variable defines a font stack ending with system fallback fonts, because StellarAdmin.UI does not download web fonts on its own. The default theme lists Inter first and falls back to the system sans-serif font when Inter is unavailable. To render text in Inter or another web font, load the font in your layout.
 
-To use a web font, load it in your layout before the stylesheets, either from your own files or from a service such as Google Fonts:
+To load a web font, add its stylesheet `<link>` in your layout before the StellarAdmin.UI and theme stylesheets, using either your own static files or a service such as Google Fonts:
 
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,22 +98,22 @@ To use a web font, load it in your layout before the stylesheets, either from yo
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap">
 ```
 
-A theme file you download from the theme builder can load its fonts with an `@import` on its first line instead. This only works when you link the theme file in your layout. Browsers ignore an `@import` of a remote file in a stylesheet that is itself imported.
+A theme file downloaded from the theme builder can load its fonts with an `@import` rule on its first line instead. Link that theme file directly in your layout with a `<link>` element, because browsers ignore a remote `@import` inside a stylesheet that is itself imported.
 
-The Google Fonts [`display` parameter](https://developers.google.com/fonts/docs/css2#use_font-display) controls how text is displayed while the fonts load. You can set it to one of the following:
+The Google Fonts [`display` parameter](https://developers.google.com/fonts/docs/css2#use_font-display) controls how text renders while web fonts load. The table below summarizes each value:
 
-| Parameter | What people see |
+| Parameter | Display behavior |
 | --- | --- |
-| `display=auto` | The browser decides whether text is displayed immediately or after the fonts load. Prefer one of the other values, so that the behavior is the same in every browser. |
-| `display=block` | Button labels, the navigation and the text in tables can be invisible while the fonts load, so people must wait to read the page. |
-| `display=swap` | Text is displayed immediately in a system font, and switches to the web font when it loads. Labels and the text in tables can move when the font switches. The demos on this site use `swap`. |
-| `display=fallback` | Text is displayed after a very short wait. If the web font loads soon after, the text switches to it. Otherwise, the text keeps the system font for that page. |
-| `display=optional` | Text uses the web font only if it loads almost immediately, and otherwise keeps the system font, so the text never moves. Choose this when stable forms and tables matter more than the theme's fonts. |
+| `display=auto` | The browser chooses whether to display text immediately or wait for the font. Prefer one of the explicit values so behavior stays consistent across browsers. |
+| `display=block` | Text, including button labels, navigation and table cells, can remain invisible while the font loads. |
+| `display=swap` | Text displays immediately in a system font and switches to the web font once loaded, which can shift layout. The demos on this site use `display=swap`. |
+| `display=fallback` | Text displays after a brief wait. If the web font loads shortly after, text switches to the web font. Otherwise, text keeps the system font for that page load. |
+| `display=optional` | Text uses the web font only if it loads almost immediately and otherwise keeps the system font, preventing layout shifts. Prefer `display=optional` when stable forms and tables matter more than custom fonts. |
 
 ## Theming part of a page
 
-You can also set theme variables on a single element, to change the density or the look of one part of a page, such as a dense table on a roomy page or a panel in your brand colors. See [density and scopes](/docs/ui/density-and-scopes). To display part of a page in dark mode, use the `dark` class, as described in [dark mode](/docs/ui/dark-mode#displaying-part-of-a-page-in-dark-mode).
+You can set theme variables on a single element to change the density or appearance of one section, such as a dense table on a roomy page or a branded panel. See [Density and Scopes](/docs/ui/density-and-scopes) for how to apply `data-sa-density` and `data-sa-scope`. To switch part of a page to dark or light mode, use the `dark` and `light` classes described in [Dark Mode](/docs/ui/dark-mode#displaying-part-of-a-page-in-dark-mode).
 
 ## Browser support
 
-The StellarAdmin.UI stylesheet uses CSS relative color syntax, `color-mix()`, cascade layers, native nesting, `:has()` and `@scope`, without fallbacks. It needs Chrome or Edge 119, Safari 18 or Firefox 146, or later. In older browsers, some parts of the components are unstyled.
+StellarAdmin.UI requires Chrome 119, Edge 119, Safari 18, Firefox 146 or later. The stylesheet relies on CSS relative color syntax, `color-mix()`, cascade layers, native CSS nesting, `:has()` and `@scope` without legacy fallbacks, so older browsers leave parts of components unstyled.

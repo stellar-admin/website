@@ -3,7 +3,7 @@ title: Form Section
 description: Group form content with a title and description using split, stacked, or card layouts
 ---
 
-import { Demo } from "@/components/demo";
+A form section groups related form fields or content under a heading and optional description in a split, stacked or card layout.
 
 <Demo src="/demo/ui/form-section-intro.html" mode="fullscreen">
   <include>./_include/form-section-intro.mdx</include>
@@ -14,18 +14,18 @@ import { Demo } from "@/components/demo";
 Wrap related fields, a [Grid](./grid) or other Razor content in `<sa-form-section>`:
 
 ```razor
-<sa-form-section title="..." description="...">
+<sa-form-section title="Traveler details" description="Name and contact information for the booking.">
     ...
 </sa-form-section>
 ```
 
-`description` is optional. By default (`FormSectionLayout.Split`), the heading sits beside the content at 48rem and above, and stacks above it in narrower containers.
+`title` is required and must contain non-whitespace text, while `description` is optional. By default (`FormSectionLayout.Split`), the heading sits beside the content when the section is at least `48rem` wide and stacks above it in narrower containers.
 
-## Layouts
+## Examples
 
-### Split
+### Split layout
 
-Select `Split` explicitly to use side headings regardless of the app default. Heading placement responds to the section's available width, rather than the viewport width.
+Set `layout="FormSectionLayout.Split"` to place the heading beside the content regardless of the application default. Heading placement responds to the section's own container width rather than the viewport width.
 
 ```razor
 <sa-form-section title="Traveler details" layout="FormSectionLayout.Split">
@@ -33,27 +33,25 @@ Select `Split` explicitly to use side headings regardless of the app default. He
 </sa-form-section>
 ```
 
-### Stacked
+### Stacked layout
 
-`Stacked` keeps the title and description above the content at every width. Adjacent plain sections are separated by a line and spacing.
+Set `layout="FormSectionLayout.Stacked"` to keep the title and description above the content at every width. Adjacent split or stacked sections are automatically separated by a top border and vertical spacing.
 
 <Demo src="/demo/ui/form-section-stacked.html" mode="fullscreen">
   <include>./_include/form-section-stacked.mdx</include>
 </Demo>
 
-### Card
+### Card layout
 
-`Card` places each section inside a bordered surface, with a divider between its header and content. Card headings always appear above the fields.
+Set `layout="FormSectionLayout.Card"` to display each section inside a bordered surface with a divider between the header and content. Card headings always appear above the content.
 
 <Demo src="/demo/ui/form-section-card.html" mode="fullscreen">
   <include>./_include/form-section-card.mdx</include>
 </Demo>
 
-## Examples
-
 ### Narrow container
 
-A split section stacks its heading above the fields when placed inside a narrow panel.
+A split section automatically stacks its heading above the fields when placed inside a container narrower than `48rem`.
 
 <Demo src="/demo/ui/form-section-narrow.html">
   <include>./_include/form-section-narrow.mdx</include>
@@ -61,15 +59,15 @@ A split section stacks its heading above the fields when placed inside a narrow 
 
 ### Without a description
 
-Omit `description` when the title provides enough context.
+Omit `description` when the section title provides enough context on its own.
 
 <Demo src="/demo/ui/form-section-without-description.html">
   <include>./_include/form-section-without-description.mdx</include>
 </Demo>
 
-## App default
+### Application default
 
-Configure the default layout through `AddStellarAdminUI`. Sections with no `layout` attribute inherit this setting. Without configuration, the default is `Split`.
+Configure `StellarAdminFormsOptions.SectionLayout` through `AddStellarAdminUI()` to change the default layout for every `<sa-form-section>` that omits `layout`. Without configuration, `SectionLayout` defaults to `FormSectionLayout.Split`.
 
 ```csharp
 using StellarAdmin.UI;
@@ -83,35 +81,37 @@ builder.Services.AddStellarAdminUI(ui =>
 });
 ```
 
-An explicit `layout` overrides the app default for that section, including when you select `Stacked` or `Split`.
+Setting `layout` on an individual `<sa-form-section>` overrides the application default for that section.
 
 ## Accessibility
 
-Each section renders a `<section>` with an `<h2>` title and an automatically associated accessible label. An explicit `aria-label` or `aria-labelledby` is preserved. The title and description are plain text. Use [Field](./field) labels for individual inputs and `<sa-field-set>` when controls need a shared legend.
+Each `<sa-form-section>` renders a `<section>` landmark with an `<h2>` heading and automatically sets `aria-labelledby` on the `<section>` to point to that heading.
+
+When you supply an explicit `aria-label` or `aria-labelledby` attribute on `<sa-form-section>`, the Tag Helper preserves your attribute instead of generating one. Place an `<h1>` (such as `<sa-page-header-title>`) above form sections to keep the document heading hierarchy in order. `title` and `description` render as plain text inside `<h2>` and `<p>`, so use [Field](./field) labels for individual inputs and `<sa-field-set>` when related controls require a shared `<legend>`.
 
 ## API Reference
 
 ### `<sa-form-section>`
 
+Renders a `<section>` element containing an `<h2>` heading, an optional `<p>` description and a content container, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes) to the outer `<section>`. `<sa-form-section>` does not render a `<form>` element, so place sections inside your `<form>` tag. Passing an empty or whitespace `title` throws an `ArgumentException`.
+
 <TypeTable
   type={{
     title: {
-      description: "The section title; must contain non-whitespace text.",
+      description: "The section heading. Must contain non-whitespace text.",
       type: "string",
       required: true,
     },
     description: {
       description: "Supporting text displayed below the title.",
-      type: "string",
+      type: "string?",
     },
     layout: {
-      description: "The section layout; inherits the app default when omitted.",
+      description: "How the section places its heading and content. Inherits StellarAdminFormsOptions.SectionLayout when omitted.",
       type: "FormSectionLayout",
       typeDescription:
         "FormSectionLayout.Stacked | FormSectionLayout.Split | FormSectionLayout.Card",
-      default: "App default (Split unless configured)",
+      default: "FormSectionLayout.Split (or app default)",
     },
   }}
 />
-
-Standard HTML attributes and `class` apply to the outer section. The component does not render a `<form>` or change how its child fields bind and validate.

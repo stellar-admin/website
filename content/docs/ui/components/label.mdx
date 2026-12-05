@@ -3,7 +3,7 @@ title: Label
 description: Renders an accessible caption for a form control
 ---
 
-import { Demo } from "@/components/demo";
+A label renders an accessible caption associated with a form control. Use `<sa-label>` for standalone controls, custom layouts, or captions outside a [Field](field).
 
 <Demo src="/demo/ui/label-intro.html">
   <include>./_include/label-intro.mdx</include>
@@ -11,19 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap the label text in `<sa-label>` and associate it with a control using `for`:
+Wrap the caption text in `<sa-label>` and associate it with a control using `for`:
 
 ```razor
 <sa-label for="...">...</sa-label>
 ```
 
-`<sa-label>` renders a styled `<label>` element for standalone controls or non-control captions. Most form controls render their own label via `label` or `asp-for`, and inside a [Field](/docs/ui/components/field) use `<sa-field-label>` instead.
+Bind `<sa-label>` with `asp-for` to infer the caption text and `for` attribute from a model property, or use `<sa-field-label>` inside an explicit [Field](field).
 
 ## Examples
 
 ### Model binding
 
-With `asp-for`, the label text is taken from the bound property: the `[Display(Name = ...)]` attribute when present, otherwise the property name. The `for` attribute is generated to match the id the framework assigns to the bound input. Any child content you supply replaces the generated text.
+With `asp-for`, `<sa-label>` derives its text from the property's `[Display(Name = ...)]` attribute (falling back to the property name) and generates a `for` attribute matching the bound control's `id`. Any child content you provide replaces the generated text.
 
 <Demo src="/demo/ui/label-model-binding.html">
   <include>./_include/label-model-binding.mdx</include>
@@ -31,23 +31,28 @@ With `asp-for`, the label text is taken from the bound property: the `[Display(N
 
 ### With field
 
-Inside a `<sa-field>`, use `<sa-field-label>` rather than `<sa-label>`. It renders the same `<label>` element but is marked as the field's label, so horizontal and other field layouts can position it correctly.
+Inside an explicit `<sa-field>`, prefer `<sa-field-label>` over `<sa-label>` because `<sa-field-label>` carries the field label slot used by vertical and horizontal field layouts.
 
 <Demo src="/demo/ui/label-with-field.html">
   <include>./_include/label-with-field.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-label>` renders a native `<label>` element so activating the label moves focus to (or toggles) its associated control and assistive technology announces the label text as the control's accessible name.
+
+When bound with `asp-for`, the `for` attribute matches the bound input's `id` automatically. When writing an unbound `<sa-label>`, set `for` to the target control's `id` or wrap the control inside `<sa-label>`. Avoid placing interactive elements (such as links or buttons) inside a label that targets or wraps a form control.
+
 ## API Reference
 
 ### `<sa-label>`
 
-Renders a [`<label>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label).
+Renders a native [`<label>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/label) element, forwarding standard HTML attributes (such as `for`, `id`, and `class`).
 
 <TypeTable
   type={{
     "asp-for": {
-      description:
-        "A model expression to bind the label to. The label text and for attribute are generated from the bound property. Child content, when present, replaces the generated text.",
+      description: "The model property that the label is bound to. Generates the for attribute and infers the label text from model metadata unless child content is provided.",
       type: "ModelExpression",
     },
   }}

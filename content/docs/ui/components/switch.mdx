@@ -3,8 +3,9 @@ title: Switch
 description: A control that lets users toggle a setting on or off
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Switch is a binary form control that toggles a setting on or off. Use it for preferences and feature flags that have two mutually exclusive states.
 
 <Demo src="/demo/ui/switch-intro.html">
   <include>./_include/switch-intro.mdx</include>
@@ -12,21 +13,19 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-`<sa-switch>` is a self-closing tag that renders a native checkbox styled as a switch:
+Use `<sa-switch>` as a self-closing tag:
 
 ```razor
 <sa-switch asp-for="..." />
 ```
 
-Bind it to a `bool` property with `asp-for`, or pass `name` directly. It submits and validates like a native checkbox with no JavaScript required.
+Bind `<sa-switch>` to a `bool` property with `asp-for`, or pass `name` directly for an unbound control.
 
 ## Examples
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. Bind it to a `bool` property and an unchecked switch will post `false`.
-
-When using model binding, StellarAdmin will automatically wrap the switch inside a [Field](field) with the correct label and description derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-switch>` to a `bool` property with `asp-for` so an unchecked switch posts `false`. StellarAdmin wraps bound switches in a horizontal [Field](field) with the label and description from model metadata. Set `wrap-in-field="false"` to render only the switch.
 
 <Demo src="/demo/ui/switch-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -50,7 +49,7 @@ When using model binding, StellarAdmin will automatically wrap the switch inside
 
 ### Sizes
 
-Use the `size` attribute to control the size of the switch. It accepts `SwitchSize.Default` (the default) and `SwitchSize.Small`.
+Set `size` to `SwitchSize.Small` for a more compact switch, or leave it at the default `SwitchSize.Default`.
 
 <Demo src="/demo/ui/switch-sizes.html">
   <include>./_include/switch-sizes.mdx</include>
@@ -58,7 +57,7 @@ Use the `size` attribute to control the size of the switch. It accepts `SwitchSi
 
 ### Disabled
 
-Add the `disabled` attribute to prevent the user from interacting with the switch.
+Add the standard HTML `disabled` attribute to prevent users from focusing or toggling the switch. A disabled switch is excluded from form submission.
 
 <Demo src="/demo/ui/switch-disabled.html">
   <include>./_include/switch-disabled.mdx</include>
@@ -66,7 +65,7 @@ Add the `disabled` attribute to prevent the user from interacting with the switc
 
 ### Read only
 
-Add `readonly` to show the value without letting the user change it. A read-only switch looks like an editable one, can still be focused and posts its value. Browsers ignore `readonly` on the checkbox behind it, so that checkbox also gets `onclick="return false"`.
+Add the `readonly` attribute to display the current state without letting users change it. A read-only switch keeps editable styling, remains focusable, and posts its value when the form is submitted. Because browsers ignore `readonly` on checkboxes, StellarAdmin adds `onclick="return false"` and `aria-readonly="true"` to the underlying input.
 
 <Demo src="/demo/ui/switch-read-only.html">
   <include>./_include/switch-read-only.mdx</include>
@@ -74,11 +73,13 @@ Add `readonly` to show the value without letting the user change it. A read-only
 
 ## Accessibility
 
-`<sa-switch>` renders a native `<input type="checkbox">` with `role="switch"`, so it is announced as a switch, focused with Tab and toggled with Space. With `asp-for` or the `label` attribute the label is wired to the input for you. When you write the label yourself, set its `for` attribute to the switch's `id`.
+`<sa-switch>` renders a native `<input type="checkbox" role="switch">`, so assistive technology announces it as a switch with its on or off state. Press <kbd>Tab</kbd> to move focus to the switch and press <kbd>Space</kbd> to toggle it.
+
+When `asp-for` or `label` is set, StellarAdmin associates the field label with the input automatically. When writing your own label, set its `for` attribute to match the switch's `id`, or supply `aria-label` on `<sa-switch>`.
 
 ## Part classes
 
-Pass a `SwitchClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-switch>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass a `SwitchClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-switch>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
 
 <Demo src="/demo/ui/switch-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -127,32 +128,46 @@ Pass a `SwitchClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties on `SwitchClassNames` and the element each one targets.
+
 | Property | Target |
 | --- | --- |
-| `Root` | The generated field wrapper, when the input renders an implicit field. |
+| `Root` | The generated field wrapper, when the switch renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The container around the checkbox input and thumb. |
+| `Control` | The `<span>` container around the checkbox input and thumb. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while `Control` continues to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
 ## API Reference
 
 ### `<sa-switch>`
 
-Renders a native `<input type="checkbox" role="switch">` wrapped in a `<span>` that hosts the thumb. When `asp-for` is set, it delegates to the built-in [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) so the switch model-binds like any other `bool`.
+Renders a `<span>` wrapper containing a native `<input type="checkbox" role="switch">` and a `<span>` thumb. Standard HTML `<input>` attributes such as `checked`, `disabled`, `readonly`, `id`, `class`, and `aria-*` are forwarded to the `<input>` element.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "An expression to evaluate against the current model.",
+      type: "ModelExpression",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "SwitchClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
+    "column-span": {
+      description:
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "auto",
     },
     description: {
       description: "Description text for the implicit Field wrapper.",
@@ -163,7 +178,7 @@ Renders a native `<input type="checkbox" role="switch">` wrapped in a `<span>` t
       type: "string",
     },
     form: {
-      description: "The id of the <form> the switch posts with. Use it when the switch isn't inside the form.",
+      description: "The id of the <form> the switch posts with when the switch is outside the form.",
       type: "string",
     },
     label: {
@@ -174,32 +189,20 @@ Renders a native `<input type="checkbox" role="switch">` wrapped in a `<span>` t
       description: "The name of the rendered <input> element.",
       type: "string",
     },
-    "wrap-in-field": {
-      description:
-        "Whether to wrap the switch in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
-      type: "bool",
-    },
-    "column-span": {
-      description:
-        "The number of columns the field spans in an `<sa-grid>`, from 1 to 12, or `full` for every column. Use `column-span-sm`, `column-span-md` and `column-span-lg` for the span once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "1",
-    },
-    "column-start": {
-      description:
-        "The column the field starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Use `column-start-sm`, `column-start-md` and `column-start-lg` for the start once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "auto",
-    },
     size: {
       description: "The size of the switch.",
-      type: "SwitchSize",
+      type: "SwitchSize?",
       typeDescription: "SwitchSize.Default | SwitchSize.Small",
       default: "SwitchSize.Default",
     },
     value: {
       description: "The value the switch posts when it is on.",
       type: "string",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the switch in a Field with its label, description, and error. By default the switch is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
     },
   }}
 />

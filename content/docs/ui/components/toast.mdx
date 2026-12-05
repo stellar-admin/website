@@ -1,10 +1,10 @@
 ---
 title: Toast
-description: A short, non-interrupting notification about the result of an action, shown from the server or from JavaScript.
+description: A short, non-interrupting notification about the result of an action, displayed from the server or from JavaScript
 uiSdk: toast
 ---
 
-import { Demo } from "@/components/demo";
+A toast displays a brief, non-interrupting notification about the result of an action from either server-side C# code or client-side JavaScript. Toasts stack automatically, remain usable above modal dialogs, and announce themselves to screen readers without stealing focus.
 
 <Demo src="/demo/ui/toast-intro.html">
   <include>./_include/toast-intro.mdx</include>
@@ -12,7 +12,7 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Add `<sa-toaster>` once to your layout, outside any region that htmx or another AJAX library swaps:
+Add `<sa-toaster />` once to your layout, outside any region that htmx or another AJAX library swaps:
 
 ```razor
 <!-- _Layout.cshtml -->
@@ -22,9 +22,17 @@ Add `<sa-toaster>` once to your layout, outside any region that htmx or another 
 </body>
 ```
 
-`AddStellarAdminUI()` registers everything else, so there is no separate setup call and no middleware.
+Queue server-side notifications through `IToastNotifier` from `StellarAdmin.UI.Toasts`, or trigger client-side notifications through `window.stellarAdmin.toast`.
 
-Display a toast from a controller action or Razor Pages handler by injecting `IToastNotifier` from the `StellarAdmin.UI.Toasts` namespace:
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-toaster" element="ui-toast-region" name="Toast" page="toast" />
+
+## Examples
+
+### Triggering from the server
+
+Inject `IToastNotifier` from the `StellarAdmin.UI.Toasts` namespace into a controller action, Razor Pages handler, or service to queue a toast for the current response or redirect. The example below queues a success toast before redirecting to a booking's details page.
 
 ```cs
 using StellarAdmin.UI.Toasts;
@@ -34,7 +42,6 @@ public class BookingsController(IToastNotifier toasts) : Controller
     [HttpPost]
     public IActionResult Confirm(int id)
     {
-        // ...
         toasts.Success("Booking confirmed", "Your trip to Lisbon departs 14 October.");
 
         return RedirectToAction(nameof(Details), new { id });
@@ -42,23 +49,9 @@ public class BookingsController(IToastNotifier toasts) : Controller
 }
 ```
 
-Or display one from JavaScript with `window.stellarAdmin.toast`:
-
-```js
-window.stellarAdmin.toast.success("Copied to clipboard");
-```
-
-Toasts close automatically after 5 seconds, and hovering, focusing the toaster or switching tabs pauses the timer. Every toast has a close button, supports swipe-to-dismiss and closes with <kbd>Esc</kbd> when focused. Press <kbd>F6</kbd> to move focus to the newest toast and press it again to return focus. Toasts remain usable above open modal dialogs.
-
-## Built on ui-sdk
-
-<UiSdkComponent tag="sa-toaster" element="ui-toast-region" name="Toast" page="toast" />
-
-## Examples
-
 ### Types
 
-Each type shows its own icon. Loading toasts show a spinner and stay open until they are updated or closed, unless you give them a `duration`.
+Each toast type displays its own semantic icon. Loading toasts display a spinner and remain open until updated or dismissed unless you specify a `duration`.
 
 <Demo src="/demo/ui/toast-types.html">
   <include>./_include/toast-types.mdx</include>
@@ -66,13 +59,13 @@ Each type shows its own icon. Loading toasts show a spinner and stay open until 
 
 ### Action
 
-Add a link to the toast with `action`. Actions are links rather than buttons, so they work the same whether the toast came from the server or from JavaScript. Use them to take the reader somewhere, such as the record they just changed.
+Add a navigation link to a toast with `action`. Toast actions render as links rather than buttons so they behave identically whether triggered from the server or from JavaScript.
 
 <Demo src="/demo/ui/toast-action.html">
   <include>./_include/toast-action.mdx</include>
 </Demo>
 
-From the server, create the action with `ToastAction.Link`:
+On the server, create the link with `ToastAction.Link()`. The example below adds a **View** link to a booking confirmation toast.
 
 ```cs
 toasts.Add(new Toast
@@ -86,24 +79,27 @@ toasts.Add(new Toast
 
 ### Promise
 
-`promise()` shows a loading toast until a promise settles, then turns it into a success or error toast. The messages can be strings or functions that receive the result or the error. It returns the toast's id.
+Use `window.stellarAdmin.toast.promise()` to display a loading toast until a promise settles, then replace it with a success or error toast. Each message can be a string or a function that receives the resolved value or rejection error, and `promise()` returns the toast's `id`.
 
 <Demo src="/demo/ui/toast-promise.html">
   <include>./_include/toast-promise.mdx</include>
 </Demo>
 
-To update a toast yourself, keep the id that `loading()` or any other method that shows a toast returns:
+To update a toast manually across multiple steps, keep the `id` returned by `loading()` or any other toast method and pass it to `update()`.
 
 ```js
 const id = window.stellarAdmin.toast.loading("Uploading documents...");
 
-// Later
-window.stellarAdmin.toast.update(id, { title: "Documents uploaded", type: "success", duration: 5000 });
+window.stellarAdmin.toast.update(id, {
+  title: "Documents uploaded",
+  type: "success",
+  duration: 5000,
+});
 ```
 
 ### Position
 
-Set where toasts appear with the `position` attribute. The default is `ToasterPosition.BottomRight`. Toasts can be swiped towards the nearest edges of their position. Left and right follow the writing direction, so they swap on a right-to-left page.
+Set `position` on `<sa-toaster>` to choose where on the viewport toasts appear. The default is `ToasterPosition.BottomRight`. Left and right positions follow the document writing direction so they mirror automatically in right-to-left layouts, and users can swipe toasts toward the nearest edges. The example below places toasts at the top center of the viewport.
 
 ```razor
 <sa-toaster position="ToasterPosition.TopCenter" />
@@ -111,164 +107,91 @@ Set where toasts appear with the `position` attribute. The default is `ToasterPo
 
 ### Duration and limit
 
-`duration` sets how long toasts stay open when they don't set their own, and `limit` sets how many are visible at once. Newer toasts wait until there's room, and their timers start once they're visible.
+By default, toasts close automatically after 5 seconds and up to 3 toasts appear at once. Set `duration` on `<sa-toaster>` to change the default lifetime, and set `limit` to change how many toasts are visible simultaneously. Additional toasts wait in the queue and start their timers once visible. The example below increases the default duration to 8 seconds and allows up to 5 visible toasts.
 
 ```razor
 <sa-toaster duration="TimeSpan.FromSeconds(8)" limit="5" />
 ```
 
-A toast can set its own duration, in milliseconds from JavaScript or as a `TimeSpan` on the server. To keep a toast open until it is closed, set its duration to `Infinity` in JavaScript, or `TimeSpan.Zero` on the server.
+Individual toasts can override the toaster's default duration in milliseconds from JavaScript or as a `TimeSpan` on the server. Set duration to `Infinity` in JavaScript or `TimeSpan.Zero` on the server to keep a toast open until dismissed. The example below displays an error toast that stays open until closed.
 
 ```js
-window.stellarAdmin.toast.error("Payment declined", { description: "Your card ending 4242 was declined.", duration: Infinity });
+window.stellarAdmin.toast.error("Payment declined", {
+  description: "Your card ending 4242 was declined.",
+  duration: Infinity,
+});
 ```
 
 ## Toasts from the server
 
-`IToastNotifier` queues toasts in TempData. The library then decides how each response delivers them:
+`IToastNotifier` stores queued toasts in ASP.NET Core TempData and selects a delivery channel based on the HTTP response type, as summarized in the table below.
 
-| Response | Where the toast appears |
+| Response | Delivery channel |
 | --- | --- |
-| A full page load | On that page, rendered by `<sa-toaster>`. |
-| A redirect | On the page the browser is redirected to. |
-| An AJAX request (`fetch`, `XMLHttpRequest`, htmx) | In the `SA-Toasts` response header, which your script passes to `fromResponse()`. |
+| Full page load | Rendered into the page by `<sa-toaster />`. |
+| Redirect | Carried in TempData and rendered on the redirect target page. |
+| AJAX request (`fetch`, `XMLHttpRequest`, htmx) | Sent in the `SA-Toasts` response header for `fromResponse()`. |
 
-The browser marks AJAX requests with the `Sec-Fetch-Mode` header, so no configuration is needed. If a request has no `Sec-Fetch-Mode` header, it is treated as a page load and the toast appears on the next page instead.
+Browsers identify AJAX requests through the `Sec-Fetch-Mode` request header, so no extra middleware or configuration is needed. Requests without a `Sec-Fetch-Mode` header are treated as page navigations and render their toasts on the next page load.
 
-Add toasts in actions and handlers, not in views. Toasts added while a view renders miss the current response's header and appear on the next response instead.
+Queue toasts inside controller actions or page handlers rather than inside Razor views. Toasts added during view rendering miss the current response headers and appear on the following response instead.
 
-The header holds up to about 4 KB of toasts. Any that don't fit stay queued for the next response.
-
-### Showing toasts after AJAX requests
-
-The library doesn't intercept AJAX requests. Instead, pass the response to `window.stellarAdmin.toast.fromResponse()`, which shows the toasts in the `SA-Toasts` header. It accepts a `Response`, its `Headers`, an `XMLHttpRequest`, or the header's value, and does nothing when the header is missing.
-
-For htmx 4, add a listener once in your layout:
-
-```js
-document.addEventListener("htmx:after:request", (e) =>
-  window.stellarAdmin.toast.fromResponse(e.detail.ctx.response.headers));
-```
-
-For htmx 2:
-
-```js
-document.addEventListener("htmx:afterRequest", (e) =>
-  window.stellarAdmin.toast.fromResponse(e.detail.xhr));
-```
-
-For `fetch`, call it after each request, usually in your app's own fetch helper:
-
-```js
-const response = await fetch(url, options);
-window.stellarAdmin.toast.fromResponse(response);
-```
-
-`fetch` follows redirects, so a toast added before a redirect arrives in the header of the redirected response.
+The `SA-Toasts` header holds up to 4096 bytes of serialized toasts. Any remaining toasts stay queued in TempData for the next response.
 
 ### Limitations
 
-- htmx's `HX-Redirect` and `HX-Location` headers are sent with a 200 response, so the toast goes into the header and is lost when the page navigates away. Use a normal redirect when a toast must survive navigation.
-- With `hx-boost` or any other swap of the whole body, keep `<sa-toaster>` outside the swapped region.
-- Only link actions can be sent from the server.
+The following constraints apply to server-queued toasts:
 
-## API Reference
+- htmx's `HX-Redirect` and `HX-Location` headers are returned on a `200` response, so toasts placed in `SA-Toasts` are discarded when the browser navigates away. Use a standard HTTP redirect when a toast must survive navigation.
+- When using `hx-boost` or replacing the entire `<body>`, keep `<sa-toaster />` outside the swapped element.
+- Server-side toasts support link actions (`ToastAction.Link()`) only.
 
-### `<sa-toaster>`
-
-Renders the region that shows toasts. Classes set on it apply to the viewport that positions the toasts.
-
-<TypeTable
-  type={{
-    position: {
-      description: "Where on the screen toasts appear.",
-      type: "ToasterPosition",
-      typeDescription:
-        "ToasterPosition.TopLeft | ToasterPosition.TopCenter | ToasterPosition.TopRight | ToasterPosition.BottomLeft | ToasterPosition.BottomCenter | ToasterPosition.BottomRight",
-      default: "ToasterPosition.BottomRight",
-    },
-    duration: {
-      description: "How long a toast stays open when it doesn't set its own duration. TimeSpan.Zero keeps toasts open until they are closed. It can't be negative, and loading toasts don't close on their own unless they set a duration.",
-      type: "TimeSpan",
-      default: "TimeSpan.FromSeconds(5)",
-    },
-    limit: {
-      description: "The maximum number of toasts visible at once. Must be at least 1.",
-      type: "int",
-      default: "3",
-    },
-  }}
-/>
-
-### `IToastNotifier`
-
-Inject it into controllers, page models and services. It and the other server-side toast types live in the `StellarAdmin.UI.Toasts` namespace. `Add(Toast)` queues a toast. The `Success`, `Info`, `Warning` and `Error` extension methods take a title and an optional description.
-
-#### `Toast`
-
-<TypeTable
-  type={{
-    Title: {
-      description: "The toast title. It can't be empty or white space.",
-      type: "string",
-      required: true,
-    },
-    Description: {
-      description: "Optional text shown below the title.",
-      type: "string?",
-    },
-    Type: {
-      description: "The kind of message, which sets the icon.",
-      type: "ToastType",
-      typeDescription:
-        "ToastType.Default | ToastType.Success | ToastType.Info | ToastType.Warning | ToastType.Error",
-      default: "ToastType.Default",
-    },
-    Duration: {
-      description: "How long the toast stays open. Defaults to the toaster's duration. TimeSpan.Zero keeps it open until it is closed. It can't be negative.",
-      type: "TimeSpan?",
-    },
-    Action: {
-      description: "An optional link, created with ToastAction.Link(label, href).",
-      type: "ToastAction?",
-    },
-  }}
-/>
+## JavaScript API
 
 ### `window.stellarAdmin.toast`
 
-`window.stellarAdmin.toast` is ui-sdk's toaster, with `fromResponse()` added. It shows toasts in the page's first `<sa-toaster>`, and uses that toaster's `duration`. Without a `<sa-toaster>`, no toasts are displayed.
+`window.stellarAdmin.toast` is ui-sdk's toaster instance with `fromResponse()` added. It displays toasts inside the page's first `<sa-toaster />` using that toaster's `duration`. If the page does not render `<sa-toaster />`, no toasts appear.
+
+Call a type helper or `window.stellarAdmin.toast()` directly from client-side code:
+
+```js
+window.stellarAdmin.toast.success("Copied to clipboard");
+```
+
+The table below documents the methods exposed on `window.stellarAdmin.toast`.
 
 <TypeTable
   type={{
     "toast()": {
-      description: "Calling toast itself shows a toast and returns its id.",
+      description: "Displays a default toast and returns its id.",
       type: "(title: string | ToastOptions, options?: ToastOptions) => string",
     },
     success: {
-      description: "Shows a success toast and returns its id. info, warning, error and loading work the same way.",
+      description: "Displays a success toast and returns its id. info, warning, error, and loading share the same signature.",
       type: "(title: string | ToastOptions, options?: ToastOptions) => string",
     },
     update: {
-      description: "Changes an open toast. Options you leave out keep their current values. Returns whether the toast was still open.",
+      description: "Updates an open toast in place. Omitted options keep their current values. Returns whether the toast was still open.",
       type: "(id: string, options: ToastOptions) => boolean",
     },
     dismiss: {
-      description: "Closes a toast, or every toast when you leave out the id.",
+      description: "Closes the toast matching id, or closes every toast when id is omitted.",
       type: "(id?: string) => void",
     },
     promise: {
-      description: "Shows a loading toast until the promise settles, then a success or error toast. Returns the toast's id.",
+      description: "Displays a loading toast until the promise settles, then updates it to a success or error toast. Returns the toast's id.",
       type: "(promise: Promise<T> | (() => Promise<T>), messages: { loading: string; success?: string | ((value: T) => string); error?: string | ((error) => string) }) => string",
     },
     fromResponse: {
-      description: "Shows the toasts in a response's SA-Toasts header and returns their ids.",
+      description: "Displays all toasts encoded in a response's SA-Toasts header and returns their ids.",
       type: "(source: Response | Headers | XMLHttpRequest | string | null) => string[]",
     },
   }}
 />
 
 #### `ToastOptions`
+
+The table below lists the options accepted by `window.stellarAdmin.toast()` and its helper methods.
 
 <TypeTable
   type={{
@@ -277,40 +200,140 @@ Inject it into controllers, page models and services. It and the other server-si
       type: "string",
     },
     description: {
-      description: "Optional text shown below the title.",
+      description: "Optional secondary text displayed below the title.",
       type: "string",
     },
     type: {
-      description: "The kind of message, which sets the icon.",
+      description: "The notification type, which selects the icon and default announcement priority.",
       type: '"default" | "success" | "info" | "warning" | "error" | "loading"',
       default: '"default"',
     },
     duration: {
-      description: "How long the toast stays open, in milliseconds. Infinity keeps it open until it is closed. Loading toasts stay open by default.",
+      description: "Lifetime in milliseconds before auto-dismissing. Use Infinity to keep the toast open until dismissed. Loading toasts stay open by default.",
       type: "number",
       default: "The toaster's duration",
     },
     action: {
-      description: "An optional link shown on the toast.",
+      description: "Optional navigation link displayed inside the toast.",
       type: "{ label: string; href: string }",
     },
     priority: {
-      description: "How screen readers announce the toast: polite waits for a pause, assertive interrupts.",
+      description: "Live-region announcement priority for screen readers: polite waits for a pause and assertive interrupts.",
       type: '"polite" | "assertive"',
       default: '"assertive" for errors, otherwise "polite"',
     },
     dismissible: {
-      description: "Whether the user can close the toast. Its timer and dismiss() still close it.",
+      description: "Whether the user can dismiss the toast by swiping, pressing Esc, or activating the close button. Timers and dismiss() still close it.",
       type: "boolean",
       default: "true",
     },
     onDismiss: {
-      description: "Runs when the toast closes, with the reason. Calling details.cancel() keeps it open.",
+      description: "Callback invoked when the toast is about to close with the reason. Calling details.cancel() keeps the toast open.",
       type: "(details) => void",
     },
     id: {
-      description: "An id for the toast. One is generated when you leave it out. Showing a toast with the id of an open one updates it.",
+      description: "Custom identifier for the toast. Passing the id of an open toast updates it in place.",
       type: "string",
+    },
+  }}
+/>
+
+### Displaying server toasts after AJAX requests
+
+StellarAdmin.UI does not monkey-patch `fetch` or `XMLHttpRequest`. After an AJAX request, pass the response to `window.stellarAdmin.toast.fromResponse()`, which accepts a `Response`, a `Headers` object, an `XMLHttpRequest`, or the raw header string and returns an empty array when the `SA-Toasts` header is absent.
+
+For htmx 4, register one listener in your layout:
+
+```js
+document.addEventListener("htmx:after:request", (e) =>
+  window.stellarAdmin.toast.fromResponse(e.detail.ctx.response.headers));
+```
+
+For htmx 2, pass `e.detail.xhr` instead:
+
+```js
+document.addEventListener("htmx:afterRequest", (e) =>
+  window.stellarAdmin.toast.fromResponse(e.detail.xhr));
+```
+
+For `fetch`, call `fromResponse()` on the returned `Response` (usually inside your app's shared fetch wrapper):
+
+```js
+const response = await fetch(url, options);
+window.stellarAdmin.toast.fromResponse(response);
+```
+
+Because `fetch` follows redirects automatically, a server toast queued before a redirect arrives in the `SA-Toasts` header of the redirected response.
+
+## Accessibility
+
+`<sa-toaster />` announces each toast once through shared ARIA live regions without making the visible viewport live, avoiding duplicate announcements. Error toasts announce with `"assertive"` priority and all other types announce with `"polite"` priority unless overridden with `priority`. While at least one toast is open, the region acts as a landmark named `"Notifications"`. Set `aria-label` on `<sa-toaster />` to localize the landmark name.
+
+Press <kbd>F6</kbd> to move keyboard focus to the newest toast and press <kbd>F6</kbd> again to return focus to the previous element. Inside the toast region, press <kbd>Tab</kbd> to move through toasts and their links or buttons, and press <kbd>Esc</kbd> to dismiss the focused toast (moving focus to the next toast, or back to the page when the last toast closes). Every toast renders a close button with `aria-label="Close toast"`.
+
+Auto-dismiss timers pause automatically while the pointer hovers the region, while focus is inside the region, or while the browser tab or window is inactive. Toasts render in the browser's top layer so they remain visible and reachable via <kbd>F6</kbd> above open modal dialogs. Keep messages concise, and use `duration: Infinity` (or `TimeSpan.Zero` on the server) for critical notifications that must remain available until dismissed.
+
+## API Reference
+
+### `<sa-toaster>`
+
+Renders a `<ui-toast-region>` element containing the toast template and any server-queued toasts, forwarding `class` and standard HTML attributes such as `aria-label` to the viewport element.
+
+<TypeTable
+  type={{
+    position: {
+      description: "Where on the viewport toasts appear.",
+      type: "ToasterPosition?",
+      typeDescription:
+        "ToasterPosition.TopLeft | ToasterPosition.TopCenter | ToasterPosition.TopRight | ToasterPosition.BottomLeft | ToasterPosition.BottomCenter | ToasterPosition.BottomRight",
+      default: "ToasterPosition.BottomRight",
+    },
+    duration: {
+      description: "Default lifetime for toasts that do not specify their own duration. TimeSpan.Zero keeps toasts open until dismissed. Cannot be negative. Loading toasts do not auto-dismiss unless given a duration.",
+      type: "TimeSpan?",
+      default: "TimeSpan.FromSeconds(5)",
+    },
+    limit: {
+      description: "Maximum number of toasts visible simultaneously. Must be at least 1.",
+      type: "int?",
+      default: "3",
+    },
+  }}
+/>
+
+### `IToastNotifier`
+
+Inject `IToastNotifier` from `StellarAdmin.UI.Toasts` into controllers, page models, and services. Call `Add(Toast)` to queue a configured toast, or call the `Success()`, `Info()`, `Warning()`, and `Error()` extension methods with a title and an optional description.
+
+#### `Toast`
+
+The table below lists the properties of the `Toast` class in `StellarAdmin.UI.Toasts`.
+
+<TypeTable
+  type={{
+    Title: {
+      description: "The toast title. Cannot be empty or white space.",
+      type: "string",
+      required: true,
+    },
+    Description: {
+      description: "Optional secondary text displayed below the title.",
+      type: "string?",
+    },
+    Type: {
+      description: "The notification type, which selects the icon and announcement priority.",
+      type: "ToastType",
+      typeDescription:
+        "ToastType.Default | ToastType.Success | ToastType.Info | ToastType.Warning | ToastType.Error",
+      default: "ToastType.Default",
+    },
+    Duration: {
+      description: "How long the toast stays visible. Defaults to the toaster's duration. TimeSpan.Zero keeps it open until dismissed. Cannot be negative.",
+      type: "TimeSpan?",
+    },
+    Action: {
+      description: "Optional navigation link created with ToastAction.Link(label, href).",
+      type: "ToastAction?",
     },
   }}
 />

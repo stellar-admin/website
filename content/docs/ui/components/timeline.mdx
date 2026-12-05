@@ -1,9 +1,9 @@
 ---
 title: Timeline
-description: An ordered list of events, each with a marker joined to the next by a rail
+description: Display an ordered sequence of events connected by markers and a vertical rail
 ---
 
-import { Demo } from "@/components/demo";
+A timeline displays an ordered sequence of events or milestones, each with a marker or media element joined to the next item by a vertical rail.
 
 <Demo src="/demo/ui/timeline-intro.html">
   <include>./_include/timeline-intro.mdx</include>
@@ -24,13 +24,13 @@ sa-timeline
 └── sa-timeline-item
 ```
 
-Use `<sa-timeline-item>` with `title`, `description` and `time` attributes for simple entries, or compose it with its optional child parts. For tasks with completion states, use [Checklist](/docs/ui/components/checklist) instead.
+Use `<sa-timeline-item>` with the `title`, `time`, and `description` shorthand attributes for simple entries, or compose it with its optional child parts. Setting a shorthand attribute and its matching child Tag Helper on the same item throws an `InvalidOperationException`.
 
 ## Examples
 
 ### Avatars
 
-Put an `<sa-avatar>` in `<sa-timeline-item-media>` to show who did what. Use `<sa-timeline-item-time>` instead of the `time` attribute to add a machine-readable `datetime` to the `<time>` element.
+Place an `<sa-avatar>` inside `<sa-timeline-item-media>` to identify who performed each action. Use `<sa-timeline-item-time>` instead of the `time` attribute when you want a machine-readable `datetime` attribute on the `<time>` element.
 
 <Demo src="/demo/ui/timeline-avatars.html">
   <include>./_include/timeline-avatars.mdx</include>
@@ -38,7 +38,7 @@ Put an `<sa-avatar>` in `<sa-timeline-item-media>` to show who did what. Use `<s
 
 ### Expandable details
 
-Anything in an item other than its parts lays out under the text. To show details on request, wrap `<sa-timeline-item-actions>` and an `<sa-collapsible-panel>` in an `<sa-collapsible>`, and put the button in an `<sa-collapsible-trigger>`.
+Additional child content inside `<sa-timeline-item>` renders beneath the title and description. To reveal extra details on demand, wrap `<sa-timeline-item-actions>` and `<sa-collapsible-panel>` in `<sa-collapsible>`, and place the toggle button inside `<sa-collapsible-trigger>`.
 
 <Demo src="/demo/ui/timeline-expandable.html">
   <include>./_include/timeline-expandable.mdx</include>
@@ -46,7 +46,7 @@ Anything in an item other than its parts lays out under the text. To show detail
 
 ### Time in a gutter
 
-Set `time-placement` to `TimelineTimePlacement.Start` to show the times in a column before the markers. The column is as wide as the longest time, so the times line up.
+Set `time-placement="TimelineTimePlacement.Start"` on `<sa-timeline>` to display timestamps in a dedicated column before the markers. The column sizes to fit the widest timestamp so entries stay aligned.
 
 <Demo src="/demo/ui/timeline-time-gutter.html">
   <include>./_include/timeline-time-gutter.mdx</include>
@@ -54,7 +54,7 @@ Set `time-placement` to `TimelineTimePlacement.Start` to show the times in a col
 
 ### Numbered
 
-Set `marker` to `TimelineMarker.Number` to number the items that have no media, such as for a set of instructions.
+Set `marker="TimelineMarker.Number"` on `<sa-timeline>` to number items that do not provide `<sa-timeline-item-media>`, such as sequential instructions.
 
 <Demo src="/demo/ui/timeline-numbered.html">
   <include>./_include/timeline-numbered.mdx</include>
@@ -62,7 +62,7 @@ Set `marker` to `TimelineMarker.Number` to number the items that have no media, 
 
 ### Card
 
-A small timeline in a card. Set `size` to `TimelineSize.Small` for compact markers and spacing.
+Set `size="TimelineSize.Small"` on `<sa-timeline>` for compact markers and tighter vertical spacing inside cards or sidebars.
 
 <Demo src="/demo/ui/timeline-card.html">
   <include>./_include/timeline-card.mdx</include>
@@ -70,17 +70,15 @@ A small timeline in a card. Set `size` to `TimelineSize.Small` for compact marke
 
 ### Failure
 
-Color an icon with a class to flag an event. When the icon adds meaning the title doesn't carry, set `label` on `<sa-timeline-item-media>`: screen readers announce it before the title, here "Failed: Payout to the traveler".
+Apply a color utility class to an icon inside `<sa-timeline-item-media>` to flag an error or warning event. When the icon conveys meaning not already stated in the title, set `label` on `<sa-timeline-item-media>` so screen readers announce it before the title (such as `"Failed: Payout to the traveler"`).
 
 <Demo src="/demo/ui/timeline-failure.html">
   <include>./_include/timeline-failure.mdx</include>
 </Demo>
 
-An attribute and its own child part can't be used together: an item with both `title` and an `<sa-timeline-item-title>`, `time` and an `<sa-timeline-item-time>`, or `description` and an `<sa-timeline-item-description>` throws an exception.
-
 ### Comments
 
-Put a comment's body in the item, under the text. Set `muted` on `<sa-timeline-item-title>` to quiet system events.
+Place longer content such as comment bodies directly inside `<sa-timeline-item>` beneath the title and time. Set `muted="true"` on `<sa-timeline-item-title>` to deemphasize system events among user comments.
 
 <Demo src="/demo/ui/timeline-comments.html">
   <include>./_include/timeline-comments.mdx</include>
@@ -88,7 +86,7 @@ Put a comment's body in the item, under the text. Set `muted` on `<sa-timeline-i
 
 ### Groups
 
-Split a long feed into several timelines with ordinary headings between them.
+Break a long activity feed into multiple `<sa-timeline>` elements separated by standard headings.
 
 <Demo src="/demo/ui/timeline-groups.html">
   <include>./_include/timeline-groups.mdx</include>
@@ -96,7 +94,7 @@ Split a long feed into several timelines with ordinary headings between them.
 
 ### Markers
 
-An item with no media shows the timeline's marker. Media holds an icon on a disc, colored if the icon has a color class, or an avatar that fills the marker.
+Items without `<sa-timeline-item-media>` display the timeline's configured marker. Items with `<sa-timeline-item-media>` display either an icon (colored when given a text color class) or an `<sa-avatar>` that fills the marker slot.
 
 <Demo src="/demo/ui/timeline-markers.html">
   <include>./_include/timeline-markers.mdx</include>
@@ -104,7 +102,7 @@ An item with no media shows the timeline's marker. Media holds an icon on a disc
 
 ### Progress
 
-Set `current` on an item to show how far along the timeline is. The current item, the items before it and the rails between them take the accent color, and the current item gets `aria-current="step"`. With several current items, the accent runs to the last of them. Set `rail` to `TimelineRail.Dashed` for the line out of an optional item, or to `TimelineRail.None` to break the line.
+Set `current="true"` on `<sa-timeline-item>` to highlight progress along the timeline. The current item, all preceding items, and the rails connecting them adopt the accent color, and the current item receives `aria-current="step"`. When multiple items set `current="true"`, the accent color runs through the last one. Set `rail="TimelineRail.Dashed"` for the line leaving an optional step, or `rail="TimelineRail.None"` to omit the rail.
 
 <Demo src="/demo/ui/timeline-progress.html">
   <include>./_include/timeline-progress.mdx</include>
@@ -112,7 +110,7 @@ Set `current` on an item to show how far along the timeline is. The current item
 
 ### Marker styles
 
-`marker` sets what an item with no media shows: `TimelineMarker.Dot` (the default), `TimelineMarker.Ring` or `TimelineMarker.Number`.
+Set `marker` on `<sa-timeline>` to `TimelineMarker.Dot` (default), `TimelineMarker.Ring`, or `TimelineMarker.Number` to control markers for items without media.
 
 <Demo src="/demo/ui/timeline-marker-styles.html">
   <include>./_include/timeline-marker-styles.mdx</include>
@@ -120,7 +118,7 @@ Set `current` on an item to show how far along the timeline is. The current item
 
 ### Media styles
 
-`media-style` sets how an icon in `<sa-timeline-item-media>` is drawn: on a disc (`TimelineMediaStyle.Disc`, the default), on its own (`TimelineMediaStyle.Plain`) or in a ring (`TimelineMediaStyle.Ring`). Avatars are unaffected.
+Set `media-style` on `<sa-timeline>` to `TimelineMediaStyle.Disc` (default), `TimelineMediaStyle.Plain`, or `TimelineMediaStyle.Ring` to control how icons inside `<sa-timeline-item-media>` are framed. Avatars are unaffected by `media-style`.
 
 <Demo src="/demo/ui/timeline-media-styles.html">
   <include>./_include/timeline-media-styles.mdx</include>
@@ -128,28 +126,39 @@ Set `current` on an item to show how far along the timeline is. The current item
 
 ### Time placement
 
-`time-placement` puts the time at the end of the title row (`TimelineTimePlacement.End`, the default), under the title (`TimelineTimePlacement.Below`), or in a column before the markers (`TimelineTimePlacement.Start`).
+Set `time-placement` on `<sa-timeline>` to position timestamps at the end of the title row (`TimelineTimePlacement.End`, default), below the title (`TimelineTimePlacement.Below`), or in a column before the markers (`TimelineTimePlacement.Start`).
 
 <Demo src="/demo/ui/timeline-time-placement.html">
   <include>./_include/timeline-time-placement.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-timeline>` renders an `<ol>` element with `role="list"` so browsers such as Safari preserve ordered list semantics when default numbering is hidden.
+
+Items without `<sa-timeline-item-media>` render a decorative marker `<span>` with `aria-hidden="true"`. When an icon inside `<sa-timeline-item-media>` adds meaning not expressed in the title, set `label` on `<sa-timeline-item-media>` to render visually hidden prefix text (`"{label}: "`) and add `aria-hidden="true"` to the icon.
+
+Setting `current="true"` on `<sa-timeline-item>` automatically adds `aria-current="step"` to the rendered `<li>`. Both the `time` shorthand attribute and `<sa-timeline-item-time>` render native `<time>` elements. Prefer `<sa-timeline-item-time>` with `datetime` when you have a `DateTimeOffset` value so browsers and assistive technology receive a machine-readable timestamp.
+
 ## API Reference
 
 ### `<sa-timeline>`
 
-Renders an `<ol>` element with `role="list"`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders an `<ol>` element with `role="list"` and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     marker: {
-      description: "What the marker of an item with no media shows.",
+      description:
+        "The marker displayed for items that do not contain an <sa-timeline-item-media> child.",
       type: "TimelineMarker",
-      typeDescription: "TimelineMarker.Dot | TimelineMarker.Ring | TimelineMarker.Number",
+      typeDescription:
+        "TimelineMarker.Dot | TimelineMarker.Ring | TimelineMarker.Number",
       default: "TimelineMarker.Dot",
     },
     "media-style": {
-      description: "How the icons in the items' media are drawn.",
+      description:
+        "How icons inside <sa-timeline-item-media> are framed. Does not affect avatars.",
       type: "TimelineMediaStyle",
       typeDescription:
         "TimelineMediaStyle.Disc | TimelineMediaStyle.Plain | TimelineMediaStyle.Ring",
@@ -157,13 +166,13 @@ Renders an `<ol>` element with `role="list"`, forwarding any [global attributes]
     },
     size: {
       description:
-        "The size of the timeline, which sets the size of its markers and the spacing between its items.",
+        "The size of the timeline, controlling marker dimensions and spacing between items.",
       type: "TimelineSize",
       typeDescription: "TimelineSize.Default | TimelineSize.Small",
       default: "TimelineSize.Default",
     },
     "time-placement": {
-      description: "Where the time of each item is shown.",
+      description: "Where each item's timestamp is positioned.",
       type: "TimelineTimePlacement",
       typeDescription:
         "TimelineTimePlacement.End | TimelineTimePlacement.Below | TimelineTimePlacement.Start",
@@ -174,49 +183,50 @@ Renders an `<ol>` element with `role="list"`, forwarding any [global attributes]
 
 ### `<sa-timeline-item>`
 
-Renders an `<li>` element for an event in the timeline, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders an `<li>` element for an event in the timeline and forwards additional HTML attributes.
 
 <TypeTable
   type={{
-    title: {
+    current: {
       description:
-        "The title of the item. Use an <sa-timeline-item-title> child instead for a title with markup or a muted title.",
-      type: "string",
-    },
-    time: {
-      description:
-        "The time of the item, as display text. Use an <sa-timeline-item-time> child instead to add a machine-readable date and time.",
-      type: "string",
+        "Marks the item as the current step, adding aria-current=\"step\" and applying the accent color to this item, preceding items, and the rails between them.",
+      type: "bool?",
+      default: "false",
     },
     description: {
       description:
-        "The description shown under the title. Use an <sa-timeline-item-description> child instead for a description with markup.",
+        "Plain-text description displayed under the title. Cannot be combined with an <sa-timeline-item-description> child.",
       type: "string",
     },
     rail: {
-      description: "The line drawn from this item to the next one.",
+      description: "The style of the line connecting this item to the next.",
       type: "TimelineRail",
-      typeDescription: "TimelineRail.Solid | TimelineRail.Dashed | TimelineRail.None",
+      typeDescription:
+        "TimelineRail.Solid | TimelineRail.Dashed | TimelineRail.None",
       default: "TimelineRail.Solid",
     },
-    current: {
+    time: {
       description:
-        "Whether the item is the current one. It, the items before it and the rails between them take the accent color.",
-      type: "bool",
-      default: "false",
+        "Display text for the event timestamp, rendered inside a <time> element. Cannot be combined with an <sa-timeline-item-time> child.",
+      type: "string",
+    },
+    title: {
+      description:
+        "Plain-text title for the item. Cannot be combined with an <sa-timeline-item-title> child.",
+      type: "string",
     },
   }}
 />
 
 ### `<sa-timeline-item-media>`
 
-Renders a `<span>` element in place of the item's marker, holding an icon or avatar, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<span>` element in place of the default marker to hold an icon or avatar, forwarding additional HTML attributes.
 
 <TypeTable
   type={{
     label: {
       description:
-        "Text that screen readers announce before the title, such as \"Failed\", for an icon that adds meaning the title doesn't carry.",
+        "Visually hidden text announced to screen readers before the title, such as \"Failed\", when the media icon conveys meaning not present in the title.",
       type: "string",
     },
   }}
@@ -224,13 +234,14 @@ Renders a `<span>` element in place of the item's marker, holding an icon or ava
 
 ### `<sa-timeline-item-title>`
 
-Renders a `<div>` element for the item title, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element for the item title and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     muted: {
-      description: "Whether the title is shown in a muted color, such as for a system event.",
-      type: "bool",
+      description:
+        "Displays the title in a muted text color, such as for system events.",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -238,21 +249,22 @@ Renders a `<div>` element for the item title, forwarding any [global attributes]
 
 ### `<sa-timeline-item-time>`
 
-Renders a `<time>` element for the item time, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Put the display text inside it.
+Renders a `<time>` element containing its child display text and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     datetime: {
-      description: "The date and time of the item, rendered as the machine-readable datetime attribute.",
-      type: "DateTimeOffset",
+      description:
+        "The event timestamp, formatted in ISO 8601 (yyyy-MM-ddTHH:mm:sszzz) as the HTML datetime attribute.",
+      type: "DateTimeOffset?",
     },
   }}
 />
 
 ### `<sa-timeline-item-description>`
 
-Renders a `<p>` element for the item description, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<p>` element for the item description and forwards additional HTML attributes.
 
 ### `<sa-timeline-item-actions>`
 
-Renders a `<div>` element at the end of the title row that holds buttons or other trailing content, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element at the end of the title row for buttons or other trailing controls, forwarding additional HTML attributes.

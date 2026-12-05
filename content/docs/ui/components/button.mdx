@@ -3,7 +3,7 @@ title: Button
 description: Trigger an action, such as submitting a form or running JavaScript
 ---
 
-import { Demo } from "@/components/demo";
+Button triggers an action on the current page, such as submitting a form, opening a dialog, or running JavaScript. It renders a native `<button>` element with configurable visual variants and sizes.
 
 <Demo src="/demo/ui/button-intro.html">
   <include>./_include/button-intro.mdx</include>
@@ -11,21 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-Wrap the button label in an `<sa-button>`:
+Wrap the button label in `<sa-button>`:
 
 ```razor
 <sa-button>Proceed</sa-button>
 ```
 
-`<sa-button>` renders a native `<button>`, so `type`, `form` and other standard button attributes work as usual.
+`<sa-button>` renders a native `<button>` element and forwards standard attributes such as `type`, `disabled`, and `form`.
 
 ## Examples
 
 ### Sizes and variants
 
-Specify the size and variant using the `size` and `variant` attribute.
-
-Use `ButtonVariant.OutlineDestructive` for a destructive action beside a primary button, such as **Delete** beside **Edit**, so that it doesn't compete with the primary action.
+Set `size` and `variant` to control the button's dimensions and visual emphasis. Prefer `ButtonVariant.OutlineDestructive` for a destructive action placed next to a primary button (such as a **Delete** button beside an **Edit** button) so the destructive action does not compete visually with the primary action.
 
 <Demo src="/demo/ui/button-sizes-variants.html">
   <include>./_include/button-sizes-variants.mdx</include>
@@ -33,7 +31,7 @@ Use `ButtonVariant.OutlineDestructive` for a destructive action beside a primary
 
 ### Icon right
 
-Place an `<sa-icon>` after the label to show it on the right.
+Place an `<sa-icon>` after the text label to display the icon on the right.
 
 <Demo src="/demo/ui/button-icon-right.html">
   <include>./_include/button-icon-right.mdx</include>
@@ -41,7 +39,7 @@ Place an `<sa-icon>` after the label to show it on the right.
 
 ### Icon left
 
-Place the `<sa-icon>` before the label to show it on the left.
+Place an `<sa-icon>` before the text label to display the icon on the left.
 
 <Demo src="/demo/ui/button-icon-left.html">
   <include>./_include/button-icon-left.mdx</include>
@@ -49,7 +47,7 @@ Place the `<sa-icon>` before the label to show it on the left.
 
 ### Icon only
 
-Use one of the `Icon*` sizes for a square icon-only button, and give it an accessible name with `aria-label` or visually hidden text.
+Use one of the `ButtonSize.Icon*` sizes for a square icon-only button, and supply an accessible name with `aria-label` or visually hidden text.
 
 <Demo src="/demo/ui/button-icon-only.html">
   <include>./_include/button-icon-only.mdx</include>
@@ -57,7 +55,7 @@ Use one of the `Icon*` sizes for a square icon-only button, and give it an acces
 
 ### Spinner
 
-Indicate that the system is busy with a spinner.
+Place an `<sa-spinner>` inside `<sa-button>` to indicate an in-progress action.
 
 <Demo src="/demo/ui/button-spinner.html">
   <include>./_include/button-spinner.mdx</include>
@@ -65,7 +63,7 @@ Indicate that the system is busy with a spinner.
 
 ### Invalid states
 
-Indicate an invalid state using the `aria-invalid` attribute.
+Set `aria-invalid="true"` to apply invalid styling to the button.
 
 <Demo src="/demo/ui/button-invalid-states.html">
   <include>./_include/button-invalid-states.mdx</include>
@@ -73,7 +71,7 @@ Indicate an invalid state using the `aria-invalid` attribute.
 
 ### Additional attributes
 
-Since `<sa-button>` is a wrapper around the HTML Button (`<button>`) element, you can use any of the [Button element attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#attributes).
+Because `<sa-button>` renders a native `<button>` element, you can pass any standard [HTML `<button>` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button#attributes) such as `type`, `disabled`, `form`, or `name`.
 
 <Demo src="/demo/ui/button-additional-attributes.html">
   <include>./_include/button-additional-attributes.mdx</include>
@@ -81,30 +79,30 @@ Since `<sa-button>` is a wrapper around the HTML Button (`<button>`) element, yo
 
 ## Accessibility
 
-`<sa-button>` renders a native `<button>` element, so focus and keyboard activation with Enter and Space are the browser's own. Add `disabled` to disable it.
+`<sa-button>` renders a native `<button>` element, so focus movement with <kbd>Tab</kbd> and keyboard activation with <kbd>Enter</kbd> and <kbd>Space</kbd> work natively. Add `disabled` to prevent focus and activation.
 
-An icon-only button has no accessible name. Give it one with `aria-label`, or add the text in a `<span class="sr-only">`. The Tag Helper does not set a `type`, so a button inside a form submits the form unless you set `type="button"`.
+An icon-only button has no accessible name, so supply one with `aria-label` or visually hidden text inside `<span class="sr-only">`. Because `<sa-button>` does not set a `type` attribute, a button placed inside a `<form>` submits the form unless you set `type="button"`.
 
 ## API Reference
 
 ### `<sa-button>`
 
-Renders a `<button>` element.
+Renders a native `<button>` element and forwards all standard HTML `<button>` attributes such as `type`, `disabled`, `form`, `class`, and `aria-*`.
 
 <TypeTable
   type={{
     size: {
       description: "The size of the button.",
-      type: "ButtonSize",
+      type: "ButtonSize?",
       typeDescription:
         "ButtonSize.Default | ButtonSize.ExtraSmall | ButtonSize.Small | ButtonSize.Large | ButtonSize.Icon | ButtonSize.IconExtraSmall | ButtonSize.IconSmall | ButtonSize.IconLarge",
       default: "ButtonSize.Default",
     },
     variant: {
       description: "The visual style of the button.",
-      type: "ButtonVariant",
+      type: "ButtonVariant?",
       typeDescription:
-        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link",
+        "ButtonVariant.Default | ButtonVariant.Destructive | ButtonVariant.Outline | ButtonVariant.Secondary | ButtonVariant.Ghost | ButtonVariant.Link | ButtonVariant.OutlineDestructive",
       default: "ButtonVariant.Default",
     },
   }}

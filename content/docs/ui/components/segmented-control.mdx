@@ -1,9 +1,9 @@
 ---
 title: Segmented Control
-description: A single-choice control with the appearance of default tabs and native radio behavior.
+description: A single-choice control with the appearance of tabs and native radio behavior
 ---
 
-Use a segmented control to choose one value from a short list of options.
+Segmented Control is a single-choice form control styled as joined segments and backed by native radio buttons. Use it when users need to select one option from a short list.
 
 <Demo src="/demo/ui/segmented-control-intro.html">
   <include>./_include/segmented-control-intro.mdx</include>
@@ -19,11 +19,13 @@ sa-segmented-control
 └── sa-segmented-control-item
 ```
 
-Give each `<sa-segmented-control-item>` a `value` and label content, and bind `<sa-segmented-control>` with `asp-for` or pass `name` and an optional initial `value`.
+Give each `<sa-segmented-control-item>` a distinct `value` and visible label content. Bind `<sa-segmented-control>` with `asp-for`, or pass `name` and an optional initial `value`.
+
+## Examples
 
 ### Icons
 
-Place an `<sa-icon>` alongside each option’s text. The icon is decorative; the text supplies the accessible label.
+Place an `<sa-icon>` alongside each option's text label. The icon is decorative and the text supplies the accessible label.
 
 <Demo src="/demo/ui/segmented-control-icons.html">
   <include>./_include/segmented-control-icons.mdx</include>
@@ -31,13 +33,15 @@ Place an `<sa-icon>` alongside each option’s text. The icon is decorative; the
 
 ### Model binding
 
-Set `asp-for` on the parent. It supplies the radio group name and selected value, taking precedence over `name` and `value`. String, enum, and nullable properties use normal ASP.NET Core model binding. Submitted values are preserved when redisplaying a form with validation errors, including nested field prefixes.
+Set `asp-for` on `<sa-segmented-control>` to bind a string, enum, or nullable property through ASP.NET Core model binding. When `asp-for` is set, it supplies the radio group name and selected value and takes precedence over `name` and `value`. StellarAdmin wraps bound controls in a [Field](field) with the label, description, and validation message from model metadata, and preserves submitted values when redisplaying a form with validation errors.
 
 <Demo src="/demo/ui/segmented-control-model-binding.html">
   <include>./_include/segmented-control-model-binding.mdx</include>
 </Demo>
 
-Binding automatically renders the standard field wrapper with its label, description, and validation message. Use `label`, `description`, and `error` to provide explicit field text. Set `wrap-in-field="false"` to render only the control, or compose it inside `<sa-field>` with `<sa-field-label>`, `<sa-field-description>`, and `<sa-field-error>`; nesting inside a field suppresses the automatic wrapper. For custom help and error elements, `aria-describedby` on the control is also applied to its radios. Model metadata supplies the accessible group name and required state; `aria-label` or `aria-labelledby` overrides the name, and `required` overrides the required state. Form submission sends the selected enabled radio's value. An unselected group sends no value.
+### Validation
+
+Add validation attributes to the bound property or set `required="true"` to require a selection before form submission. Use `label`, `description`, and `error` to provide explicit field text, or set `wrap-in-field="false"` to compose the control inside an explicit `<sa-field>`. Form submission sends the selected enabled radio's value, and an unselected group sends no value.
 
 <Demo src="/demo/ui/segmented-control-validation.html">
   <include>./_include/segmented-control-validation.mdx</include>
@@ -45,17 +49,17 @@ Binding automatically renders the standard field wrapper with its label, descrip
 
 ### Change event
 
-Attach the standard `onchange` handler to the outer component, or use `addEventListener("change", handler)` on its rendered element. The native event bubbles from the selected radio: `event.target.value` contains the new value and `event.currentTarget` is the outer control.
+Attach the standard `onchange` attribute to `<sa-segmented-control>`, or call `addEventListener("change", handler)` on its rendered element. The native `change` event bubbles from the selected radio, with the new value in `event.target.value` and the outer control in `event.currentTarget`.
 
 <Demo src="/demo/ui/segmented-control-change-event.html">
   <include>./_include/segmented-control-change-event.mdx</include>
 </Demo>
 
-Selecting a different option fires one change event. Initialization, selecting the current option again, form reset, and assigning a radio's `checked` property do not fire a change event. Programmatic callers can explicitly dispatch a bubbling `change` event when they need to notify listeners. Selection styling and form behavior work without StellarAdmin JavaScript.
+Selecting a different option raises one `change` event. Initialization, reselecting the current option, form reset, and assigning a radio's `checked` property do not raise a `change` event.
 
 ### Disabled
 
-Set `disabled="true"` on an item or the entire control. Disabled radios cannot be selected and are excluded from form submission.
+Set `disabled="true"` on an `<sa-segmented-control-item>` to disable one option, or on `<sa-segmented-control>` to disable the entire group. Disabled radios cannot be selected and are excluded from form submission.
 
 <Demo src="/demo/ui/segmented-control-disabled.html">
   <include>./_include/segmented-control-disabled.mdx</include>
@@ -63,7 +67,7 @@ Set `disabled="true"` on an item or the entire control. Disabled radios cannot b
 
 ### Read only
 
-Set `readonly="true"` to show the selection without letting the user change it. A read-only control looks like an editable one, can still be focused and posts its value.
+Set `readonly="true"` to display the selection without letting users change it. A read-only control keeps editable styling, remains focusable, and posts its selected value when the form is submitted.
 
 <Demo src="/demo/ui/segmented-control-read-only.html">
   <include>./_include/segmented-control-read-only.mdx</include>
@@ -71,45 +75,120 @@ Set `readonly="true"` to show the selection without letting the user change it. 
 
 ## Accessibility
 
-The outer element is a `div` with `role="radiogroup"`. Each item renders a label containing a visually hidden native radio. Supply `aria-label` or `aria-labelledby` for unbound groups without a `label`, and visible text for every item. Label content may include decorative icons, but should not contain links, buttons, or other interactive controls.
+`<sa-segmented-control>` renders a `<div role="radiogroup">`, and each `<sa-segmented-control-item>` renders a `<label>` wrapping a visually hidden native `<input type="radio">`. Pressing <kbd>Tab</kbd> moves focus into and out of the group, pressing <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>, <kbd>Up Arrow</kbd>, or <kbd>Down Arrow</kbd> moves selection between enabled options using native browser radio behavior, and pressing <kbd>Space</kbd> selects a focused option. The visible segment displays the keyboard focus ring, and form reset restores the initial selection.
 
-Tab enters and leaves the group; arrow keys move between enabled options using the browser's native radio behavior. Space selects a focused option. The visible segment displays keyboard focus, and form reset restores the initial selection.
+When `asp-for` or `label` is set, StellarAdmin assigns the accessible group name automatically, which you can override with `aria-label` or `aria-labelledby`. Implicit fields also wire `aria-describedby` on the outer `<div role="radiogroup">` to the generated description and error elements, and invalid state sets `aria-invalid="true"` on the group and its radio inputs. For unbound groups without `label`, supply `aria-label` or `aria-labelledby`, and include visible text in every item without nesting interactive controls inside the label.
 
-## API reference
+## Part classes
+
+Pass a `SegmentedControlClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-segmented-control>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
+
+The following table lists the properties on `SegmentedControlClassNames` and the element each one targets.
+
+| Property | Target |
+| --- | --- |
+| `Root` | The generated field wrapper, when the control renders an implicit field. |
+| `Label` | The generated field label, when rendered. |
+| `Description` | The generated help text, when rendered. |
+| `Error` | The generated validation message element, when rendered. |
+| `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
+| `Control` | The `<div role="radiogroup">` element that holds the options. |
+| `Item` | Every `<label>` option inside the group. |
+
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while the control-specific parts continue to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
+
+`Item` classes are combined with any `class` attribute set on an individual `<sa-segmented-control-item>`.
+
+## API Reference
 
 ### `<sa-segmented-control>`
 
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `asp-for` | `ModelExpression` | Model property containing the selected value. |
-| `name` | `string` | Required field name when `asp-for` is absent. |
-| `value` | `string` | Initial selected value when `asp-for` is absent. |
-| `disabled` | `bool?` | Disables all options; defaults to false. |
-| `readonly` | `bool?` | Shows the selection without letting the user change it. It can still be focused and is posted. Defaults to false. |
-| `required` | `bool?` | Requires a selection; defaults to model metadata, or false when unbound. |
-| `label` | `string` | Field label; defaults to model metadata when bound. |
-| `description` | `string` | Supporting field text; defaults to model metadata. |
-| `error` | `string` | Explicit validation message and invalid state. |
-| `wrap-in-field` | `bool?` | Whether to wrap the control in a field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field. |
-| `column-span` | `string` | Number of columns the control spans in an `<sa-grid>`, from 1 to 12, or `full`. Defaults to 1. |
-| `column-span-sm` | `string` | Column span once the grid is at least 30rem wide. Defaults to the smaller width's value. |
-| `column-span-md` | `string` | Column span once the grid is at least 40rem wide. Defaults to the smaller width's value. |
-| `column-span-lg` | `string` | Column span once the grid is at least 56rem wide. Defaults to the smaller width's value. |
-| `column-start` | `string` | Column the control starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Defaults to `auto`. |
-| `column-start-sm` | `string` | Start column once the grid is at least 30rem wide. Defaults to the smaller width's value. |
-| `column-start-md` | `string` | Start column once the grid is at least 40rem wide. Defaults to the smaller width's value. |
-| `column-start-lg` | `string` | Start column once the grid is at least 56rem wide. Defaults to the smaller width's value. |
-| `class-names` | `SegmentedControlClassNames` | Additional CSS classes for the parts of the control: `Root`, `Label`, `Description`, `Error`, `Content`, `Control` (the element that holds the options) and `Item` (each option). |
-| `onchange` | JavaScript | Standard bubbling radio change handler. |
+Renders a `<div role="radiogroup">` element containing the option labels and native radio inputs. Standard HTML attributes such as `id`, `class`, `aria-*`, `data-*`, and `onchange` are forwarded to the outer `<div>`.
 
-Standard `id`, `class`, `aria-*`, and `data-*` attributes apply to the outer group. The component has one horizontal appearance matching the default tabs variant in the selected theme.
+<TypeTable
+  type={{
+    "asp-for": {
+      description: "An expression to evaluate against the current model for the selected value.",
+      type: "ModelExpression",
+    },
+    "class-names": {
+      description: "Additional CSS classes for individual parts. See Part classes above.",
+      type: "SegmentedControlClassNames",
+    },
+    "column-span": {
+      description:
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "auto",
+    },
+    description: {
+      description: "Description text for the implicit Field wrapper.",
+      type: "string",
+    },
+    disabled: {
+      description: "Disables every option in the control and excludes them from form submission.",
+      type: "bool?",
+      default: "false",
+    },
+    error: {
+      description: "Error text for the implicit Field wrapper. Setting it also marks the control as invalid.",
+      type: "string",
+    },
+    label: {
+      description: "Label text for the implicit Field wrapper.",
+      type: "string",
+    },
+    name: {
+      description: "Required form field name when asp-for is not set.",
+      type: "string",
+    },
+    readonly: {
+      description: "Displays the selection without letting users change it. The control remains focusable and posts its value.",
+      type: "bool?",
+      default: "false",
+    },
+    required: {
+      description: "Requires an option to be selected before form submission.",
+      type: "bool?",
+      default: "Model metadata, or false when unbound",
+    },
+    value: {
+      description: "Initial selected value when asp-for is not set. Ignored when bound with asp-for.",
+      type: "string",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the control in a Field with its label, description, and error. By default the control is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
+    },
+  }}
+/>
 
 ### `<sa-segmented-control-item>`
 
-| Attribute | Type | Description |
-| --- | --- | --- |
-| `value` | `string` | Required value submitted when selected. Use distinct values within a group. |
-| `disabled` | `bool?` | Disables this option; defaults to false. |
-| `selected` | `bool?` | `true` selects the option and `false` clears it; when unset, the option follows the bound or initial value. A value posted back to a bound control takes precedence. |
+Renders a `<label>` element containing a visually hidden native `<input type="radio">` with a generated `id`. Standard HTML attributes such as `id` and `class` are applied to the `<label>`.
 
-Standard `id` and `class` attributes apply to the visible label. Each radio receives its own generated ID.
+<TypeTable
+  type={{
+    disabled: {
+      description: "Disables this option and excludes it from form submission.",
+      type: "bool?",
+      default: "false",
+    },
+    selected: {
+      description:
+        "Selects the option when true or clears it when false. When omitted, the option follows the bound or initial value. A posted value on a bound control takes precedence.",
+      type: "bool?",
+    },
+    value: {
+      description: "Required value submitted when this option is selected. Use distinct values within a group.",
+      type: "string",
+    },
+  }}
+/>

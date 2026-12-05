@@ -1,12 +1,10 @@
 ---
 title: Message Scroller
-description: Display a scrolling transcript that starts at the bottom and follows new messages as they arrive.
+description: Displays a scrolling transcript that starts at the bottom and follows new messages as they arrive
 uiSdk: scroll-area
 ---
 
-import { Demo } from "@/components/demo";
-
-Message Scroller displays a scrolling transcript that starts at the bottom and follows new messages as they arrive. When the user scrolls up, a button appears to jump back to the end. Use it for conversations, activity feeds or live logs.
+Message Scroller displays a scrolling transcript that starts at the bottom and follows new messages as they arrive. When the user scrolls up, a button appears to jump back to the end, making it suitable for conversations, activity feeds, or live logs.
 
 <Demo src="/demo/ui/message-scroller-intro.html">
   <include>./_include/message-scroller-intro.mdx</include>
@@ -44,9 +42,9 @@ Set `stick-to-end="false"` to start at the top and disable auto-scrolling, such 
 
 ### Controls outside the scroller
 
-To place `<sa-message-scroller-button>` outside the scroller, such as in a toolbar, give `<sa-message-scroller>` an `id` and set the `for` attribute on `<sa-message-scroller-button>` to that `id`. Place a button inside `<sa-message-scroller-button>` to replace the default button.
+To place `<sa-message-scroller-button>` outside the scroller, such as in a toolbar, give `<sa-message-scroller>` an `id` and set `for` on `<sa-message-scroller-button>` to that `id`. Place a button inside `<sa-message-scroller-button>` to replace the default icon button.
 
-The example below places a **Jump to latest** button in a toolbar above the scroller, alongside a **Back to top** button that uses the [JavaScript API](#javascript-api):
+The example below places a **Jump to latest** button in a toolbar above the scroller alongside a **Back to top** button powered by the [JavaScript API](#javascript-api):
 
 <Demo src="/demo/ui/message-scroller-controls.html">
   <include>./_include/message-scroller-controls.mdx</include>
@@ -54,21 +52,22 @@ The example below places a **Jump to latest** button in a toolbar above the scro
 
 ### New messages
 
-Append a new `<sa-message-scroller-item>` to `<sa-message-scroller-content>` to add a message to the transcript. The scroller observes DOM changes inside `<sa-message-scroller-content>`, so appending new items works whether they arrive from `fetch`, an htmx swap, server-sent events or SignalR. When the view is at the bottom, the scroller follows each new message automatically.
+Append a new `<sa-message-scroller-item>` to `<sa-message-scroller-content>` to add a message to the transcript. The scroller observes DOM changes inside `<sa-message-scroller-content>`, so appending items works whether they arrive from `fetch`, an htmx swap, server-sent events, or SignalR, and the view follows each new message automatically while scrolled to the bottom.
 
-In the example below, scroll up and click the **Receive a message** button to see the scroll position stay in place while new messages are added below:
+In the example below, scroll up and activate the **Receive a message** button to see the scroll position stay in place while new messages are added below:
 
 <Demo src="/demo/ui/message-scroller-new-messages.html">
   <include>./_include/message-scroller-new-messages.mdx</include>
 </Demo>
 
-### JavaScript API
+## JavaScript API
 
-`<sa-message-scroller>` renders a `<ui-scroll-area>` element that exposes a controller on `api`.
+`<sa-message-scroller>` renders a `<ui-scroll-area>` element that exposes a controller on `api`. Call `await customElements.whenDefined("ui-scroll-area")` before reading properties or calling `api` methods immediately after page load.
 
-The example below gets the scroller by its `id`, scrolls smoothly to the top or bottom, and checks whether it is following new messages:
+The example below looks up the scroller by its `id` with `document.getElementById()`, scrolls smoothly to the top or bottom, and checks whether the scroller is following new messages:
 
 ```js
+await customElements.whenDefined("ui-scroll-area");
 const scroller = document.getElementById("trip-notes");
 
 scroller.api.scrollToStart({ behavior: "smooth" });
@@ -87,13 +86,13 @@ The `api` object provides the following methods:
 | `isAtEnd()` | Returns `true` when the viewport is at the bottom. |
 | `isSticking()` | Returns `true` when the scroller is following new content. |
 
-Both scroll methods accept an optional `{ behavior: "instant" | "smooth" }` argument. Smooth scrolling falls back to `"instant"` when the user prefers reduced motion.
+Both `scrollToStart()` and `scrollToEnd()` accept an optional `{ behavior: "instant" | "smooth" }` argument. Smooth scrolling falls back to `"instant"` when the user prefers reduced motion.
 
 ## Accessibility
 
 `<sa-message-scroller-viewport>` renders with `role="region"` and `aria-label="Messages"` by default. Set a specific `aria-label` or `aria-labelledby` when a page contains more than one scroller. `<sa-message-scroller-content>` renders with `role="log"` and `aria-relevant="additions"`, so screen readers announce new messages as they are added without re-reading earlier ones.
 
-When the viewport overflows and contains no focusable elements, it becomes focusable so keyboard users can scroll it using <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd> and <kbd>Space</kbd>. While the view is at the bottom or scrolling toward it, `<sa-message-scroller-button>` is marked `inert` so <kbd>Tab</kbd> skips it. Activating the button with the keyboard moves focus to the viewport.
+When the viewport overflows and contains no focusable elements, it becomes focusable so keyboard users can scroll it using <kbd>↑</kbd>, <kbd>↓</kbd>, <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd>, <kbd>End</kbd>, and <kbd>Space</kbd>. While the view is at the bottom or scrolling toward it, `<sa-message-scroller-button>` is marked `inert` so <kbd>Tab</kbd> skips it. Activating the button with the keyboard moves focus to the viewport.
 
 <Callout type="info">
   Auto-scrolling and the scroll-to-end button require JavaScript. Without JavaScript, the transcript still renders and scrolls natively from the top, and the scroll-to-end button remains hidden.
@@ -103,7 +102,7 @@ When the viewport overflows and contains no focusable elements, it becomes focus
 
 ### `<sa-message-scroller>`
 
-Renders a `<ui-scroll-area>` element that holds the viewport and the optional scroll-to-end button. Forwarded attributes such as `id` are applied to `<ui-scroll-area>`, which also exposes `api`.
+Renders a `<ui-scroll-area>` element that holds the viewport and the optional scroll-to-end button, forwarding [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes) such as `id`.
 
 <TypeTable
   type={{
@@ -118,25 +117,25 @@ Renders a `<ui-scroll-area>` element that holds the viewport and the optional sc
 
 ### `<sa-message-scroller-viewport>`
 
-Renders a `<ui-scroll-area-viewport>` element for the scrolling area. Sets `role="region"` and `aria-label="Messages"` unless you provide `role`, `aria-label` or `aria-labelledby`.
+Renders a `<ui-scroll-area-viewport>` element for the scrolling area and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Sets `role="region"` and `aria-label="Messages"` unless you provide `role`, `aria-label`, or `aria-labelledby`.
 
 ### `<sa-message-scroller-content>`
 
-Renders a `<ui-scroll-area-content>` element that stacks the transcript items. Sets `role="log"` and `aria-relevant="additions"` unless you provide `role` or `aria-relevant`. Append new items to this element.
+Renders a `<ui-scroll-area-content>` element that stacks transcript items and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Sets `role="log"` and `aria-relevant="additions"` unless you provide `role` or `aria-relevant`.
 
 ### `<sa-message-scroller-item>`
 
-Renders a `<div>` element for a single row in the transcript. Wrap every row in `<sa-message-scroller-item>` so off-screen rows can be skipped during rendering using `content-visibility: auto`.
+Renders a `<div>` element for a single row in the transcript and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Wrap every row in `<sa-message-scroller-item>` so off-screen rows can be skipped during rendering using `content-visibility: auto`.
 
 ### `<sa-message-scroller-button>`
 
-Renders a `<ui-scroll-area-scroll-to-end>` element that scrolls the transcript to the end. Leave it empty to render a secondary icon button labeled "Scroll to end", or place a single button inside it. Set `aria-label` on `<sa-message-scroller-button>` to change the default button's label.
+Renders a `<ui-scroll-area-scroll-to-end>` element that scrolls the transcript to the end and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Leave it empty to render a secondary icon button labeled `"Scroll to end"`, or place a single button inside it. Set `aria-label` on `<sa-message-scroller-button>` to change the default button's label.
 
 <TypeTable
   type={{
     for: {
       description:
-        "The `id` of the `<sa-message-scroller>` to scroll when the button is placed outside it.",
+        "The id of the <sa-message-scroller> to scroll when the button is placed outside it.",
       type: "string?",
     },
     size: {

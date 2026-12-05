@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-Table renders a responsive HTML table with optional row selection and expandable row details. Plain tables render pure HTML and CSS with no JavaScript; enabling `selection` or `row-details` loads the table script automatically.
+Table displays structured data in rows and columns inside a horizontally scrollable container. Enable optional row selection or expandable row details when users need to act on or inspect individual records.
 
 <Demo src="/demo/ui/table-intro.html">
   <include>./_include/table-intro.mdx</include>
@@ -120,48 +120,55 @@ Remove `once` from `hx-trigger` if you want to reload the details every time the
   In htmx 2, `hx-target` is inherited by child elements inside the details. To prevent nested htmx controls from inheriting it, place the htmx attributes on an element inside `<sa-table-row-detail>` and listen on the row: `hx-trigger="rowdetailexpand from:closest tr once"` in htmx 2, or `hx-trigger="rowdetailexpand from:<closest tr/> once"` in htmx 4.
 </Callout>
 
-### JavaScript API
+## JavaScript API
 
-When `selection="true"` or `row-details="true"` is set, `<sa-table>` renders a `<ui-sa-table>` element that receives the `id` you set on `<sa-table>`. Get the element with `document.getElementById()` to read state, call methods or listen for events.
-
-The table below lists the properties and methods available on the element's `api` controller (the element also exposes `selectedValues`, `detailRows`, `expand()`, `collapse()`, `toggle()`, `expandAll()` and `collapseAll()` directly):
-
-| Member | Description |
-| --- | --- |
-| `getSelectedValues()` | Returns an array of the currently selected row values. |
-| `setSelectedValues(values)` | Selects the matching enabled rows and updates the checkboxes and select-all state. |
-| `selectAll()` | Selects every enabled row. |
-| `clearSelection()` | Clears every enabled row while leaving disabled rows unchanged. |
-| `getDetailRows()` | Returns the detail `<tr>` elements owned by this table, excluding nested tables. |
-| `expand(target)` | Expands a detail row. `target` can be a detail `<tr>`, its parent `<tr>`, its element `id` or the parent row's `data-key`. |
-| `collapse(target)` | Collapses a detail row. Accepts the same `target` forms as `expand()`. |
-| `toggle(target)` | Toggles a detail row open or closed. Accepts the same `target` forms as `expand()`. |
-| `expandAll()` | Expands every detail row, or the first row when `row-detail-expand-mode` is `Single`. |
-| `collapseAll()` | Collapses every detail row. |
-
-The table below lists the bubbling custom events raised by `<sa-table>`:
-
-| Event | Dispatched on | `event.detail` | Raised when |
-| --- | --- | --- | --- |
-| `rowselectionchange` | `<ui-sa-table>` | `{ values }` | Selection changes through user interaction or the API. Not raised for initial server-rendered state. |
-| `rowdetailexpand` | Detail `<tr>` | `{ row, detailRow }` | A detail row opens, or an open keyed row is restored after a DOM swap. |
-| `rowdetailcollapse` | Detail `<tr>` | `{ row, detailRow }` | A detail row closes. |
+When `selection="true"` or `row-details="true"` is set, `<sa-table>` renders a `<ui-sa-table>` element that receives the `id` you set on `<sa-table>`. Look up the element with `document.getElementById()` to read state, call methods or listen for events, and wait for `await customElements.whenDefined("ui-sa-table")` before reading properties or calling `api` right after page load.
 
 The example below reads the initial selection once the element upgrades, listens for selection changes, and expands or collapses rows from JavaScript:
 
 ```js
+await customElements.whenDefined("ui-sa-table");
+
 const table = document.getElementById("bookings-table");
 
 table.addEventListener("rowselectionchange", (event) => {
   console.log("Selected:", event.detail.values);
 });
 
-await customElements.whenDefined("ui-sa-table");
 console.log("Initial selection:", table.selectedValues);
 
 table.api.expandAll();
 table.api.clearSelection();
 ```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-table>` element (`expand()`, `collapse()`, `toggle()`, `expandAll()` and `collapseAll()` are also exposed directly on the element):
+
+| Member | Description |
+| --- | --- |
+| `selectedValues` | Read-only array of the currently selected row values. |
+| `detailRows` | Read-only array of detail `<tr>` elements owned by this table, excluding nested tables. |
+| `api.getSelectedValues()` | Returns an array of the currently selected row values. |
+| `api.setSelectedValues(values)` | Selects the matching enabled rows and updates the checkboxes and select-all state. |
+| `api.selectAll()` | Selects every enabled row. |
+| `api.clearSelection()` | Clears every enabled row while leaving disabled rows unchanged. |
+| `api.getDetailRows()` | Returns the detail `<tr>` elements owned by this table, excluding nested tables. |
+| `api.expand(target)` | Expands a detail row. `target` can be a detail `<tr>`, its parent `<tr>`, its element `id` or the parent row's `data-key`. |
+| `api.collapse(target)` | Collapses a detail row. Accepts the same `target` forms as `api.expand()`. |
+| `api.toggle(target)` | Toggles a detail row open or closed. Accepts the same `target` forms as `api.expand()`. |
+| `api.expandAll()` | Expands every detail row, or the first row when `row-detail-expand-mode` is `Single`. |
+| `api.collapseAll()` | Collapses every detail row. |
+
+### Events
+
+The table below lists the custom events dispatched by `<sa-table>`:
+
+| Event | Dispatched on | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- | --- |
+| `rowselectionchange` | `<ui-sa-table>` | Yes | No | `{ values }`. Raised when selection changes through user interaction or the API. Not raised for initial server-rendered state. |
+| `rowdetailexpand` | Detail `<tr>` | Yes | No | `{ row, detailRow }`. Raised when a detail row opens, or when an open keyed row is restored after a DOM swap. |
+| `rowdetailcollapse` | Detail `<tr>` | Yes | No | `{ row, detailRow }`. Raised when a detail row closes. |
 
 ## Accessibility
 
@@ -181,32 +188,32 @@ Renders a [`<table>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/
   type={{
     selection: {
       description:
-        "Enables row selection. Add `<sa-table-selection-head>` in the header row and `<sa-table-selection-cell>` in each body row.",
+        "Enables row selection. Add <sa-table-selection-head> in the header row and <sa-table-selection-cell> in each body row.",
       type: "bool?",
       default: "false",
     },
     "row-details": {
       description:
-        "Enables expandable row details. Place `<sa-table-row-detail>` after each expandable row and `<sa-table-row-detail-toggle>` in a cell of that row.",
+        "Enables expandable row details. Place <sa-table-row-detail> after each expandable row and <sa-table-row-detail-toggle> in a cell of that row.",
       type: "bool?",
       default: "false",
     },
     "row-click": {
       description:
-        "Allows clicking anywhere on a row to toggle its details, while interactive elements inside the row keep their normal behavior. Applies only when `row-details` is enabled.",
+        "Allows clicking anywhere on a row to toggle its details, while interactive elements inside the row keep their normal behavior. Applies only when row-details is enabled.",
       type: "bool?",
       default: "false",
     },
     "row-detail-expand-mode": {
       description:
-        "Controls whether multiple rows or only one row can be expanded at a time. Applies only when `row-details` is enabled.",
+        "Controls whether multiple rows or only one row can be expanded at a time. Applies only when row-details is enabled.",
       type: "TableRowDetailExpandMode?",
       typeDescription: "TableRowDetailExpandMode.Multiple | TableRowDetailExpandMode.Single",
       default: "TableRowDetailExpandMode.Multiple",
     },
     "row-detail-emphasis": {
       description:
-        "Visual treatment for an expanded row and its details: none, a subtle background band, or a left accent rail. Applies only when `row-details` is enabled.",
+        "Visual treatment for an expanded row and its details: none, a subtle background band, or a left accent rail. Applies only when row-details is enabled.",
       type: "TableRowDetailEmphasis?",
       typeDescription:
         "TableRowDetailEmphasis.None | TableRowDetailEmphasis.Band | TableRowDetailEmphasis.Rail",
@@ -214,7 +221,7 @@ Renders a [`<table>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/
     },
     "row-detail-divider": {
       description:
-        "Line drawn between an expanded row and its details: none, aligned with the details content, or across the full table width. Applies only when `row-details` is enabled.",
+        "Line drawn between an expanded row and its details: none, aligned with the details content, or across the full table width. Applies only when row-details is enabled.",
       type: "TableRowDetailDivider?",
       typeDescription:
         "TableRowDetailDivider.None | TableRowDetailDivider.Inset | TableRowDetailDivider.FullWidth",
@@ -222,14 +229,14 @@ Renders a [`<table>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/
     },
     "row-detail-inset": {
       description:
-        "Horizontal start alignment of the details content: aligned with the table's first cell (`Bleed`) or with the column after the toggle (`Aligned`). Applies only when `row-details` is enabled.",
+        "Horizontal start alignment of the details content: aligned with the table's first cell (Bleed) or with the column after the toggle (Aligned). Applies only when row-details is enabled.",
       type: "TableRowDetailInset?",
       typeDescription: "TableRowDetailInset.Bleed | TableRowDetailInset.Aligned",
       default: "TableRowDetailInset.Aligned",
     },
     "row-detail-animate": {
       description:
-        "Animates row details open and closed. Always disabled when the user prefers reduced motion. Applies only when `row-details` is enabled.",
+        "Animates row details open and closed. Always disabled when the user prefers reduced motion. Applies only when row-details is enabled.",
       type: "bool?",
       default: "true",
     },
@@ -271,7 +278,7 @@ Renders a header cell containing a checkbox that selects or clears every enabled
 <TypeTable
   type={{
     label: {
-      description: "The accessible label (`aria-label`) of the select-all checkbox.",
+      description: "The accessible label (aria-label) of the select-all checkbox.",
       type: "string?",
       default: '"Select all"',
     },
@@ -289,7 +296,7 @@ Renders a body cell containing a checkbox that selects its row when `selection="
       type: "string?",
     },
     value: {
-      description: "The value submitted and reported in `selectedValues` when the row is selected.",
+      description: "The value submitted and reported in selectedValues when the row is selected.",
       type: "string?",
     },
     checked: {
@@ -304,7 +311,7 @@ Renders a body cell containing a checkbox that selects its row when `selection="
       default: "false",
     },
     label: {
-      description: "The accessible label (`aria-label`) of the checkbox, naming the row it selects.",
+      description: "The accessible label (aria-label) of the checkbox, naming the row it selects.",
       type: "string?",
       default: '"Select row"',
     },
@@ -319,7 +326,7 @@ Renders a `<tr>` element with a single cell spanning all columns for the details
   type={{
     expanded: {
       description:
-        "Renders the details expanded on initial page load. Initially expanded rows do not raise `rowdetailexpand`, so render their content directly.",
+        "Renders the details expanded on initial page load. Initially expanded rows do not raise rowdetailexpand, so render their content directly.",
       type: "bool?",
       default: "false",
     },
@@ -338,7 +345,7 @@ Renders a ghost icon `<button>` with a rotating chevron unless child content is 
   type={{
     all: {
       description:
-        "Expands and collapses every detail row, typically placed in a header cell. Automatically hidden when `row-detail-expand-mode` is `Single`.",
+        "Expands and collapses every detail row, typically placed in a header cell. Automatically hidden when row-detail-expand-mode is Single.",
       type: "bool?",
       default: "false",
     },

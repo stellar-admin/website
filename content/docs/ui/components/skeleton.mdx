@@ -1,9 +1,9 @@
 ---
 title: Skeleton
-description: Displays a placeholder while content is loading
+description: Displays a pulsing placeholder shape while content is loading
 ---
 
-import { Demo } from "@/components/demo";
+A skeleton displays a pulsing placeholder block that stands in for text, media, or layout regions while content is loading. Combine multiple skeletons with utility classes to mirror the shape of the incoming content.
 
 <Demo src="/demo/ui/skeleton-intro.html">
   <include>./_include/skeleton-intro.mdx</include>
@@ -11,19 +11,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-skeleton>` is a self-closing tag for rendering a pulsing placeholder:
+Use `<sa-skeleton>` as a self-closing tag to render a pulsing placeholder:
 
 ```razor
-<sa-skeleton class="..." />
+<sa-skeleton class="h-4 w-48" />
 ```
 
-Set its width, height and border radius with Tailwind utility classes.
+Set the placeholder's width, height, and border radius with Tailwind utility classes on `class`.
 
 ## Examples
 
 ### Avatar
 
-A round skeleton for the avatar next to two text lines.
+Combine a circular skeleton with two stacked text lines to represent a user profile or list item while it loads.
 
 <Demo src="/demo/ui/skeleton-avatar.html">
   <include>./_include/skeleton-avatar.mdx</include>
@@ -31,7 +31,7 @@ A round skeleton for the avatar next to two text lines.
 
 ### Text
 
-Stack skeletons of different widths to stand in for a paragraph.
+Stack skeletons of varying widths to stand in for a multi-line paragraph.
 
 <Demo src="/demo/ui/skeleton-text.html">
   <include>./_include/skeleton-text.mdx</include>
@@ -39,7 +39,7 @@ Stack skeletons of different widths to stand in for a paragraph.
 
 ### Form
 
-Skeleton placeholders for labels and inputs while a form loads.
+Pair short label skeletons with full-width field placeholders to represent a loading form.
 
 <Demo src="/demo/ui/skeleton-form.html">
   <include>./_include/skeleton-form.mdx</include>
@@ -47,14 +47,20 @@ Skeleton placeholders for labels and inputs while a form loads.
 
 ### Table
 
-Rows of skeletons in a grid to stand in for a table.
+Arrange rows of skeletons in a grid to hold the layout of a data table while rows load.
 
 <Demo src="/demo/ui/skeleton-table.html">
   <include>./_include/skeleton-table.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-skeleton>` renders a purely decorative `<div>` with no ARIA attributes of its own. Add `aria-hidden="true"` to skeleton elements so screen readers skip them, and set `aria-busy="true"` on the loading container (or include a status message with `role="status"`) while content is loading.
+
+The pulsing animation stops automatically when the user prefers reduced motion.
+
 ## API Reference
 
 ### `<sa-skeleton>`
 
-Renders a `<div>` element.
+Renders a `<div>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).

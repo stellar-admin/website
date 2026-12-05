@@ -3,32 +3,32 @@ title: Agent Skills
 description: Teach your coding agent to build UIs and themes with StellarAdmin.UI
 ---
 
-StellarAdmin.UI has two skills that teach coding agents, such as Claude Code and Codex, how to use it:
+StellarAdmin.UI ships two consumer skills that teach coding agents, such as Claude Code and Codex, how to install and use the library:
 
 | Skill | Teaches the agent to |
 | --- | --- |
-| `stellar-admin-ui` | Install StellarAdmin.UI in your app, and build pages with the Tag Helpers: components, forms, layouts, icons, JavaScript and templated views. |
-| `stellar-admin-theme` | Write a [theme file](/docs/ui/theming) from a description, your brand colors or a look you want to match. |
+| `stellar-admin-ui` | Install StellarAdmin.UI in your application and build pages with the Tag Helpers, including components, forms, layouts, icons, JavaScript, and templated views. |
+| `stellar-admin-theme` | Write a [theme file](/docs/ui/theming) from a description, your brand colors, or a look you want to match. |
 
-You install the skills with [Vercel's skills installer](https://github.com/vercel-labs/skills). The source of the skills is in the [StellarAdmin repository](https://github.com/stellar-admin/stellar-admin/tree/master/skills).
+Install the skills with [Vercel's skills installer](https://github.com/vercel-labs/skills). The skill definitions live in the [StellarAdmin repository](https://github.com/stellar-admin/stellar-admin/tree/master/skills).
 
 ## Installing the skills
 
-You need Node.js and Git. Run the following commands in your app's project directory:
+Installing the skills requires Node.js and Git. Run the following commands in your application's project directory:
 
 ```bash
 npx skills add stellar-admin/stellar-admin --skill stellar-admin-ui
 npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme
 ```
 
-The `--skill` option installs only the named skill. Without it, the installer lists all the StellarAdmin skills, including the ones for the [admin panel](/docs/admin/agent-skills).
+The `--skill` option installs only the named skill. Without `--skill`, the installer lists all StellarAdmin skills, including the skills for the [admin panel](/docs/admin/agent-skills).
 
-The installer asks which agent to install the skills for. To skip the question, add `--agent claude-code` or `--agent codex`. The skills are installed in the project. To make them available in all your projects, add `--global`.
+The installer prompts for the coding agent to configure and installs the skills into the current project by default. Pass `--agent claude-code` or `--agent codex` to skip the agent prompt. Pass `--global` to make the skills available across all projects.
 
-After installing, start a new agent session so that the agent loads the skills.
+After installation completes, start a new agent session so the agent loads the skills.
 
 <Callout type="info">
-  The skills only teach your agent how to use StellarAdmin.UI. Installing them doesn't install the NuGet package or change your app.
+  The skills only provide guidance to your coding agent. Installing the skills does not add the `StellarAdmin.UI` NuGet package or modify your application.
 </Callout>
 
 ## Installing StellarAdmin.UI with the skill
@@ -37,33 +37,33 @@ Ask your agent to install StellarAdmin.UI:
 
 > Use the stellar-admin-ui skill to install StellarAdmin.UI in this app.
 
-Unless you've already said which one you want, the agent asks you to choose how much to change:
+Unless your prompt already specifies a scope, the agent asks you to choose one of the following options:
 
 | Choice | What the agent does |
 | --- | --- |
-| **Basic installation** | Installs the package, registers the services and the Tag Helpers, and adds the stylesheet and the script. Your layout and Bootstrap stay as they are. |
-| **Layout conversion** | Also converts your default layout to StellarAdmin.UI, and removes Bootstrap where nothing uses it any more. |
+| **Basic installation** | Installs the `StellarAdmin.UI` package, registers the services and Tag Helpers, and links `stellar-admin.css`. Your existing layout and Bootstrap files remain unchanged. |
+| **Layout conversion** | Completes the basic installation, converts your default layout to StellarAdmin.UI, and removes Bootstrap where no pages still depend on it. |
 
 <Callout type="info">
-  The basic installation keeps Bootstrap, which can conflict with the StellarAdmin.UI styles. Some of your existing pages may look different after you add the stylesheet.
+  Basic installation keeps Bootstrap alongside StellarAdmin.UI, and CSS resets or overlapping styles can conflict. Some existing pages may look different after `stellar-admin.css` is linked.
 </Callout>
 
 ## Building pages with the skill
 
-Ask your agent for the page you want, and name the skill:
+Ask your agent to build the page you need and name the skill:
 
 > Use the stellar-admin-ui skill to build a form for editing a booking.
 
-Depending on your agent and the task, the agent may also use the skill without you naming it.
+Depending on your agent and prompt, the agent can also load `stellar-admin-ui` automatically without you naming it.
 
 ## Creating a theme with the skill
 
-Ask your agent for the look you want:
+Ask your agent for the visual style you want:
 
 > Use the stellar-admin-theme skill to give this app a warm, editorial, dense theme with a green accent.
 
-The agent writes the theme file, links it in your layout and loads its fonts. It also gives you a link to the [theme builder](/theme-builder), where you can preview the theme and adjust it.
+The agent writes the theme file, links the file after `stellar-admin.css` in your layout, and loads any required web fonts. The agent also returns a [theme builder](/theme-builder) link where you can preview and adjust the theme.
 
 ## Versions
 
-The skills follow the main branch of the StellarAdmin repository, so they can describe features that aren't in the package your app uses yet. They tell the agent to check which version your app uses before following their examples. Updating the skills doesn't update your packages.
+The skills follow the default branch (`master`) of the StellarAdmin repository, so they can describe features that are not yet in your installed NuGet package. The skills instruct the agent to check your application's installed package version before applying examples. Updating the skills does not update your NuGet packages.

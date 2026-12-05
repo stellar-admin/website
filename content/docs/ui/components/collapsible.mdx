@@ -1,12 +1,10 @@
 ---
 title: Collapsible
-description: An interactive component which expands/collapses a panel.
+description: Expand and collapse a panel of content with a trigger button
 uiSdk: collapsible
 ---
 
-import { Demo } from "@/components/demo";
-
-Collapsible is a button that shows and hides a panel of content. Use it to keep secondary details, such as advanced settings or extra information, out of the way until someone asks for them.
+A collapsible pairs a trigger button with a panel that expands and collapses on demand. Use it to keep secondary details, such as advanced settings or extra fields, hidden until the user asks for them.
 
 <Demo src="/demo/ui/collapsible-intro.html">
   <include>./_include/collapsible-intro.mdx</include>
@@ -31,9 +29,9 @@ sa-collapsible
 
 ## Examples
 
-### Settings
+### Collapsible form fields
 
-A collapsible inside a card, where the first row of fields is always visible and the trigger reveals the rest. The panel is inside the field group and the trigger is next to it, so `<sa-collapsible>` wraps both.
+Place `<sa-collapsible>` around a group of fields so the primary row stays visible and the trigger reveals additional fields inside `<sa-collapsible-panel>`.
 
 <Demo src="/demo/ui/collapsible-settings.html">
   <include>./_include/collapsible-settings.mdx</include>
@@ -41,37 +39,59 @@ A collapsible inside a card, where the first row of fields is always visible and
 
 ### Expanded by default
 
-A collapsible starts closed. Set `open="true"` on `<sa-collapsible>` to render the panel expanded on page load. The button's `aria-expanded` is `true` while the panel is open, so `in-aria-expanded:` icon swaps work in both states.
+A collapsible starts closed by default. Set `open="true"` on `<sa-collapsible>` to render the panel expanded on page load. The trigger button's `aria-expanded` attribute is `"true"` while the panel is open, so CSS selectors such as `in-aria-expanded:` work for state-based icon swaps.
 
 <Demo src="/demo/ui/collapsible-expanded.html">
   <include>./_include/collapsible-expanded.mdx</include>
 </Demo>
 
-### JavaScript API
+## JavaScript API
 
-The example below gets the collapsible by the `id` you gave `<sa-collapsible>`, listens for the `openchange` event, which the collapsible raises when the panel is about to open or close, and then opens the panel:
+Give `<sa-collapsible>` an `id` and look up the element with `document.getElementById()`. Wait for `customElements.whenDefined("ui-collapsible")` before reading properties or calling methods on `element.api` immediately after page load.
+
+The following script listens for `openchange` on a collapsible and opens its panel programmatically:
 
 ```js
+await customElements.whenDefined("ui-collapsible");
+
 const details = document.getElementById("booking-details");
 details.addEventListener("openchange", (event) => {
-  console.log(event.detail.value ? "Opening" : "Closing");
+  console.log(event.detail.value ? "Opening" : "Closing", event.detail.reason);
 });
+
 details.open = true;
 ```
 
-The collapsible's events don't bubble, so listen on the collapsible itself.
+The table below lists the properties and `api` methods exposed on `<sa-collapsible>`:
+
+| Member | Description |
+| --- | --- |
+| `open` | Gets or sets whether the panel is open (`boolean`). |
+| `api.isOpen()` | Returns `true` when the panel is open. |
+| `api.setOpen(open)` | Opens or closes the panel and returns `false` if the change was canceled or already in that state. |
+| `api.open()` | Opens the panel. |
+| `api.close()` | Closes the panel. |
+| `api.toggle()` | Opens the panel when closed and closes it when open. |
+| `api.focus()` | Moves focus to the trigger button. |
+
+The table below lists the custom events dispatched on `<sa-collapsible>`. Neither event bubbles, so attach listeners directly to the `<sa-collapsible>` element.
+
+| Event | Detail | Bubbles | Cancelable | Description |
+| --- | --- | --- | --- | --- |
+| `openchange` | `{ value: boolean, reason: string }` | <No /> | <Yes /> | Fires before the panel opens or closes. `reason` is `"trigger-press"`, `"find-in-page"`, or `"imperative"`. Call `event.preventDefault()` to cancel the change. |
+| `openchangecomplete` | `{ value: boolean }` | <No /> | <No /> | Fires after the panel finishes opening or closing, including any transition. |
 
 ## Accessibility
 
-The collapsible follows the [WAI-ARIA disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/). The button's `aria-expanded` says whether the panel is open, and its `aria-controls` points to the panel while it's open.
+`<sa-collapsible>` follows the [WAI-ARIA disclosure pattern](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/). The trigger button's `aria-expanded` attribute reflects whether the panel is open, and its `aria-controls` attribute references the panel while it is open (or always when `keep-mounted="true"` is set).
 
-<kbd>Enter</kbd> and <kbd>Space</kbd> open and close the panel, and focus stays on the button. <kbd>Tab</kbd> skips a closed panel. When the panel closes while focus is inside it, focus moves back to the button.
+Pressing <kbd>Enter</kbd> or <kbd>Space</kbd> on the trigger button opens or closes the panel while keeping focus on the button. Pressing <kbd>Tab</kbd> skips a closed panel. When the panel closes while focus is inside it, focus returns to the trigger button. Supply an `aria-label` on icon-only trigger buttons so screen readers announce their purpose.
 
 ## API Reference
 
 ### `<sa-collapsible>`
 
-Renders a `<ui-collapsible>` element, which holds the trigger and the panel. It takes the `id` you give it, and raises the `openchange` and `openchangecomplete` events.
+Renders a `<ui-collapsible>` element that wraps the trigger and panel, forwarding global attributes such as `id` and `class`.
 
 <TypeTable
   type={{
@@ -81,7 +101,8 @@ Renders a `<ui-collapsible>` element, which holds the trigger and the panel. It 
       default: "false",
     },
     disabled: {
-      description: "Whether the button can't open or close the panel. The button stays focusable.",
+      description:
+        "Whether the trigger button is prevented from opening or closing the panel. The button stays focusable.",
       type: "bool?",
       default: "false",
     },
@@ -90,21 +111,23 @@ Renders a `<ui-collapsible>` element, which holds the trigger and the panel. It 
 
 ### `<sa-collapsible-trigger>`
 
-Renders a `<ui-collapsible-trigger>` element around the button that opens and closes the panel. Put a single button inside it, such as an `<sa-button>`.
+Renders a `<ui-collapsible-trigger>` element around the button that opens and closes the panel. Place a single button inside it, such as `<sa-button>`.
 
 ### `<sa-collapsible-panel>`
 
-Renders a `<ui-collapsible-panel>` element with the content that the collapsible shows and hides.
+Renders a `<ui-collapsible-panel>` element containing the content that the collapsible shows and hides.
 
 <TypeTable
   type={{
     "keep-mounted": {
-      description: "Whether the closed panel stays in the page, hidden, so the button's `aria-controls` still points to it.",
+      description:
+        "Whether the closed panel stays in the DOM, hidden, so the trigger button's aria-controls attribute still references it.",
       type: "bool?",
       default: "false",
     },
     "hidden-until-found": {
-      description: "Whether the browser's find in page can match text in the closed panel and open it.",
+      description:
+        "Whether the closed panel renders hidden=\"until-found\" so the browser's find-in-page can match its text and open it.",
       type: "bool?",
       default: "false",
     },

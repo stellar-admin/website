@@ -1,28 +1,28 @@
 ---
 title: alertDialog()
-description: A JavaScript wrapper for awaiting a confirmation from an alert dialog
+description: A JavaScript wrapper for awaiting a boolean confirmation from an alert dialog
 ---
 
-import { Demo } from "@/components/demo";
-
-The `alertDialog()` function is a confirmation-focused wrapper for the [Alert Dialog](alert-dialog) component. Since an alert dialog's whole purpose is "await a confirmation before doing something", the wrapper exposes a boolean-returning `confirmAsync()` method: it resolves `true` when the user clicks the button in `<sa-alert-dialog-close value="confirm">`, and `false` when any other close part or the `Esc` key closes it.
+The `alertDialog()` helper wraps an [Alert Dialog](alert-dialog) element so you can await a boolean confirmation in JavaScript. Its `confirmAsync()` method opens the dialog and resolves to `true` when the user activates the button in `<sa-alert-dialog-close value="confirm">`, or `false` when any other close part or <kbd>Esc</kbd> closes it.
 
 ## Usage
 
-Pass an `<sa-alert-dialog>` element or CSS selector to `window.stellarAdmin.alertDialog()` and await `confirmAsync()`:
+Pass an `<sa-alert-dialog>` element retrieved with `document.getElementById()` (or a CSS selector for its `id`) to `window.stellarAdmin.alertDialog()` and await `confirmAsync()`:
 
 ```js
-const alertDialog = window.stellarAdmin.alertDialog(document.getElementById("myAlertDialog"));
-if (await alertDialog.confirmAsync()) {
+const dialog = window.stellarAdmin.alertDialog(document.getElementById("delete-trip"));
+if (await dialog.confirmAsync()) {
   // perform the confirmed action
 }
 ```
+
+The `window.stellarAdmin.alertDialog` function is registered automatically on pages that render `<sa-alert-dialog>`, and `confirmAsync()` awaits `customElements.whenDefined("ui-alert-dialog")` before opening the dialog.
 
 ## Examples
 
 ### Basic usage
 
-Open the alert dialog with `confirmAsync()` and await the boolean result. The button in `<sa-alert-dialog-close value="confirm">` confirms the dialog, while any other close part, or the `Esc` key, cancels it.
+Open the alert dialog with `confirmAsync()` and await the boolean result. Activating the button in `<sa-alert-dialog-close value="confirm">` confirms the dialog, while activating any other close part or pressing <kbd>Esc</kbd> cancels it.
 
 <Demo src="/demo/ui/js-alert-dialog-intro.html">
   <include>./_include/js-alert-dialog-intro.mdx</include>
@@ -30,29 +30,37 @@ Open the alert dialog with `confirmAsync()` and await the boolean result. The bu
 
 ### Manual result
 
-You can resolve the confirmation programmatically using the `confirm()` and `cancel()` methods. This closes the dialog and resolves the pending promise with `true` or `false` respectively.
+Call `confirm()` or `cancel()` to resolve an open confirmation programmatically. Calling either method closes the dialog and resolves the pending `confirmAsync()` promise with `true` or `false`.
 
 <Demo src="/demo/ui/js-alert-dialog-manual-result.html">
   <include>./_include/js-alert-dialog-manual-result.mdx</include>
 </Demo>
 
+## Accessibility
+
+`alertDialog()` controls the underlying `<sa-alert-dialog>` element, preserving its WAI-ARIA `alertdialog` role, focus trapping, inert background, <kbd>Esc</kbd> dismissal, and focus return to the trigger.
+
+Put the cancel button first inside `<sa-alert-dialog-footer>` and reserve `value="confirm"` strictly for the confirming action so pressing <kbd>Enter</kbd> immediately after opening does not confirm a destructive action. When a confirmed action removes the control that triggered the dialog, move focus to a sensible remaining element after `confirmAsync()` resolves. See [Alert Dialog accessibility](alert-dialog#accessibility) for full keyboard and ARIA details.
+
 ## API Reference
 
 ### `alertDialog(selector)`
 
-The `alertDialog()` factory function, exposed as `window.stellarAdmin.alertDialog`, wraps a `<sa-alert-dialog>` and returns a wrapper object with the methods below. It throws if the element cannot be found or is not an alert dialog.
+Exposed as `window.stellarAdmin.alertDialog`, this factory function wraps an `<sa-alert-dialog>` element and returns a confirmation wrapper object. It throws an `Error` if the element cannot be found or is not an alert dialog.
 
 <TypeTable
   type={{
     selector: {
       description:
-        "The alert dialog to wrap - either a CSS selector for the dialog's id, or the element you get with document.getElementById().",
+        "The alert dialog to wrap: either a CSS selector for the dialog's id or the element returned by document.getElementById().",
       type: "string | HTMLElement",
     },
   }}
 />
 
 #### Wrapper methods
+
+The table below lists the methods on the object returned by `alertDialog()`.
 
 <TypeTable
   type={{
@@ -63,12 +71,12 @@ The `alertDialog()` factory function, exposed as `window.stellarAdmin.alertDialo
     },
     confirm: {
       description:
-        "Closes the open dialog and resolves the pending promise with true. Throws if the dialog isn't open.",
+        "Closes the open dialog and resolves the pending promise with true. Throws if the dialog is not open.",
       type: "() => void",
     },
     cancel: {
       description:
-        "Closes the open dialog and resolves the pending promise with false. Throws if the dialog isn't open.",
+        "Closes the open dialog and resolves the pending promise with false. Throws if the dialog is not open.",
       type: "() => void",
     },
   }}

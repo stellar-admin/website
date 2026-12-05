@@ -1,9 +1,9 @@
 ---
 title: Card
-description: Use cards to group related information in a container
+description: Group related information and actions in a bordered container
 ---
 
-import { Demo } from "@/components/demo";
+A card groups related content, metadata and actions inside a bordered surface with optional header and footer regions.
 
 <Demo src="/demo/ui/card-intro.html">
   <include>./_include/card-intro.mdx</include>
@@ -23,13 +23,13 @@ sa-card
 └── sa-card-footer
 ```
 
-`<sa-card-header>`, `<sa-card-description>`, `<sa-card-action>` and `<sa-card-footer>` are optional.
+`<sa-card-header>`, `<sa-card-title>`, `<sa-card-description>`, `<sa-card-action>`, `<sa-card-content>` and `<sa-card-footer>` are all optional. Compose only the parts that the card needs, and place `<sa-card-title>`, `<sa-card-description>` and `<sa-card-action>` inside `<sa-card-header>`.
 
 ## Examples
 
 ### Default size
 
-The default size gives the header, content and footer their standard padding.
+By default, `<sa-card>` uses `CardSize.Default`, which applies standard padding and spacing to the header, content and footer.
 
 <Demo src="/demo/ui/card-default.html">
   <include>./_include/card-default.mdx</include>
@@ -37,7 +37,7 @@ The default size gives the header, content and footer their standard padding.
 
 ### Small size
 
-Use `size="CardSize.Small"` for tighter padding and smaller text, useful in dense layouts.
+Set `size="CardSize.Small"` for tighter padding and smaller spacing in dense layouts.
 
 <Demo src="/demo/ui/card-small.html">
   <include>./_include/card-small.mdx</include>
@@ -45,7 +45,7 @@ Use `size="CardSize.Small"` for tighter padding and smaller text, useful in dens
 
 ### Header with border
 
-Add `border-b` to `<sa-card-header>` to separate the header from the content.
+Add `border-b` to `<sa-card-header>` to visually separate the header from the body content.
 
 <Demo src="/demo/ui/card-header-with-border.html">
   <include>./_include/card-header-with-border.mdx</include>
@@ -53,7 +53,7 @@ Add `border-b` to `<sa-card-header>` to separate the header from the content.
 
 ### Footer with border
 
-Add `border-t` to `<sa-card-footer>` to separate the footer from the content.
+Add `border-t` to `<sa-card-footer>` to visually separate the footer from the body content.
 
 <Demo src="/demo/ui/card-footer-with-border.html">
   <include>./_include/card-footer-with-border.mdx</include>
@@ -61,7 +61,7 @@ Add `border-t` to `<sa-card-footer>` to separate the footer from the content.
 
 ### Image
 
-Place an `<img>` as the first child and remove the top padding with `pt-0` for an edge-to-edge image.
+Place an `<img>` element as the first child of `<sa-card>` and add `pt-0` to `<sa-card>` to display an edge-to-edge header image.
 
 <Demo src="/demo/ui/card-with-image.html">
   <include>./_include/card-with-image.mdx</include>
@@ -69,7 +69,7 @@ Place an `<img>` as the first child and remove the top padding with `pt-0` for a
 
 ### Forms
 
-Cards compose with [Field](/docs/ui/components/field) and [Button](/docs/ui/components/button) to build complete forms.
+Compose `<sa-card>` with [Field](/docs/ui/components/field) and [Button](/docs/ui/components/button) to build self-contained forms such as a sign-in box.
 
 <Demo src="/demo/ui/card-login.html">
   <include>./_include/card-login.mdx</include>
@@ -77,17 +77,23 @@ Cards compose with [Field](/docs/ui/components/field) and [Button](/docs/ui/comp
 
 ### Card actions
 
-Use `<sa-card-action>` in the header for an action such as a dropdown menu, and put any content in the footer.
+Place a control such as a [Menu](/docs/ui/components/menu) inside `<sa-card-action>` to position it in the top-right corner of the header, and place supplementary content such as an avatar group in `<sa-card-footer>`.
 
 <Demo src="/demo/ui/card-meeting-notes.html">
   <include>./_include/card-meeting-notes.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-card>` and all of its child Tag Helpers render `<div>` elements with no implicit landmark role or heading level.
+
+Because `<sa-card-title>` renders a `<div>` rather than an HTML heading, wrap its text in an appropriate heading element (such as `<h2>` or `<h3>`) when the card introduces a section in the page's heading outline. Supply an `aria-label` or visually hidden text on icon-only controls placed inside `<sa-card-action>`, and provide descriptive `alt` text on meaningful images (or `alt=""` on decorative images).
+
 ## API Reference
 
 ### `<sa-card>`
 
-Renders a `<div>` element.
+Renders a `<div>` element for the outer card container, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -102,24 +108,24 @@ Renders a `<div>` element.
 
 ### `<sa-card-header>`
 
-Renders a `<div>` element grouping the title, description, and optional action.
+Renders a `<div>` element that groups the card title, description and optional action, forwarding any global attributes.
 
 ### `<sa-card-title>`
 
-Renders a `<div>` element containing the title.
+Renders a `<div>` element containing the card title, forwarding any global attributes.
 
 ### `<sa-card-description>`
 
-Renders a `<div>` element containing the description.
+Renders a `<div>` element containing muted supporting text in the card header, forwarding any global attributes.
 
 ### `<sa-card-action>`
 
-Renders a `<div>` element positioned in the top-right corner of the header, for actions such as buttons.
+Renders a `<div>` element positioned in the top-right corner of the card header for actions such as buttons or a menu trigger, forwarding any global attributes.
 
 ### `<sa-card-content>`
 
-Renders a `<div>` element containing the main content.
+Renders a `<div>` element containing the main body content of the card, forwarding any global attributes.
 
 ### `<sa-card-footer>`
 
-Renders a `<div>` element containing the footer content.
+Renders a `<div>` element containing footer actions or supplementary content, forwarding any global attributes.

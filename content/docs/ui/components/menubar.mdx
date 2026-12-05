@@ -1,10 +1,10 @@
 ---
 title: Menubar
-description: Displays a bar of menus, such as an application's File and Edit menus
+description: Displays a horizontal or vertical bar of menus connected under a single tab stop
 uiSdk: menubar
 ---
 
-import { Demo } from "@/components/demo";
+A menubar groups multiple menus into a horizontal or vertical bar with a single tab stop, such as an application's File and Edit menus. Arrow keys move between menus, and hovering another trigger while a menu is open switches menus automatically.
 
 <Demo src="/demo/ui/menubar-intro.html">
   <include>./_include/menubar-intro.mdx</include>
@@ -28,10 +28,10 @@ sa-menubar
         └── sa-menu-item
 ```
 
-Place one or more [Menu](/docs/ui/components/menu) components inside `<sa-menubar>` and name the bar with `aria-label`. Inside a menubar, triggers render as compact buttons whose `variant` and `size` are ignored, while items, checkboxes, radio groups, submenus, links and events work as in a standalone menu.
+Place one or more [Menu](/docs/ui/components/menu) components inside `<sa-menubar>` and name the bar with `aria-label`. Inside a menubar, triggers render as compact buttons whose `variant` and `size` attributes are ignored, while items, checkboxes, radio groups, submenus, links, and events work as in a standalone menu.
 
 <Callout type="info">
-  Menus in a menubar always open next to their trigger, so `presentation` on `<sa-menu>` has no effect.
+  Menus inside `<sa-menubar>` always open as popovers next to their triggers, so setting `presentation` on `<sa-menu>` has no effect.
 </Callout>
 
 ## Built on ui-sdk
@@ -42,7 +42,7 @@ Place one or more [Menu](/docs/ui/components/menu) components inside `<sa-menuba
 
 ### Checkbox items
 
-Use `<sa-menu-checkbox-item>` for options that can be turned on and off independently. Set `checked="true"` on the items that are checked when the page loads.
+Use `<sa-menu-checkbox-item>` for options that toggle independently. Set `checked="true"` on items that start checked.
 
 <Demo src="/demo/ui/menubar-checkbox-items.html">
   <include>./_include/menubar-checkbox-items.mdx</include>
@@ -50,7 +50,7 @@ Use `<sa-menu-checkbox-item>` for options that can be turned on and off independ
 
 ### Radio group
 
-For a set of options where only one can be selected, place `<sa-menu-radio-item>` elements in an `<sa-menu-radio-group>`. The item whose `value` matches the group's `value` is selected when the page loads.
+Place `<sa-menu-radio-item>` elements inside an `<sa-menu-radio-group>` for mutually exclusive options. The item whose `value` matches the group's `value` is selected initially.
 
 <Demo src="/demo/ui/menubar-radio-group.html">
   <include>./_include/menubar-radio-group.mdx</include>
@@ -58,7 +58,7 @@ For a set of options where only one can be selected, place `<sa-menu-radio-item>
 
 ### Submenus
 
-To add a submenu, place an `<sa-menu-sub>` with an `<sa-menu-sub-trigger>` and an `<sa-menu-sub-content>` in a menu. In an open menu, pressing <kbd>→</kbd> on a submenu trigger opens the submenu. On any other item, it opens the next menu in the bar.
+Place an `<sa-menu-sub>` containing an `<sa-menu-sub-trigger>` and an `<sa-menu-sub-content>` inside any menu in the bar. In an open menu, pressing <kbd>→</kbd> on a submenu trigger opens the submenu, while pressing <kbd>→</kbd> on any other item moves to the next menu in the bar.
 
 <Demo src="/demo/ui/menubar-submenu.html">
   <include>./_include/menubar-submenu.mdx</include>
@@ -66,7 +66,7 @@ To add a submenu, place an `<sa-menu-sub>` with an `<sa-menu-sub-trigger>` and a
 
 ### Icons
 
-To display an icon before an item's text, place an `<sa-icon>` at the start of the item.
+Place an `<sa-icon>` at the start of an item to display a leading icon before its text.
 
 <Demo src="/demo/ui/menubar-icons.html">
   <include>./_include/menubar-icons.mdx</include>
@@ -74,7 +74,7 @@ To display an icon before an item's text, place an `<sa-icon>` at the start of t
 
 ### Vertical menubar
 
-To stack the menus in a column, set `orientation` to `MenubarOrientation.Vertical`. Press <kbd>↑</kbd> and <kbd>↓</kbd> to move between the menus, and <kbd>→</kbd> to open one. The menus open to the right of the bar.
+Set `orientation="MenubarOrientation.Vertical"` on `<sa-menubar>` to stack menus in a column. Press <kbd>↑</kbd> and <kbd>↓</kbd> to move between triggers, and press <kbd>→</kbd> to open a menu to the right of the bar.
 
 <Demo src="/demo/ui/menubar-vertical.html">
   <include>./_include/menubar-vertical.mdx</include>
@@ -82,7 +82,7 @@ To stack the menus in a column, set `orientation` to `MenubarOrientation.Vertica
 
 ### Disabling menus
 
-Set `disabled="true"` on an `<sa-menu-trigger>` to stop its menu from opening. In a menubar, a disabled trigger can still receive focus, so people using the keyboard can discover it. To disable every menu in the bar, set `disabled="true"` on the `<sa-menubar>`.
+Set `disabled="true"` on an `<sa-menu-trigger>` to prevent its menu from opening. Inside `<sa-menubar>`, a disabled trigger remains focusable with `aria-disabled` so keyboard users can discover it. Set `disabled="true"` on `<sa-menubar>` to disable every menu in the bar while keeping the tab stop.
 
 <Demo src="/demo/ui/menubar-disabled.html">
   <include>./_include/menubar-disabled.mdx</include>
@@ -90,15 +90,15 @@ Set `disabled="true"` on an `<sa-menu-trigger>` to stop its menu from opening. I
 
 ### Interacting with the page behind the menus
 
-By default, a press outside an open menu closes the menu without reaching the element that was pressed. To change this for every menu in the bar, set `modal` on `<sa-menubar>` to one of the following:
+By default, an outside press closes an open menu without reaching the underlying element. Set `modal` on `<sa-menubar>` to configure this behavior for every menu in the bar, as described in the table below.
 
 | Value | Description |
 | --- | --- |
-| `MenubarModal.Pointer` | A press outside the menu closes the menu without reaching the element that was pressed. The default. |
-| `MenubarModal.Modal` | The page behind the menu can't be scrolled or used, but people can still switch between the menus in the bar. |
-| `MenubarModal.NonModal` | A press outside the menu closes the menu and reaches the element that was pressed. |
+| `MenubarModal.Pointer` | An outside press closes the menu without reaching the underlying element. The default. |
+| `MenubarModal.Modal` | Background scrolling and interaction are disabled, while users can still switch between menus in the bar. |
+| `MenubarModal.NonModal` | An outside press closes the menu and also reaches the underlying element. |
 
-A `modal` set on an `<sa-menu>` overrides the menubar's `modal` for that menu.
+Setting `modal` on an individual `<sa-menu>` overrides the menubar's `modal` setting for that menu.
 
 <Demo src="/demo/ui/menubar-modal.html">
   <include>./_include/menubar-modal.mdx</include>
@@ -106,17 +106,27 @@ A `modal` set on an `<sa-menu>` overrides the menubar's `modal` for that menu.
 
 ### Keyboard navigation
 
-By default, the arrow keys wrap from the last menu to the first. Set `loop="false"` on `<sa-menubar>` to stop at the first and last menus.
+By default, arrow-key navigation wraps from the last menu back to the first. Set `loop="false"` on `<sa-menubar>` to stop at the first and last menus.
 
 <Demo src="/demo/ui/menubar-loop.html">
   <include>./_include/menubar-loop.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-menubar>` an `id` and retrieve the element with `document.getElementById()`. When accessing `.api` immediately on page load, await `customElements.whenDefined("ui-menubar")` first.
+
+The table below lists the controller methods exposed on `<sa-menubar>`. Individual menus inside the bar expose their own `open` property, `api` controller, and events as documented in the [Menu JavaScript API](/docs/ui/components/menu#javascript-api).
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `api.focus()` | `() => void` | Moves focus to the trigger that holds the menubar's tab stop (the last used trigger, or the first trigger). |
+| `api.isOpen()` | `() => boolean` | Returns whether any menu in the bar is currently open. |
+| `api.close(options?)` | `(options?) => boolean` | Closes the currently open menu and any open submenus, returning whether the close succeeded. |
+
 ### Focusing the menubar with a keyboard shortcut
 
-Desktop applications often let people move focus to their menus with a key combination. To do the same, call `focus()` on the menubar element's `api` property. It focuses the trigger that was used last, or the first trigger.
-
-The example below focuses the menubar when people press <kbd>Alt</kbd>+<kbd>M</kbd>:
+Call `api.focus()` from a keyboard shortcut handler to let users jump directly to the menubar. The example below moves focus into the menubar when the user presses <kbd>Alt</kbd>+<kbd>M</kbd>.
 
 <Demo src="/demo/ui/menubar-focus-shortcut.html">
   <include>./_include/menubar-focus-shortcut.mdx</include>
@@ -124,39 +134,39 @@ The example below focuses the menubar when people press <kbd>Alt</kbd>+<kbd>M</k
 
 ## Accessibility
 
-The menubar follows the [WAI-ARIA menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/). The bar has `role="menubar"`, and each trigger is a `menuitem` with `aria-haspopup="menu"` and `aria-expanded`. The menus and their items follow the [menu's accessibility](/docs/ui/components/menu#accessibility).
+`<sa-menubar>` follows the [WAI-ARIA menubar pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/). The bar renders with `role="menubar"`, and each trigger renders as a `menuitem` with `aria-haspopup="menu"` and `aria-expanded`. The menus and items inside follow [Menu accessibility](/docs/ui/components/menu#accessibility).
 
-Press <kbd>Tab</kbd> to move focus to the bar, and <kbd>←</kbd> and <kbd>→</kbd> to move between the triggers. <kbd>Home</kbd> and <kbd>End</kbd> move to the first and last triggers, and typing moves to the trigger that starts with the typed letters. Press <kbd>Enter</kbd>, <kbd>Space</kbd> or <kbd>↓</kbd> to open a menu, and <kbd>↑</kbd> to open it at the last item. In an open menu, <kbd>←</kbd> and <kbd>→</kbd> move to the previous or next menu, <kbd>Esc</kbd> closes the menu and returns focus to its trigger, and <kbd>Tab</kbd> closes the menu and moves focus out of the bar.
+Press <kbd>Tab</kbd> to enter the bar as a single tab stop, returning to the last trigger used. On a horizontal bar, press <kbd>←</kbd> and <kbd>→</kbd> to move between triggers (<kbd>↑</kbd> and <kbd>↓</kbd> on a vertical bar), <kbd>Home</kbd> and <kbd>End</kbd> to jump to the first and last triggers, and letter keys to jump by prefix. Press <kbd>Enter</kbd>, <kbd>Space</kbd>, or <kbd>↓</kbd> to open a menu at its first item, or <kbd>↑</kbd> to open it at its last item. In an open menu, <kbd>←</kbd> and <kbd>→</kbd> switch to the previous or next menu (or enter and leave submenus), <kbd>Esc</kbd> closes the menu and returns focus to its trigger, and <kbd>Tab</kbd> closes the menu and leaves the bar.
 
-When a page has more than one menubar, give each one an `aria-label` that distinguishes it.
+Always provide an `aria-label` on `<sa-menubar>` so assistive technologies can identify it, especially when a page has more than one menubar.
 
 ## API Reference
 
 ### `<sa-menubar>`
 
-Renders a `<ui-menubar>` element that joins the `<sa-menu>` elements inside it. The menus, their triggers and their items take the attributes described in the [menu's API reference](/docs/ui/components/menu#api-reference).
+Renders a `<ui-menubar>` element that coordinates the `<sa-menu>` elements inside it, forwarding standard HTML attributes such as `id` and `aria-label`. Child menus, triggers, and items accept the attributes documented in the [Menu API Reference](/docs/ui/components/menu#api-reference).
 
 <TypeTable
   type={{
     orientation: {
-      description: "Whether the menus are laid out in a row or a column, and which arrow keys move between them.",
-      type: "MenubarOrientation",
+      description: "Whether the menus are arranged in a horizontal row or a vertical column, and which arrow keys move between them.",
+      type: "MenubarOrientation?",
       typeDescription: "MenubarOrientation.Horizontal | MenubarOrientation.Vertical",
       default: "MenubarOrientation.Horizontal",
     },
     loop: {
-      description: "Whether the arrow keys wrap from the last menu to the first.",
+      description: "Whether arrow-key navigation wraps from the last menu to the first.",
       type: "bool?",
       default: "true",
     },
     modal: {
-      description: "How an open menu treats the rest of the page.",
-      type: "MenubarModal",
+      description: "How an open menu treats the rest of the page unless overridden on that <sa-menu>.",
+      type: "MenubarModal?",
       typeDescription: "MenubarModal.Pointer | MenubarModal.Modal | MenubarModal.NonModal",
       default: "MenubarModal.Pointer",
     },
     disabled: {
-      description: "Whether every menu in the bar is disabled. The triggers can still receive focus.",
+      description: "Whether every menu in the bar is disabled. Triggers remain focusable so the menubar keeps its tab stop.",
       type: "bool?",
       default: "false",
     },

@@ -5,7 +5,7 @@ description: Every CSS variable a theme file can set, with its default and its r
 
 import { ThemeVariableReference } from "@/components/theme-variable-reference";
 
-A [theme file](/docs/ui/theming#changing-the-theme) sets the theme variables below on `:root`, inside `@layer sa.theme`:
+A [theme file](/docs/ui/theming#changing-the-theme) declares theme variables on `:root` inside `@layer sa.theme`:
 
 ```css title="wwwroot/css/theme.css"
 @layer sa.theme {
@@ -15,52 +15,62 @@ A [theme file](/docs/ui/theming#changing-the-theme) sets the theme variables bel
 }
 ```
 
-Set only the theme variables you want to change. The [theme builder](/theme-builder) has a control for each theme variable, with the same range.
+Set only the theme variables you want to change, because unset variables keep their default values. The [theme builder](/theme-builder) provides a control for every variable on this page using the same ranges.
 
 <Callout type="idea">
-  The package also contains the list of theme variables as JSON, at `/_content/StellarAdmin.UI/stellar-admin.theme-variables.json`. Tools can read it to get the theme variables of the version your app uses.
+  The StellarAdmin.UI package also serves the complete list of theme variables as JSON at `/_content/StellarAdmin.UI/stellar-admin.theme-variables.json`. Tools and scripts can read this manifest to inspect the exact variables supported by your installed package version.
 </Callout>
 
 ## Essential variables
 
-Most themes only set these theme variables.
+Most themes set only the core variables in the table below:
 
 <ThemeVariableReference essential />
 
 ## Color
 
-You can write colors in any CSS color syntax. StellarAdmin.UI adjusts the accent's fills and text to meet the WCAG contrast ratio of 4.5:1, so the accent can be any lightness.
+Color variables accept any valid CSS color syntax. StellarAdmin.UI adjusts accent and danger fills and text to meet the WCAG 4.5:1 contrast ratio, so you can choose an accent color of any lightness.
 
-Some theme variables follow another theme variable, and have no default. Set them only when you want a different value in dark mode, or for the text on the accent.
+Optional variables in the table below have no default and follow their base variable automatically. Set an optional variable only when you want a different value in dark mode or a custom text color on accent fills:
 
 <ThemeVariableReference group="colour" />
 
 ## Shape and depth
 
+The variables below control corner radii, borders, surface relief, button sheen and shadow depth:
+
 <ThemeVariableReference group="shape" />
 
 ## Space and type
 
-The density changes the spacing and the size of the controls, but not the size of the text. To change the size of the text, set the type scale.
+`--sa-density` scales spacing and control sizes while leaving text sizes unchanged. To scale text sizes, set `--sa-type-scale`.
 
-Each font theme variable is a list of fonts. End it with the system fonts, and load the web font in your layout, as described in [adding fonts](/docs/ui/theming#adding-fonts).
+Each font variable accepts a CSS font stack ending with system fallback fonts. Load any custom web fonts in your layout as described in [Adding fonts](/docs/ui/theming#adding-fonts).
+
+The table below lists all spacing and typography variables:
 
 <ThemeVariableReference group="type" />
 
 ## Section labels
 
-These theme variables style the labels of menu sections and sidebar groups, and the headers of tables that use the section label style.
+The variables below style menu section labels, sidebar group labels and table column headers when `--sa-column-head-label` is set to `1`:
 
 <ThemeVariableReference group="section-labels" />
 
 ## Structure
 
+The variables below configure structural styling for card footers, dialog and sheet footers, table column headers and pagination:
+
 <ThemeVariableReference group="structure" />
 
 ## Buttons
 
+The variables below configure destructive, secondary and link button appearance, as well as the active press offset:
+
 <ThemeVariableReference group="buttons" />
 
 ## Focus
+
+The variables below control the width, offset and color of keyboard focus rings:
 
 <ThemeVariableReference group="focus" />

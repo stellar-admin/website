@@ -3,8 +3,9 @@ title: Toggle
 description: A two-state button that can be toggled on or off
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Toggle is a two-state button control that users can press on or off. Use it for standalone binary options such as a filter flag or formatting control.
 
 <Demo src="/demo/ui/toggle-intro.html">
   <include>./_include/toggle-intro.mdx</include>
@@ -12,7 +13,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-Wrap an icon or label in `<sa-toggle>`:
+Wrap an icon or text label inside `<sa-toggle>`:
 
 ```razor
 <sa-toggle asp-for="..." aria-label="...">
@@ -20,13 +21,13 @@ Wrap an icon or label in `<sa-toggle>`:
 </sa-toggle>
 ```
 
-`<sa-toggle>` is backed by a native checkbox, so it submits and binds to a `bool` property with no JavaScript required.
+Bind `<sa-toggle>` to a `bool` property with `asp-for`, or pass `name` directly for an unbound control. Always add `aria-label` when the toggle contains only an icon.
 
 ## Examples
 
 ### Outline
 
-Use the `variant` attribute to control the visual style of the toggle. It accepts `ToggleVariant.Default` (the default) and `ToggleVariant.Outline`.
+Set `variant` to `ToggleVariant.Outline` to render a bordered toggle instead of the default `ToggleVariant.Default`.
 
 <Demo src="/demo/ui/toggle-outline.html">
   <include>./_include/toggle-outline.mdx</include>
@@ -34,7 +35,7 @@ Use the `variant` attribute to control the visual style of the toggle. It accept
 
 ### With text
 
-A toggle can contain both an icon and a text label.
+Place both an `<sa-icon>` and visible text inside `<sa-toggle>` to render a labeled toggle button.
 
 <Demo src="/demo/ui/toggle-with-text.html">
   <include>./_include/toggle-with-text.mdx</include>
@@ -42,7 +43,7 @@ A toggle can contain both an icon and a text label.
 
 ### Sizes
 
-Use the `size` attribute to control the size of the toggle. It accepts `ToggleSize.Default` (the default), `ToggleSize.Small` and `ToggleSize.Large`.
+Set `size` to `ToggleSize.Small`, `ToggleSize.Default` (the default), or `ToggleSize.Large` to adjust the toggle size.
 
 <Demo src="/demo/ui/toggle-sizes.html">
   <include>./_include/toggle-sizes.mdx</include>
@@ -50,7 +51,7 @@ Use the `size` attribute to control the size of the toggle. It accepts `ToggleSi
 
 ### Disabled
 
-Add the `disabled` attribute to prevent the user from interacting with the toggle.
+Add the standard HTML `disabled` attribute to prevent users from focusing or toggling the control. A disabled toggle is excluded from form submission.
 
 <Demo src="/demo/ui/toggle-disabled.html">
   <include>./_include/toggle-disabled.mdx</include>
@@ -58,7 +59,7 @@ Add the `disabled` attribute to prevent the user from interacting with the toggl
 
 ### Read only
 
-Add `readonly` to show the value without letting the user change it. A read-only toggle looks like an editable one, can still be focused and posts its value. Browsers ignore `readonly` on the checkbox behind it, so that checkbox also gets `onclick="return false"`.
+Add the `readonly` attribute to display the pressed state without letting users change it. A read-only toggle keeps editable styling, remains focusable, and posts its value when the form is submitted. Because browsers ignore `readonly` on checkboxes, StellarAdmin adds `onclick="return false"` and `aria-readonly="true"` to the underlying input.
 
 <Demo src="/demo/ui/toggle-read-only.html">
   <include>./_include/toggle-read-only.mdx</include>
@@ -66,9 +67,7 @@ Add `readonly` to show the value without letting the user change it. A read-only
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. Bind it to a `bool` property and an un-pressed toggle will post `false`.
-
-Because a toggle is self-labeling, this example opts out of the automatic [Field](field) wrapper by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-toggle>` to a `bool` property with `asp-for` so an unpressed toggle posts `false`. Because a labeled toggle identifies itself, the following example sets `wrap-in-field="false"` to opt out of the automatic [Field](field) wrapper.
 
 <Demo src="/demo/ui/toggle-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -92,26 +91,54 @@ Because a toggle is self-labeling, this example opts out of the automatic [Field
 
 ## Accessibility
 
-`<sa-toggle>` renders a `<label>` wrapping a visually hidden native `<input type="checkbox">`, so it is focused with Tab, toggled with Space and announced as a checkbox with its checked state. The visible button shows the focus ring of the input inside it. Attributes you put on `<sa-toggle>`, including `aria-label`, are placed on the input.
+`<sa-toggle>` renders a `<label>` wrapping a visually hidden native `<input type="checkbox">`. Assistive technology announces it as a checkbox with its checked state, <kbd>Tab</kbd> moves focus to it, and <kbd>Space</kbd> toggles it. The visible button displays the keyboard focus ring of the inner input, and standard HTML attributes set on `<sa-toggle>` (including `aria-label`) are forwarded to the `<input>`.
 
-An icon-only toggle has no accessible name. Give it one with `aria-label`.
+An icon-only toggle has no accessible name, so supply one with `aria-label`.
+
+## Part classes
+
+Pass a `ToggleClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-toggle>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
+
+The following table lists the properties on `ToggleClassNames` and the element each one targets.
+
+| Property | Target |
+| --- | --- |
+| `Root` | The generated field wrapper, when the toggle renders an implicit field. |
+| `Label` | The generated field label, when rendered. |
+| `Description` | The generated help text, when rendered. |
+| `Error` | The generated validation message element, when rendered. |
+| `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
+| `Control` | The rendered `<label>` toggle button. |
+
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while `Control` continues to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
 ## API Reference
 
 ### `<sa-toggle>`
 
-Renders a `<label>` wrapping a visually hidden native `<input type="checkbox">` that carries the on/off value. When `asp-for` is set, it delegates to the built-in [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) so the toggle model-binds like any other `bool`.
+Renders a `<label>` element wrapping a visually hidden native `<input type="checkbox">` and the child content. Standard HTML `<input>` attributes such as `checked`, `disabled`, `readonly`, `id`, and `aria-*` are forwarded to the `<input>`, while `class` is applied to the `<label>`.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "An expression to evaluate against the current model.",
+      type: "ModelExpression",
+    },
     "class-names": {
-      description:
-        "Additional CSS classes for the parts of the toggle: Root, Label, Description, Error and Content for the field it renders, and Control for the toggle button.",
+      description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "ToggleClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
+    "column-span": {
+      description:
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "auto",
     },
     description: {
       description: "Description text for the implicit Field wrapper.",
@@ -122,7 +149,7 @@ Renders a `<label>` wrapping a visually hidden native `<input type="checkbox">` 
       type: "string",
     },
     form: {
-      description: "The id of the <form> the toggle posts with. Use it when the toggle isn't inside the form.",
+      description: "The id of the <form> the toggle posts with when the toggle is outside the form.",
       type: "string",
     },
     label: {
@@ -133,26 +160,9 @@ Renders a `<label>` wrapping a visually hidden native `<input type="checkbox">` 
       description: "The name of the rendered <input> element.",
       type: "string",
     },
-    "wrap-in-field": {
-      description:
-        "Whether to wrap the toggle in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
-      type: "bool",
-    },
-    "column-span": {
-      description:
-        "The number of columns the field spans in an `<sa-grid>`, from 1 to 12, or `full` for every column. Use `column-span-sm`, `column-span-md` and `column-span-lg` for the span once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "1",
-    },
-    "column-start": {
-      description:
-        "The column the field starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Use `column-start-sm`, `column-start-md` and `column-start-lg` for the start once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "auto",
-    },
     size: {
       description: "The size of the toggle.",
-      type: "ToggleSize",
+      type: "ToggleSize?",
       typeDescription: "ToggleSize.Default | ToggleSize.Small | ToggleSize.Large",
       default: "ToggleSize.Default",
     },
@@ -162,9 +172,14 @@ Renders a `<label>` wrapping a visually hidden native `<input type="checkbox">` 
     },
     variant: {
       description: "The visual style of the toggle.",
-      type: "ToggleVariant",
+      type: "ToggleVariant?",
       typeDescription: "ToggleVariant.Default | ToggleVariant.Outline",
       default: "ToggleVariant.Default",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the toggle in a Field with its label, description, and error. By default the toggle is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
     },
   }}
 />

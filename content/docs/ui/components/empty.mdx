@@ -1,9 +1,9 @@
 ---
 title: Empty
-description: Display an empty state
+description: Display a placeholder state when a view or collection has no content
 ---
 
-import { Demo } from "@/components/demo";
+The Empty component displays a centered placeholder with optional media, title, description, and actions when a page, table, or list has no content.
 
 <Demo src="/demo/ui/empty-intro.html">
   <include>./_include/empty-intro.mdx</include>
@@ -22,68 +22,75 @@ sa-empty
 └── sa-empty-content
 ```
 
-`<sa-empty-media>`, `<sa-empty-description>` and `<sa-empty-content>` are optional.
+`<sa-empty-media>`, `<sa-empty-description>`, and `<sa-empty-content>` are optional. Place primary or secondary actions, such as buttons or a search input, inside `<sa-empty-content>`.
 
 ## Examples
 
 ### Basic
 
-The plain empty state has no border or background. The content area holds the primary and secondary actions.
+By default, `<sa-empty>` renders without a border or background fill. Place actions inside `<sa-empty-content>` below the header.
 
 <Demo src="/demo/ui/empty-basic.html">
   <include>./_include/empty-basic.mdx</include>
 </Demo>
 
-### With muted background
+### Muted background
 
-Add `bg-muted` to set the empty state on a subtle background.
+Add a utility class such as `bg-muted` to `<sa-empty>` to place the empty state on a muted surface.
 
 <Demo src="/demo/ui/empty-with-muted-background.html">
   <include>./_include/empty-with-muted-background.mdx</include>
 </Demo>
 
-### With border
+### Bordered
 
-Add `border` to outline the empty state. Here the content is a search input group.
+Add `border` to outline the empty state container. `<sa-empty-content>` can hold interactive controls such as a search input group.
 
 <Demo src="/demo/ui/empty-with-border.html">
   <include>./_include/empty-with-border.mdx</include>
 </Demo>
 
-### With icon
+### Icon media
 
-Use `<sa-empty-media variant="EmptyMediaVariant.Icon">` to show an icon above the title.
+Set `variant="EmptyMediaVariant.Icon"` on `<sa-empty-media>` to display a single icon inside a muted badge container above the title.
 
 <Demo src="/demo/ui/empty-with-icon.html">
   <include>./_include/empty-with-icon.mdx</include>
 </Demo>
 
-### With muted background alt
+### Subtle muted background
 
-Use an opacity modifier such as `bg-muted/50` for an even lighter background.
+Use a translucent background utility such as `bg-muted/50` for a lighter surface behind the empty state.
 
 <Demo src="/demo/ui/empty-with-muted-background-alt.html">
   <include>./_include/empty-with-muted-background-alt.mdx</include>
 </Demo>
 
+## Accessibility
+
+All Empty Tag Helpers render `<div>` elements. When an empty state heads a page section, place an appropriate heading element (such as `<h2>` or `<h3>`) inside `<sa-empty-title>` to preserve document heading hierarchy.
+
+Add `aria-hidden="true"` to decorative icons inside `<sa-empty-media>`, and provide descriptive `alt` text on images or illustrations that convey meaning not repeated in the title or description.
+
 ## API Reference
 
 ### `<sa-empty>`
 
-Renders a `<div>` element that centers the empty state content.
+Renders a `<div>` element that centers the empty state header and content, and forwards additional HTML attributes.
 
 ### `<sa-empty-header>`
 
-Renders a `<div>` element grouping the media, title, and description.
+Renders a `<div>` element that groups the media, title, and description, and forwards additional HTML attributes.
 
 ### `<sa-empty-media>`
 
-Renders a `<div>` element for displaying an icon, image, or avatar.
+Renders a `<div>` element that holds an icon, avatar, or illustration above the title, and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     variant: {
-      description: "The visual style of the media: shown as is for illustrations or images, or as a single icon in a muted container.",
+      description:
+        "The visual style of the media: rendered as is for illustrations or images, or framed as a single icon inside a muted container.",
       type: "EmptyMediaVariant",
       typeDescription: "EmptyMediaVariant.Default | EmptyMediaVariant.Icon",
       default: "EmptyMediaVariant.Default",
@@ -93,12 +100,12 @@ Renders a `<div>` element for displaying an icon, image, or avatar.
 
 ### `<sa-empty-title>`
 
-Renders a `<div>` element containing the title.
+Renders a `<div>` element containing the empty state title and forwards additional HTML attributes.
 
 ### `<sa-empty-description>`
 
-Renders a `<div>` element containing the description.
+Renders a `<div>` element containing the empty state description and forwards additional HTML attributes.
 
 ### `<sa-empty-content>`
 
-Renders a `<div>` element for actions such as buttons or links.
+Renders a `<div>` element for actions or controls below the header and forwards additional HTML attributes.

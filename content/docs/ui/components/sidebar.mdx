@@ -1,12 +1,10 @@
 ---
 title: Sidebar
-description: Displays a sidebar to navigate inside the application
+description: Collapsible application navigation that switches to a modal drawer on narrow screens
 webComponent: true
 ---
 
-import { Demo } from "@/components/demo";
-
-Sidebar renders a collapsible navigation panel beside the page content on wide screens and slides in as a modal drawer on narrow screens. Desktop and mobile states are tracked independently, and the desktop state can be persisted across navigations in a cookie.
+A sidebar displays a collapsible navigation panel beside the page content on wide screens and opens as a modal drawer on narrow screens. Desktop and mobile states are tracked independently, and the desktop state can persist across navigations in a cookie.
 
 <Demo src="/demo/ui/sidebar-intro.html" mode="fullscreen">
   <include>./_include/sidebar-intro.mdx</include>
@@ -32,6 +30,7 @@ sa-sidebar-wrapper
 │   │   │           │       ├── sa-sidebar-menu-sub-item
 │   │   │           │       │   └── sa-sidebar-menu-sub-link
 │   │   │           │       └── sa-sidebar-menu-sub-item
+│   │   │           │           └── sa-sidebar-menu-sub-button
 │   │   │           └── sa-sidebar-menu-item
 │   │   │               └── sa-sidebar-menu-button
 │   │   └── sa-sidebar-separator
@@ -40,7 +39,7 @@ sa-sidebar-wrapper
     └── sa-sidebar-trigger
 ```
 
-Wrap `<sa-sidebar>` and `<sa-sidebar-inset>` inside `<sa-sidebar-wrapper>`, and place `<sa-sidebar-trigger>` where users toggle the sidebar. Header, footer, labels, badges, separators and nested submenus are optional, and menu items accept either link or button tags.
+Wrap `<sa-sidebar>` and `<sa-sidebar-inset>` inside `<sa-sidebar-wrapper>`, and place `<sa-sidebar-trigger>` where users toggle the sidebar. Header, footer, group labels, badges, separators, and nested submenus are optional, and menu items accept either link or button Tag Helpers. To place `<sa-sidebar-trigger>` outside `<sa-sidebar-wrapper>`, give `<sa-sidebar-wrapper>` an `id` and set `for` on `<sa-sidebar-trigger>` to that `id`.
 
 ## Web component
 
@@ -50,7 +49,7 @@ Wrap `<sa-sidebar>` and `<sa-sidebar-inset>` inside `<sa-sidebar-wrapper>`, and 
 
 ### Inset variant
 
-Set `variant="SidebarVariant.Inset"` to render the main content as a floating, rounded card inset from the edges of the screen.
+Set `variant="SidebarVariant.Inset"` on `<sa-sidebar>` to display the main content area as a rounded card inset from the viewport edges.
 
 <Demo src="/demo/ui/sidebar-inset-variant.html" mode="fullscreen">
   <include>./_include/sidebar-inset-variant.mdx</include>
@@ -58,7 +57,7 @@ Set `variant="SidebarVariant.Inset"` to render the main content as a floating, r
 
 ### Floating variant
 
-Set `variant="SidebarVariant.Floating"` to detach the sidebar from the edge of the screen and render it as a floating panel.
+Set `variant="SidebarVariant.Floating"` on `<sa-sidebar>` to detach the sidebar from the viewport edge and display it as a floating bordered panel.
 
 <Demo src="/demo/ui/sidebar-floating-variant.html" mode="fullscreen">
   <include>./_include/sidebar-floating-variant.mdx</include>
@@ -66,23 +65,23 @@ Set `variant="SidebarVariant.Floating"` to detach the sidebar from the edge of t
 
 ### Alternate trigger icon
 
-Provide child content to `<sa-sidebar-trigger>` to override the default icon. Use the `in-aria-expanded` and `not-in-aria-expanded` variants to swap the icon based on whether the sidebar is open or closed.
+Provide child content inside `<sa-sidebar-trigger>` to replace the default toggle icon. Use the `in-aria-expanded` and `not-in-aria-expanded` CSS variants to swap icons based on whether the sidebar is open or closed.
 
 <Demo src="/demo/ui/sidebar-alternate-trigger-icon.html" mode="fullscreen">
   <include>./_include/sidebar-alternate-trigger-icon.mdx</include>
 </Demo>
 
-### Right side
+### Right-anchored sidebar
 
-Set `side="SidebarSide.Right"` to anchor the sidebar to the right edge of the screen.
+Set `side="SidebarSide.Right"` on `<sa-sidebar>` to anchor the sidebar to the right edge of the viewport.
 
 <Demo src="/demo/ui/sidebar-right-side.html" mode="fullscreen">
   <include>./_include/sidebar-right-side.mdx</include>
 </Demo>
 
-### Collapsible to icons
+### Collapsing to an icon rail
 
-Set `collapsible="SidebarCollapsible.Icon"` to collapse the sidebar down to icons only, instead of hiding it entirely.
+Set `collapsible="SidebarCollapsible.Icon"` on `<sa-sidebar>` to shrink the sidebar to a narrow icon rail on desktop instead of sliding it off-canvas.
 
 <Demo src="/demo/ui/sidebar-collapsible-icon.html" mode="fullscreen">
   <include>./_include/sidebar-collapsible-icon.mdx</include>
@@ -90,31 +89,33 @@ Set `collapsible="SidebarCollapsible.Icon"` to collapse the sidebar down to icon
 
 ### Collapsible groups
 
-To let an entire section of the sidebar collapse and expand together, put an `<sa-collapsible>` in the `<sa-sidebar-group>`. Put the group label's button in an `<sa-collapsible-trigger>`, and `<sa-sidebar-group-content>` in an `<sa-collapsible-panel>`.
+Place an `<sa-collapsible>` inside `<sa-sidebar-group>` so an entire section expands and collapses together. Wrap the group label's button in `<sa-collapsible-trigger>` and place `<sa-sidebar-group-content>` inside `<sa-collapsible-panel>`.
 
 <Demo src="/demo/ui/sidebar-collapsible-groups.html" mode="fullscreen">
   <include>./_include/sidebar-collapsible-groups.mdx</include>
 </Demo>
 
-### Collapsible items
+### Collapsible menu items
 
-To create a menu item that expands to reveal nested sub-items, put an `<sa-sidebar-menu-button>` in an `<sa-collapsible-trigger>`, and the sub-items in an `<sa-collapsible-panel>`.
+Place an `<sa-sidebar-menu-button>` inside `<sa-collapsible-trigger>` and the nested submenu inside `<sa-collapsible-panel>` to create an expandable menu item.
 
 <Demo src="/demo/ui/sidebar-collapsible-items.html" mode="fullscreen">
   <include>./_include/sidebar-collapsible-items.mdx</include>
 </Demo>
 
-### Sidebar in a dialog
+### Non-collapsible sidebar in a dialog
 
-Set `collapsible="SidebarCollapsible.None"` to render a sidebar inside a `<sa-dialog>`, for example as part of a settings screen.
+Set `collapsible="SidebarCollapsible.None"` on `<sa-sidebar>` to render an always-visible sidebar without a mobile drawer, such as inside a settings `<sa-dialog>`.
 
 <Demo src="/demo/ui/sidebar-sidebar-in-dialog.html" mode="fullscreen">
   <include>./_include/sidebar-sidebar-in-dialog.mdx</include>
 </Demo>
 
-### Remembering state
+### Remembering desktop state
 
-Set `cookie` on `<sa-sidebar-wrapper>` to remember the desktop expanded or collapsed state across page navigations. The Tag Helper reads the cookie on the server during rendering so the sidebar paints in its saved state without flashing, and updates the cookie when the user toggles it on desktop. Mobile drawer state is never persisted.
+Set `cookie` on `<sa-sidebar-wrapper>` to persist the desktop expanded or collapsed state across requests. `<sa-sidebar-wrapper>` reads the cookie on the server during rendering so the sidebar paints in its saved state without layout shift, and the client script updates the cookie whenever the desktop state changes. Mobile drawer state is never persisted.
+
+The following markup persists the desktop state in a cookie named `"app-sidebar"`:
 
 ```razor
 <sa-sidebar-wrapper id="app-sidebar" cookie="app-sidebar">
@@ -127,32 +128,18 @@ Set `cookie` on `<sa-sidebar-wrapper>` to remember the desktop expanded or colla
 </sa-sidebar-wrapper>
 ```
 
-Use `open="false"` to start the sidebar collapsed by default when no cookie is saved. To place a toggle button outside `<sa-sidebar-wrapper>`, set `for` on `<sa-sidebar-trigger>` to the wrapper's `id`.
+Set `open="false"` on `<sa-sidebar-wrapper>` to start the sidebar collapsed on desktop when no cookie is saved.
 
-### JavaScript API
+## JavaScript API
 
-`<sa-sidebar-wrapper>` renders a `<ui-sa-sidebar>` element that exposes `open`, `openMobile` and read-only `isMobile` properties, a controller on `api`, and cancelable `openchange` (desktop) and `openmobilechange` (mobile) events. Neither event bubbles, so attach listeners directly to the element.
+Give `<sa-sidebar-wrapper>` an `id` and look up the element with `document.getElementById()`. Wait for `customElements.whenDefined("ui-sa-sidebar")` before reading properties or calling methods on `element.api` immediately after page load.
 
-The table below lists the methods available on `element.api`:
-
-| Method | Description |
-| --- | --- |
-| `isOpen()` | Returns `true` when the desktop sidebar is expanded. |
-| `setOpen(open)` | Sets the desktop state, fires `openchange` and updates the cookie when configured. |
-| `open()` | Expands the desktop sidebar. |
-| `close()` | Collapses the desktop sidebar. |
-| `isOpenMobile()` | Returns `true` when the mobile drawer is open. |
-| `setOpenMobile(open)` | Sets the mobile drawer state and fires `openmobilechange`. |
-| `openMobile()` | Opens the mobile drawer. |
-| `closeMobile()` | Closes the mobile drawer. |
-| `isMobile()` | Returns `true` when the viewport is narrower than `48rem` (`768px`). |
-| `toggle()` | Toggles the mobile drawer on narrow viewports or the desktop sidebar on wide viewports. |
-
-The example below listens for desktop state changes and toggles the sidebar programmatically:
+The following script listens for desktop state changes and toggles the sidebar programmatically:
 
 ```js
-const sidebar = document.getElementById("app-sidebar");
+await customElements.whenDefined("ui-sa-sidebar");
 
+const sidebar = document.getElementById("app-sidebar");
 sidebar.addEventListener("openchange", (event) => {
   console.log(event.detail.value, event.detail.reason);
 });
@@ -160,58 +147,90 @@ sidebar.addEventListener("openchange", (event) => {
 sidebar.api.toggle();
 ```
 
+The table below lists the properties exposed on `<sa-sidebar-wrapper>`:
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `open` | `boolean` | Gets or sets whether the desktop sidebar is expanded. |
+| `openMobile` | `boolean` | Gets or sets whether the mobile drawer is open. |
+| `isMobile` | `boolean` (read-only) | Returns `true` when the viewport is narrower than `768px`. |
+
+The table below lists the methods available on `element.api`:
+
+| Method | Description |
+| --- | --- |
+| `isOpen()` | Returns `true` when the desktop sidebar is expanded. |
+| `setOpen(open)` | Sets the desktop state, dispatches `openchange`, and updates the cookie when configured. |
+| `open()` | Expands the desktop sidebar. |
+| `close()` | Collapses the desktop sidebar. |
+| `isOpenMobile()` | Returns `true` when the mobile drawer is open. |
+| `setOpenMobile(open)` | Sets the mobile drawer state and dispatches `openmobilechange`. |
+| `openMobile()` | Opens the mobile drawer. |
+| `closeMobile()` | Closes the mobile drawer. |
+| `isMobile()` | Returns `true` when the viewport is narrower than `768px`. |
+| `toggle()` | Toggles the mobile drawer on narrow viewports or the desktop sidebar on wide viewports. |
+
+The table below lists the custom events dispatched on `<sa-sidebar-wrapper>`. Neither event bubbles, so attach listeners directly to the `<sa-sidebar-wrapper>` element.
+
+| Event | Detail | Bubbles | Cancelable | Description |
+| --- | --- | --- | --- | --- |
+| `openchange` | `{ value: boolean, reason: string }` | <No /> | <Yes /> | Fires before the desktop sidebar expands or collapses. Call `event.preventDefault()` to cancel the change. |
+| `openmobilechange` | `{ value: boolean, reason: string }` | <No /> | <Yes /> | Fires before the mobile drawer opens or closes. Call `event.preventDefault()` to cancel the change. |
+
+`event.detail.reason` is one of `"trigger-press"`, `"close-press"`, `"escape-key"`, `"outside-press"`, `"window-blur"`, `"breakpoint"`, or `"imperative"`.
+
 ## Accessibility
 
-`<sa-sidebar-trigger>` renders a button labeled "Toggle Sidebar" whose `aria-expanded` and `aria-controls` attributes stay in sync with the sidebar panel. When the sidebar is hidden off-canvas on desktop or closed on mobile, the panel is marked `inert` so hidden links stay out of the tab order; collapsing to the `Icon` rail keeps the panel interactive.
+`<sa-sidebar-trigger>` renders a `<button type="button">` with `aria-label="Toggle Sidebar"` by default, and keeps `aria-expanded` and `aria-controls` synchronized with the sidebar panel. When the sidebar is hidden off-canvas on desktop or closed on mobile, the panel receives `inert` so hidden links stay out of the keyboard tab order. Collapsing to `SidebarCollapsible.Icon` keeps the icon rail interactive.
 
-On narrow viewports, opening the drawer sets `role="dialog"` and `aria-modal="true"` on the panel, marks background content `inert`, locks page scrolling, moves focus into the drawer and returns focus to the trigger when it closes. Pressing <kbd>Esc</kbd> or clicking the backdrop closes the drawer, and nested menus or popovers inside the sidebar close first on <kbd>Esc</kbd>. `<sa-sidebar-inset>` renders the page content in a `<main>` element.
+On narrow viewports, opening the mobile drawer sets `role="dialog"`, `aria-modal="true"`, and a default `aria-label="Sidebar"` on the panel, marks background content `inert`, locks body scrolling, moves focus into the drawer, and returns focus to the trigger when the drawer closes. Pressing <kbd>Esc</kbd> or clicking the backdrop closes the drawer, and nested popovers or menus inside the drawer dismiss first on <kbd>Esc</kbd>. `<sa-sidebar-inset>` renders the main page content in a `<main>` landmark.
 
-The active menu link is only marked visually. Add `aria-current="page"` to the link for the current page so assistive technology announces it as well, and give a menu an `aria-label` when the page has more than one navigation region.
+Active sidebar links are highlighted visually with `data-active`. Add `aria-current="page"` to the link representing the current page so screen readers announce it, and wrap navigation menus in `<nav aria-label="...">` when a page contains multiple navigation regions.
 
 ## API Reference
 
 ### `<sa-sidebar-wrapper>`
 
-Renders the `<ui-sa-sidebar>` container that wraps the sidebar and page content and owns the desktop and mobile open states. It honors a user-supplied `id` and generates one otherwise.
+Renders the `<ui-sa-sidebar>` custom element that wraps the sidebar and page content and owns desktop and mobile state. It preserves a user-supplied `id` or generates one automatically.
 
 <TypeTable
   type={{
     open: {
       description: "Whether the sidebar starts expanded on desktop.",
-      type: "bool",
+      type: "bool?",
       default: "true",
     },
     cookie: {
       description:
-        "Cookie name used to remember the desktop open state across requests. Read on the server during rendering to avoid layout shift.",
-      type: "string",
+        "Cookie name used to persist the desktop open state across requests. Read on the server during rendering to prevent layout shift.",
+      type: "string?",
     },
   }}
 />
 
 ### `<sa-sidebar>`
 
-Renders the sidebar panel itself as a `<div>` (including the mobile drawer and its backdrop).
+Renders the sidebar panel as a `<div>`, including the mobile drawer backdrop and desktop layout spacer when collapsible.
 
 <TypeTable
   type={{
     variant: {
       description: "The visual style of the sidebar.",
-      type: "SidebarVariant",
+      type: "SidebarVariant?",
       typeDescription:
         "SidebarVariant.Default | SidebarVariant.Floating | SidebarVariant.Inset",
       default: "SidebarVariant.Default",
     },
     side: {
-      description: "The edge of the screen the sidebar is anchored to.",
-      type: "SidebarSide",
+      description: "The viewport edge the sidebar is anchored to.",
+      type: "SidebarSide?",
       typeDescription: "SidebarSide.Left | SidebarSide.Right",
       default: "SidebarSide.Left",
     },
     collapsible: {
       description:
-        "How the sidebar collapses. A sidebar that can't collapse is always shown and doesn't open as a drawer on narrow screens.",
-      type: "SidebarCollapsible",
+        "How the sidebar collapses. SidebarCollapsible.None keeps the sidebar visible and disables the mobile drawer.",
+      type: "SidebarCollapsible?",
       typeDescription:
         "SidebarCollapsible.OffCanvas | SidebarCollapsible.Icon | SidebarCollapsible.None",
       default: "SidebarCollapsible.OffCanvas",
@@ -221,21 +240,21 @@ Renders the sidebar panel itself as a `<div>` (including the mobile drawer and i
 
 ### `<sa-sidebar-trigger>`
 
-Renders a button that expands and collapses the sidebar. It shows a default panel icon unless you supply child content.
+Renders a `<ui-sa-sidebar-trigger>` element wrapping a `<button type="button">` that toggles the sidebar and forwards attributes such as `class` and `aria-label` to the button. It displays a default panel icon unless child content is supplied.
 
 <TypeTable
   type={{
     for: {
       description:
-        "The id of the <sa-sidebar-wrapper> this trigger toggles when placed outside the wrapper.",
-      type: "string",
+        "The id of the <sa-sidebar-wrapper> to toggle when this trigger is placed outside the wrapper.",
+      type: "string?",
     },
   }}
 />
 
 ### `<sa-sidebar-header>`
 
-Renders a `<div>` for content pinned to the top of the sidebar.
+Renders a `<div>` pinned to the top of the sidebar.
 
 ### `<sa-sidebar-content>`
 
@@ -243,59 +262,59 @@ Renders a `<div>` holding the scrollable body of the sidebar.
 
 ### `<sa-sidebar-footer>`
 
-Renders a `<div>` for content pinned to the bottom of the sidebar.
+Renders a `<div>` pinned to the bottom of the sidebar.
 
 ### `<sa-sidebar-inset>`
 
-Renders a `<main>` element holding the page content next to the sidebar.
+Renders a `<main>` element holding the page content beside the sidebar.
 
 ### `<sa-sidebar-separator>`
 
-Renders a horizontal `<div role="separator">` inside the sidebar.
+Renders a `<div role="separator" aria-orientation="horizontal">` dividing sections of the sidebar.
 
 ### `<sa-sidebar-group>`
 
-Renders a `<div>` for a section of the sidebar.
+Renders a `<div>` grouping related sidebar items.
 
 ### `<sa-sidebar-group-label>`
 
-Renders a `<div>` heading for a group.
+Renders a `<div>` heading for a sidebar group. The label hides when the sidebar collapses to icons.
 
 ### `<sa-sidebar-group-content>`
 
-Renders a `<div>` holding a group's content.
+Renders a `<div>` holding the content of a sidebar group.
 
 ### `<sa-sidebar-menu>`
 
-Renders a `<ul>` containing menu items.
+Renders a `<ul>` containing sidebar menu items.
 
 ### `<sa-sidebar-menu-item>`
 
-Renders an `<li>` for a single menu entry.
+Renders an `<li>` for a single sidebar menu entry.
 
 ### `<sa-sidebar-menu-button>`
 
-Renders a `<button>` styled as a menu entry — typically paired with `<sa-collapsible>` for expandable items.
+Renders a `<button>` (defaulting to `type="button"`) styled as a menu entry, commonly paired with `<sa-collapsible>` for expandable sections.
 
 <TypeTable
   type={{
     size: {
-      description: "The size of the button.",
-      type: "SidebarMenuButtonSize",
+      description: "The size of the menu button.",
+      type: "SidebarMenuButtonSize?",
       typeDescription:
         "SidebarMenuButtonSize.Default | SidebarMenuButtonSize.Small | SidebarMenuButtonSize.Large",
       default: "SidebarMenuButtonSize.Default",
     },
     variant: {
-      description: "The visual style of the button.",
-      type: "SidebarMenuButtonVariant",
+      description: "The visual style of the menu button.",
+      type: "SidebarMenuButtonVariant?",
       typeDescription:
         "SidebarMenuButtonVariant.Default | SidebarMenuButtonVariant.Outline",
       default: "SidebarMenuButtonVariant.Default",
     },
     active: {
       description: "Whether the button is highlighted as the current item.",
-      type: "bool",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -303,20 +322,20 @@ Renders a `<button>` styled as a menu entry — typically paired with `<sa-colla
 
 ### `<sa-sidebar-menu-link>`
 
-Renders an [`<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes) element styled as a menu entry. It is marked active automatically when its routing attributes match the current route.
+Renders an [`<a>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) styled as a menu entry. It receives `data-active` automatically when its routing attributes match the current route.
 
 <TypeTable
   type={{
     size: {
-      description: "The size of the link.",
-      type: "SidebarMenuLinkSize",
+      description: "The size of the menu link.",
+      type: "SidebarMenuLinkSize?",
       typeDescription:
         "SidebarMenuLinkSize.Default | SidebarMenuLinkSize.Small | SidebarMenuLinkSize.Large",
       default: "SidebarMenuLinkSize.Default",
     },
     variant: {
-      description: "The visual style of the link.",
-      type: "SidebarMenuLinkVariant",
+      description: "The visual style of the menu link.",
+      type: "SidebarMenuLinkVariant?",
       typeDescription:
         "SidebarMenuLinkVariant.Default | SidebarMenuLinkVariant.Outline",
       default: "SidebarMenuLinkVariant.Default",
@@ -326,38 +345,38 @@ Renders an [`<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/E
 
 #### Routing attributes
 
-The menu link also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+`<sa-sidebar-menu-link>` accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate the `href`. Supply either an `href` or routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
 ### `<sa-sidebar-menu-badge>`
 
-Renders a `<div>` badge (such as a count) alongside a menu entry.
+Renders a `<div>` badge, such as a count, at the end of a menu entry. The badge hides when the sidebar collapses to icons.
 
 ### `<sa-sidebar-menu-sub>`
 
-Renders a `<ul>` containing nested sub-items.
+Renders a `<ul>` containing nested submenu entries. The submenu hides when the sidebar collapses to icons.
 
 ### `<sa-sidebar-menu-sub-item>`
 
-Renders an `<li>` for a single sub-entry.
+Renders an `<li>` for a single submenu entry.
 
 ### `<sa-sidebar-menu-sub-button>`
 
-Renders a `<button>` styled as a sub-entry.
+Renders a `<button>` (defaulting to `type="button"`) styled as a submenu entry.
 
 <TypeTable
   type={{
     size: {
-      description: "The text size of the button.",
-      type: "SidebarMenuSubButtonSize",
+      description: "The text size of the submenu button.",
+      type: "SidebarMenuSubButtonSize?",
       typeDescription:
         "SidebarMenuSubButtonSize.Default | SidebarMenuSubButtonSize.Small",
       default: "SidebarMenuSubButtonSize.Default",
     },
     active: {
       description: "Whether the button is highlighted as the current item.",
-      type: "bool",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -365,13 +384,13 @@ Renders a `<button>` styled as a sub-entry.
 
 ### `<sa-sidebar-menu-sub-link>`
 
-Renders an [`<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#attributes) element styled as a sub-entry, marked active automatically when its route matches. It accepts the same routing attributes as `<sa-sidebar-menu-link>` above.
+Renders an [`<a>` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a) styled as a submenu entry, highlighted automatically when its route matches. It accepts the same [routing attributes](#routing-attributes) as `<sa-sidebar-menu-link>`.
 
 <TypeTable
   type={{
     size: {
-      description: "The text size of the link.",
-      type: "SidebarMenuSubLinkSize",
+      description: "The text size of the submenu link.",
+      type: "SidebarMenuSubLinkSize?",
       typeDescription:
         "SidebarMenuSubLinkSize.Default | SidebarMenuSubLinkSize.Small",
       default: "SidebarMenuSubLinkSize.Default",

@@ -1,9 +1,9 @@
 ---
 title: Details
-description: Displays labeled read-only values, such as the fields of a record or its audit information
+description: Display labeled read-only values in a responsive description list or standalone display fields
 ---
 
-import { Demo } from "@/components/demo";
+The Details component displays labeled read-only values in a responsive description list, such as record summaries or audit metadata.
 
 <Demo src="/demo/ui/details-intro.html">
   <include>./_include/details-intro.mdx</include>
@@ -19,15 +19,15 @@ sa-details
 └── sa-display-field
 ```
 
-Bind each `<sa-display-field>` with `asp-for` to render a description list (`<dt>` and `<dd>`) inside `<sa-details>`. An `<sa-display-field>` can also be used standalone outside `<sa-details>`, where it renders `<div>` elements instead.
+Each `<sa-display-field>` requires either `asp-for` or `label`. Inside `<sa-details>`, fields render as `<dt>` and `<dd>` pairs inside a `<dl>`. You can also place `<sa-display-field>` outside `<sa-details>`, where it renders `<div>` elements instead.
 
 ## Examples
 
 ### Columns and spans
 
-Set `columns-md` to lay the fields out in a grid once the list is at least 40rem wide; narrower lists use one column. The columns respond to the width of the list rather than the viewport, so the same markup works in a page, a card or a side panel. Use `columns`, `columns-sm`, `columns-md` and `columns-lg` to set the number of columns at the smallest width, 30rem, 40rem and 56rem; a width without a value uses the value of the next smaller width. The columns work as they do in a [Grid](./grid).
+Set `columns-md` to arrange fields in a multi-column grid once the list is at least `40rem` wide. Narrower lists default to a single column. Because column breakpoints query the container width rather than the viewport width, the same markup adapts inside a full page, a card, or a side panel. Use `columns`, `columns-sm`, `columns-md`, and `columns-lg` to set the column count (`1` to `12`) at the smallest width, `30rem`, `40rem`, and `56rem`. Each breakpoint inherits the count from the next smaller width when omitted.
 
-Set `column-span` on a field to a number of columns, or to `full` to span all of them. `column-span-sm`, `column-span-md` and `column-span-lg` set the span at each width in the same way, and a span is limited to the number of columns at each width.
+Set `column-span` on `<sa-display-field>` to a column count (`1` to `12`) or `"full"` to span every column. Use `column-span-sm`, `column-span-md`, and `column-span-lg` to vary the span by container width. Spans are capped at the active column count for each width. For standalone grid layouts, see [Grid](./grid).
 
 <Demo src="/demo/ui/details-columns.html">
   <include>./_include/details-columns.mdx</include>
@@ -35,7 +35,7 @@ Set `column-span` on a field to a number of columns, or to `full` to span all of
 
 ### Column start
 
-Set `column-start` to the column a field starts at, from 1 to 12, to begin a new row or leave a gap. In this example the dates start a new row and the total sits under the cabin in the last column. `column-start-sm`, `column-start-md` and `column-start-lg` set the start at each width, and `auto` places the field after the one before it again. The start is ignored where the list has one column or the field would extend past the last column. Starts work as they do in a [Grid](./grid#column-start).
+Set `column-start` on `<sa-display-field>` to a column number from `1` to `12` to start a new row or leave an intentional gap. In the example below, the dates begin on a new row and the total aligns under the cabin in the final column. Use `column-start-sm`, `column-start-md`, and `column-start-lg` for responsive starts, or `"auto"` to resume normal flow. Column start values are ignored when the list has one column or when the field would extend past the last column.
 
 <Demo src="/demo/ui/details-starts.html">
   <include>./_include/details-starts.mdx</include>
@@ -43,7 +43,7 @@ Set `column-start` to the column a field starts at, from 1 to 12, to begin a new
 
 ### Horizontal
 
-Set `orientation` to `DetailsOrientation.Horizontal` on `<sa-details>` to place each label beside its value for every field, or set `orientation` to `DisplayFieldOrientation.Horizontal` on a single `<sa-display-field>`.
+Set `orientation="DetailsOrientation.Horizontal"` on `<sa-details>` to place every label beside its value, or set `orientation="DisplayFieldOrientation.Horizontal"` on an individual `<sa-display-field>`.
 
 <Demo src="/demo/ui/details-horizontal.html">
   <include>./_include/details-horizontal.mdx</include>
@@ -51,7 +51,7 @@ Set `orientation` to `DetailsOrientation.Horizontal` on `<sa-details>` to place 
 
 ### Divided
 
-Set `variant` to `DetailsVariant.Divided` to separate the fields with rules. It suits a short horizontal list, such as audit information.
+Set `variant="DetailsVariant.Divided"` on `<sa-details>` to separate fields with horizontal rules. This style works well for compact horizontal lists such as audit information.
 
 <Demo src="/demo/ui/details-divided.html">
   <include>./_include/details-divided.mdx</include>
@@ -59,7 +59,7 @@ Set `variant` to `DetailsVariant.Divided` to separate the fields with rules. It 
 
 ### Empty values
 
-A `null` value, a blank string or an empty collection shows a dash in a muted color. Set `empty-text` to show different text, or set `NullDisplayText` in the property's `[DisplayFormat]` attribute to use the same text wherever the property is displayed. Zero and `false` are values, not empty ones. A field with a `template` skips it for an empty value, unless `template-renders-empty` is set, which passes empty values to the template too.
+A `null` value, a blank string, or an empty collection displays a muted em dash (`—`) by default. Set `empty-text` on `<sa-display-field>` to override it for one field, or set `NullDisplayText` on the property's `[DisplayFormat]` attribute to apply the same placeholder wherever the property renders. Numeric `0` and boolean `false` are treated as values, not empty values. When a field uses a display template, empty values bypass the template unless `template-renders-empty="true"` is set.
 
 <Demo src="/demo/ui/details-empty-values.html">
   <include>./_include/details-empty-values.mdx</include>
@@ -67,15 +67,15 @@ A `null` value, a blank string or an empty collection shows a dash in a muted co
 
 ### Value types
 
-Values are formatted from the property's metadata:
+`<sa-display-field>` formats bound values automatically from ASP.NET Core model metadata:
 
-- The `format` attribute, or else the `DataFormatString` of the property's `[DisplayFormat]` attribute, formats numbers and dates.
-- An enum value shows its member's `[Display]` name.
-- A `bool` shows a check or a cross icon, with "Yes" or "No" for screen readers.
-- An `[EmailAddress]` property links to a `mailto:` URL, and a `[Url]` property links to its URL when it is an `http` or `https` URL.
-- `href` links the value to any URL.
-- A collection shows its items separated by commas.
-- A `[DataType(DataType.MultilineText)]` property keeps its line breaks.
+- The `format` attribute, or the `DataFormatString` of the property's `[DisplayFormat]` attribute, formats numbers, dates, and collection elements.
+- Enum values display the member's `[Display]` name.
+- `bool` values display a check or cross icon paired with `"Yes"` or `"No"` text for screen readers.
+- `[EmailAddress]` properties link to a `mailto:` URL, and `[Url]` properties link to `http` or `https` URLs.
+- The `href` attribute wraps any text value from `asp-for` in an anchor link.
+- Collections display their formatted items separated by commas.
+- `[DataType(DataType.MultilineText)]` properties preserve line breaks.
 
 <Demo src="/demo/ui/details-values.html">
   <include>./_include/details-values.mdx</include>
@@ -83,15 +83,15 @@ Values are formatted from the property's metadata:
 
 ### Templates and custom content
 
-To render a value with your own markup, such as a badge for a status, set `template` to the name of a display template, or add a `[UIHint]` attribute to the property. The template is found like a partial view named `DisplayTemplates/{name}`, and its model is the value. Templates are only ever used by name: the built-in display templates for a type, such as the checkbox MVC renders for a `bool`, never apply. A template that cannot be found throws an exception.
+To render a bound value with custom markup (such as a status badge), set `template` to the name of a display template or decorate the property with `[UIHint]`. Templates resolve like partial views named `DisplayTemplates/{template}` (or as an explicit path starting with `~/` or `/`) with the property value as their model. Only named templates are used, so default MVC type templates never run automatically. If a named template cannot be found, rendering throws an `InvalidOperationException`.
 
-Child content replaces the value entirely, and a field with a `label` and child content needs no `asp-for`. Set `secondary` to add muted text after the value.
+Child content inside `<sa-display-field>` replaces the rendered value completely, and a field with `label` and child content does not require `asp-for`. Set `secondary` to display muted supplementary text after a non-empty value.
 
 <Demo src="/demo/ui/details-templates.html">
   <include>./_include/details-templates.mdx</include>
 </Demo>
 
-The status template in this example is a `DisplayTemplates/BookingStatus.cshtml` view:
+The status template used in the example above is defined in `DisplayTemplates/BookingStatus.cshtml`:
 
 ```razor
 @model BookingStatus
@@ -108,7 +108,7 @@ The status template in this example is a `DisplayTemplates/BookingStatus.cshtml`
 
 ### Among form inputs
 
-Place a `<sa-display-field>` among the inputs of a form, for example in a [Grid](./grid), to show a value that cannot be edited. Outside `<sa-details>` it takes the label style of an input and the height of a control, so a row of inputs and display fields lines up. A `<sa-details>` in its own [Form Section](form-section) shows information about the record, such as its audit history, below the inputs.
+Place `<sa-display-field>` alongside form controls inside a [Grid](./grid) to display read-only properties inline. Outside `<sa-details>`, `<sa-display-field>` matches form field label styling and control height so rows stay aligned. Place a full `<sa-details>` block inside its own [Form Section](form-section) to display record metadata such as audit timestamps below editable inputs.
 
 <Demo src="/demo/ui/details-in-form.html">
   <include>./_include/details-in-form.mdx</include>
@@ -116,7 +116,7 @@ Place a `<sa-display-field>` among the inputs of a form, for example in a [Grid]
 
 ### Record page
 
-Combine details with [Page Header](page-header) and [Form Section](form-section) to build a page that displays a record.
+Combine `<sa-details>` with [Page Header](page-header) and [Form Section](form-section) to assemble a read-only record overview page.
 
 <Demo src="/demo/ui/details-record-page.html">
   <include>./_include/details-record-page.mdx</include>
@@ -124,42 +124,55 @@ Combine details with [Page Header](page-header) and [Form Section](form-section)
 
 ### Row details
 
-Use details in the expanded rows of a [Table](table#row-details), where the labels are shown at a smaller size.
+Use `<sa-details>` inside expanded rows of a [Table](table#row-details), where labels automatically scale to a more compact size.
 
 <Demo src="/demo/ui/details-row-details.html">
   <include>./_include/details-row-details.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-details>` renders a native `<dl>` inside a container `<div>`, and each child `<sa-display-field>` renders its label as `<dt>` and its value as `<dd>` inside a grouping `<div>`. Using native description list elements preserves semantic term-and-description associations for assistive technology.
+
+When `<sa-display-field>` is rendered outside `<sa-details>`, both the label and the value render as `<div>` elements so invalid `<dt>` and `<dd>` elements are not emitted outside a `<dl>`.
+
+Boolean values mark their check or cross icons with `aria-hidden="true"` and include visually hidden `"Yes"` or `"No"` text so screen readers announce the value clearly. When rendering custom child content or a display template, include accessible labels for any standalone icons or interactive controls you add.
+
 ## API Reference
 
 ### `<sa-details>`
 
-Renders a `<div>` element around a `<dl>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes) to the `<div>`.
+Renders a `<div>` container wrapping a `<dl>` element, forwarding additional HTML attributes to the outer `<div>`. Throws an `InvalidOperationException` if any column count is outside `1` to `12`.
 
 <TypeTable
   type={{
     columns: {
-      description: "The number of columns at the smallest width, from 1 to 12. Wider widths use this count unless they set their own.",
-      type: "int",
+      description:
+        "The number of columns at the smallest container width, from 1 to 12. Wider breakpoints inherit this count unless overridden.",
+      type: "int?",
       default: "1",
     },
     "columns-sm": {
-      description: "The number of columns when the list is at least 30rem wide, from 1 to 12.",
-      type: "int",
-      default: "The number of columns at the smallest width",
+      description:
+        "The number of columns when the container is at least 30rem wide, from 1 to 12.",
+      type: "int?",
+      default: "The columns value",
     },
     "columns-md": {
-      description: "The number of columns when the list is at least 40rem wide, from 1 to 12.",
-      type: "int",
-      default: "The number of columns at 30rem",
+      description:
+        "The number of columns when the container is at least 40rem wide, from 1 to 12.",
+      type: "int?",
+      default: "The columns-sm value",
     },
     "columns-lg": {
-      description: "The number of columns when the list is at least 56rem wide, from 1 to 12.",
-      type: "int",
-      default: "The number of columns at 40rem",
+      description:
+        "The number of columns when the container is at least 56rem wide, from 1 to 12.",
+      type: "int?",
+      default: "The columns-md value",
     },
     orientation: {
-      description: "How each field arranges its label and value. A field's own orientation takes precedence.",
+      description:
+        "How fields arrange their labels and values. An individual field's orientation attribute takes precedence.",
       type: "DetailsOrientation",
       typeDescription: "DetailsOrientation.Vertical | DetailsOrientation.Horizontal",
       default: "DetailsOrientation.Vertical",
@@ -175,7 +188,7 @@ Renders a `<div>` element around a `<dl>` element, forwarding any [global attrib
 
 ### `<sa-display-field>`
 
-Renders a `<div>` element holding the label and the value, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Inside `<sa-details>` the label is a `<dt>` and the value a `<dd>`; elsewhere both are `<div>` elements. Either `label` or `asp-for` is required.
+Renders a `<div>` containing the label and value, forwarding additional HTML attributes to the `<div>`. Inside `<sa-details>`, the label renders as `<dt>` and the value as `<dd>`. Outside `<sa-details>`, both render as `<div>` elements. Requires either `asp-for` or `label`.
 
 <TypeTable
   type={{
@@ -183,84 +196,99 @@ Renders a `<div>` element holding the label and the value, forwarding any [globa
       description: "The model property whose label and value are displayed.",
       type: "ModelExpression",
     },
-    label: {
-      description: "The field label.",
-      type: "string",
-      default: "The property's display name",
-    },
-    format: {
-      description: "A composite format string, such as {0:C}, applied to the value. Applies to each item of a collection, and is ignored when the value renders through a display template.",
-      type: "string",
-      default: "The property's display format",
-    },
-    "empty-text": {
-      description: "The text displayed for a null or blank value, or an empty collection. Not used when template-renders-empty passes empty values to the template.",
-      type: "string",
-      default: "The property's null display text, otherwise a dash",
-    },
-    href: {
-      description: "A URL the value links to. Applies only to a value from asp-for that renders as text.",
-      type: "string",
-    },
-    template: {
-      description: "The name of the display template that renders the value, found like a partial view named DisplayTemplates/{template}. A path that starts with ~/ or / is used as is. Ignored without asp-for.",
-      type: "string",
-      default: "The property's [UIHint]",
-    },
-    "template-renders-empty": {
-      description: "Whether the display template also renders empty values, instead of the empty text. Use it for a template that shows something of its own for an empty value, such as a placeholder image.",
-      type: "bool",
-      default: "false",
-    },
-    secondary: {
-      description: "Muted text displayed after the value. Not shown when the value is empty.",
-      type: "string",
-    },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-details> list or a <sa-grid>, from 1 to 12, or full for every column. Limited to the column count at each width.",
+      description:
+        "The number of columns the field spans in an <sa-details> or <sa-grid>, from 1 to 12, or full for every column. Capped at the active column count at each width.",
       type: "string",
       default: "1",
     },
     "column-span-sm": {
-      description: "The span when the list is at least 30rem wide, from 1 to 12, or full.",
+      description:
+        "The column span when the container is at least 30rem wide, from 1 to 12, or full.",
       type: "string",
-      default: "The span at the smallest width",
+      default: "The column-span value",
     },
     "column-span-md": {
-      description: "The span when the list is at least 40rem wide, from 1 to 12, or full.",
+      description:
+        "The column span when the container is at least 40rem wide, from 1 to 12, or full.",
       type: "string",
-      default: "The span at 30rem",
+      default: "The column-span-sm value",
     },
     "column-span-lg": {
-      description: "The span when the list is at least 56rem wide, from 1 to 12, or full.",
+      description:
+        "The column span when the container is at least 56rem wide, from 1 to 12, or full.",
       type: "string",
-      default: "The span at 40rem",
+      default: "The column-span-md value",
     },
     "column-start": {
-      description: "The column the field starts at in a <sa-details> list or a <sa-grid>, from 1 to 12, or auto to follow the previous field. Ignored at a width with one column or where the field would extend past the last column.",
+      description:
+        "The column the field starts at in an <sa-details> or <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the container has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
     "column-start-sm": {
-      description: "The start when the list is at least 30rem wide, from 1 to 12, or auto.",
+      description:
+        "The starting column when the container is at least 30rem wide, from 1 to 12, or auto.",
       type: "string",
-      default: "The start at the smallest width",
+      default: "The column-start value",
     },
     "column-start-md": {
-      description: "The start when the list is at least 40rem wide, from 1 to 12, or auto.",
+      description:
+        "The starting column when the container is at least 40rem wide, from 1 to 12, or auto.",
       type: "string",
-      default: "The start at 30rem",
+      default: "The column-start-sm value",
     },
     "column-start-lg": {
-      description: "The start when the list is at least 56rem wide, from 1 to 12, or auto.",
+      description:
+        "The starting column when the container is at least 56rem wide, from 1 to 12, or auto.",
       type: "string",
-      default: "The start at 40rem",
+      default: "The column-start-md value",
+    },
+    "empty-text": {
+      description:
+        "The text displayed for a null or blank value, or an empty collection. Unused when template-renders-empty passes empty values to a display template.",
+      type: "string",
+      default: "The property's NullDisplayText, otherwise an em dash (—)",
+    },
+    format: {
+      description:
+        "A composite format string, such as {0:C}, applied to the value or each element of a collection. Ignored when rendering through a display template.",
+      type: "string",
+      default: "The property's DisplayFormatString",
+    },
+    href: {
+      description:
+        "A URL the value links to. Applies only to values from asp-for that render as text.",
+      type: "string",
+    },
+    label: {
+      description: "The field label. Required when asp-for is omitted.",
+      type: "string",
+      default: "The property's display name",
     },
     orientation: {
       description: "How the field arranges its label and value.",
       type: "DisplayFieldOrientation",
       typeDescription: "DisplayFieldOrientation.Vertical | DisplayFieldOrientation.Horizontal",
-      default: "The orientation of the enclosing <sa-details>, otherwise DisplayFieldOrientation.Vertical",
+      default:
+        "The enclosing <sa-details> orientation, otherwise DisplayFieldOrientation.Vertical",
+    },
+    secondary: {
+      description:
+        "Muted supplementary text displayed after the value. Omitted when the value is empty.",
+      type: "string",
+    },
+    template: {
+      description:
+        "The name of a display template partial view under DisplayTemplates/{template}, or an explicit path starting with ~/ or /. Ignored without asp-for.",
+      type: "string",
+      default: "The property's [UIHint]",
+    },
+    "template-renders-empty": {
+      description:
+        "Passes empty values to the display template instead of rendering empty-text. Has no effect without a display template.",
+      type: "bool?",
+      default: "false",
     },
   }}
 />

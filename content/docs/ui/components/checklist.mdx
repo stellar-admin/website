@@ -1,9 +1,9 @@
 ---
 title: Checklist
-description: A list of steps or tasks, each with a status
+description: Display a list of steps or tasks, each with a status indicator, description, and optional actions
 ---
 
-import { Demo } from "@/components/demo";
+A checklist displays a list of steps or tasks with built-in or custom status indicators, optional descriptions, trailing actions, and link rows.
 
 <Demo src="/demo/ui/checklist-intro.html">
   <include>./_include/checklist-intro.mdx</include>
@@ -23,13 +23,13 @@ sa-checklist
 └── sa-checklist-item-link
 ```
 
-Use `<sa-checklist-item>` with `status`, `title` and `description` attributes for simple rows, or compose it with `<sa-checklist-item-status>`, `<sa-checklist-item-title>`, `<sa-checklist-item-description>` and optional `<sa-checklist-item-actions>`. Use `<sa-checklist-item-link>` when the whole row is a link.
+Use `<sa-checklist-item>` with the `status`, `title`, and `description` shorthand attributes for plain-text rows, or compose it with `<sa-checklist-item-status>`, `<sa-checklist-item-title>`, `<sa-checklist-item-description>`, and optional `<sa-checklist-item-actions>`. Use `<sa-checklist-item-link>` when the entire row navigates to a URL. Setting a shorthand attribute and its matching child Tag Helper on the same item throws an `InvalidOperationException`.
 
 ## Examples
 
 ### Descriptions
 
-Set `description` to show a line of detail under the title. The `status`, `title` and `description` attributes bind to your model like any other attribute.
+Set `description` on `<sa-checklist-item>` to display supporting text beneath the title. The `status`, `title`, and `description` attributes accept model expressions just like other Razor attributes.
 
 <Demo src="/demo/ui/checklist-descriptions.html">
   <include>./_include/checklist-descriptions.mdx</include>
@@ -37,7 +37,7 @@ Set `description` to show a line of detail under the title. The `status`, `title
 
 ### Dividers
 
-Set `divider` to change the line between rows. The default, `ChecklistDivider.Inset`, starts the line at the text; `ChecklistDivider.FullWidth` runs it across the whole list, and `ChecklistDivider.None` leaves it out.
+Set `divider` on `<sa-checklist>` to control the separator between rows. The default `ChecklistDivider.Inset` aligns the divider with the text column, `ChecklistDivider.FullWidth` spans the entire row width, and `ChecklistDivider.None` removes dividers.
 
 <Demo src="/demo/ui/checklist-dividers.html">
   <include>./_include/checklist-dividers.mdx</include>
@@ -45,17 +45,15 @@ Set `divider` to change the line between rows. The default, `ChecklistDivider.In
 
 ### Custom status
 
-The built-in statuses are `Todo`, `InProgress` and `Done`. For anything else, such as a failed check or a warning, put an `<sa-checklist-item-status>` in the item with your own icon. Its `label` is required: screen readers announce it before the title, as they announce "Done" for a built-in status. Put buttons or links that act on the item in `<sa-checklist-item-actions>`.
+The built-in statuses are `ChecklistStatus.Todo`, `ChecklistStatus.InProgress`, and `ChecklistStatus.Done`. For custom statuses such as a failed check or a warning, nest `<sa-checklist-item-status>` with your own icon and a required `label` attribute that screen readers announce before the title. Place buttons or links that act on the item inside `<sa-checklist-item-actions>`.
 
 <Demo src="/demo/ui/checklist-custom-status.html">
   <include>./_include/checklist-custom-status.mdx</include>
 </Demo>
 
-An attribute and its own child part can't be used together: an item with both `status` and an `<sa-checklist-item-status>`, `title` and an `<sa-checklist-item-title>`, or `description` and an `<sa-checklist-item-description>` throws an exception.
-
 ### Link
 
-If you want to make the entire row clickable, use `<sa-checklist-item-link>` instead of `<sa-checklist-item>`. It takes an `href` or the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper).
+Use `<sa-checklist-item-link>` instead of `<sa-checklist-item>` to make the entire row a link. `<sa-checklist-item-link>` accepts `href` or the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper).
 
 <Demo src="/demo/ui/checklist-link.html">
   <include>./_include/checklist-link.mdx</include>
@@ -63,7 +61,7 @@ If you want to make the entire row clickable, use `<sa-checklist-item-link>` ins
 
 ### Expandable details
 
-Anything in an item other than its parts lays out under the text. To show details on request, wrap `<sa-checklist-item-actions>` and an `<sa-collapsible-panel>` in an `<sa-collapsible>`, and put the button in an `<sa-collapsible-trigger>`.
+Additional child content inside `<sa-checklist-item>` renders beneath the title and description. To reveal extra details on demand, wrap `<sa-checklist-item-actions>` and `<sa-collapsible-panel>` inside `<sa-collapsible>`, and place the toggle button inside `<sa-collapsible-trigger>`.
 
 <Demo src="/demo/ui/checklist-expandable.html">
   <include>./_include/checklist-expandable.mdx</include>
@@ -71,7 +69,7 @@ Anything in an item other than its parts lays out under the text. To show detail
 
 ### Groups
 
-Split a long list into several checklists with ordinary headings between them.
+Break a long checklist into multiple `<sa-checklist>` elements separated by standard headings.
 
 <Demo src="/demo/ui/checklist-groups.html">
   <include>./_include/checklist-groups.mdx</include>
@@ -79,7 +77,7 @@ Split a long list into several checklists with ordinary headings between them.
 
 ### Nested
 
-Put a checklist inside an item to list its sub-steps. Set `size` to `ChecklistSize.Small` for a compact list.
+Place a nested `<sa-checklist>` inside an `<sa-checklist-item>` to represent sub-steps. Set `size="ChecklistSize.Small"` for tighter spacing and smaller status icons.
 
 <Demo src="/demo/ui/checklist-nested.html">
   <include>./_include/checklist-nested.mdx</include>
@@ -87,7 +85,7 @@ Put a checklist inside an item to list its sub-steps. Set `size` to `ChecklistSi
 
 ### Actions
 
-`<sa-checklist-item-actions>` holds any trailing content, such as a due date and the person responsible.
+`<sa-checklist-item-actions>` holds trailing controls or metadata at the end of a row, such as a due date and an assignee avatar.
 
 <Demo src="/demo/ui/checklist-actions.html">
   <include>./_include/checklist-actions.mdx</include>
@@ -95,7 +93,7 @@ Put a checklist inside an item to list its sub-steps. Set `size` to `ChecklistSi
 
 ### Card
 
-A small checklist in a card, with a progress bar. A finished item keeps its color; set `muted` on `<sa-checklist-item-title>` to mute it.
+A compact checklist fits inside a card alongside a progress indicator. Finished items retain standard text contrast by default. Set `muted="true"` on `<sa-checklist-item-title>` to deemphasize completed items.
 
 <Demo src="/demo/ui/checklist-card.html">
   <include>./_include/checklist-card.mdx</include>
@@ -103,22 +101,30 @@ A small checklist in a card, with a progress bar. A finished item keeps its colo
 
 ### Statuses
 
-The three built-in statuses, and three of your own.
+The example below compares the three built-in statuses alongside three custom statuses built with `<sa-checklist-item-status>`.
 
 <Demo src="/demo/ui/checklist-statuses.html">
   <include>./_include/checklist-statuses.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-checklist>` renders a `<ul>` element with `role="list"` so browsers such as Safari retain list semantics when default list bullets are hidden.
+
+Built-in statuses mark their status icons with `aria-hidden="true"` and render visually hidden text (`"To do: "`, `"In progress: "`, or `"Done: "`) before the title so screen readers announce each item's state. When using `<sa-checklist-item-status>`, the `label` attribute is required (rendering throws an `InvalidOperationException` if omitted) and produces the same visually hidden prefix. Add `aria-hidden="true"` to decorative custom icons inside `<sa-checklist-item-status>`.
+
+`<sa-checklist-item-link>` renders a native `<a>` inside an `<li>`, supporting standard <kbd>Tab</kbd> focus and <kbd>Enter</kbd> activation. Avoid nesting interactive controls such as buttons inside `<sa-checklist-item-link>`.
+
 ## API Reference
 
 ### `<sa-checklist>`
 
-Renders a `<ul>` element with `role="list"`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<ul>` element with `role="list"` and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     divider: {
-      description: "The line drawn between the rows.",
+      description: "The separator line drawn between rows.",
       type: "ChecklistDivider",
       typeDescription:
         "ChecklistDivider.Inset | ChecklistDivider.FullWidth | ChecklistDivider.None",
@@ -126,7 +132,7 @@ Renders a `<ul>` element with `role="list"`, forwarding any [global attributes](
     },
     size: {
       description:
-        "The size of the checklist, which sets the size of its status icons and the spacing between its rows.",
+        "The size of the checklist, controlling status icon dimensions and row spacing.",
       type: "ChecklistSize",
       typeDescription: "ChecklistSize.Default | ChecklistSize.Small",
       default: "ChecklistSize.Default",
@@ -136,13 +142,18 @@ Renders a `<ul>` element with `role="list"`, forwarding any [global attributes](
 
 ### `<sa-checklist-item>`
 
-Renders an `<li>` element for a row of the checklist, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders an `<li>` element for a checklist row and forwards additional HTML attributes.
 
 <TypeTable
   type={{
+    description: {
+      description:
+        "Plain-text description displayed under the title. Cannot be combined with an <sa-checklist-item-description> child.",
+      type: "string",
+    },
     status: {
       description:
-        "The status of the item, which sets its icon. Use an <sa-checklist-item-status> child instead for a status of your own.",
+        "The built-in status of the item, which determines its icon and screen-reader label. Cannot be combined with an <sa-checklist-item-status> child.",
       type: "ChecklistStatus",
       typeDescription:
         "ChecklistStatus.Todo | ChecklistStatus.InProgress | ChecklistStatus.Done",
@@ -150,12 +161,7 @@ Renders an `<li>` element for a row of the checklist, forwarding any [global att
     },
     title: {
       description:
-        "The title of the item. Use an <sa-checklist-item-title> child instead for a title with markup or a muted title.",
-      type: "string",
-    },
-    description: {
-      description:
-        "The description shown under the title. Use an <sa-checklist-item-description> child instead for a description with markup.",
+        "Plain-text title for the item. Cannot be combined with an <sa-checklist-item-title> child.",
       type: "string",
     },
   }}
@@ -163,23 +169,46 @@ Renders an `<li>` element for a row of the checklist, forwarding any [global att
 
 ### `<sa-checklist-item-link>`
 
-Renders an `<a>` element styled as a checklist row, inside an `<li>` element, making the entire row clickable. It takes the same `status`, `title` and `description` attributes as `<sa-checklist-item>`.
+Renders an `<a>` element wrapped in an `<li>` element so the entire row acts as a link, forwarding additional HTML attributes to the `<a>`.
+
+<TypeTable
+  type={{
+    description: {
+      description:
+        "Plain-text description displayed under the title. Cannot be combined with an <sa-checklist-item-description> child.",
+      type: "string",
+    },
+    status: {
+      description:
+        "The built-in status of the item, which determines its icon and screen-reader label. Cannot be combined with an <sa-checklist-item-status> child.",
+      type: "ChecklistStatus",
+      typeDescription:
+        "ChecklistStatus.Todo | ChecklistStatus.InProgress | ChecklistStatus.Done",
+      default: "ChecklistStatus.Todo",
+    },
+    title: {
+      description:
+        "Plain-text title for the item. Cannot be combined with an <sa-checklist-item-title> child.",
+      type: "string",
+    },
+  }}
+/>
 
 #### Routing attributes
 
-The link item also accepts the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating the `href`. Supply either an `href` or these attributes — not both.
+`<sa-checklist-item-link>` accepts the routing attributes of the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) to generate `href`. Supply either `href` or routing attributes, not both.
 
 <include>./_shared/routing-attributes.mdx</include>
 
 ### `<sa-checklist-item-status>`
 
-Renders a `<span>` element in place of the built-in status icon, holding your own content, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<span>` element in place of the built-in status icon to display custom status content, forwarding additional HTML attributes.
 
 <TypeTable
   type={{
     label: {
       description:
-        "The name of the status that screen readers announce before the title, such as \"Failed\".",
+        "The status name announced to screen readers before the title, such as \"Failed\". Rendering throws an InvalidOperationException when omitted.",
       type: "string",
       required: true,
     },
@@ -188,13 +217,14 @@ Renders a `<span>` element in place of the built-in status icon, holding your ow
 
 ### `<sa-checklist-item-title>`
 
-Renders a `<div>` element for the item title, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element for the item title and forwards additional HTML attributes.
 
 <TypeTable
   type={{
     muted: {
-      description: "Whether the title is shown in a muted color, such as for a finished item.",
-      type: "bool",
+      description:
+        "Displays the title in a muted text color, such as for completed items.",
+      type: "bool?",
       default: "false",
     },
   }}
@@ -202,8 +232,8 @@ Renders a `<div>` element for the item title, forwarding any [global attributes]
 
 ### `<sa-checklist-item-description>`
 
-Renders a `<p>` element for the item description, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<p>` element for the item description and forwards additional HTML attributes.
 
 ### `<sa-checklist-item-actions>`
 
-Renders a `<div>` element at the end of the row that holds buttons, links or other trailing content, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element at the end of the row for buttons, links, or trailing metadata, forwarding additional HTML attributes.

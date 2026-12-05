@@ -1,9 +1,9 @@
 ---
 title: Message
-description: Lays out a single message in a conversation, with its avatar, sender name, and status
+description: Lays out a single message in a conversation with its avatar, sender name, and status
 ---
 
-import { Demo } from "@/components/demo";
+A message lays out a single entry in a conversation with its avatar, content column, sender header, and status footer. Compose messages with [Bubble](/docs/ui/components/bubble) for the message body and group consecutive messages from the same sender with `<sa-message-group>`.
 
 <Demo src="/demo/ui/message-intro.html">
   <include>./_include/message-intro.mdx</include>
@@ -26,15 +26,13 @@ sa-message-group
         └── sa-bubble
 ```
 
-`<sa-message-avatar>`, `<sa-message-header>` and `<sa-message-footer>` are optional, and the visible message surface inside `<sa-message-content>` is typically a [Bubble](/docs/ui/components/bubble). Place messages from different senders in a flex-column container (such as `flex flex-col gap-6`) and use `<sa-message-group>` only to stack consecutive messages from a single sender at a tighter gap.
+`<sa-message-avatar>`, `<sa-message-header>`, and `<sa-message-footer>` are optional, and the visible message surface inside `<sa-message-content>` is typically a [Bubble](/docs/ui/components/bubble). Place messages from different senders in a column flex container (such as `flex flex-col gap-6`), and use `<sa-message-group>` only to stack consecutive messages from a single sender at a tighter gap.
 
 ## Examples
 
 ### Align
 
-Set `align` to `MessageAlign.End` to move a message to the far side of the conversation, which is the usual way to distinguish the current user's own messages from everyone else's. The row reverses, so the avatar moves to the trailing edge.
-
-Alignment cascades to everything in the row. The bubbles, the header, and the footer all follow the side you set on `<sa-message>`, so do not also set `align` on the bubbles inside — a `<sa-bubble>` within an end-aligned message is already aligned correctly.
+Set `align="MessageAlign.End"` on `<sa-message>` to place outgoing messages on the trailing side of the conversation. The row reverses so the avatar moves to the trailing edge, and alignment cascades automatically to the header, footer, and nested `<sa-bubble>` elements without setting `align` on each bubble.
 
 <Demo src="/demo/ui/message-avatar.html">
   <include>./_include/message-avatar.mdx</include>
@@ -42,15 +40,11 @@ Alignment cascades to everything in the row. The bubbles, the header, and the fo
 
 ### Avatar
 
-`<sa-message-avatar>` renders the avatar slot beside the message. It is a container rather than an avatar itself, so put an [Avatar](/docs/ui/components/avatar) inside it.
-
-The avatar sits at the bottom of the row rather than the top, so a message that runs to several lines, or a content column holding more than one bubble, keeps the avatar next to the last thing the sender said. When the message has a `<sa-message-footer>`, the avatar shifts up to stay level with the message surface instead of dropping to the footer.
+Place an [Avatar](/docs/ui/components/avatar) inside `<sa-message-avatar>` to display the sender beside the message. The avatar aligns with the bottom of the message column and shifts up automatically when a `<sa-message-footer>` is present so it stays level with the message surface.
 
 ### Group
 
-`<sa-message-group>` stacks consecutive messages from the same sender with a tighter gap than the space between separate messages, which is what makes a run of them read as one turn in the conversation. Use one group per sender — a group holding messages from more than one person defeats the point, since the tighter spacing is the signal that the sender has not changed.
-
-Only the last message in a run normally shows an avatar. Render an empty `<sa-message-avatar>` on the earlier messages so they stay indented to the same place — the slot holds its width whether or not it has an avatar in it.
+Wrap consecutive messages from the same sender in `<sa-message-group>` to stack them with tighter spacing than separate turns in the conversation. Render an empty `<sa-message-avatar>` on earlier messages in a run when only the final message displays an avatar, so every message stays indented to the same edge.
 
 <Demo src="/demo/ui/message-group.html">
   <include>./_include/message-group.mdx</include>
@@ -58,31 +52,31 @@ Only the last message in a run normally shows an avatar. Render an empty `<sa-me
 
 ### Header and footer
 
-Use `<sa-message-header>` for the sender's name and `<sa-message-footer>` for metadata such as a timestamp or a delivery status. Both are muted and set in a smaller size than the message, so they read as annotations rather than content.
+Use `<sa-message-header>` for the sender's name and `<sa-message-footer>` for metadata such as timestamps or delivery status. Both align with the text inside a framed bubble and drop their horizontal padding automatically when paired with `BubbleVariant.Ghost`.
 
 <Demo src="/demo/ui/message-header-footer.html">
   <include>./_include/message-header-footer.mdx</include>
 </Demo>
 
-The header and footer are indented to line up with the text inside a framed bubble. When the message surface is a `Ghost` bubble, which has no frame, they drop that indent automatically so they stay aligned with the unframed text.
-
 ### Actions
 
-Message-level actions such as copy, pin, or retry belong in `<sa-message-footer>`, alongside or in place of the status text.
+Place message-level controls such as copy, pin, or retry buttons inside `<sa-message-footer>`, alongside or in place of status text.
 
 <Demo src="/demo/ui/message-actions.html">
   <include>./_include/message-actions.mdx</include>
 </Demo>
 
-These buttons are usually icon-only, which leaves them with no accessible name, so give each one an `aria-label` describing what it does. Where the footer reports a state that also carries a color, such as a message that failed to send, say so in the text as well rather than relying on the color alone.
+## Accessibility
 
-For a message that is still in progress, put `role="status"` on the element holding the placeholder so assistive technology announces it when it appears.
+All `<sa-message>` parts render non-interactive `<div>` elements. Provide an `aria-label` describing the action on every icon-only button placed in `<sa-message-footer>`.
+
+When `<sa-message-footer>` communicates a state using color (such as a failed delivery), state that status in text as well rather than relying on color alone. For a message that is still streaming or pending, add `role="status"` on the element holding the placeholder so assistive technology announces it when it appears.
 
 ## API Reference
 
 ### `<sa-message>`
 
-Renders a `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
@@ -97,20 +91,20 @@ Renders a `<div>` element, forwarding any [global attributes](https://developer.
 
 ### `<sa-message-avatar>`
 
-Renders a `<div>` element holding the avatar, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Leave it empty to reserve the space without showing an avatar.
+Renders a `<div>` element holding the avatar and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Leave it empty to reserve the avatar width without displaying an avatar.
 
 ### `<sa-message-content>`
 
-Renders a `<div>` element holding the header, the message surface, and the footer, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element holding the header, message surface, and footer and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-message-header>`
 
-Renders a `<div>` element above the message surface, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element above the message surface and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-message-footer>`
 
-Renders a `<div>` element below the message surface, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element below the message surface and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-message-group>`
 
-Renders a `<div>` element that stacks messages in a column, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` element that stacks messages in a column and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).

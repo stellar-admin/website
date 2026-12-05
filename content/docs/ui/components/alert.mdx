@@ -1,9 +1,9 @@
 ---
 title: Alert
-description: Alerts are used to display notifications or other important messages inline
+description: Displays important notifications, warnings, or status messages inline
 ---
 
-import { Demo } from "@/components/demo";
+An alert displays an inline callout for important notifications, warnings, or status messages. Alerts support both composed child tags for rich markup and shorthand attributes for plain text.
 
 <Demo src="/demo/ui/alert-intro.html">
   <include>./_include/alert-intro.mdx</include>
@@ -21,19 +21,19 @@ sa-alert
 └── sa-alert-action
 ```
 
-**Shorthand.** For plain text, use a self-closing tag:
+**Shorthand.** For plain text, pass attributes on a self-closing tag:
 
 ```razor
 <sa-alert icon="..." title="..." description="..." />
 ```
 
-All child parts inside `<sa-alert>` are optional.
+All child parts inside `<sa-alert>` are optional. Do not combine the shorthand attributes (`icon`, `title`, or `description`) with child content inside `<sa-alert>`, as doing so throws an exception when rendered.
 
 ## Examples
 
 ### Basic
 
-An alert can carry a title, a description, or both. The third alert has a description only.
+Compose `<sa-alert>` with `<sa-alert-title>`, `<sa-alert-description>`, or both. The third alert in the example below displays a description without a title.
 
 <Demo src="/demo/ui/alert-basic.html">
   <include>./_include/alert-basic.mdx</include>
@@ -41,7 +41,7 @@ An alert can carry a title, a description, or both. The third alert has a descri
 
 ### Shorthand
 
-For simple alerts, pass `icon`, `title` and `description` as attributes on a self-closing `<sa-alert>` instead of nesting child tags.
+Pass `icon`, `title`, and `description` as attributes on a self-closing `<sa-alert>` for plain-text alerts without nested child tags.
 
 <Demo src="/demo/ui/alert-shorthand.html">
   <include>./_include/alert-shorthand.mdx</include>
@@ -49,7 +49,7 @@ For simple alerts, pass `icon`, `title` and `description` as attributes on a sel
 
 ### Icons
 
-Add an icon to your alert for additional information.
+Place an `<sa-icon>` directly inside `<sa-alert>` to display a leading icon alongside the title and description.
 
 <Demo src="/demo/ui/alert-icons.html">
   <include>./_include/alert-icons.mdx</include>
@@ -57,7 +57,7 @@ Add an icon to your alert for additional information.
 
 ### Destructive
 
-Set `variant="AlertVariant.Destructive"` for errors and other problems that need the user's attention.
+Set `variant="AlertVariant.Destructive"` to highlight errors and other problems that require attention.
 
 <Demo src="/demo/ui/alert-destructive.html">
   <include>./_include/alert-destructive.mdx</include>
@@ -65,31 +65,37 @@ Set `variant="AlertVariant.Destructive"` for errors and other problems that need
 
 ### Actions
 
-You can add additional content such as buttons to the alert.
+Place interactive controls such as buttons or links inside `<sa-alert-action>` to align them at the trailing edge of the alert.
 
 <Demo src="/demo/ui/alert-actions.html">
   <include>./_include/alert-actions.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-alert>` renders a `<div>` with `role="alert"` so assistive technology announces its content immediately when it appears on the page. Reserve `<sa-alert>` for urgent or dynamic notifications rather than static page copy.
+
+When using `variant="AlertVariant.Destructive"`, state the error or warning clearly in text rather than relying on color or the leading icon alone. Give any icon-only buttons inside `<sa-alert-action>` an `aria-label` describing their action.
+
 ## API Reference
 
 ### `<sa-alert>`
 
-Renders a `<div>` element with `role="alert"`. The `icon`, `title`, and `description` shorthand attributes cannot be combined with child content.
+Renders a `<div>` element with `role="alert"` and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). The `icon`, `title`, and `description` shorthand attributes cannot be combined with child content.
 
 <TypeTable
   type={{
     description: {
-      description: "The description of the alert (shorthand mode).",
-      type: "string",
+      description: "The description of the alert in shorthand mode.",
+      type: "string?",
     },
     icon: {
-      description: "The name of an icon to render in the alert.",
-      type: "string",
+      description: "The name of an icon to render in shorthand mode.",
+      type: "string?",
     },
     title: {
-      description: "The title of the alert (shorthand mode).",
-      type: "string",
+      description: "The title of the alert in shorthand mode.",
+      type: "string?",
     },
     variant: {
       description: "The visual style of the alert.",
@@ -102,12 +108,12 @@ Renders a `<div>` element with `role="alert"`. The `icon`, `title`, and `descrip
 
 ### `<sa-alert-title>`
 
-Renders a `<div>` element.
+Renders a `<div>` element for the alert title and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-alert-description>`
 
-Renders a `<div>` element.
+Renders a `<div>` element for the alert description and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-alert-action>`
 
-Renders a `<div>` element that hosts actions the user can take.
+Renders a `<div>` element holding actions aligned to the trailing edge of the alert and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).

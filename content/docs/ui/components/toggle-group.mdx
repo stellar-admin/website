@@ -1,10 +1,11 @@
 ---
 title: Toggle Group
-description: A set of two-state buttons that can be toggled on or off
+description: A set of two-state buttons for selecting one or multiple options
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Toggle Group renders a set of two-state toggle buttons for selecting one option or multiple options. By default it renders native radio inputs for single selection, and setting `multiple="true"` renders native checkboxes for multi-selection.
 
 <Demo src="/demo/ui/toggle-group-intro.html">
   <include>./_include/toggle-group-intro.mdx</include>
@@ -20,13 +21,13 @@ sa-toggle-group
 └── sa-toggle-group-item
 ```
 
-Give each `<sa-toggle-group-item>` a `value`, and bind `<sa-toggle-group>` with `asp-for` or pass `name` with `value` (or `values` when `multiple="true"`). By default items render as native radio buttons for single selection, and setting `multiple="true"` renders native checkboxes for multi-selection, with no JavaScript required.
+Set `value` on each `<sa-toggle-group-item>`, and bind `<sa-toggle-group>` with `asp-for` or pass `name` along with `value` (for single selection) or `values` (when `multiple="true"`). Each item inherits `variant` and `size` from the group unless overridden on the item.
 
 ## Examples
 
 ### Outline
 
-Use the `variant` attribute to control the visual style of the items. It accepts `ToggleVariant.Default` (the default) and `ToggleVariant.Outline`. The variant is inherited by every item in the group.
+Set `variant` to `ToggleVariant.Outline` to render bordered items instead of the default `ToggleVariant.Default`. Every item in the group inherits the group's variant.
 
 <Demo src="/demo/ui/toggle-group-outline.html">
   <include>./_include/toggle-group-outline.mdx</include>
@@ -34,7 +35,7 @@ Use the `variant` attribute to control the visual style of the items. It accepts
 
 ### Multiple
 
-Set `multiple="true"` to allow more than one item to be selected at a time, and `values` to set the selected items.
+Set `multiple="true"` to allow selecting more than one item at a time, and pass initial selections through `values` when not using `asp-for`.
 
 <Demo src="/demo/ui/toggle-group-multiple.html">
   <include>./_include/toggle-group-multiple.mdx</include>
@@ -42,7 +43,7 @@ Set `multiple="true"` to allow more than one item to be selected at a time, and 
 
 ### Sizes
 
-Use the `size` attribute to control the size of the items. It accepts `ToggleSize.Default` (the default), `ToggleSize.Small` and `ToggleSize.Large`. The size is inherited by every item in the group.
+Set `size` to `ToggleSize.Small`, `ToggleSize.Default` (the default), or `ToggleSize.Large` to resize every item in the group.
 
 <Demo src="/demo/ui/toggle-group-sizes.html">
   <include>./_include/toggle-group-sizes.mdx</include>
@@ -50,7 +51,7 @@ Use the `size` attribute to control the size of the items. It accepts `ToggleSiz
 
 ### Joined
 
-Set `spacing="ToggleGroupSpacing.None"` to collapse the gap and join the items into a single segmented control, with shared borders and rounding on the outer corners.
+Set `spacing="ToggleGroupSpacing.None"` to remove the gap between items and join them into one continuous control with shared borders and outer corner rounding.
 
 <Demo src="/demo/ui/toggle-group-joined.html">
   <include>./_include/toggle-group-joined.mdx</include>
@@ -58,7 +59,7 @@ Set `spacing="ToggleGroupSpacing.None"` to collapse the gap and join the items i
 
 ### Spacing
 
-Use the `spacing` attribute to control the gap between items. It accepts `ToggleGroupSpacing.Default` (the default), `ToggleGroupSpacing.Small` and `ToggleGroupSpacing.Large`. Set it to `ToggleGroupSpacing.None` to join the items into a single segmented control (see [Joined](#joined) above).
+Set `spacing` to `ToggleGroupSpacing.Small`, `ToggleGroupSpacing.Default` (the default), or `ToggleGroupSpacing.Large` to adjust the gap between items. Set `ToggleGroupSpacing.None` to join the items as shown in [Joined](#joined).
 
 <Demo src="/demo/ui/toggle-group-spacing.html">
   <include>./_include/toggle-group-spacing.mdx</include>
@@ -66,7 +67,7 @@ Use the `spacing` attribute to control the gap between items. It accepts `Toggle
 
 ### Vertical
 
-Use the `orientation` attribute to lay the group out vertically. It accepts `ToggleGroupOrientation.Horizontal` (the default) and `ToggleGroupOrientation.Vertical`.
+Set `orientation="ToggleGroupOrientation.Vertical"` to stack the toggle items vertically instead of the default `ToggleGroupOrientation.Horizontal`.
 
 <Demo src="/demo/ui/toggle-group-vertical.html">
   <include>./_include/toggle-group-vertical.mdx</include>
@@ -74,9 +75,7 @@ Use the `orientation` attribute to lay the group out vertically. It accepts `Tog
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. Bind a single-select group to a scalar property and a multiple-select group to a collection. The items whose `value` matches the bound value(s) are rendered as selected.
-
-When using model binding, StellarAdmin will automatically wrap the group inside a [Field](field) with the correct label and description derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind a single-selection group to a scalar property (such as a `string` or enum) and a multiple-selection group to a collection property using `asp-for`. Items whose `value` matches the bound value are rendered as selected. StellarAdmin wraps bound groups in a [Field](field) with the label and description from model metadata, and you can opt out with `wrap-in-field="false"`.
 
 <Demo src="/demo/ui/toggle-group-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -120,7 +119,7 @@ When using model binding, StellarAdmin will automatically wrap the group inside 
 
 ### Read only
 
-Set `readonly="true"` to show the selection without letting the user change it. A read-only group looks like an editable one, can still be focused and posts its selection.
+Set `readonly="true"` to display the selection without letting users change it. A read-only group keeps editable styling, remains focusable, and posts its selection when the form is submitted.
 
 <Demo src="/demo/ui/toggle-group-read-only.html">
   <include>./_include/toggle-group-read-only.mdx</include>
@@ -128,13 +127,13 @@ Set `readonly="true"` to show the selection without letting the user change it. 
 
 ## Accessibility
 
-`<sa-toggle-group>` renders a `<div role="group">` and each item renders a `<label>` wrapping a visually hidden native input. A single-selection group uses radio inputs sharing a name, so it is one Tab stop and the arrow keys move the selection. A multiple-selection group uses checkboxes, so each item is a Tab stop and Space toggles it. Attributes you put on an item, including `aria-label`, are placed on its input.
+`<sa-toggle-group>` renders a `<div role="group">`, and each `<sa-toggle-group-item>` renders a `<label>` wrapping a visually hidden native `<input>`. In single-selection mode, the items render radio inputs sharing a `name`, so pressing <kbd>Tab</kbd> enters and leaves the group, pressing <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>, <kbd>Up Arrow</kbd>, or <kbd>Down Arrow</kbd> moves selection between enabled items, and pressing <kbd>Space</kbd> selects a focused item. In multiple-selection mode, the items render checkboxes, so pressing <kbd>Tab</kbd> moves between items and pressing <kbd>Space</kbd> toggles the focused item.
 
-Give the group a name with `aria-label`, and give every icon-only item an `aria-label`.
+Standard HTML attributes placed on `<sa-toggle-group-item>` (including `aria-label`) are forwarded to the inner `<input>`. Give the group an accessible name with `label` or `aria-label`, and give every icon-only item an `aria-label`.
 
 ## Part classes
 
-Pass a `ToggleGroupClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-toggle-group>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass a `ToggleGroupClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-toggle-group>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
 
 <Demo src="/demo/ui/toggle-group-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -186,35 +185,49 @@ Pass a `ToggleGroupClassNames` instance from the `StellarAdmin.UI` namespace to 
   </Tabs>
 </Demo>
 
+The following table lists the properties on `ToggleGroupClassNames` and the element each one targets.
+
 | Property | Target |
 | --- | --- |
-| `Root` | The generated field wrapper, when the input renders an implicit field. |
+| `Root` | The generated field wrapper, when the group renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The toggle group container. |
-| `Item` | Every toggle item in the group. |
+| `Control` | The `<div role="group">` toggle group container. |
+| `Item` | Every `<label>` toggle item in the group. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while the control-specific parts continue to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
-Item classes are added alongside any class specified on an individual `<sa-toggle-group-item>`.
+`Item` classes are combined with any `class` attribute specified on an individual `<sa-toggle-group-item>`.
 
 ## API Reference
 
 ### `<sa-toggle-group>`
 
-Renders a `<div role="group">` element containing the items. When `asp-for` is set, the group model-binds and is wrapped in an implicit [Field](field).
+Renders a `<div role="group">` element containing the toggle items and forwards standard HTML attributes such as `id`, `class`, `aria-label`, and `data-*` to the `<div>`.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "An expression to evaluate against the current model.",
+      type: "ModelExpression",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "ToggleGroupClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
+    "column-span": {
+      description:
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "auto",
     },
     description: {
       description: "Description text for the implicit Field wrapper.",
@@ -230,8 +243,8 @@ Renders a `<div role="group">` element containing the items. When `asp-for` is s
     },
     multiple: {
       description:
-        "Whether more than one item can be selected. A single-select group renders radio inputs and binds to a scalar; a multiple-select group renders checkboxes and binds to a collection.",
-      type: "bool",
+        "Allows selecting more than one item. Single-select groups render radio inputs and bind to a scalar, while multiple-select groups render checkboxes and bind to a collection.",
+      type: "bool?",
       default: "false",
     },
     name: {
@@ -241,87 +254,75 @@ Renders a `<div role="group">` element containing the items. When `asp-for` is s
     },
     orientation: {
       description: "The layout direction of the group.",
-      type: "ToggleGroupOrientation",
+      type: "ToggleGroupOrientation?",
       typeDescription:
         "ToggleGroupOrientation.Horizontal | ToggleGroupOrientation.Vertical",
       default: "ToggleGroupOrientation.Horizontal",
     },
     readonly: {
-      description: "Shows the selection without letting the user change it. It can still be focused and is posted.",
+      description: "Displays the selection without letting users change it. Items remain focusable and the selection is posted.",
       type: "bool?",
       default: "false",
     },
-    "wrap-in-field": {
-      description:
-        "Whether to wrap the group in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
-      type: "bool",
-    },
-    "column-span": {
-      description:
-        "The number of columns the field spans in an `<sa-grid>`, from 1 to 12, or `full` for every column. Use `column-span-sm`, `column-span-md` and `column-span-lg` for the span once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "1",
-    },
-    "column-start": {
-      description:
-        "The column the field starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Use `column-start-sm`, `column-start-md` and `column-start-lg` for the start once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "auto",
-    },
     size: {
-      description: "The size of the items. Inherited by every item in the group.",
-      type: "ToggleSize",
+      description: "The size of the items. Inherited by every item in the group unless overridden.",
+      type: "ToggleSize?",
       typeDescription: "ToggleSize.Default | ToggleSize.Small | ToggleSize.Large",
       default: "ToggleSize.Default",
     },
     spacing: {
       description:
-        "The space between the items. None joins the items into a single segmented control.",
-      type: "ToggleGroupSpacing",
+        "The space between items. ToggleGroupSpacing.None joins the items into one continuous control.",
+      type: "ToggleGroupSpacing?",
       typeDescription:
         "ToggleGroupSpacing.Default | ToggleGroupSpacing.None | ToggleGroupSpacing.Small | ToggleGroupSpacing.Large",
       default: "ToggleGroupSpacing.Default",
     },
     value: {
       description:
-        "The selected value of a single-select group that isn't bound with asp-for. Can't be combined with asp-for or multiple.",
+        "The selected value of an unbound single-select group. Cannot be combined with asp-for or multiple.",
       type: "string",
     },
     values: {
       description:
-        "The selected values of a multiple-select group that isn't bound with asp-for. Can't be combined with asp-for, and requires multiple.",
+        "The selected values of an unbound multiple-select group. Cannot be combined with asp-for and requires multiple.",
       type: "IEnumerable<string>",
     },
     variant: {
       description:
-        "The visual style of the items. Inherited by every item in the group.",
-      type: "ToggleVariant",
+        "The visual style of the items. Inherited by every item in the group unless overridden.",
+      type: "ToggleVariant?",
       typeDescription: "ToggleVariant.Default | ToggleVariant.Outline",
       default: "ToggleVariant.Default",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the group in a Field with its label, description, and error. By default the group is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
     },
   }}
 />
 
 ### `<sa-toggle-group-item>`
 
-Renders a `<label>` element wrapping a visually hidden native `<input type="radio">` or `<input type="checkbox">`, depending on the group's `multiple` attribute.
+Renders a `<label>` element wrapping a visually hidden native `<input type="radio">` or `<input type="checkbox">` depending on the group's `multiple` attribute. Standard HTML attributes such as `aria-label` are forwarded to the `<input>`, while `class` is applied to the `<label>`.
 
 <TypeTable
   type={{
     disabled: {
-      description: "Whether the item is disabled and can't be selected.",
+      description: "Disables this item so it cannot be selected and excludes it from form submission.",
       type: "bool?",
       default: "false",
     },
     selected: {
       description:
-        "Forces the selected state. When unset, the item is selected when the group's value contains the item's value.",
-      type: "bool",
+        "Forces the selected state. When omitted, the item is selected when the group's value contains the item's value.",
+      type: "bool?",
     },
     size: {
       description:
         "Overrides the parent group's size for this item.",
-      type: "ToggleSize",
+      type: "ToggleSize?",
       typeDescription: "ToggleSize.Default | ToggleSize.Small | ToggleSize.Large",
     },
     value: {
@@ -331,7 +332,7 @@ Renders a `<label>` element wrapping a visually hidden native `<input type="radi
     variant: {
       description:
         "Overrides the parent group's variant for this item.",
-      type: "ToggleVariant",
+      type: "ToggleVariant?",
       typeDescription: "ToggleVariant.Default | ToggleVariant.Outline",
     },
   }}

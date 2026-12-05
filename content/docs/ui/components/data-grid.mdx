@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-Data Grid renders a typed collection of items as a table with declarative columns, column groups, sorting, paging, row selection, expandable row details and inline row editing. Read-only grids render pure HTML and CSS with no JavaScript; adding selection, row details or inline editing loads the table script automatically.
+Data Grid displays a typed collection of items as a table with declarative columns, column groups, sorting, paging, row selection, expandable row details and inline row editing. Use it for admin list pages and tabular editors bound to server-side queries.
 
 <Demo src="/demo/ui/data-grid-intro.html">
   <include>./_include/data-grid-intro.mdx</include>
@@ -100,11 +100,11 @@ Add `<sa-data-grid-row-detail>` to let users expand rows and reveal additional c
   <include>./_include/data-grid-row-details.mdx</include>
 </Demo>
 
-Grid row details share the same behavior, animations, focus recovery and events as [table row details](/docs/ui/components/table#row-details), including lazy loading with htmx. To place the toggle button yourself, such as in an actions column beside an edit button, set `toggle="DataGridRowDetailToggle.None"` and render `<sa-table-row-detail-toggle />` inside that column's `<sa-data-grid-item-template>`. For visual examples of `emphasis`, `divider` and `inset`, see [row details divider](/docs/ui/components/table#row-details-divider).
+Grid row details share the same behavior, animations, focus recovery and events as [table row details](/docs/ui/components/table#row-details), including lazy loading with htmx. To place the toggle button yourself, such as in an actions column beside an edit button, set `toggle="DataGridRowDetailToggle.None"` and render `<sa-table-row-detail-toggle />` inside that column's `<sa-data-grid-item-template>`. For visual examples of `emphasis`, `divider` and `inset`, see [Row details divider](/docs/ui/components/table#row-details-divider).
 
 ### Inline editing
 
-To edit rows in place, set `key-field` on `<sa-data-grid>`, list the keys of the rows currently being edited in `editing-keys`, and add a `<sa-data-grid-edit-template>` inside each editable column. Access the row's model inside the edit template using `Html.GridItem<T>()`. Columns without an edit template continue showing their read-only display value.
+To edit rows in place, set `key-field` on `<sa-data-grid>`, list the keys of the rows currently being edited in `editing-keys`, and add a `<sa-data-grid-edit-template>` inside each editable column. Access the row's model inside the edit template using `Html.GridItem<T>()`. Columns without an edit template continue displaying their read-only value.
 
 <Demo src="/demo/ui/data-grid-editing.html">
   <include>./_include/data-grid-editing.mdx</include>
@@ -124,7 +124,7 @@ Pass an item to `new-item` on `<sa-data-grid>` to render a new row in edit mode 
 
 ### Add row
 
-Add `<sa-data-grid-add-row>` to render a full-width row containing a button that starts adding a new item. By default it renders at the top of the table body; set `position="DataGridAddRowPosition.Bottom"` to place it at the bottom. It stays visible when the grid is empty and hides automatically while a `new` row is in edit mode.
+Add `<sa-data-grid-add-row>` to render a full-width row containing a button that starts adding a new item. By default, the add row renders at the top of the table body. Set `position="DataGridAddRowPosition.Bottom"` to place it at the bottom. It stays visible when the grid is empty and hides automatically while a `new` row is in edit mode.
 
 <Demo src="/demo/ui/data-grid-add-row.html">
   <include>./_include/data-grid-add-row.mdx</include>
@@ -153,9 +153,9 @@ When saving an inline row fails validation, re-render the editing row with its p
 Use the following request patterns with `rows-only="true"`:
 
 - **Edit:** Load the record and render it with its key in `editing-keys`, swapping the row using `hx-target="closest tr"` and `hx-swap="outerHTML"`. An editing row rendered with `rows-only="true"` omits its detail row so the existing detail row stays in place.
-- **Save:** Submit the row's inputs using `hx-include="closest tr"` and include the antiforgery token in `hx-headers`. On success, return the saved record as a display row; on validation failure, return the editing row again with errors. When a row has an existing detail row in the page, select only the main row with `hx-select="tr[data-key]"` and update the details with `hx-select-oob`.
+- **Save:** Submit the row's inputs using `hx-include="closest tr"` and include the antiforgery token in `hx-headers`. On success, return the saved record as a display row. On validation failure, return the editing row again with errors. When a row has an existing detail row in the page, select only the main row with `hx-select="tr[data-key]"` and update the details with `hx-select-oob`.
 - **Add:** Render the grid with `new-item` and insert the returned row into the body, for example with `hx-swap="afterend"` from a button inside `<sa-data-grid-add-row>`.
-- **Cancel:** Add `data-row-cancel` to the cancel button. `<ui-sa-table>` restores the cached display row immediately without a network request, or removes a `new` row. If the row was originally rendered in edit mode on initial page load, `<ui-sa-table>` lets the click proceed so the server can return the display row.
+- **Cancel:** Add `data-row-cancel` to the cancel button. `<ui-sa-table>` restores the cached display row immediately without a network request, or removes a `new` row. If the row was originally rendered in edit mode on initial page load, `<ui-sa-table>` lets the request proceed so the server can return the display row.
 
 The example below renders **Cancel** and **Save** buttons inside a column's edit template:
 
@@ -176,16 +176,17 @@ The example below renders **Cancel** and **Save** buttons inside a column's edit
 </sa-data-grid-edit-template>
 ```
 
-### JavaScript API
+## JavaScript API
 
-When selection, row details or inline editing are enabled, `<sa-data-grid>` wraps its table in `<ui-sa-table>`. Give `<sa-data-grid-selection>` an `id` (or query the `<ui-sa-table>` inside your grid) to access the same properties, `.api` controller and events documented in the [Table JavaScript API](/docs/ui/components/table#javascript-api).
+When selection, row details or inline editing is enabled, `<sa-data-grid>` wraps its table in `<ui-sa-table>`. Give `<sa-data-grid-selection>` an `id` and look up the element with `document.getElementById()` to access the same properties, `api` controller and events documented in the [Table JavaScript API](/docs/ui/components/table#javascript-api). Wait for `await customElements.whenDefined("ui-sa-table")` before reading properties or calling `api` right after page load.
 
 Because `<sa-data-grid>` writes `data-key` onto each body row when `key-field` is set, you can pass a row's key directly to `api.expand()`, `api.collapse()` and `api.toggle()`:
 
 ```js
+await customElements.whenDefined("ui-sa-table");
+
 const table = document.getElementById("booking-grid-selection");
 
-await customElements.whenDefined("ui-sa-table");
 table.api.expand("TRP-4822");
 table.api.setSelectedValues(["TRP-4821", "TRP-4822"]);
 ```
@@ -215,17 +216,17 @@ Renders the data grid container, table and optional pager footer.
     },
     "editing-keys": {
       description:
-        "Keys of the rows to render in edit mode using each column's `<sa-data-grid-edit-template>`. Requires `key-field`.",
+        "Keys of the rows to render in edit mode using each column's <sa-data-grid-edit-template>. Requires key-field.",
       type: "IEnumerable?",
     },
     "new-item": {
       description:
-        "An item rendered as a new editing row at the top of the body with key `new`. Requires `key-field`.",
+        'An item rendered as a new editing row at the top of the body with key "new". Requires key-field.',
       type: "object?",
     },
     "rows-only": {
       description:
-        "Renders only the body `<tr>` elements without the outer grid, table or header, for partial htmx row swaps. Editing rows omit their detail row.",
+        "Renders only the body <tr> elements without the outer grid, table or header, for partial htmx row swaps. Editing rows omit their detail row.",
       type: "bool?",
       default: "false",
     },
@@ -251,11 +252,11 @@ Defines a column in the grid.
       type: "LambdaExpression?",
     },
     format: {
-      description: "A .NET composite format string applied to the value, such as `{0:C}`.",
+      description: 'A .NET composite format string applied to the value, such as "{0:C}".',
       type: "string?",
     },
     "empty-text": {
-      description: "Fallback text displayed when the column value is `null`.",
+      description: "Fallback text displayed when the column value is null.",
       type: "string?",
     },
     align: {
@@ -265,12 +266,12 @@ Defines a column in the grid.
       default: "DataGridColumnAlign.Start",
     },
     sortable: {
-      description: "Renders the column header as a sort link configured by `<sa-data-grid-sort>`.",
+      description: "Renders the column header as a sort link configured by <sa-data-grid-sort>.",
       type: "bool?",
       default: "false",
     },
     "sort-field": {
-      description: "Sort field name passed to sort URLs when it differs from `field` or when using `field-for`.",
+      description: "Sort field name passed to sort URLs when it differs from field or when using field-for.",
       type: "string?",
     },
     template: {
@@ -278,7 +279,7 @@ Defines a column in the grid.
       type: "string?",
     },
     "template-renders-empty": {
-      description: "Invokes `template` even when the column value is `null`, instead of rendering `empty-text`.",
+      description: "Invokes template even when the column value is null, instead of rendering empty-text.",
       type: "bool?",
       default: "false",
     },
@@ -327,7 +328,7 @@ Renders expandable details below each row using its child Razor template.
   type={{
     toggle: {
       description:
-        "Where the grid places the row toggle buttons. With `None`, add `<sa-table-row-detail-toggle />` inside a column's item template.",
+        "Where the grid places the row toggle buttons. With None, add <sa-table-row-detail-toggle /> inside a column's item template.",
       type: "DataGridRowDetailToggle?",
       typeDescription:
         "DataGridRowDetailToggle.Start | DataGridRowDetailToggle.End | DataGridRowDetailToggle.None",
@@ -361,7 +362,7 @@ Renders expandable details below each row using its child Razor template.
     },
     inset: {
       description:
-        "Horizontal start alignment of the details content: aligned with the first cell (`Bleed`) or with the column after the toggle (`Aligned`).",
+        "Horizontal start alignment of the details content: aligned with the first cell (Bleed) or with the column after the toggle (Aligned).",
       type: "DataGridRowDetailInset?",
       typeDescription: "DataGridRowDetailInset.Bleed | DataGridRowDetailInset.Aligned",
       default: "DataGridRowDetailInset.Aligned",
@@ -374,7 +375,7 @@ Renders expandable details below each row using its child Razor template.
     },
     "expanded-keys": {
       description:
-        "Keys of the rows rendered expanded on initial load. Requires `key-field`. Initially expanded rows do not raise `rowdetailexpand`.",
+        "Keys of the rows rendered expanded on initial load. Requires key-field. Initially expanded rows do not raise rowdetailexpand.",
       type: "IEnumerable?",
     },
   }}
@@ -417,15 +418,21 @@ Configures the current sort state and URL generation for sortable columns. Suppo
       default: "false",
     },
     "preserve-query-except": {
-      description: "Comma-separated query parameter names excluded when `preserve-query` is enabled, such as `pageNo`.",
+      description: 'Comma-separated query parameter names excluded when preserve-query is enabled, such as "pageNo".',
       type: "string?",
     },
   }}
 />
 
+#### Routing attributes
+
+`<sa-data-grid-sort>` and `<sa-data-grid-pager>` accept the same routing attributes as the ASP.NET Core [Anchor Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/tag-helpers/built-in/anchor-tag-helper) for generating link URLs.
+
+<include>./_shared/routing-attributes.mdx</include>
+
 ### `<sa-data-grid-pager>`
 
-Renders a pager footer with page links and an optional page-size selector. Supports standard ASP.NET Core anchor routing attributes with `{page}` and `{pageSize}` placeholders.
+Renders a pager footer with page links and an optional page-size selector. Accepts the same [routing attributes](#routing-attributes) as `<sa-data-grid-sort>`, using `{page}` and `{pageSize}` placeholders.
 
 <TypeTable
   type={{
@@ -446,7 +453,7 @@ Renders a pager footer with page links and an optional page-size selector. Suppo
       type: "long?",
     },
     "page-size-options": {
-      description: "Comma-separated list of selectable page sizes, such as `10,25,50`.",
+      description: 'Comma-separated list of selectable page sizes, such as "10,25,50".',
       type: "string?",
     },
     "total-items": {
@@ -461,9 +468,18 @@ Renders a pager footer with page links and an optional page-size selector. Suppo
   }}
 />
 
-### Template and empty-state parts
+### `<sa-data-grid-header-template>`
 
-- `<sa-data-grid-header-template>`: Renders custom header content inside a `<sa-data-grid-column>`.
-- `<sa-data-grid-item-template>`: Renders custom display cell content inside a `<sa-data-grid-column>` using `Html.GridItem<T>()`.
-- `<sa-data-grid-edit-template>`: Renders inline editor controls inside a `<sa-data-grid-column>` for rows in `editing-keys` or `new-item`.
-- `<sa-data-grid-empty>`: Renders a full-width empty-state row when `items` is empty.
+Renders custom header content inside a `<sa-data-grid-column>`.
+
+### `<sa-data-grid-item-template>`
+
+Renders custom display cell content inside a `<sa-data-grid-column>` using `Html.GridItem<T>()`.
+
+### `<sa-data-grid-edit-template>`
+
+Renders inline editor controls inside a `<sa-data-grid-column>` for rows in `editing-keys` or `new-item`.
+
+### `<sa-data-grid-empty>`
+
+Renders a full-width empty-state row when `items` is empty.

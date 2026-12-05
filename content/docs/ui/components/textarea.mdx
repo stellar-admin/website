@@ -3,8 +3,9 @@ title: Textarea
 description: Displays a text area that allows users to enter multiple lines of text input
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+A textarea captures multi-line text input that grows with its content. Use `<sa-textarea>` for comments, reviews, descriptions, and other long-form fields.
 
 <Demo src="/demo/ui/textarea-intro.html">
   <include>./_include/textarea-intro.mdx</include>
@@ -12,19 +13,19 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
 ## Usage
 
-`<sa-textarea>` is a self-closing tag that renders a styled `<textarea>`:
+Render a multi-line text input with `<sa-textarea>`:
 
 ```razor
 <sa-textarea asp-for="..." />
 ```
 
-Bind it with `asp-for` and pass `rows` and other standard `<textarea>` attributes as usual.
+Bind `<sa-textarea>` with `asp-for` or pass `name` and standard `<textarea>` attributes such as `rows` and `placeholder`. Any non-empty child content inside `<sa-textarea>` replaces the bound value.
 
 ## Examples
 
 ### Model binding
 
-Supports ASP.NET Core model binding via `asp-for`. When using model binding, StellarAdmin will automatically wrap the textarea inside a [Field](field) with the correct label, description, and placeholder text derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-textarea>` to a model property with `asp-for` to wrap it in an implicit [Field](field) with its label, description, and placeholder derived from `[Display]` metadata. Set `wrap-in-field="false"` to opt out of the implicit field wrapper.
 
 <Demo src="/demo/ui/textarea-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -49,7 +50,7 @@ Supports ASP.NET Core model binding via `asp-for`. When using model binding, Ste
 
 ### Model binding validation
 
-When using model binding, validation errors from [Model state](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation) are displayed correctly.
+When a bound textarea fails ASP.NET Core model validation, the implicit field marks the textarea invalid and displays the validation message from `ModelState`.
 
 <Demo src="/demo/ui/textarea-validation.html">
     <Tabs items={["Razor", "Model"]}>
@@ -75,7 +76,7 @@ When using model binding, validation errors from [Model state](https://learn.mic
 
 ### With field
 
-If you are not using model binding, you can use the various [Field](field) Tag Helpers to wrap your text area inside a field.
+When you are not using model binding, wrap `<sa-textarea>` inside explicit [Field](field) Tag Helpers to control the markup directly.
 
 <Demo src="/demo/ui/textarea-field-explicit.html">
   <include>./_include/textarea-field-explicit.mdx</include>
@@ -83,7 +84,7 @@ If you are not using model binding, you can use the various [Field](field) Tag H
 
 ### Implicit field
 
-You can also implicitly wrap the text area inside a [Field](field) using the shorthand syntax and setting the `label` and `description` attributes.
+Set `label` and `description` directly on an unbound `<sa-textarea>` to wrap it in an implicit [Field](field) without writing the field tags yourself.
 
 <Demo src="/demo/ui/textarea-field-implicit.html">
   <include>./_include/textarea-field-implicit.mdx</include>
@@ -91,9 +92,7 @@ You can also implicitly wrap the text area inside a [Field](field) using the sho
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This will display a red border around the text area.
-
-The error message can be displayed using either a `<sa-field-error>` Tag Helper (when using explicit fields) or the `error` attribute (when using implicit fields).
+For an unbound textarea, set `aria-invalid="true"` to highlight the textarea in its error state. Display the error message with `<sa-field-error>` in an explicit field, or with the `error` attribute in an implicit field (which also sets `aria-invalid="true"` automatically).
 
 <Demo src="/demo/ui/textarea-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -106,9 +105,17 @@ The error message can be displayed using either a `<sa-field-error>` Tag Helper 
   </Tabs>
 </Demo>
 
+## Accessibility
+
+`<sa-textarea>` renders a native `<textarea>` element, so focus movement with <kbd>Tab</kbd>, multi-line editing, and screen reader announcements follow native browser behavior.
+
+When `<sa-textarea>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI automatically connects the `<label>` via `for`, links the generated description and error message via `aria-describedby`, and sets `aria-invalid="true"` when invalid.
+
+When rendering `<sa-textarea>` without an implicit field, associate a `<label>` using `for` (or supply `aria-label`), link explicit help text or errors with `aria-describedby`, and set `aria-invalid="true"` manually for unbound validation errors.
+
 ## Part classes
 
-Pass a `TextareaClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-textarea>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass a `TextareaClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-textarea>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 <Demo src="/demo/ui/textarea-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -151,65 +158,87 @@ Pass a `TextareaClassNames` instance from the `StellarAdmin.UI` namespace to `<s
   </Tabs>
 </Demo>
 
+The following table lists the properties of `TextareaClassNames` and the elements they target:
+
 | Property | Target |
 | --- | --- |
-| `Root` | The generated field wrapper, when the input renders an implicit field. |
+| `Root` | The generated field wrapper, when the textarea renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
 | `Control` | The native `<textarea>` element. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-textarea>`
 
-Renders a `<textarea>` element. The `asp-for` attribute provides the same model binding as the built-in [Textarea Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-textarea-tag-helper).
+Renders a native `<textarea>` element, forwarding standard `<textarea>` attributes (such as `rows`, `cols`, `placeholder`, `disabled`, `readonly`, `required`, and `aria-*`). With `asp-for`, `<sa-textarea>` provides the same model binding as the [ASP.NET Core Textarea Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-textarea-tag-helper). Non-empty child content replaces the bound value.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "The model property that the textarea is bound to.",
+      type: "ModelExpression",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "TextareaClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
-    },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
+    "column-span-sm": {
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
     "column-start": {
-      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
-    label: {
-      description:
-        "The label text rendered when the textarea is wrapped in an implicit Field.",
+    "column-start-sm": {
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
       type: "string",
     },
     description: {
-      description:
-        "The description text rendered when the textarea is wrapped in an implicit Field.",
+      description: "The field's description. Defaults to the description from the bound property's metadata.",
       type: "string",
     },
     error: {
-      description:
-        "The error message rendered when the textarea is wrapped in an implicit Field.",
+      description: "An error message to display for the field. Setting this attribute also marks the textarea as invalid.",
+      type: "string",
+    },
+    label: {
+      description: "The text of the field's label. Defaults to the display name of the bound property.",
       type: "string",
     },
     name: {
-      description: "The name of the rendered textarea element.",
+      description: "The name that the textarea's value is posted under. Defaults to the name of the bound property.",
       type: "string",
     },
     "wrap-in-field": {
-      description:
-        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
+      description: "Whether to wrap the textarea in an implicit field with its label, description, and error. When not set, the textarea is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
       type: "bool",
     },
   }}

@@ -4,7 +4,8 @@ description: Displays a form input field.
 ---
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { Demo } from "@/components/demo";
+
+An input captures single-line text, numbers, dates, files, passwords, and other native HTML input values. Use `<sa-input>` for styled form inputs with validation states and implicit field wrapping.
 
 <Demo src="/demo/ui/input-intro.html">
   <include>./_include/input-intro.mdx</include>
@@ -12,19 +13,19 @@ import { Demo } from "@/components/demo";
 
 ## Usage
 
-`<sa-input>` is a self-closing tag that wraps the built-in [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper):
+Render an input with the self-closing `<sa-input>` tag:
 
 ```razor
 <sa-input asp-for="..." />
 ```
 
-Model binding, input type resolution from data annotations and standard HTML `<input>` attributes work the same as with the built-in Tag Helper.
+Bind `<sa-input>` with `asp-for` to infer the input type and metadata from your model, or pass `type`, `name`, and standard HTML `<input>` attributes directly.
 
 ## Examples
 
 ### Model binding
 
-`<sa-input>` has full support for ASP.NET Core model binding using the `asp-for` attribute. When using model binding, StellarAdmin will automatically wraps the input inside a [Field](field) with the correct label, description, and placeholder text derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-input>` to a model property with `asp-for` to infer the input type, value, and validation attributes, and to wrap the input in an implicit [Field](field) with its label, description, and placeholder derived from `[Display]` metadata. Set `wrap-in-field="false"` to opt out of the implicit field wrapper.
 
 <Demo src="/demo/ui/input-model-binding.html">
 <Tabs items={["Razor", "Model"]}>
@@ -51,7 +52,7 @@ Model binding, input type resolution from data annotations and standard HTML `<i
 
 ### Model binding validation
 
-When using model binding, validation errors from [Model state](https://learn.microsoft.com/en-us/aspnet/core/mvc/models/validation) are displayed correctly.
+When a bound input fails ASP.NET Core model validation, the implicit field marks the input invalid and displays the validation message from `ModelState`.
 
 <Demo src="/demo/ui/input-validation.html">
     <Tabs items={["Razor", "Model"]}>
@@ -78,7 +79,7 @@ When using model binding, validation errors from [Model state](https://learn.mic
 
 ### With field
 
-If you are not using model binding, you can use the various [Field](field) Tag Helpers to wrap your input inside a field.
+When you are not using model binding, wrap `<sa-input>` inside explicit [Field](field) Tag Helpers to control the markup directly.
 
 <Demo src="/demo/ui/input-field-explicit.html">
   <include>./_include/input-field-explicit.mdx</include>
@@ -86,7 +87,7 @@ If you are not using model binding, you can use the various [Field](field) Tag H
 
 ### Implicit field
 
-You can also implicitly wrap the input inside a [Field](field) using the shorthand syntax and setting the `label` and `description` attributes.
+Set `label` and `description` directly on an unbound `<sa-input>` to wrap it in an implicit [Field](field) without writing the field tags yourself.
 
 <Demo src="/demo/ui/input-field-implicit.html">
   <include>./_include/input-field-implicit.mdx</include>
@@ -94,9 +95,7 @@ You can also implicitly wrap the input inside a [Field](field) using the shortha
 
 ### Manual validation
 
-If you're not using ASP.NET Core model binding, you can manually indicate validation errors by setting the `aria-invalid` attribute to `true`. This will display a red border around the input.
-
-The error message can be displayed using either a `<sa-field-error>` Tag Helper (when using explicit fields) or the `error` attribute (when using implicit fields).
+For an unbound input, set `aria-invalid="true"` to highlight the input in its error state. Display the error message with `<sa-field-error>` in an explicit field, or with the `error` attribute in an implicit field (which also sets `aria-invalid="true"` automatically).
 
 <Demo src="/demo/ui/input-manual-validation-explicit.html">
   <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
@@ -111,7 +110,7 @@ The error message can be displayed using either a `<sa-field-error>` Tag Helper 
 
 ### Input types
 
-You can specify the input type explicitly using the `type` attribute.
+Set the `type` attribute explicitly to render text, email, password, number, date, time, file, search, tel, or url inputs.
 
 <Demo src="/demo/ui/input-input-types.html">
   <include>./_include/input-input-types.mdx</include>
@@ -119,7 +118,7 @@ You can specify the input type explicitly using the `type` attribute.
 
 ### Infer input types via model binding
 
-When you use model binding, the input type will be inferred from the underlying data type and data annotations. For more information on this, refer to the built-in [ASP.NET Core Input Tag Helper documentation](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper).
+When bound with `asp-for`, `<sa-input>` delegates to the [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) to infer the HTML `type` from the property's CLR type and `[DataType]` annotations.
 
 <Demo src="/demo/ui/input-input-types-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -164,9 +163,17 @@ When you use model binding, the input type will be inferred from the underlying 
   </Tabs>
 </Demo>
 
+## Accessibility
+
+`<sa-input>` renders a native `<input>` element, so focus movement with <kbd>Tab</kbd>, text editing, and screen reader announcements follow native browser behavior for each input `type`.
+
+When `<sa-input>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI automatically connects the `<label>` via `for`, links the generated description and error message via `aria-describedby`, and sets `aria-invalid="true"` when invalid.
+
+When rendering `<sa-input>` without an implicit field, associate a `<label>` using `for` (or supply `aria-label`), link any explicit help text or error elements with `aria-describedby`, and set `aria-invalid="true"` manually for unbound validation errors.
+
 ## Part classes
 
-Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-input>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
 
 <Demo src="/demo/ui/input-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -208,6 +215,8 @@ Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties of `InputClassNames` and the elements they target:
+
 | Property | Target |
 | --- | --- |
 | `Root` | The generated field wrapper, when the input renders an implicit field. |
@@ -215,64 +224,86 @@ Pass an `InputClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The native input, or the visible wrapper for checkbox and radio inputs. |
+| `Control` | The native `<input>` element, or the wrapper `<span>` for `checkbox` and `radio` inputs. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-input>`
 
-Renders an `<input>` element. When `asp-for` is set, it delegates to the built-in [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) to resolve the input type, value, and validation attributes.
+Renders a native `<input>` element (wrapped in a `<span>` with a visual indicator for `checkbox` and `radio` types), forwarding standard `<input>` attributes (such as `placeholder`, `disabled`, `readonly`, `required`, `min`, `max`, `step`, and `aria-*`). When `asp-for` is set, `<sa-input>` delegates to the [ASP.NET Core Input Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-input-tag-helper) to resolve the input type, value, and validation attributes.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description: "The model property that the input is bound to.",
+      type: "ModelExpression",
+    },
+    "asp-format": {
+      description: "The composite format string that formats the bound value. Applies only when the input is bound with asp-for.",
+      type: "string",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "InputClassNames",
     },
-    "asp-for": {
-      description: "An expression to be evaluated against the current model.",
-      type: "ModelExpression",
-    },
-    "asp-format": {
-      description:
-        "The format used to format the bound value when asp-for is set.",
-      type: "string",
-    },
     "column-span": {
-      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
       type: "string",
       default: "1",
     },
+    "column-span-sm": {
+      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      type: "string",
+    },
+    "column-span-md": {
+      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      type: "string",
+    },
+    "column-span-lg": {
+      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      type: "string",
+    },
     "column-start": {
-      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
       type: "string",
       default: "auto",
     },
+    "column-start-sm": {
+      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      type: "string",
+    },
+    "column-start-md": {
+      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      type: "string",
+    },
+    "column-start-lg": {
+      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      type: "string",
+    },
     description: {
-      description: "Description text for the implicit Field wrapper.",
+      description: "The field's description. Defaults to the description from the bound property's metadata.",
       type: "string",
     },
     error: {
-      description: "Error text for the implicit Field wrapper.",
+      description: "An error message to display for the field. Setting this attribute also marks the input as invalid.",
       type: "string",
     },
     form: {
-      description: "The id of the <form> the input is associated with.",
+      description: "The id of the form that the input belongs to.",
       type: "string",
     },
     label: {
-      description: "Label text for the implicit Field wrapper.",
+      description: "The text of the field's label. Defaults to the display name of the bound property.",
       type: "string",
     },
     name: {
-      description: "The name of the rendered <input> element.",
+      description: "The name that the input's value is posted under. Defaults to the name of the bound property.",
       type: "string",
     },
     type: {
-      description:
-        "The type of the input. When using asp-for, the type is inferred from the model.",
+      description: "The type of the input, such as text, email, checkbox, or radio. Defaults to the type that suits the bound property, or text when the input is unbound.",
       type: "string",
     },
     value: {
@@ -280,8 +311,7 @@ Renders an `<input>` element. When `asp-for` is set, it delegates to the built-i
       type: "string",
     },
     "wrap-in-field": {
-      description:
-        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
+      description: "Whether to wrap the input in an implicit field with its label, description, and error. When not set, the input is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
       type: "bool",
     },
   }}

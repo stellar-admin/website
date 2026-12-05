@@ -3,7 +3,7 @@ title: Grid
 description: Lay out form fields and other content in responsive columns
 ---
 
-import { Demo } from "@/components/demo";
+A grid arranges form fields, display fields and other content into container-responsive columns with per-breakpoint spans and column starts.
 
 <Demo src="/demo/ui/grid-intro.html">
   <include>./_include/grid-intro.mdx</include>
@@ -20,15 +20,15 @@ sa-grid
 └── sa-grid-item
 ```
 
-Place fields directly inside `<sa-grid>` and set `columns-md` for the column count at 40rem and above (container-width responsive). `<sa-field>`, form controls and `<sa-display-field>` accept `column-span` and `column-start` directly. Wrap any other element, such as `<sa-form-section>` or `<sa-details>`, in `<sa-grid-item>` to set its span or start column.
+Place `<sa-field>`, form controls and `<sa-display-field>` directly inside `<sa-grid>` so they can declare `column-span` and `column-start` directly. Wrap any other content, such as `<sa-form-section>` or `<sa-details>`, in an optional `<sa-grid-item>` to control its span or start column. `<sa-grid-item>` must be a direct child of `<sa-grid>`.
 
 ## Examples
 
 ### Columns and spans
 
-Use `columns`, `columns-sm`, `columns-md` and `columns-lg` to set the number of columns at the smallest width, 30rem, 40rem and 56rem; a width without a value uses the value of the next smaller width.
+Use `columns`, `columns-sm`, `columns-md` and `columns-lg` to set the column count at the smallest width, `30rem`, `40rem` and `56rem` based on the grid's own container width. Any breakpoint without an explicit count inherits the count of the next smaller breakpoint.
 
-Set `column-span` to a number from 1 to 12, or to `full` to span every column. `column-span-sm`, `column-span-md` and `column-span-lg` set the span at each width in the same way. A width without a span uses the span of the next smaller width, and a span is limited to the number of columns at each width.
+Set `column-span` to a number from `1` to `12`, or to `"full"` to span every column. `column-span-sm`, `column-span-md` and `column-span-lg` override the span at each wider breakpoint in the same way, and each resolved span is capped at the grid's column count for that width.
 
 <Demo src="/demo/ui/grid-spans.html">
   <include>./_include/grid-spans.mdx</include>
@@ -36,7 +36,9 @@ Set `column-span` to a number from 1 to 12, or to `full` to span every column. `
 
 ### Column start
 
-Set `column-start` to the column a field starts at, from 1 to 12, to begin a new row or leave a gap. In this example the dates start a new row and the phone number leaves the first column empty. `column-start-sm`, `column-start-md` and `column-start-lg` set the start at each width, and `auto` places the field after the one before it again. A width without a start uses the start of the next smaller width. The start is ignored where the grid has one column or the field would extend past the last column, so the fields stack in a narrow grid.
+Set `column-start` to a column number from `1` to `12` to start an item on a new row or leave leading columns empty. In the following example, the **Departure** field starts in column 1 on a new row and the **Phone** field starts in column 2, leaving column 1 empty.
+
+Use `column-start-sm`, `column-start-md` and `column-start-lg` to change the start column at wider breakpoints, or set `"auto"` to return to automatic placement after the preceding item. A breakpoint without a start inherits the next smaller breakpoint, and starts are ignored at any width where the grid has one column or where the item would extend past the last column.
 
 <Demo src="/demo/ui/grid-starts.html">
   <include>./_include/grid-starts.mdx</include>
@@ -44,7 +46,7 @@ Set `column-start` to the column a field starts at, from 1 to 12, to begin a new
 
 ### Inputs and display fields
 
-Mix inputs, explicit [fields](./field) and [display fields](./details#among-form-inputs) in one grid. Each sets its own span, and display fields line up with the inputs beside them.
+Combine form inputs, explicit [fields](./field) and [display fields](./details#among-form-inputs) in a single `<sa-grid>`. Each item controls its own span, and display fields align with neighboring inputs.
 
 <Demo src="/demo/ui/grid-display-fields.html">
   <include>./_include/grid-display-fields.mdx</include>
@@ -52,7 +54,7 @@ Mix inputs, explicit [fields](./field) and [display fields](./details#among-form
 
 ### Grid items
 
-Use `<sa-grid-item>` to place other content in the grid with its own span. In this example an audit section spans two of three columns at 56rem and beside it a payment section takes the third. A `<sa-grid-item>` must be a direct child of `<sa-grid>`.
+Wrap non-field content in `<sa-grid-item>` to assign it a column span or start column inside `<sa-grid>`. In the following example, the **Audit** section spans two of three columns at `56rem` while the **Payment** section takes the third column beside it.
 
 <Demo src="/demo/ui/grid-grid-items.html">
   <include>./_include/grid-grid-items.mdx</include>
@@ -60,38 +62,44 @@ Use `<sa-grid-item>` to place other content in the grid with its own span. In th
 
 ### Narrow container
 
-The same grid stacks its fields inside a narrow container.
+Because `<sa-grid>` queries its own container width rather than the viewport width, the same multi-column grid automatically stacks into a single column inside a narrow container.
 
 <Demo src="/demo/ui/grid-narrow.html">
   <include>./_include/grid-narrow.mdx</include>
 </Demo>
 
+## Accessibility
+
+`<sa-grid>` and `<sa-grid-item>` render generic `<div>` elements for visual layout and add no ARIA roles or keyboard behavior.
+
+Keep fields and items in the DOM in the logical reading and <kbd>Tab</kbd> order that keyboard and screen reader users expect. Avoid using `column-start` in ways that create a visual order that conflicts with the DOM order. Individual fields and controls inside `<sa-grid>` remain responsible for their own labels, descriptions and validation messages.
+
 ## API Reference
 
 ### `<sa-grid>`
 
-Renders a `<div>` element around the grid, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes) to the outer element. Fields and display fields placed directly in the grid are each wrapped in a grid item.
+Renders an outer `<div>` container wrapping an inner grid `<div>`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes) to the outer element. Direct `<sa-field>`, form control and `<sa-display-field>` children are wrapped in grid item `<div>` elements automatically. Passing a column count outside `1` to `12` throws an `InvalidOperationException`.
 
 <TypeTable
   type={{
     columns: {
-      description: "The number of columns at the smallest width, from 1 to 12. Wider widths use this count unless they set their own.",
-      type: "int",
+      description: "The number of columns at the smallest width, from 1 to 12. Wider widths inherit this count unless overridden.",
+      type: "int?",
       default: "1",
     },
     "columns-sm": {
       description: "The number of columns when the grid is at least 30rem wide, from 1 to 12.",
-      type: "int",
+      type: "int?",
       default: "The number of columns at the smallest width",
     },
     "columns-md": {
       description: "The number of columns when the grid is at least 40rem wide, from 1 to 12.",
-      type: "int",
+      type: "int?",
       default: "The number of columns at 30rem",
     },
     "columns-lg": {
       description: "The number of columns when the grid is at least 56rem wide, from 1 to 12.",
-      type: "int",
+      type: "int?",
       default: "The number of columns at 40rem",
     },
   }}
@@ -99,48 +107,48 @@ Renders a `<div>` element around the grid, forwarding any [global attributes](ht
 
 ### `<sa-grid-item>`
 
-Renders a `<div>` element, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It must be a direct child of `<sa-grid>`.
+Renders a `<div>` element for arbitrary content inside `<sa-grid>`, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). `<sa-grid-item>` must be a direct child of `<sa-grid>`, and placing it elsewhere or passing an invalid span or start throws an `InvalidOperationException`.
 
 <TypeTable
   type={{
     "column-span": {
       description: "The number of columns the item spans, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
-      type: "string",
+      type: "string?",
       default: "1",
     },
     "column-span-sm": {
       description: "The span when the grid is at least 30rem wide, from 1 to 12, or full.",
-      type: "string",
+      type: "string?",
       default: "The span at the smallest width",
     },
     "column-span-md": {
       description: "The span when the grid is at least 40rem wide, from 1 to 12, or full.",
-      type: "string",
+      type: "string?",
       default: "The span at 30rem",
     },
     "column-span-lg": {
       description: "The span when the grid is at least 56rem wide, from 1 to 12, or full.",
-      type: "string",
+      type: "string?",
       default: "The span at 40rem",
     },
     "column-start": {
-      description: "The column the item starts at, from 1 to 12, or auto to follow the previous item. Ignored at a width where the grid has one column or the item would extend past the last column.",
-      type: "string",
+      description: "The column the item starts at, from 1 to 12, or auto to follow the previous item. Ignored at widths where the grid has one column or the item would extend past the last column.",
+      type: "string?",
       default: "auto",
     },
     "column-start-sm": {
       description: "The start when the grid is at least 30rem wide, from 1 to 12, or auto.",
-      type: "string",
+      type: "string?",
       default: "The start at the smallest width",
     },
     "column-start-md": {
       description: "The start when the grid is at least 40rem wide, from 1 to 12, or auto.",
-      type: "string",
+      type: "string?",
       default: "The start at 30rem",
     },
     "column-start-lg": {
       description: "The start when the grid is at least 56rem wide, from 1 to 12, or auto.",
-      type: "string",
+      type: "string?",
       default: "The start at 40rem",
     },
   }}
@@ -148,4 +156,4 @@ Renders a `<div>` element, forwarding any [global attributes](https://developer.
 
 ### Field spans and starts
 
-`<sa-field>`, every input that renders its own field and `<sa-display-field>` accept the same `column-span`, `column-span-sm`, `column-span-md`, `column-span-lg`, `column-start`, `column-start-sm`, `column-start-md` and `column-start-lg` attributes. They apply when the field is a direct child of `<sa-grid>` or `<sa-details>` and are ignored elsewhere. An invalid value throws an exception when the page renders.
+`<sa-field>`, every form control that renders its own field and `<sa-display-field>` accept the same `column-span`, `column-span-sm`, `column-span-md`, `column-span-lg`, `column-start`, `column-start-sm`, `column-start-md` and `column-start-lg` attributes. Those attributes apply when the element is a direct child of `<sa-grid>` or `<sa-details>` and are ignored elsewhere. An invalid span or start value throws an `InvalidOperationException` when the page renders.

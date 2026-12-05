@@ -1,11 +1,12 @@
 ---
 title: Slider
-description: An input where the user selects a value, or range of values, from a given range
+description: An input for selecting a single number or a range of numbers along a track
 uiSdk: slider
 ---
 
-import { Demo } from "@/components/demo";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
+
+Slider is a form control for selecting a number or a range of numbers along a track. Users adjust its thumbs by dragging along the track or by pressing keyboard controls.
 
 <Demo src="/demo/ui/slider-intro.html">
   <include>./_include/slider-intro.mdx</include>
@@ -19,7 +20,7 @@ import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 <sa-slider asp-for="..." min="0" max="100" />
 ```
 
-**With readout and marks.** Add optional `<sa-slider-value>` and `<sa-slider-marks>` children:
+**With readout and marks.** Place optional `<sa-slider-value>` and `<sa-slider-marks>` children inside `<sa-slider>`:
 
 ```text
 sa-slider
@@ -29,10 +30,10 @@ sa-slider
     └── sa-slider-mark
 ```
 
-Use `min`, `max` and `step` to control the range and snap increment.
+Use `min`, `max`, and `step` to set the bounds and snap increment. `<sa-slider-value>` is self-closing, and `<sa-slider-marks>` generates marks automatically unless you place `<sa-slider-mark>` elements inside it.
 
 <Callout type="warn">
-  The slider only submits a value when you set `asp-for` or `name`. Just like a native input without a `name`, a slider with only a `value` (such as the examples on this page) renders and is fully interactive but posts nothing. Use `asp-for` to [model bind](#model-binding), or set `name` to post a value without binding.
+  The slider only submits a value when you set `asp-for` or `name`. Just like a native input without a `name`, a slider with only a `value` (such as the examples on this page) renders and is interactive, but posts nothing. Use `asp-for` for [model binding](#model-binding), or set `name` to post a value without binding.
 </Callout>
 
 ## Built on ui-sdk
@@ -43,9 +44,7 @@ Use `min`, `max` and `step` to control the range and snap increment.
 
 ### Range
 
-When using the slider to select a range, specify the values for the individual thumbs using a `/`. For example, to set the thumb values to `20` and `80` respectively, set the `value` to `20/80`.
-
-Use the `min-steps-between-thumbs` attribute to enforce a minimum number of steps between values. For example, with a `step` of `1`, `min-steps-between-thumbs="10"` keeps them at least 10 apart.
+To configure a range slider, separate the thumb values with a `/` in `value`, such as `value="20/80"`. Set `min-steps-between-thumbs` to keep neighboring thumbs a minimum number of steps apart. For example, with `step="1"`, setting `min-steps-between-thumbs="10"` keeps the thumbs at least 10 apart.
 
 <Demo src="/demo/ui/slider-range.html">
   <include>./_include/slider-range.mdx</include>
@@ -53,7 +52,7 @@ Use the `min-steps-between-thumbs` attribute to enforce a minimum number of step
 
 ### Multiple thumbs
 
-The slider is not limited to two thumbs — provide as many values as you need and a thumb is rendered for each.
+Provide as many slash-separated values as you need to render a thumb for each value. Thumbs stay in order and cannot pass one another.
 
 <Demo src="/demo/ui/slider-multiple-thumbs.html">
   <include>./_include/slider-multiple-thumbs.mdx</include>
@@ -61,9 +60,7 @@ The slider is not limited to two thumbs — provide as many values as you need a
 
 ### Model binding
 
-The slider supports ASP.NET Core model binding using `asp-for`. Bind it to a number, such as an `int` or a `double`, for a single-thumb slider, or to a collection of numbers, such as an `int[]` or a `List<int>`, for a range slider. A range slider posts its values separated by a slash, such as `200/800`, and model binding splits it back into the collection.
-
-When using model binding, StellarAdmin will automatically wrap the slider inside a [Field](field) with the correct label and description derived from data attributes. You can opt out of this behavior by setting the `wrap-in-field` attribute to `false`.
+Bind `<sa-slider>` to a numeric property (such as `int` or `double`) for a single thumb, or to a numeric collection (such as `int[]` or `List<int>`) for multiple thumbs. A range slider posts its values separated by a slash, such as `"200/800"`, and StellarAdmin's model binder splits them back into the collection. StellarAdmin wraps bound sliders in a [Field](field) with the label and description from model metadata, and you can opt out with `wrap-in-field="false"`.
 
 <Demo src="/demo/ui/slider-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -96,9 +93,9 @@ When using model binding, StellarAdmin will automatically wrap the slider inside
 
 ### Value
 
-Add `<sa-slider-value/>` inside `<sa-slider>` to display the slider's current value. A range slider with display the values separated by a dash. Content you place inside `<sa-slider>`, other than the marks, renders above the track, so you can put the value beside the field label, as in the example below.
+Add `<sa-slider-value />` inside `<sa-slider>` to display the slider's current value. A range slider displays its values separated by a dash. Any child content placed inside `<sa-slider>` other than `<sa-slider-marks>` renders above the track, which lets you place the readout beside the field label.
 
-Values are formatted as numbers in the slider's `locale`, which defaults to the current culture. To format them as a currency, a unit or a percentage, set the slider element's `format` property in a script to [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options), or to a function that takes the value and returns its text. The format applies to `<sa-slider-value>` and to the value that screen readers announce for each thumb.
+Values are formatted as numbers in the slider's `locale`, which defaults to the current culture. To format values as currency, units, or percentages, set the element's `format` property in JavaScript to [`Intl.NumberFormat` options](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/NumberFormat/NumberFormat#options) or a formatting function. The format applies to both `<sa-slider-value>` and the value screen readers announce for each thumb.
 
 <Demo src="/demo/ui/slider-value.html">
   <Tabs items={["Razor", "Model"]}>
@@ -122,7 +119,7 @@ Values are formatted as numbers in the slider's `locale`, which defaults to the 
 
 ### Marks
 
-Add `<sa-slider-marks>` inside the slider to draw marks along the track. It generates a mark every `interval`, which defaults to the slider's `step`, plus one at the maximum. Set `labels` to `SliderMarkLabels.Ends` to label the minimum and maximum, or `SliderMarkLabels.All` to label every mark. Labels are numbers formatted in the slider's `locale`; the `format` property doesn't apply to them. Set `show-ticks="false"` to show only the labels.
+Add `<sa-slider-marks>` inside `<sa-slider>` to render marks along the track. By default, `<sa-slider-marks>` generates a mark every `interval` (defaulting to the slider's `step`) plus one at the maximum. Set `labels` to `SliderMarkLabels.Ends` to label the minimum and maximum, or `SliderMarkLabels.All` to label every mark. Generated labels are formatted in the slider's `locale` without applying the JavaScript `format` property, and setting `show-ticks="false"` displays only the labels.
 
 <Demo src="/demo/ui/slider-marks.html">
   <include>./_include/slider-marks.mdx</include>
@@ -130,7 +127,7 @@ Add `<sa-slider-marks>` inside the slider to draw marks along the track. It gene
 
 ### Custom marks
 
-Place `<sa-slider-mark>` elements inside `<sa-slider-marks>` to render the marks yourself. Each mark's content becomes its label, and a mark without content draws only a tick.
+Place `<sa-slider-mark>` elements inside `<sa-slider-marks>` to define marks explicitly. Each mark's child content renders as its label, and an empty mark draws only a tick.
 
 <Demo src="/demo/ui/slider-custom-marks.html">
   <include>./_include/slider-custom-marks.mdx</include>
@@ -138,9 +135,9 @@ Place `<sa-slider-mark>` elements inside `<sa-slider-marks>` to render the marks
 
 ### Steps
 
-Use the `step` attribute to control the increment the slider snaps to as it moves. <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, and <kbd>Shift</kbd> with an arrow key move the thumb by `large-step`, which defaults to ten steps.
+Set `step` to control the snap increment as a thumb moves. Pressing <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, or <kbd>Shift</kbd> with an arrow key moves the thumb by `large-step`, which defaults to ten steps.
 
-In the example below, the arrow keys move the thumb by 5, and <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move it by 20. The marks draw a tick at every step, so you can count the steps each key moves.
+In the following example, arrow keys move the thumb by 5, while <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move it by 20. The marks draw a tick at every step so you can see each increment.
 
 <Demo src="/demo/ui/slider-steps.html">
   <include>./_include/slider-steps.mdx</include>
@@ -148,7 +145,7 @@ In the example below, the arrow keys move the thumb by 5, and <kbd>Page Up</kbd>
 
 ### Vertical
 
-Set the `orientation` attribute to `SliderOrientation.Vertical` to lay the slider out vertically. It defaults to `SliderOrientation.Horizontal`.
+Set `orientation="SliderOrientation.Vertical"` to lay out the slider vertically instead of the default `SliderOrientation.Horizontal`.
 
 <Demo src="/demo/ui/slider-vertical.html">
   <include>./_include/slider-vertical.mdx</include>
@@ -156,7 +153,7 @@ Set the `orientation` attribute to `SliderOrientation.Vertical` to lay the slide
 
 ### Disabled
 
-Set `disabled="true"` to prevent the user from interacting with the slider. Like a native control, a disabled slider doesn't post its value.
+Set `disabled="true"` to prevent users from focusing or moving the slider. A disabled slider is excluded from form submission.
 
 <Demo src="/demo/ui/slider-disabled.html">
   <include>./_include/slider-disabled.mdx</include>
@@ -164,21 +161,59 @@ Set `disabled="true"` to prevent the user from interacting with the slider. Like
 
 ### Read only
 
-Set `readonly="true"` to show the value without letting the user change it. A read-only slider looks like an editable one, its thumbs can still be focused, and it posts its value.
+Set `readonly="true"` to display the value without letting users change it. A read-only slider keeps editable styling, its thumbs remain focusable, and it posts its value when the form is submitted.
 
 <Demo src="/demo/ui/slider-read-only.html">
   <include>./_include/slider-read-only.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-slider>` an `id` and look up the custom element with `document.getElementById()`. Await `customElements.whenDefined("ui-slider")` before reading properties, assigning `format`, or calling `api` right after page load.
+
+The following script formats a range slider as currency, listens for committed changes, and resets the range from a button:
+
+```js
+await customElements.whenDefined("ui-slider");
+
+const slider = document.getElementById("price-slider");
+slider.format = { style: "currency", currency: "USD", maximumFractionDigits: 0 };
+
+slider.addEventListener("valuecommit", (event) => {
+  console.log("Selected price range:", event.detail.value);
+});
+
+document.getElementById("reset-price").addEventListener("click", () => {
+  slider.api.setValue([200, 800]);
+});
+```
+
+The following table lists the properties and controller methods exposed by the rendered `<ui-slider>` element.
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `value` | `number \| number[]` | Reads or sets the current value (a number for one thumb, or an array for multiple thumbs). Setting `value` updates the slider without raising `valuechange`. |
+| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | Formats values displayed in `<sa-slider-value>` and announced by screen readers for each thumb. |
+| `api.getValue()` | `() => number \| number[]` | Returns the current value. |
+| `api.setValue(value, options?)` | `(number \| number[], object?) => boolean` | Clamps, snaps to `step`, and sorts `value`, updates the slider, and raises `valuechange`. Returns `false` when canceled. |
+| `api.focus(thumb?)` | `(number?) => void` | Moves focus to the thumb at the zero-based `thumb` index, defaulting to the first thumb. |
+
+The following table lists the custom events raised by `<ui-slider>`. Attach listeners directly to the element because neither event bubbles.
+
+| Event | Detail | Bubbles | Cancelable | When it fires |
+| --- | --- | --- | --- | --- |
+| `valuechange` | `{ value, reason, thumb, event, source }` | <No /> | <Yes /> | Raised on every step while a value changes. Call `event.preventDefault()` to cancel the change. |
+| `valuecommit` | `{ value, reason, thumb, event, source }` | <No /> | <No /> | Raised once when an interaction that changed the value ends, such as pointer release, key release, or a screen reader adjustment. |
+
 ## Accessibility
 
-The slider follows the WAI-ARIA [slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) and [multi-thumb slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/) patterns. Each thumb contains a visually hidden native `<input type="range">`, which takes focus, so screen readers on phones can adjust it with their own gestures. The slider is a group around the thumbs. Thumbs are named by the field label; `thumb-labels` gives each thumb of a range slider its own name instead. Screen readers announce the value formatted with the slider's `format` and `locale`. They don't announce `<sa-slider-value>` as it changes, because the focused thumb already announces each change, and the marks are hidden from assistive technology.
+`<sa-slider>` follows the WAI-ARIA [slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) and [multi-thumb slider](https://www.w3.org/WAI/ARIA/apg/patterns/slider-multithumb/) patterns. Each thumb contains a visually hidden native `<input type="range">` that receives focus so touch screen readers can adjust the value with native gestures. StellarAdmin associates the field label with each thumb automatically via `aria-labelledby`, and you can supply `thumb-labels` to give each thumb of a range slider its own accessible name. When rendering a slider without `asp-for` or `label`, provide an accessible name using `aria-labelledby` or `thumb-labels`. Screen readers announce values formatted with `format` and `locale`, `<sa-slider-value>` is not announced as a live region because the focused thumb announces each change, and marks carry `aria-hidden="true"`.
 
-A thumb is focused with Tab, which moves through the thumbs in order. Right and Up arrows increase the value by one step, and Left and Down arrows decrease it; in right-to-left pages, Right decreases it and Left increases it. Page Up, Page Down and Shift with an arrow key move by `large-step`, and Home and End move to the minimum and maximum, or as far as a neighboring thumb allows.
+Press <kbd>Tab</kbd> to move focus through the thumbs in order. Press <kbd>Right Arrow</kbd> or <kbd>Up Arrow</kbd> to increase the value by one step, and <kbd>Left Arrow</kbd> or <kbd>Down Arrow</kbd> to decrease it. In right-to-left pages, <kbd>Right Arrow</kbd> decreases the value and <kbd>Left Arrow</kbd> increases it. Press <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, or <kbd>Shift</kbd> with an arrow key to move by `large-step`, and press <kbd>Home</kbd> or <kbd>End</kbd> to jump to the minimum or maximum (or as far as a neighboring thumb allows).
 
 ## Part classes
 
-Pass a `SliderClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-slider>` using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+Pass a `SliderClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-slider>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are added to the part's existing classes.
 
 <Demo src="/demo/ui/slider-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -234,48 +269,62 @@ Pass a `SliderClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
   </Tabs>
 </Demo>
 
+The following table lists the properties on `SliderClassNames` and the element each one targets.
+
 | Property | Target |
 | --- | --- |
-| `Root` | The generated field wrapper, when the input renders an implicit field. |
+| `Root` | The generated field wrapper, when the slider renders an implicit field. |
 | `Label` | The generated field label, when rendered. |
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The element that holds the track and thumbs. |
+| `Control` | The `<ui-slider>` element that holds the track and thumbs. |
 | `Track` | The full slider track. |
 | `Range` | The filled portion of the track. |
-| `Thumb` | Every slider thumb, including both thumbs of a range slider. |
+| `Thumb` | Every slider thumb, including every thumb of a range slider. |
 | `Marks` | The container that holds the marks. |
 | `Mark` | Every mark. |
 | `MarkLabel` | Every mark label. |
 
-Root, Label, Description, Error, and Content are inherited from `FieldClassNames`. They only style generated field elements; with `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself. The control-specific parts still apply. See [Field part classes](field#part-classes) for the shared behavior and a styled example.
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while the control-specific parts continue to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
-The slider has no Input part option. Use Track, Range, and Thumb to style its visible controls. Style `<sa-slider-value>` with its own `class` attribute.
+Use `Track`, `Range`, and `Thumb` to style the slider's track and thumbs, and apply `class` directly to `<sa-slider-value>` to style the readout.
 
 ## API Reference
 
 ### `<sa-slider>`
 
-Renders a web component containing the track and a thumb per value, which posts the slider's value with the form.
+Renders ui-sdk's `<ui-slider>` custom element containing the track, filled indicator, and one `<ui-slider-thumb>` per value. `aria-describedby`, `aria-invalid`, and `aria-labelledby` are moved to each thumb, while other standard HTML attributes such as `id` and `class` stay on `<ui-slider>`.
 
 <TypeTable
   type={{
+    "asp-for": {
+      description:
+        "An expression to evaluate against the current model. Bind to a number for a single thumb, or a collection of numbers for multiple thumbs.",
+      type: "ModelExpression",
+    },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "SliderClassNames",
     },
-    "asp-for": {
+    "column-span": {
       description:
-        "An expression to be evaluated against the current model. Bind to a number for a single thumb, or a collection of numbers for multiple thumbs.",
-      type: "ModelExpression",
+        "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md, and column-span-lg set the span at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description:
+        "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md, and column-start-lg set the start at 30rem, 40rem, and 56rem.",
+      type: "string",
+      default: "auto",
     },
     description: {
       description: "Description text for the implicit Field wrapper.",
       type: "string",
     },
     disabled: {
-      description: "Whether the slider is disabled and can't be moved. A disabled slider doesn't post its value.",
+      description: "Disables the slider so it cannot be focused or moved. A disabled slider is excluded from form submission.",
       type: "bool?",
       default: "false",
     },
@@ -285,7 +334,7 @@ Renders a web component containing the track and a thumb per value, which posts 
     },
     form: {
       description:
-        "The id of the <form> the slider's values post with. Use it when the slider isn't inside the form.",
+        "The id of the <form> the slider posts with when the slider is outside the form.",
       type: "string",
     },
     label: {
@@ -293,28 +342,28 @@ Renders a web component containing the track and a thumb per value, which posts 
       type: "string",
     },
     "large-step": {
-      description: "How far Page Up, Page Down and Shift with an arrow key move a thumb. Must be positive.",
+      description: "How far Page Up, Page Down, and Shift with an arrow key move a thumb. Must be positive.",
       type: "double?",
       default: "Ten steps",
     },
     locale: {
       description:
-        "The locale that values are formatted in, such as de-DE. Applies to <sa-slider-value>, generated mark labels and the value that screen readers announce for each thumb.",
+        "The locale values are formatted in, such as de-DE. Applies to <sa-slider-value>, generated mark labels, and the value screen readers announce for each thumb.",
       type: "string",
       default: "The current culture",
     },
     max: {
       description: "The highest value the slider can take. Must be greater than min.",
-      type: "double",
+      type: "double?",
       default: "100",
     },
     min: {
       description: "The lowest value the slider can take. Must be less than max.",
-      type: "double",
+      type: "double?",
       default: "0",
     },
     "min-steps-between-thumbs": {
-      description: "How many steps apart neighboring thumbs of a range slider stay.",
+      description: "The minimum number of steps kept between neighboring thumbs of a range slider.",
       type: "int?",
       default: "0",
     },
@@ -324,70 +373,58 @@ Renders a web component containing the track and a thumb per value, which posts 
       type: "string",
     },
     orientation: {
-      description: "The orientation of the slider.",
-      type: "SliderOrientation",
+      description: "The orientation of the slider track.",
+      type: "SliderOrientation?",
       typeDescription:
         "SliderOrientation.Horizontal | SliderOrientation.Vertical",
       default: "SliderOrientation.Horizontal",
     },
     readonly: {
-      description: "Shows the value without letting the user change it. The thumbs can still be focused, and the value is posted.",
+      description: "Displays the value without letting users change it. Thumbs remain focusable and the value is posted.",
       type: "bool?",
       default: "false",
     },
-    "wrap-in-field": {
-      description:
-        "Whether to wrap the slider in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a field.",
-      type: "bool",
-    },
-    "column-span": {
-      description:
-        "The number of columns the field spans in an `<sa-grid>`, from 1 to 12, or `full` for every column. Use `column-span-sm`, `column-span-md` and `column-span-lg` for the span once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "1",
-    },
-    "column-start": {
-      description:
-        "The column the field starts at in an `<sa-grid>`, from 1 to 12, or `auto` to follow the previous item. Use `column-start-sm`, `column-start-md` and `column-start-lg` for the start once the grid is at least 30rem, 40rem and 56rem wide.",
-      type: "string",
-      default: "auto",
-    },
     step: {
-      description: "The distance between the values the slider can take. Must be positive.",
-      type: "double",
+      description: "The distance between snap values along the track. Must be positive.",
+      type: "double?",
       default: "1",
     },
     "thumb-labels": {
       description:
-        "Comma-separated accessible names for the thumbs of a range slider, in order, such as Minimum price,Maximum price. A name can't contain a comma. Without them, every thumb is named by the field label.",
+        "Comma-separated accessible names for the thumbs of a range slider in order, such as Minimum price,Maximum price. A name cannot contain a comma. When omitted, each thumb uses the field label.",
       type: "string",
     },
     value: {
       description:
-        "The value(s) of the slider. A single number renders one thumb, and numbers separated by slashes (e.g. 20/80) render a thumb per value. Each value must be between min and max. Defaults to a single thumb at min. Ignored when asp-for is bound to a value that isn't null or empty.",
+        "The thumb value or slash-separated values, such as 20/80. Each value must be between min and max. Defaults to a single thumb at min, and is ignored when asp-for is bound to a non-empty value.",
       type: "string",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the slider in a Field with its label, description, and error. By default the slider is wrapped when it has a label, description, error, or bound property and is not already inside a Field.",
+      type: "bool?",
     },
   }}
 />
 
 ### `<sa-slider-value>`
 
-Renders the current value of a slider, which updates as the slider moves. Place it inside `<sa-slider>`. It has no attributes of its own.
+Renders a `<ui-slider-value>` element inside `<sa-slider>` that displays the current formatted value as the thumbs move, forwarding standard HTML attributes such as `class`.
 
 ### `<sa-slider-marks>`
 
-Renders the marks along a slider. Place it inside `<sa-slider>`. It contains `<sa-slider-mark>` elements, or generates marks when it has none.
+Renders a `<span aria-hidden="true">` container beside the slider track inside `<sa-slider>`, forwarding standard HTML attributes such as `class`. Contains explicit `<sa-slider-mark>` elements or generates marks automatically when empty.
 
 <TypeTable
   type={{
     interval: {
       description:
-        "The distance between generated marks, starting from the slider's minimum. Must be positive. A mark is always generated at the maximum, and an interval can generate at most 200 marks. Defaults to the slider's step.",
+        "The distance between generated marks starting from min. Must be positive and generate at most 200 marks. A mark is always generated at max. Defaults to the slider's step.",
       type: "double?",
     },
     labels: {
-      description: "Which generated marks show their formatted value.",
-      type: "SliderMarkLabels",
+      description: "Which generated marks display their formatted value.",
+      type: "SliderMarkLabels?",
       typeDescription:
         "SliderMarkLabels.None | SliderMarkLabels.Ends | SliderMarkLabels.All",
       default: "SliderMarkLabels.None",
@@ -402,13 +439,13 @@ Renders the marks along a slider. Place it inside `<sa-slider>`. It contains `<s
 
 ### `<sa-slider-mark>`
 
-Renders a mark at one value. Place it inside `<sa-slider-marks>`. Its content becomes the mark's label.
+Renders a `<span>` for a single mark inside `<sa-slider-marks>`, forwarding standard HTML attributes such as `class`. Its child content renders as the mark's label.
 
 <TypeTable
   type={{
     value: {
       description:
-        "The value the mark is placed at, between the slider's minimum and maximum, inclusive.",
+        "The value where the mark is placed, between the slider's min and max inclusive.",
       type: "double",
     },
   }}
