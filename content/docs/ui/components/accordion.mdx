@@ -1,6 +1,7 @@
 ---
 title: Accordion
 description: Divide content into vertically stacked collapsible sections
+uiSdk: accordion
 ---
 
 An accordion organizes content into vertically stacked sections that expand and collapse in place. Use it to keep lengthy content, such as FAQs or grouped settings, compact until the user opens a section.
@@ -16,28 +17,32 @@ Use the following structure for `<sa-accordion>`:
 ```text
 sa-accordion
 ├── sa-accordion-item
-│   ├── sa-accordion-item-title
-│   └── sa-accordion-item-content
+│   ├── sa-accordion-trigger
+│   └── sa-accordion-panel
 └── sa-accordion-item
-    ├── sa-accordion-item-title
-    └── sa-accordion-item-content
+    ├── sa-accordion-trigger
+    └── sa-accordion-panel
 ```
 
-Each `<sa-accordion-item>` pairs one `<sa-accordion-item-title>` trigger with one `<sa-accordion-item-content>` panel. Add as many `<sa-accordion-item>` children as needed.
+Each `<sa-accordion-item>` pairs one `<sa-accordion-trigger>` with one `<sa-accordion-panel>`. Give each item a unique `value` when you reference items from `default-value` or JavaScript, or omit `value` to generate sequential values (`item-1`, `item-2`, and so on). Set `heading-level` on `<sa-accordion>` so each trigger's heading matches the surrounding page outline, including when nesting one accordion inside another.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-accordion" element="ui-accordion" name="Accordion" page="accordion" />
 
 ## Examples
 
-### Single open item
+### Multiple open items
 
-Give multiple `<sa-accordion-item>` elements the same `name` attribute to link them into a single group so only one item stays open at a time. Opening another item in the group closes the currently open item automatically, using [the native `<details>` `name` attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details#name).
+Only one item stays open at a time by default, so opening another item closes the currently open item. Set `multiple="true"` on `<sa-accordion>` to let several items expand and collapse independently.
 
-<Demo src="/demo/ui/accordion-single.html">
-  <include>./_include/accordion-single.mdx</include>
+<Demo src="/demo/ui/accordion-multiple.html">
+  <include>./_include/accordion-multiple.mdx</include>
 </Demo>
 
 ### Expanded by default
 
-Add the `open` attribute to an `<sa-accordion-item>` to render that section expanded on page load.
+All items start closed by default. Set `open="true"` on an `<sa-accordion-item>`, or set `default-value` on `<sa-accordion>` to a comma-separated list of item values, to render sections expanded on page load.
 
 <Demo src="/demo/ui/accordion-open.html">
   <include>./_include/accordion-open.mdx</include>
@@ -45,31 +50,79 @@ Add the `open` attribute to an `<sa-accordion-item>` to render that section expa
 
 ### Disabled item
 
-Add the `disabled` attribute to an `<sa-accordion-item>` to dim its title and prevent pointer interaction.
+Set `disabled="true"` on an `<sa-accordion-item>` or `<sa-accordion-trigger>` to prevent that section from opening or closing, or set `disabled="true"` on `<sa-accordion>` to disable every item. Disabled triggers stay in the tab order so keyboard users can still reach them.
 
 <Demo src="/demo/ui/accordion-disabled.html">
   <include>./_include/accordion-disabled.mdx</include>
 </Demo>
 
-### Contained variant and title icons
+### Non-collapsible
 
-Set `variant="AccordionVariant.Contained"` on `<sa-accordion>` to display the items inside a bordered box with each title on a muted band. Set `icon` on `<sa-accordion-item-title>` to display an icon in a tile before the title and indent the item's content to align with the title.
+Set `collapsible="false"` on a single-selection `<sa-accordion>` so the open item stays expanded until the user selects another item. Pair `collapsible="false"` with `default-value` or `open="true"` so one section starts open on load.
+
+<Demo src="/demo/ui/accordion-collapsible.html">
+  <include>./_include/accordion-collapsible.mdx</include>
+</Demo>
+
+### Contained variant and trigger icons
+
+Set `variant="AccordionVariant.Contained"` on `<sa-accordion>` to display the items inside a bordered box with each trigger on a muted band. Set `icon` on `<sa-accordion-trigger>` to display an icon in a tile before the trigger label and indent the panel content to align with the label.
 
 <Demo src="/demo/ui/accordion-contained.html">
   <include>./_include/accordion-contained.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-accordion>` an `id` and look up the element with `document.getElementById()`. Wait for `customElements.whenDefined("ui-accordion")` before reading `value` or calling methods on `element.api` immediately after page load.
+
+The following script listens for `valuechange` on an accordion and opens a section programmatically:
+
+```js
+await customElements.whenDefined("ui-accordion");
+
+const faq = document.getElementById("booking-faq");
+faq.addEventListener("valuechange", (event) => {
+  console.log("Open items:", event.detail.value, event.detail.reason);
+});
+
+faq.api.open("payment");
+```
+
+The table below lists the properties and `api` methods exposed on `<sa-accordion>`:
+
+| Member | Description |
+| --- | --- |
+| `value` | Gets or sets the open items' values (`string[]`). Setting `value` updates the open items without firing events. |
+| `api.getValue()` | Returns the open items' values (`string[]`). |
+| `api.setValue(value)` | Sets the open items and returns `false` if the change was canceled. |
+| `api.isOpen(value)` | Returns `true` when the named item is open. |
+| `api.open(value)` | Opens the named item. Closes other open items when `multiple` is `false`. |
+| `api.close(value)` | Closes the named item unless `collapsible="false"` requires it to stay open. |
+| `api.toggle(value)` | Opens a closed item or closes an open item. |
+| `api.openAll()` | Opens every enabled item when `multiple="true"` is set. |
+| `api.closeAll()` | Closes every item that is allowed to close. |
+| `api.focus(value?)` | Moves focus to the named item's trigger, or to the first trigger when omitted. |
+
+The table below lists the custom events dispatched by `<sa-accordion>` and `<sa-accordion-item>`. None of these events bubble, so attach listeners directly to the target element or use a capture listener on `<sa-accordion>` for item events.
+
+| Event | Target | Detail | Bubbles | Cancelable | Description |
+| --- | --- | --- | --- | --- | --- |
+| `valuechange` | `<sa-accordion>` | `{ value: string[], reason: string }` | <No /> | <Yes /> | Fires before the open items change. `reason` is `"trigger-press"`, `"find-in-page"`, or `"imperative"`. Call `event.preventDefault()` to cancel the change. |
+| `openchange` | `<sa-accordion-item>` | `{ value: boolean, reason: string }` | <No /> | <Yes /> | Fires on each affected item before `valuechange`. Canceling any item's `openchange` cancels the whole change. |
+| `openchangecomplete` | `<sa-accordion-item>` | `{ value: boolean }` | <No /> | <No /> | Fires after the item's panel finishes opening or closing, including any height transition. |
+
 ## Accessibility
 
-Each `<sa-accordion-item>` renders a native `<details>` element with `<sa-accordion-item-title>` rendered as its `<summary>`. Browsers expose the disclosure role and expanded state to assistive technology automatically.
+`<sa-accordion>` follows the [WAI-ARIA accordion pattern](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/). Each `<sa-accordion-trigger>` renders a `<button type="button">` inside a heading (`<h3>` by default, controlled by `heading-level`), with `aria-expanded` and `aria-controls` managed automatically. Each `<sa-accordion-panel>` renders as a `region` landmark labeled by its trigger.
 
-Pressing <kbd>Tab</kbd> moves focus between item titles, and pressing <kbd>Enter</kbd> or <kbd>Space</kbd> expands or collapses the focused item. Because `<details>` does not have a native `disabled` attribute in HTML, `disabled` on `<sa-accordion-item>` dims the title and blocks pointer events via CSS without removing the `<summary>` from keyboard focus order. Keep item titles concise and descriptive so users understand what each section contains before expanding it.
+Pressing <kbd>Tab</kbd> moves focus between triggers, including disabled triggers, and pressing <kbd>Enter</kbd> or <kbd>Space</kbd> opens or closes the focused item. Disabled triggers and the open trigger of a `collapsible="false"` accordion report `aria-disabled="true"` while remaining focusable. When a panel closes while focus is inside it, focus returns to its trigger button. Keep trigger labels concise and set `heading-level` to match your document's heading hierarchy.
 
 ## API Reference
 
 ### `<sa-accordion>`
 
-Renders a `<div>` element that wraps the accordion items and forwards global HTML attributes.
+Renders a `<ui-accordion>` element that manages item selection and forwards global HTML attributes such as `id` and `class`.
 
 <TypeTable
   type={{
@@ -80,27 +133,106 @@ Renders a `<div>` element that wraps the accordion items and forwards global HTM
       typeDescription: "AccordionVariant.Default | AccordionVariant.Contained",
       default: "AccordionVariant.Default",
     },
+    multiple: {
+      description: "Whether several items can stay open at once instead of closing other open items.",
+      type: "bool?",
+      default: "false",
+    },
+    collapsible: {
+      description:
+        "Whether the open item can close in single-selection mode. Set to false to keep one item open until another item opens.",
+      type: "bool?",
+      default: "true",
+    },
+    "default-value": {
+      description: "Comma-separated values of items that start open on page load.",
+      type: "string?",
+      default: "null",
+    },
+    disabled: {
+      description: "Whether every item in the accordion is disabled. Triggers stay focusable.",
+      type: "bool?",
+      default: "false",
+    },
+    "heading-level": {
+      description: "The HTML heading level (1 to 6) rendered around each item's trigger button.",
+      type: "int?",
+      default: "3",
+    },
+    "keep-mounted": {
+      description: "Whether closed panels stay mounted in the DOM, hidden.",
+      type: "bool?",
+      default: "false",
+    },
+    "hidden-until-found": {
+      description:
+        "Whether closed panels render hidden=\"until-found\" so browser find-in-page and hash links can open matching panels.",
+      type: "bool?",
+      default: "false",
+    },
   }}
 />
 
 ### `<sa-accordion-item>`
 
-Renders a `<details>` element that forwards native `<details>` attributes such as `name` and `open`, as well as `disabled` for disabled styling.
-
-### `<sa-accordion-item-title>`
-
-Renders a `<summary>` element and appends a chevron indicator icon after the title content.
+Renders a `<ui-accordion-item>` element for one collapsible section and forwards global HTML attributes.
 
 <TypeTable
   type={{
-    icon: {
-      description: "The name of an icon displayed in a tile before the title.",
+    value: {
+      description:
+        "The unique value identifying this item within the accordion. Defaults to a generated sequential value such as item-1.",
       type: "string?",
       default: "null",
+    },
+    open: {
+      description: "Whether the item starts expanded on page load.",
+      type: "bool?",
+      default: "false",
+    },
+    disabled: {
+      description: "Whether this item is prevented from opening or closing. Its trigger stays focusable.",
+      type: "bool?",
+      default: "false",
     },
   }}
 />
 
-### `<sa-accordion-item-content>`
+### `<sa-accordion-trigger>`
 
-Renders a `<div>` element containing an inner wrapper `<div>` that receives any user-supplied `class` attribute.
+Renders a `<ui-accordion-header>`, heading element, `<ui-accordion-trigger>`, and `<button type="button">` with a trailing chevron indicator, forwarding global HTML attributes to the `<button>`.
+
+<TypeTable
+  type={{
+    icon: {
+      description: "The name of an icon displayed in a tile before the trigger label.",
+      type: "string?",
+      default: "null",
+    },
+    disabled: {
+      description: "Whether this trigger is prevented from opening or closing its item. It stays focusable.",
+      type: "bool?",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-accordion-panel>`
+
+Renders a `<ui-accordion-panel>` element containing an inner wrapper `<div>` that receives any user-supplied `class` attribute.
+
+<TypeTable
+  type={{
+    "keep-mounted": {
+      description: "Whether this closed panel stays mounted in the DOM, hidden. Overrides the accordion's keep-mounted setting.",
+      type: "bool?",
+      default: "null",
+    },
+    "hidden-until-found": {
+      description:
+        "Whether this closed panel renders hidden=\"until-found\" so browser find-in-page can open it. Overrides the accordion's hidden-until-found setting.",
+      type: "bool?",
+      default: "null",
+    },
+  }}
+/>
