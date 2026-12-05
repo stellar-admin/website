@@ -1,27 +1,31 @@
 ---
 title: Overview
-description: How StellarAdmin chooses how a value is displayed, and how to choose another display type
+description: How StellarAdmin chooses how a value is rendered, and how to choose another display type
 ---
 
-A *display type* determines how a value is displayed on a resource's [view page](/docs/admin/view-pages), in a [display field](/docs/admin/fields#displaying-values-that-arent-edited), and in grids. StellarAdmin chooses each value's display type from the property's type and attributes as follows:
+A *display type* determines how a value is rendered on a resource's [view page](/docs/admin/view-pages), in a [display field](/docs/admin/fields#displaying-non-editable-fields), in a [record summary](/docs/admin/record-summaries), and in index tables and cards.
+
+The following table shows the default display type StellarAdmin chooses from each property's type and attributes:
 
 | Property | Display type |
 | --- | --- |
-| `string` | `TextDisplay` |
+| `string` or related resource record | `TextDisplay` |
 | `string` with `[EmailAddress]` | `EmailDisplay` |
 | `string` with `[Phone]` | `PhoneDisplay` |
 | `string` with `[Url]` | `LinkDisplay` |
 | `string` with `[DataType(DataType.Html)]` | `HtmlDisplay` |
-| Numbers | `NumberDisplay` |
+| Numbers (`byte`, `short`, `int`, `long`, `float`, `double`, `decimal`, and unsigned variants) | `NumberDisplay` |
 | `DateOnly`, `DateTime`, `DateTimeOffset`, `TimeOnly` | `DateDisplay` |
 | `bool` | `BooleanDisplay` |
-| Enum | `EnumDisplay` |
-| List of strings or numbers, such as `List<string>` or `int[]` | `BadgeDisplay` |
-| Dictionary with a string or enum key, and a string, number or enum value | `BadgeDisplay` |
+| Enum (except `[Flags]` enums) | `EnumDisplay` |
+| Array or list of strings or non-nullable numbers (except `byte[]`), such as `List<string>` or `int[]` | `BadgeDisplay` |
+| `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key, and a string, number, or enum value | `BadgeDisplay` |
+
+Nullable value types such as `int?`, `bool?`, and `DateOnly?` use the same default display type as their underlying types. When a property has a `[UIHint]` attribute, StellarAdmin renders that [display template](/docs/admin/display-templates) instead of the default display type.
 
 ## Choosing another display type
 
-To use another display type, call `UseDisplay()` on the column or the display field. To change the display type's settings, pass a callback function. The example below displays whether a traveller has opted in to marketing as text instead of an icon:
+To use another display type, call `UseDisplay<TDisplay>()` on the column, display field, card entry, or summary item. To change the display type's settings, pass a configuration callback. The example below renders whether a traveler has opted in to marketing as text instead of an icon:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -44,9 +48,11 @@ admin.AddEfCoreResource<Traveller>(resource =>
 });
 ```
 
+The screenshot below shows the resulting **Marketing opt-in** column displaying `"Subscribed"` and `"Not subscribed"`:
+
 <Screenshot name="displays-grid" alt="The travellers grid with Subscribed or Not subscribed in the Marketing opt-in column" todo="Travellers index grid with first name, last name, email and marketing opt-in columns, showing both Subscribed and Not subscribed rows." />
 
-You can find more details on the various display types on the following pages:
+The following pages cover each built-in display type:
 
 | Display type | Page |
 | --- | --- |
@@ -58,10 +64,10 @@ You can find more details on the various display types on the following pages:
 | `ImageDisplay` | [Images](/docs/admin/image-display) |
 | `IconDisplay` | [Icons](/docs/admin/icon-display) |
 
-For a display type StellarAdmin doesn't have, write a [custom display](/docs/admin/custom-displays).
+To render values with your own Razor markup or custom settings, create a [display template](/docs/admin/display-templates) or a [custom display](/docs/admin/custom-displays).
 
 ## Empty values
 
-When a value is `null` or empty, StellarAdmin displays the column's or the field's `EmptyText`. If `EmptyText` isn't set, it uses the property's `[DisplayFormat(NullDisplayText)]`. Without either, the grid displays an empty cell, and a display field displays a dash.
+A value is empty when it is `null`, a blank or whitespace-only string, or an empty collection. For an empty value, StellarAdmin displays the column's, display field's, or card entry's `EmptyText`. When `EmptyText` is not set, StellarAdmin uses the property's `[DisplayFormat(NullDisplayText)]`. When neither is set, table cells stay empty, and display fields, view pages, cards, and record summaries display a dash (`—`).
 
-`ImageDisplay` is the exception: it displays a placeholder for an empty value.
+Unlike other built-in display types, `ImageDisplay` renders a placeholder for an empty value instead of the empty text.

@@ -5,11 +5,11 @@ description: Editable fields, display fields and read-only values on a form
 
 ## Introduction
 
-A *field* allows you to edit a property of your resource on a form. To add a field, call `Add()` on the fields builder, with an expression that selects the property. The property must have a public getter and a public setter. If it doesn't have a public setter, StellarAdmin leaves the field out and reports a [configuration problem](/docs/admin/configuration-problems).
+A *field* edits a property of your resource on a form. Call `Add()` on the fields builder with an expression that selects the property. The selected property must have a public getter and a public setter, except for many-to-many navigations on EF Core resources. When a property has no public setter, StellarAdmin leaves the field out and reports a [configuration problem](/docs/admin/configuration-problems).
 
 ## Configuring a field
 
-The `Add()` method can take an optional `configure` parameter which contains a field builder that allows you to specify additional configuration for the field. The second field in the example below uses the field builder to override the field's default title (which displays in the label).
+`Add()` returns a field builder so you can chain calls such as `ReadOnly()`, or you can pass a `configure` callback to set properties on the field builder. The example below uses the callback overload to override the default label of `DepartureId`:
 
 ```cs
 resource.AllowEdit(edit => edit.Fields(fields =>
@@ -21,17 +21,13 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 
 ## Setting the label and help text
 
-You can override a field's label the help text that displays below the field using the field builder's `Title` and `Description` properties.
+By default, a field's label comes from the first available source in this order: `Title` on the field builder, the property's `[Display(Name)]` attribute, the referenced resource's singular label for a single-value choice or lookup field, or the property name split into words (such as `"Start Date"` for `StartDate`).
 
-By default, the `Title` is the property name split into words, for example "Start Date" for `StartDate`. You can override the title either by using the `[Display(Name)]` attribute on the property or by specifying the `Title` on the field builder. The `Title` on the field builder takes precedence.
+Validation error messages use the field's resolved label, whether it comes from `Title`, `[Display(Name)]`, a referenced resource, or the property name. Messages written directly by a validation library such as FluentValidation keep that library's own field names.
 
-A field that references another resource is labeled with that resource's label unless the field sets a `Title` or the property has a `[Display(Name)]`.
+Help text displayed below the field defaults to the property's `[Display(Description)]` attribute. Set `Description` on the field builder to override it for a specific form.
 
-Validation error messages use the field's label, so they always match it, whether the label comes from `Title`, `[Display(Name)]` or the property name. Messages that a validation library such as FluentValidation writes itself use that library's own names.
-
-The help text uses the property's `[Display(Description)]` attribute value, but can be overridden by using the `Description` property of the field builder.
-
-The example below sets the label and the help text of a departure's `StartDate`:
+The example below sets the label and help text of a departure's `StartDate` using `[Display]`:
 
 ```cs
 public class Departure
@@ -41,11 +37,13 @@ public class Departure
 }
 ```
 
+The screenshot below shows the rendered **Start date** field with its help text underneath:
+
 <Screenshot name="fields-label-help-text" alt="The Start date field with its label and the help text The first day of the trip" />
 
 ## Making fields read-only or disabled
 
-To display a field's editor but stop people from changing its value, make the field read-only or disabled. The example below configures `Reference` as read-only, `Total` read-only once a booking is confirmed, and disables `Notes`:
+To display a field's editor without letting users change its value, call `ReadOnly()` or `Disabled()` on the field builder. The example below makes `Reference` always read-only, makes `TotalAmount` read-only once a booking is confirmed, and disables `SpecialRequests`:
 
 ```cs
 resource.AllowEdit(edit => edit.Fields(fields =>
@@ -56,23 +54,27 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 }));
 ```
 
+The screenshot below shows a booking edit page with a read-only **Reference** field and a faded, disabled **Special Requests** field:
+
 <Screenshot name="fields-read-only-disabled" alt="A booking's edit page with a read-only reference and faded, disabled special requests" />
 
-Read only fields visually look the same as an editable field and can receive keyboard focus, but the user will not be able to edit the value. Disabled fields appears grayed out and will not receive keyboard focus when the user tabs through the field.
+Read-only fields look like editable fields and can receive keyboard focus, while preventing edits. Disabled fields appear faded and skip keyboard focus when tabbing through the form.
 
-StellarAdmin ignores any value posted for a read-only or disabled field, so nobody can change the value by editing the page's HTML. A field that is both read-only and disabled appears as disabled.
+StellarAdmin ignores any value posted for a read-only or disabled field, so editing the page's HTML cannot change the stored value. A field marked both read-only and disabled renders as disabled.
 
-The `ReadOnly(condition)` overload allows you to specify an expression that determines whether the field is read-only. The expression is evaluated when the form loads, so the field doesn't change while someone edits other fields. 
+The `ReadOnly(predicate)` overload accepts a delegate that returns `true` when the field must be read-only for a record. StellarAdmin evaluates the predicate against the record as it loads (or the new model on a create form) before binding posted values, so the field's state doesn't change while someone edits other fields.
 
-You can also use the `[ReadOnly(true)]` or `[Editable(false)]` attributes on a property to make it read-only.
+Adding `[ReadOnly(true)]` or `[Editable(false)]` to a property also makes its field read-only.
 
 ## Displaying non-editable fields
 
-Both read-only and disabled fields still display the field's editor. However, StellarAdmin also supports the concept of [display fields](/docs/admin/displays), which renders a value on the form without an editor. Use it for values nobody edits, such as a reference number or the date a record was created. 
+Read-only and disabled fields still render an editor control. To render a value as plain text without an editor, add a [display field](/docs/admin/displays) for values nobody edits, such as a reference number or creation date.
+
+The screenshot below shows a booking edit page with four display fields above an editable **Status** field:
 
 <Screenshot name="fields-display-fields" alt="A booking's edit page with its reference, booking date, traveller's email and total as text, and an editable status" />
 
-To add a display field, call `AddDisplayField()`. The example below adds four display fields and one editable field:
+Call `AddDisplayField()` on the fields builder to add a display field. The example below adds four display fields and one editable field:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -88,40 +90,47 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 }));
 ```
 
-As opposed to fields bound to an editor, the property of a display field only requires a public getter. You can also use the property of a referenced resource, such as `booking.Traveller.Email`. For an EF Core resource, StellarAdmin loads the related record.
+Unlike editable fields, a display field property only requires a public getter. You can select a property of a related record, such as `booking.Traveller.Email`, and StellarAdmin loads the related record automatically for EF Core resources.
 
-The following members are available on the display field builder.
+The display field builder provides the following settings:
 
 | Member | Description |
 | --- | --- |
-| `Title` | Sets the label. The default is the same as for an editable field. |
-| `EmptyText` | Sets the text for an empty value. The default is the property's `[DisplayFormat(NullDisplayText)]`, or a dash. |
-| `Orientation` | Places the label above the value with `DisplayFieldOrientation.Vertical`, the default, or beside it with `Horizontal`. |
-| `UseDisplay<TDisplay>()` | Renders the value with a different [display type](/docs/admin/displays). |
+| `Title` | Sets the label. Defaults to the property's `[Display(Name)]` or split property name. |
+| `EmptyText` | Sets the text displayed for an empty value. Defaults to the property's `[DisplayFormat(NullDisplayText)]` or a dash. |
+| `Orientation` | Places the label above the value with `DisplayFieldOrientation.Vertical` or beside it with `DisplayFieldOrientation.Horizontal`. Defaults to the containing section's orientation, or `DisplayFieldOrientation.Vertical`. |
+| `UseDisplay<TDisplay>()` | Renders the value with a specific [display type](/docs/admin/displays). |
 
-You can also display a computed value as a display property, such as the price per traveller. A computed value has no property to take its label from, so you must set its `Title`. 
+A display field can also compute its value from an expression, such as the price per traveler. Computed fields have no property to derive a label from, so you must set `Title` or StellarAdmin leaves the field out and reports a configuration problem.
 
-The example below computes the price per traveller and uses a [number display](/docs/admin/number-and-date-displays):
+The example below computes the price per traveler and formats it with a [number display](/docs/admin/number-and-date-displays):
 
 ```cs
 fields.AddDisplayField(booking => booking.TotalAmount / booking.Passengers.Count, field =>
 {
-    field.Title = "Per traveller";
+    field.Title = "Per traveler";
     field.UseDisplay<NumberDisplay>(number => number.Format = "C");
 });
 ```
 
 ## Display a list of display fields
 
-You can add a list of display fields to a form using `AddDetails()`. StellarAdmin renders the fields as a list of labels and values. The example below places the booking's editable fields in two columns on the left, and a **History** card with two display fields in a narrow column on the right:
+Call `AddDetails()` on the fields builder to group read-only display fields into a titled section rendered as a list of labels and values. The example below places the booking's editable fields in two columns on the left and a **History** card with two display fields on the right:
 
 ```cs
 using StellarAdmin.UI;
 
 resource.AllowEdit(edit => edit.Fields(fields =>
 {
-    //... some code omitted for brevity
-
+    fields.Columns(3);
+    fields.AddGroup(group =>
+    {
+        group.ColumnSpan(2);
+        group.Columns(2);
+        group.Add(booking => booking.TravellerId);
+        group.Add(booking => booking.DepartureId);
+        group.Add(booking => booking.Status);
+    });
     fields.AddDetails("History", details =>
     {
         details.Layout = FormSectionLayout.Card;
@@ -132,16 +141,18 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 }));
 ```
 
+The screenshot below shows the resulting edit page with the **History** details card beside the editable fields:
+
 <Screenshot name="fields-details" alt="A booking's edit page with its fields on the left and a History card showing when it was booked and its reference on the right" />
 
-The details builder has the following members:
+The details builder provides the following members:
 
 | Member | Description |
 | --- | --- |
-| `Description` | Sets the text below the section's title. |
-| `Layout` | Sets the section to one of the [section layouts](/docs/admin/form-layout#choosing-how-sections-look). |
-| `Orientation` | Places each label above its value with `DetailsOrientation.Vertical`, the default, or beside it with `Horizontal`. |
-| `Variant` | Lays out the fields in a grid with `DetailsVariant.Default`, the default, or in rows with a line between them with `Divided`. |
-| `Add()` | Adds a display field, with the same settings as `AddDisplayField()`. |
+| `Description` | Sets the supporting text below the section's title. |
+| `Layout` | Sets the section to one of the [section layouts](/docs/admin/form-layout#section-layout). |
+| `Orientation` | Places each label above its value with `DetailsOrientation.Vertical` (the default) or beside it with `DetailsOrientation.Horizontal`. |
+| `Variant` | Lays out the fields in a grid with `DetailsVariant.Default` (the default) or in rows separated by a divider line with `DetailsVariant.Divided`. |
+| `Add()` | Adds a display field with the same settings as `AddDisplayField()`. |
 | `Columns()` | Sets the [number of columns](/docs/admin/form-layout#laying-out-fields-in-columns). |
 

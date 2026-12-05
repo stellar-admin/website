@@ -5,7 +5,7 @@ description: Formatted text stored as HTML
 
 ## Introduction
 
-The *rich text editor* allows users to edit formatted text, such as headings, lists, links and tables, and stores it as HTML in a `string` property. A property with `[DataType(DataType.Html)]` is rendered as a rich text editor:
+The *rich text editor* lets users edit formatted content such as headings, lists, quotes, code blocks, links and tables, and stores the result as HTML in a `string` property. A `string` property decorated with `[DataType(DataType.Html)]` is rendered as a rich text editor by default, as shown below:
 
 ```cs
 public class Trip
@@ -15,17 +15,17 @@ public class Trip
 }
 ```
 
-The editor has a toolbar with the typical functions you will find in rich text editors. It also supports slash commands (i.e. typing <kbd>/</kbd> at the start of a new line) for adding blocks, and Markdown shortcuts such as `##`, `-` and `>`.
+The toolbar provides undo and redo, text styles (paragraph and headings 1 to 3), inline formatting (bold, italic, underline, strikethrough and inline code), bulleted and numbered lists, quotes, code blocks, links, tables and dividers. Users can also open a slash command menu by typing <kbd>/</kbd> at the start of a line, or use Markdown shortcuts such as `##`, `-`, `1.`, `>`, ```` ``` ```` and `---`. The screenshot below displays a trip's description in the rich text editor:
 
 <Screenshot name="rich-text-editor-trip" alt="A trip's description in the rich text editor, with the toolbar above headings and a bulleted list" />
 
-<Callout>
-    The rich text editor is only supported on forms and doesn't work in an [inline row](/docs/admin/data-layouts/tables/inline-editing).
+<Callout type="info">
+    The rich text editor renders on forms only and is not supported in an [inline row](/docs/admin/data-layouts/tables/inline-editing).
 </Callout>
 
 ## Changing the editor's settings
 
-You can explicitly use the rich text editor for a property by calling `UseRichTextEditor()` and using the builder callback to configure the editor:
+Call `UseRichTextEditor()` to render any `string` property as a rich text editor or customize its settings. The example below sets a placeholder and an initial height of 12 lines:
 
 ```cs
 fields.Add(trip => trip.Description).UseRichTextEditor(editor =>
@@ -35,16 +35,20 @@ fields.Add(trip => trip.Description).UseRichTextEditor(editor =>
 });
 ```
 
+The table below lists the settings available on `RichTextEditor`:
+
 | Setting | What it does |
 | --- | --- |
-| `Placeholder` | Sets the text displayed while the editor is empty. |
-| `Rows` | Sets the number of lines the editor has room for before it grows. The default is 8. |
+| `Placeholder` | Sets the hint text displayed while the editor is empty. |
+| `Rows` | Sets the initial number of visible lines before the editor grows. Defaults to `8`. Must be `1` or greater. |
+| `MaxFileSize` | Sets the largest uploaded image size in bytes when `StoreImage()` is configured. Defaults to 5 MB (`5 * 1024 * 1024`). |
+| `AcceptedTypes` | Sets the accepted image media types when `StoreImage()` is configured. Defaults to JPEG, PNG, WebP, GIF and AVIF (`image/jpeg`, `image/png`, `image/webp`, `image/gif`, `image/avif`). |
 
 ## Add image support
 
-To allow users to insert images in the rich text editor, you must call `StoreImage()` on the builder and specify a function that saves the image. The function must save the file and return a `string` with the URL the text loads the image from. The URL can be relative, such as `/photos/beach.jpg`.
+To allow inserting images in the rich text editor, call `StoreImage()` and provide a delegate that saves the uploaded `IFormFile`. The delegate must return a non-empty `string` containing the URL the editor loads the image from, which can be a relative URL such as `"/photos/beach.jpg"`.
 
-The example below saves the photo with the `PhotoStore` from the [image editor](/docs/admin/image-editor) page, which returns the file name, and turns the file name into a URL:
+The example below saves each image with the `IPhotoStore` service from the [image editor](/docs/admin/image-editor) page and returns its URL:
 
 ```cs
 fields.Add(trip => trip.Description).UseRichTextEditor(editor =>
@@ -59,13 +63,13 @@ fields.Add(trip => trip.Description).UseRichTextEditor(editor =>
 });
 ```
 
-When image support is enabled, users can also paste and drop to insert images.
+Once `StoreImage()` is configured, users can insert images from the toolbar, from the slash command menu, or by pasting or dropping image files into the editor. StellarAdmin checks each upload against `MaxFileSize` and `AcceptedTypes` before calling `StoreImage()`, and never deletes uploaded files when images are removed from the text or a form is abandoned.
 
 ## Sanitizing the HTML
 
-StellarAdmin sanitizes the HTML when the form is saved, and again when the HTML is rendered. The default sanitizer keeps the elements supported by the editor: headings, paragraphs, lists, quotes, code, tables, links, images and line breaks. It keeps `http`, `https` and `mailto` links and relative URLs, and removes everything else, including scripts, event handlers, styles and classes.
+StellarAdmin sanitizes rich text HTML when the form is saved and again when the HTML is rendered. The default sanitizer keeps the elements produced by the editor: headings (`h1` to `h6`), paragraphs, inline formatting (`strong`, `em`, `u`, `s`, `code`), lists, quotes, code blocks, tables, links, images, dividers and line breaks. It permits `http`, `https` and `mailto` URLs as well as relative URLs, and removes everything else, including scripts, event handlers, inline styles and CSS classes.
 
-You can write a custom sanitizer by creating a class that implements `IRichTextSanitizer` and registering it with the DI container.
+To replace the default sanitizer, implement `IRichTextSanitizer` and register your implementation with dependency injection:
 
 ```cs
 using StellarAdmin.Resources;

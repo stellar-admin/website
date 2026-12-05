@@ -1,15 +1,15 @@
 ---
 title: Booleans and enums
-description: Display a bool as an icon or text, and an enum member by its name
+description: Render a bool as an icon or text, and an enum member by its display name
 ---
 
 ## Displaying booleans
 
-StellarAdmin displays a `bool` property with `BooleanDisplay`, which displays a check mark for `true` and a cross for `false`.
+StellarAdmin renders `bool` and `bool?` properties with `BooleanDisplay`. By default, `BooleanDisplay` displays a check mark icon for `true` and a cross icon for `false`, as shown in the **Published** column below:
 
 <Screenshot name="boolean-and-enum-displays-icon-grid" alt="The trips grid with a check mark or a cross in the Published column" />
 
-To display text instead, or an icon and text, set `Appearance`. The example below displays whether a trip is published as "Live" or "Draft":
+To display text instead of an icon, or both an icon and text, set `Appearance` to a `BooleanDisplayAppearance` value. The example below displays whether a trip is published as `"Live"` or `"Draft"`:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -23,20 +23,24 @@ columns.Add(trip => trip.IsPublished, column =>
     }));
 ```
 
+The screenshot below shows the **Published** column rendering `"Live"` and `"Draft"`:
+
 <Screenshot name="boolean-and-enum-displays-grid" alt="The trips grid with Live or Draft in the Published column" />
 
-`BooleanDisplay` has the following members:
+The following table lists the properties of `BooleanDisplay`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `Appearance` | Determines how the value is displayed: `BooleanDisplayAppearance.Icon`, `Text` or `IconAndText`. The default is `Icon`. |
-| `TrueText`, `FalseText` | Specifies the text for `true` and `false` values. The defaults are "Yes" and "No". When only the icon is displayed, screen readers announce the text. |
+| `Appearance` | Controls how the value is rendered: `BooleanDisplayAppearance.Icon`, `BooleanDisplayAppearance.Text`, or `BooleanDisplayAppearance.IconAndText`. The default is `BooleanDisplayAppearance.Icon`. |
+| `TrueText`, `FalseText` | Text for `true` and `false` values. The defaults are `"Yes"` and `"No"`. When `Appearance` is `BooleanDisplayAppearance.Icon`, screen readers still announce this text. |
 
-A `bool?` that is `null` displays the column's or the field's [empty text](/docs/admin/displays#empty-values).
+A `bool?` property whose value is `null` displays the [empty text](/docs/admin/displays#empty-values).
 
 ## Displaying enums
 
-StellarAdmin displays an enum property with `EnumDisplay`, which displays the value specified using the member's `[Display(Name)]` attribute. If the member has no `[Display]` attribute, `EnumDisplay` displays the member's name split into words, so `NorthAmerica` is displayed as "North America".
+StellarAdmin renders non-flags enum properties with `EnumDisplay`. When an enum member has a `[Display(Name)]` attribute, `EnumDisplay` displays that name. When a member has no `[Display]` attribute, `EnumDisplay` splits the member's name into title-cased words, so `NorthAmerica` displays as `"North America"`. `EnumDisplay` has no settings.
+
+In the enum below, `Easy` displays as `"Easy"` and `Moderate` displays as `"Moderate effort"`:
 
 ```cs
 public enum Difficulty
@@ -47,3 +51,5 @@ public enum Difficulty
     Moderate,
 }
 ```
+
+Enums marked with `[Flags]` do not use `EnumDisplay` by default.

@@ -3,7 +3,7 @@ title: Overview
 description: How StellarAdmin chooses a field's editor, and how to choose another
 ---
 
-A field's *editor* is the control people use to enter the field's value, such as a text input or a checkbox. StellarAdmin derives the field's editor from the property's type and attributes. The table below lists the editor StellarAdmin chooses for each kind of property:
+A field's *editor* is the control users interact with to enter the field's value, such as a text input or a checkbox. StellarAdmin chooses a default editor from the property's type and data annotations. The table below lists the default editor StellarAdmin chooses for each kind of property:
 
 | Property | Editor |
 | --- | --- |
@@ -11,23 +11,23 @@ A field's *editor* is the control people use to enter the field's value, such as
 | `string` with `[EmailAddress]`, `[Phone]`, `[Url]` or `[DataType(DataType.Password)]` | Email, phone, URL or password input |
 | `string` with `[DataType(DataType.MultilineText)]` | Textarea |
 | `string` with `[DataType(DataType.Html)]` | Rich text editor |
-| Numbers | Number input |
-| `DateOnly`, `DateTime`, `TimeOnly` | Date, date and time, or time input |
-| `DateTimeOffset` | Text input that keeps the offset |
+| Numbers (`byte`, `sbyte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `float`, `double`, `decimal`) | Number input |
+| `DateOnly`, `DateTime`, `TimeOnly` (or `[DataType(DataType.Date)]`, `[DataType(DataType.DateTime)]`, `[DataType(DataType.Time)]`) | Date, date and time, or time input |
+| `DateTimeOffset` | Text input in round-trip format that keeps the offset |
 | `bool` | Checkbox |
-| `bool?` | Select with Yes, No and Not set |
+| `bool?` | Select with **Yes**, **No** and **Not set** options |
 | Enum | Select of the enum's members |
 | Enum with `[Flags]` | Text input |
-| List of strings or numbers, such as `List<string>` or `int[]` | List editor |
-| Dictionary with a string or enum key, and a string, number or enum value | Dictionary editor |
+| Array or list of strings or non-nullable numbers (except `byte[]`), such as `List<string>` or `int[]` | List editor |
+| `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key and a string, number or enum value | Dictionary editor |
 | Foreign key to a registered resource (EF Core) | Lookup |
 | Many-to-many navigation to a registered resource (EF Core) | Multi-lookup |
 
 ## Choosing another editor
 
-You can change the default editor by calling one of the predefined `Use...Editor()` methods. Most editor methods have a callback parameter that allows further configuration of the editor.
+Call one of the `Use...Editor()` methods on a field builder to replace the default editor or customize its settings. Each method has a parameterless overload that uses the editor's defaults and an overload with a configuration callback.
 
-The example below uses a textarea for the summary, a switch for `IsPublished`, and a slider for the group size:
+The example below uses a textarea for `Summary`, a switch for `IsPublished`, and a slider with marks every 2 steps for `MaxGroupSize`:
 
 ```cs
 fields.Add(trip => trip.Summary).UseTextareaEditor(textarea => textarea.Rows = 4);
@@ -36,39 +36,39 @@ fields.Add(trip => trip.MaxGroupSize).UseSliderEditor(slider =>
 {
     slider.Min = 2;
     slider.Max = 16;
-    slider.ValueFormat = "{0} people";
+    slider.MarkInterval = 2;
 });
 ```
 
-Some editor properties will derive their default values from the underlying field attribute, unless explicitly specified. For example, a slider's range can be specified by adding the `[Range]` attribute to the property. 
+Some editor settings derive their defaults from data annotations on the property unless specified otherwise. For example, `SliderEditor` reads `Min` and `Max` from a `[Range]` attribute on the property, and `OneTimeCodeEditor` reads `Length` from `[StringLength]` or `[MaxLength]`.
 
-Each editor's page lists its settings and their defaults:
+The table below lists every built-in editor method and its documentation page:
 
 | Editor | Method | Page |
 | --- | --- | --- |
 | Text input | `UseTextInputEditor()` | [Inputs](/docs/admin/inputs#entering-text-and-numbers) |
 | Textarea | `UseTextareaEditor()` | [Inputs](/docs/admin/inputs#entering-long-text) |
 | Date, date and time, time | `UseDateInputEditor()`, `UseDateTimeInputEditor()`, `UseTimeInputEditor()` | [Inputs](/docs/admin/inputs#entering-dates-and-times) |
-| Checkbox, switch | `UseCheckboxEditor()`, `UseToggleEditor()` | [Inputs](/docs/admin/inputs#entering-yes-or-no) |
-| Slider | `UseSliderEditor()` | [Inputs](/docs/admin/inputs#choosing-a-number-with-a-slider) |
-| One-time code | `UseOneTimeCodeEditor()` | [Inputs](/docs/admin/inputs#entering-a-code) |
+| Checkbox, switch | `UseCheckboxEditor()`, `UseToggleEditor()` | [Inputs](/docs/admin/inputs#selecting-boolean-values) |
+| Slider | `UseSliderEditor()` | [Inputs](/docs/admin/inputs#using-a-slider) |
+| One-time code | `UseOneTimeCodeEditor()` | [Inputs](/docs/admin/inputs#entering-a-code-or-pin) |
 | Select, radio group, segmented control | `UseSelectEditor()`, `UseRadioGroupEditor()`, `UseSegmentedControlEditor()` | [Choices](/docs/admin/choice-editors) |
 | Checkbox group, toggle group | `UseCheckboxGroupEditor()`, `UseToggleGroupEditor()` | [Choices](/docs/admin/choice-editors) |
 | List, dictionary | `UseListEditor()`, `UseDictionaryEditor()` | [Lists and dictionaries](/docs/admin/list-and-dictionary-editors) |
-| Lookup, multi-lookup | `UseLookupSheetEditor()`, `UseMultiLookupSheetEditor()` | [Selecting a related record](/docs/admin/foreign-keys), [selecting several related records](/docs/admin/many-to-many) |
+| Lookup, multi-lookup | `UseLookupSheetEditor()`, `UseMultiLookupSheetEditor()` | [Selecting a related record](/docs/admin/foreign-keys), [Selecting several related records](/docs/admin/many-to-many) |
 | Image | `UseImageEditor()` | [Images](/docs/admin/image-editor) |
 | Rich text | `UseRichTextEditor()` | [Rich text](/docs/admin/rich-text-editor) |
 | Icon | `UseIconEditor()` | [Icons](/docs/admin/icon-editor) |
 
-If the editor you specify does not support the underlying data type, StellarAdmin will fall back to the property's default editor based on its data type.
+If an editor does not support the property's type, StellarAdmin falls back to the property's default editor and reports a [configuration problem](/docs/admin/configuration-problems).
 
-You can also create your own [custom editors](/docs/admin/custom-editors).
+When none of the built-in editors fit your needs, you can build [custom editors](/docs/admin/custom-editors).
 
 ## Adding CSS classes
 
-StellarAdmin allows you to pass CSS classes to the various editors via their `ClassNames` property. The `ClassNames` property will have various sub properties to target specific areas of the editor, such as the `Root`, `Content`, `Label`, `Control`, `Description` and `Error`. 
+Every editor exposes a `ClassNames` property that adds CSS classes to specific parts of the rendered editor: `Root`, `Content`, `Label`, `Control`, `Description` and `Error`. Some editors expose additional part properties, such as `Mark`, `MarkLabel`, `Marks` and `Value` on `SliderEditor`, `Image` and `Note` on `ImageEditor`, `Media` on choice editors, and `Option` on `RadioGroupEditor`.
 
-The example below adds a class to the textarea of the trip's summary:
+The example below adds a CSS class to the textarea control for `Summary`:
 
 ```cs
 fields.Add(trip => trip.Summary).UseTextareaEditor(textarea =>
@@ -77,7 +77,7 @@ fields.Add(trip => trip.Summary).UseTextareaEditor(textarea =>
 });
 ```
 
-Define the class in a stylesheet in your app's `wwwroot` folder, and add the stylesheet with `AddStylesheet()`. The stylesheet below gives the summary a striped background, to mark it as a restricted field:
+Define the class in a stylesheet under your app's `wwwroot` folder. The stylesheet below gives the summary field a striped amber background to mark it as restricted:
 
 ```css
 .trip-summary {
@@ -87,6 +87,8 @@ Define the class in a stylesheet in your app's `wwwroot` folder, and add the sty
 }
 ```
 
+Register the stylesheet with `AddStylesheet()` when configuring StellarAdmin:
+
 ```cs
 builder.Services.AddStellarAdmin(admin =>
 {
@@ -94,7 +96,7 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The trip's summary is then displayed with the striped background:
+With the stylesheet registered, the trip's summary textarea displays the striped background:
 
 <Screenshot name="editors-css-classes" alt="A trip's edit page with the Summary textarea's striped amber background and border" />
 

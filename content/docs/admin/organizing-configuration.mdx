@@ -5,15 +5,9 @@ description: Keep Program.cs small as your admin panel grows
 
 ## Organizing resource registration
 
-If you have used ASP.NET Core Minimal APIs, you know that it can clutter up your `Program.cs` very quickly with a lot of code and turn it into an unmaintainable mess. 
+Once your admin panel has more than a few resources, keeping all resource definitions in `Program.cs` makes the file hard to read. Prefer moving each resource's configuration into an extension method on `StellarAdminBuilder` in its own file, because each resource stays self-contained and easy to maintain.
 
-*Sadly, StellarAdmin suffers from the same problem.* Once you have more than a few resources, configuring them all in `Program.cs` makes the file hard to read. 
-
-Luckily for us, people have solved this problem in Minimal APIs using various approaches, and we can use those same approaches to make our StellarAdmin configuration more readable and maintainable.
-
-The approach we recommend is to move each resource's configuration into an extension method in its own file in a separate directory.
-
-For example, we can define our `Guide` resource in an extension method in `/Admin/GuidesAdmin.cs`.
+The example below defines the `Guide` resource in an extension method in `Admin/GuidesAdmin.cs`:
 
 ```cs
 // Admin/GuidesAdmin.cs
@@ -25,19 +19,19 @@ public static class GuidesAdmin
     public static StellarAdminBuilder AddGuides(this StellarAdminBuilder admin) =>
         admin.AddEfCoreResource<Guide>(resource =>
         {
-            // ... some config omitted for brevity
-
             resource.SidebarItem(item => item.Group = "Operations");
-            resource.Index(index => index.AddTable("guides", table => table.Columns(columns => columns.Add(guide => guide.LastName))));
+            resource.Index(index => index.AddTable("guides", table =>
+                table.Columns(columns => columns.Add(guide => guide.LastName))));
         });
 }
 ```
 
-Other resource definitions can be moved out into their own files in a similar manner. We can then add an `AddResources()` call in `Admin/AdminResources.cs` that ties all the resource registration methods together.
-
+Move your other resource definitions into their own files the same way, then group the calls in a single `AddResources()` extension method in `Admin/AdminResources.cs`:
 
 ```cs
 // Admin/AdminResources.cs
+using StellarAdmin;
+
 public static class AdminResources
 {
     public static StellarAdminBuilder AddResources(this StellarAdminBuilder admin) =>
@@ -45,7 +39,7 @@ public static class AdminResources
 }
 ```
 
-Which leaves just the single call to `AddResources()` inside the configuration callback of `AddStellarAdmin()`.
+With the resource registrations grouped, `Program.cs` only needs a single call to `AddResources()` inside `AddStellarAdmin()`:
 
 ```cs
 // Program.cs
@@ -59,21 +53,23 @@ builder.Services.AddStellarAdmin(admin =>
 
 ## Sharing field definitions
 
-Another common area where you can share configuration is the field definitions for a resource's create and edit forms. These are often the same and since the field builders for both take a parameter of type `ResourceFieldsBuilder<TResource>`, these can also be extracted to a single shared method as per the example below.
+A resource's create and edit forms often display the same fields. Because `Fields()` on both `AllowCreate()` and `AllowEdit()` accepts a delegate taking `ResourceFieldsBuilder<TResource>`, you can extract the shared fields into a single method:
 
 ```cs
+using StellarAdmin;
+using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Resources.Builders;
+
 public static class GuidesAdmin
 {
     public static StellarAdminBuilder AddGuides(this StellarAdminBuilder admin) =>
         admin.AddEfCoreResource<Guide>(resource =>
         {
-            // ... some config omitted for brevity
-
             resource.AllowCreate(create => create.Fields(GuideFields));
             resource.AllowEdit(edit => edit.Fields(GuideFields));
         });
-    
-    static void GuideFields(ResourceFieldsBuilder<Guide> fields)
+
+    private static void GuideFields(ResourceFieldsBuilder<Guide> fields)
     {
         fields.Add(guide => guide.FirstName);
         fields.Add(guide => guide.LastName);

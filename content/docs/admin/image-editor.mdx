@@ -5,11 +5,11 @@ description: Upload images, and store a reference to them
 
 ## Using the image editor
 
-The *image editor* allows a user to upload an image, and stores a reference to the image in a `string` property, such as a file name, a storage key or a URL. The image editor also allows users to upload files by dropping it on the editor.
+The *image editor* lets users upload an image by picking a file or dropping one on the editor, and stores a reference to the image in a `string` property, such as a file name, a storage key or a URL. The screenshot below displays the image editor with a destination's hero image:
 
 <Screenshot name="image-editor-intro" alt="The image editor showing a destination's hero image" />
 
-To use the image editor, call `UseImageEditor()` and pass `StoreImage()` a function that saves the file.
+Call `UseImageEditor()` and pass `StoreImage()` a delegate that saves the uploaded file. The example below saves `HeroImageUrl` through an `IPhotoStore` service:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -21,9 +21,9 @@ fields.Add(destination => destination.HeroImageUrl).UseImageEditor(image =>
 });
 ```
 
-When someone uploads an image, StellarAdmin checks the file's size and type, and then calls the `StoreImage()` function with the uploaded `IFormFile`. The function must save the file and return a `string`, which StellarAdmin stores in the property when the form is saved. The function must not return `null`, an empty string or whitespace, since an empty value means "no image". If it does, the upload fails with a server error, and the editor displays a message that the file couldn't be uploaded.
+When a user selects an image, StellarAdmin uploads the file immediately, validates its size and type on the server, and calls `StoreImage()` with the uploaded `IFormFile`. The delegate must save the file and return a non-empty `string`, which StellarAdmin stores in the property when the form is saved. Returning `null`, an empty string or whitespace fails the upload with a server error and displays an error message in the editor.
 
-The example below saves the photo in the app's `wwwroot/photos` folder, and returns the file name:
+The example below saves each photo in `wwwroot/photos` and returns the generated file name:
 
 ```cs
 public class PhotoStore(IWebHostEnvironment environment) : IPhotoStore
@@ -41,29 +41,30 @@ public class PhotoStore(IWebHostEnvironment environment) : IPhotoStore
 }
 ```
 
-You will typically not store the full URL needed to display the image in the browser, but rather just something like a filename. You can specify a `ResolveUrl()` function that turns the property value into a proper URL the browser can display.
+By default, StellarAdmin treats the stored string value as the image URL. When your property stores a file name or storage key instead of a browser-accessible URL, call `ResolveUrl()` to turn the stored value into a URL. The example below resolves file names stored by `PhotoStore` to `/photos/...` URLs:
 
 ```cs
 using StellarAdmin.Resources.Editors;
 
 fields.Add(destination => destination.HeroImageUrl).UseImageEditor(image =>
 {
-    image.StoreImage(...);
+    image.StoreImage((file, services, cancellationToken) =>
+        services.GetRequiredService<IPhotoStore>().SaveAsync(file, cancellationToken));
     image.ResolveUrl(value => $"/photos/{value}");
 });
 ```
 
-To build the URL with a service registered with dependency injection, pass a function that also takes the services and a cancellation token: `ResolveUrl(async (value, services, cancellationToken) => ...)`.
+To build the URL using a service from dependency injection, pass an asynchronous delegate to `ResolveUrl(async (value, services, cancellationToken) => ...)`.
 
-To display the image in the grid or on the view page, use the [`ImageDisplay`](/docs/admin/image-display) display type, with the same `ResolveUrl()` function.
+To display the image in a table or on a view page, configure the [`ImageDisplay`](/docs/admin/image-display) display type with the same `ResolveUrl()` delegate.
 
 <Callout type="warn">
-    You must specify a `StoreImage()` handler for your image editor. Without it, StellarAdmin leaves the field off the form, and reports a [configuration problem](/docs/admin/configuration-problems).
+    An editable image field must configure a `StoreImage()` delegate. Without one, StellarAdmin omits the field from the form and reports a [configuration problem](/docs/admin/configuration-problems).
 </Callout>
 
 ## Changing the editor's settings
 
-The example below uses the compact layout for a guide's photo, and accepts files up to 10 MB:
+You can customize the editor's layout, file size limit and accepted media types inside the `UseImageEditor()` callback. The example below uses the compact layout for a guide's photo and accepts files up to 10 MB:
 
 ```cs
 fields.Add(guide => guide.PhotoUrl).UseImageEditor(image =>
@@ -75,18 +76,24 @@ fields.Add(guide => guide.PhotoUrl).UseImageEditor(image =>
 });
 ```
 
+The table below lists the settings available on `ImageEditor`:
+
 | Setting | What it does |
 | --- | --- |
-| `Layout` | Sets how the editor is laid out: `ImageEditorLayout.Dropzone`, a drop zone that displays the image with replace and remove buttons over it; `Compact`, a thumbnail beside upload and remove buttons; or `Attachment`, a row with the thumbnail and the file's name. The default is `Dropzone`. |
-| `MaxFileSize` | Sets the largest file the editor accepts, in bytes. The default is 5 MB. |
-| `AcceptedTypes` | Sets the media types the editor accepts, such as `image/png`. The default is JPEG, PNG, WebP, GIF and AVIF. To accept SVG files, add `image/svg+xml`. |
+| `Layout` | Sets how the editor renders on a form: `ImageEditorLayout.Dropzone` (drop zone with replace and remove buttons over the image), `Compact` (thumbnail beside upload and remove buttons) or `Attachment` (row with thumbnail and file name). Defaults to `ImageEditorLayout.Dropzone`. |
+| `MaxFileSize` | Sets the largest accepted file size in bytes. Defaults to 5 MB (`5 * 1024 * 1024`). StellarAdmin raises the upload endpoint's request body limit to match. |
+| `AcceptedTypes` | Sets the accepted media types, such as `"image/png"`. Defaults to JPEG, PNG, WebP, GIF and AVIF (`image/jpeg`, `image/png`, `image/webp`, `image/gif`, `image/avif`). For the default formats, the server verifies the file's header bytes in addition to the declared media type. Add `"image/svg+xml"` to accept SVG files. |
+
+`MaxFileSize` must be greater than `0`, and `AcceptedTypes` must contain at least one media type. If either setting is invalid, StellarAdmin falls back to the default value and reports a [configuration problem](/docs/admin/configuration-problems).
+
+The screenshot below compares all three `ImageEditorLayout` values:
 
 <Screenshot name="image-editor-layout" alt="A destination's hero image in each layout of the image editor" variants={["Dropzone", "Compact", "Attachment"]} />
 
-In an [inline row](/docs/admin/data-layouts/tables/inline-editing), the image editor is a thumbnail button. If someone saves the row while an image is uploading, StellarAdmin asks them to wait for the upload, and doesn't save the row.
+In an [inline row](/docs/admin/data-layouts/tables/inline-editing), the image editor always renders as a thumbnail button. If a user tries to save the row while an upload is still in progress, StellarAdmin prompts them to wait for the upload and does not save the row. The screenshot below displays an inline editing row with its image thumbnail button:
 
 <Screenshot name="image-editor-inline-row" alt="The destinations grid with one row being edited, with its hero image as a thumbnail button, a name input and a featured checkbox" />
 
 ## Deleting images
 
-StellarAdmin never deletes images. When a user removes an image using the image editor, StellarAdmin only clears the value of the field. The underlying image is not deleted. Likewise, when a user replaces an image with a new one - the previous image is not deleted. If you want to delete unused images, you must write your own logic to do this on a periodic basis.
+StellarAdmin never deletes image files. Removing an image clears only the property's value, replacing an image leaves the previous file in storage, and abandoning a form after uploading leaves the newly uploaded file in storage. To reclaim unused files, run your own periodic cleanup process.

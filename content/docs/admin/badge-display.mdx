@@ -1,24 +1,26 @@
 ---
 title: Badges
-description: Display a list, a dictionary, related records or a single value as badges
+description: Render a list, a dictionary, related records, or a single value as badges
 ---
 
 ## Introduction
 
-`BadgeDisplay` displays a value as a [badge](/docs/ui/components/badge), or each item of a collection as its own badge. 
+`BadgeDisplay` renders a single value as a [badge](/docs/ui/components/badge), or each item of a collection as its own badge. The screenshot below shows a trip's departure airports and baggage allowance rendered as badges in the grid:
 
 <Screenshot name="badge-display-grid" alt="The trips grid with each trip's departure airports and baggage allowance as badges" />
 
-StellarAdmin uses `BadgeDisplay` by default for these properties:
+StellarAdmin uses `BadgeDisplay` by default for these property types:
 
-- An array or list of strings or numbers, such as a trip's highlights. This covers `T[]`, `List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>` and `IReadOnlyCollection<T>`.
-- A `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key, and a string, number or enum value. Each entry is displayed as a badge in the format `<key>: <value>`, for example `pt: Passeio por Lisboa`.
+- An array or list of strings or non-nullable numbers (except `byte[]`), such as a trip's highlights. The supported collection types are `T[]`, `List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>`, and `IReadOnlyCollection<T>`.
+- A `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a `string` or enum key, and a `string`, number, or enum value. Each entry renders as a badge in the format `<key>: <value>`, such as `pt: Passeio por Lisboa`.
 
-For other properties, you can explicitly call `UseDisplay<BadgeDisplay>()` to [display related records](#displaying-related-records-as-badges) or [a single value](#displaying-a-single-value-as-a-badge) as badges.
+For other properties, call `UseDisplay<BadgeDisplay>()` to [display related records](#displaying-related-records-as-badges) or [display a single value](#displaying-a-single-value-as-a-badge) as badges.
 
 ## Limiting the number of badges
 
-To limit the number from the collection that are displayed, set `Limit`. When there are more items than `Limit`, `BadgeDisplay` displays one more badge with the number of the other items, such as `+2`, and lists them when people hover over it. The example below displays at most 2 of a trip's departure airports, as outline badges:
+By default, `BadgeDisplay` renders every item in a collection. To cap the number of badges displayed, set `Limit`. When a collection has more items than `Limit`, `BadgeDisplay` renders one additional outline badge displaying the remaining count, such as `+2`, with a tooltip listing the hidden items.
+
+The example below displays at most 2 of a trip's departure airports as outline badges:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -32,42 +34,55 @@ columns.Add(trip => trip.DepartureAirports, column =>
     }));
 ```
 
+The screenshot below shows the trips grid with at most two departure airports per row as outline badges:
+
 <Screenshot name="badge-display-limit" alt="The trips grid with at most two of each trip's departure airports as outline badges" />
 
-`BadgeDisplay` has the following members:
+The following table lists the members of `BadgeDisplay`:
 
 | Member | Description |
 | --- | --- |
-| `Limit` | Specifies the maximum number of badges displayed. The default is `null`, which displays every item in the list. |
-| `Variant` | Sets the [variant](/docs/ui/components/badge) of the badges, for example `BadgeVariant.Outline`. The default is `Secondary`. |
+| `Limit` | Maximum number of badges displayed for a collection. The default is `null`, which displays every item. |
+| `Variant` | Visual style of the badges from `BadgeVariant` (`Default`, `Secondary`, `Destructive`, `Outline`, `Ghost`, or `Link`). The default is `BadgeVariant.Secondary`. |
+| `UseText<TItem>()` | Sets a delegate that returns the badge text for each value or collection item. |
 
-Every badge has the same `Variant`. To vary a badge's variant depending on its value, use a [custom display](/docs/admin/custom-displays).
+Every badge in the column or field uses the same `Variant`. To choose a badge's variant from its value, write a [display template](/docs/admin/display-templates) or a [custom display](/docs/admin/custom-displays).
 
 ## Displaying related records as badges
 
-You can display a collection of related records, such as a trip's tags, using `UseDisplay<BadgeDisplay>()`. When the related type is a resource, each badge displays the record's [title](/docs/admin/titles-and-references):
+To display a collection of related records as badges, call `UseDisplay<BadgeDisplay>()`. When the related type is a registered resource, such as `TripTag`, each badge displays the record's [title](/docs/admin/titles-and-references):
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 columns.Add(trip => trip.Tags, column => column.UseDisplay<BadgeDisplay>());
 ```
 
+The screenshot below shows each trip's related tags rendered as badges:
+
 <Screenshot name="badge-display-related-grid" alt="The trips grid with each trip's tags as badges" />
 
-When the related type isn't a resource, call `UseText()` to specify the text displayed inside the badge:
+When the item type is not a registered resource, or when you want different text inside each badge, call `UseText<TItem>()` with a delegate that returns the badge text:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 columns.Add(guide => guide.Trips, column =>
 {
     column.UseDisplay<BadgeDisplay>(badge => badge.UseText<Trip>(trip => trip.Title));
 });
 ```
 
+`UseText<TItem>()` is skipped for `null` items. If `TItem` does not match the property's value type or collection item type, StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems) and leaves out the column or field.
+
 ## Displaying a single value as a badge
 
-`BadgeDisplay` can also display a single value, such as an enum member or a status, as one badge. The example below displays the trip's difficulty as a badge:
+`BadgeDisplay` also renders a single value, such as an enum member or status string, as one badge. The example below displays each trip's difficulty as a badge:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 columns.Add(trip => trip.Difficulty, column => column.UseDisplay<BadgeDisplay>());
 ```
 
-To set the text of the badge, call `UseText()` with the type of the value.
+To customize the text of a single-value badge, call `UseText<TItem>()` with the value's type.

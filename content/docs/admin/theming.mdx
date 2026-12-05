@@ -3,11 +3,9 @@ title: Theming
 description: Change how the admin panel looks with a theme, and add your own stylesheets and scripts
 ---
 
-## Introduction
+By default, the admin panel uses the StellarAdmin.UI [default theme](/docs/ui/theming). Because the admin panel is built with [StellarAdmin.UI components](/docs/ui), you can customize its appearance with a CSS theme file that overrides [theme variables](/docs/ui/theme-variables) such as colors, fonts and corner radius.
 
-The admin panel is built with the [StellarAdmin.UI components](/docs/ui), and uses the same themes. A theme is a CSS file that sets the [theme variables](/docs/ui/theme-variables), such as the colors, fonts and corner radius. Without one, the admin panel uses the [default theme](/docs/ui/theming).
-
-To use a theme, save its file in your app's `wwwroot` folder, and add it with `AddStylesheet()`:
+To apply a theme, save the CSS file in your app's `wwwroot` folder and register it with `AddStylesheet()`. The example below loads `wwwroot/css/theme.css` on every admin panel page:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -16,21 +14,21 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-StellarAdmin loads your stylesheets after its own, in the order you add them, so the theme's variables replace the default ones.
+StellarAdmin loads your stylesheets after its own (`stellar-admin.css` and `stellar-admin-panel.css`), in the order you add them, so your theme variables replace the default ones.
 
 ## Making a theme
 
-You can create your own theme in any of these ways:
+Create a theme file in any of the following ways:
 
-- Start from a preset in the [theme builder](/theme-builder), change it, and download the file.
-- Ask your coding agent to make one, with the [stellar-admin-theme skill](/docs/ui/agent-skills#creating-a-theme).
-- Write one by hand from the [theme variables](/docs/ui/theme-variables).
+- Start from a preset in the [theme builder](/theme-builder), adjust its settings, and download the CSS file.
+- Ask your coding agent to generate one with the [`stellar-admin-theme` skill](/docs/ui/agent-skills#creating-a-theme-with-the-skill).
+- Write a CSS file by hand using the [Theme Variables](/docs/ui/theme-variables) reference.
 
-A theme has a light and a dark variant. See [dark mode](/docs/ui/dark-mode).
+Every theme includes light and dark variants. For how to switch pages to dark mode, see [Dark Mode](/docs/ui/dark-mode).
 
 ## Adding fonts
 
-When the theme uses a web font, add the font's stylesheet before the theme. The example below loads Lexend from Google Fonts:
+When your theme uses a web font, add the font stylesheet before the theme stylesheet. The example below loads Lexend from Google Fonts before applying `theme.css`:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -40,18 +38,16 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-See [adding fonts](/docs/ui/theming#adding-fonts) for how a theme sets its fonts.
+For how a theme configures its font variables, see [Adding fonts](/docs/ui/theming#adding-fonts) in the StellarAdmin.UI theming guide.
 
 ## Adding your own stylesheets and scripts
 
-StellarAdmin's stylesheet only has the classes its own components use. To use other classes, such as Tailwind classes, in your [custom pages](/docs/admin/host-pages) or [custom editors](/docs/admin/custom-editors), add a stylesheet and reference it with `AddStylesheet()`.
+StellarAdmin's stylesheet includes only the classes its own components use. To use additional styles, such as Tailwind CSS utility classes, in your [custom pages](/docs/admin/host-pages) or [custom editors](/docs/admin/custom-editors), register your stylesheet with `AddStylesheet()`.
 
-To add a script to every page of the admin panel, call `AddScript()`:
+To load a script on every page of the admin panel, call `AddScript()`. The example below loads `wwwroot/js/admin.js`:
 
 ```cs
 admin.AddScript("~/js/admin.js");
 ```
 
-StellarAdmin loads your scripts with `defer`, after its own, in the order you add them.
-
-Pass `AddStylesheet()` and `AddScript()` an absolute URL, or a path in your app that starts with `~/`. Adding the same path twice adds it once.
+StellarAdmin loads your scripts with the `defer` attribute after its own scripts, in the order you add them. Both `AddStylesheet()` and `AddScript()` accept an absolute URL or an app-relative path starting with `~/`. Adding the same path more than once registers it only once.

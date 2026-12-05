@@ -3,13 +3,17 @@ title: Layout
 description: Sections, groups and columns for longer forms
 ---
 
-By default, StellarAdmin displays a form's fields one below the other, in a single column. In most cases, however, it makes for a better user experience group fields together in logical sections and even display multiple fields next to each other in a row.
+By default, StellarAdmin displays a form's fields stacked in a single column. For longer forms, group related fields into sections, untitled groups, and multi-column grids.
+
+The screenshot below shows a trip edit page with a two-column **Trip** section and a three-column **Pricing** section:
 
 <Screenshot name="form-layout-sections" alt="The trip edit page with a Trip section in two columns and a Pricing section in three" todo="Whole window: the trip edit page with the sections above." />
 
 ## Splitting a form into sections
 
-To add a section, call `AddSection()` with the section's title. In the section builder you can add fields, display fields, details sections, groups and other sections. You can also provide more useful information to the user about the information contained in the section using the `Description` property.
+Call `AddSection()` with a section title to group fields under a heading. Inside the section builder, you can add editable fields, display fields, details sections, groups, and nested sections. Set `Description` to display supporting text under the section title.
+
+The example below adds a **Trip** section with a description and two columns:
 
 ```cs
 resource.AllowEdit(edit => edit.Fields(fields =>
@@ -29,17 +33,21 @@ resource.AllowEdit(edit => edit.Fields(fields =>
 
 ## Section layout
 
-You can specify various layouts for a form section.
+Form sections support three `FormSectionLayout` styles, with `Split` as the default. The table below describes each layout:
 
 | Layout | How the section looks |
 | --- | --- |
-| `Stacked` | The title and description are above the fields. |
-| `Split` | The title and description are beside the fields, when there's room. This is the default. |
-| `Card` | The title, description and fields are in a bordered card. |
+| `Stacked` | The title and description display above the fields. |
+| `Split` | The title and description display beside the fields when space permits. This layout is the default. |
+| `Card` | The title, description, and fields display inside a bordered card. |
+
+The screenshot below compares the **Trip** section across all three layouts:
 
 <Screenshot name="form-layout-section-layout" alt="The Trip section in each layout" variants={["Stacked", "Split", "Card"]} todo="Crops of the Trip section from the first example in each layout." />
 
-You can set the layout on a global level for all forms in the application, on a form level for all sections on a specific form, or on an individual section level. The example below displays every form's sections in cards, the trip edit page's sections stacked, and its **Pricing** section split:
+You can set the section layout globally for every form in the application, per form on the create or edit builder, or per section on the section builder. Each narrower scope overrides the one above it. Sections rendered inside a lookup's create sheet always stack regardless of the configured layout because the sheet is narrow.
+
+The example below uses `Card` globally, overrides the trip edit page to `Stacked`, and sets the **Pricing** section to `Split`:
 
 ```cs
 using StellarAdmin.UI;
@@ -72,7 +80,9 @@ builder.Services.AddStellarAdmin(admin =>
 
 ## Grouping fields together
 
-A *group* lays out fields together, without a title or a border. Use a group to put several small fields on one row of a larger form. To add a group, call `AddGroup()`. The example below puts the price, duration and group size in three columns:
+A *group* arranges fields together without a heading or border. Use `AddGroup()` to place several compact fields on one row inside a larger form or section.
+
+The example below places price, duration, and group size across three columns:
 
 ```cs
 fields.AddGroup(group =>
@@ -87,7 +97,7 @@ fields.AddGroup(group =>
 
 ## Laying out fields in columns
 
-You can specify the number of columns for a form, section, details section, or group, using the `Columns()` method. The example below gives the form two columns, and makes `Name` span both:
+Call `Columns()` on a form, section, details section, or group to arrange its items in columns. The example below gives the form two columns and makes `Title` span both:
 
 ```cs
 fields.Columns(2);
@@ -96,12 +106,13 @@ fields.Add(trip => trip.BasePrice);
 fields.Add(trip => trip.DurationDays);
 ```
 
-`Columns(2)` displays two columns from the medium breakpoint and above, but below the medium breakpoint, they will be displayed in a single column. You can specify the number of columns at each breakpoint using a column builder. The example below uses two columns from the small breakpoint, and three from the large breakpoint:
+`Columns(2)` uses one column below the `Medium` breakpoint and two columns from `Medium` and above. Pass a callback to `Columns()` to configure the column count at each breakpoint. The example below uses two columns from `Small` and three from `Large`:
 
 ```cs
 section.Columns(columns => columns.Small(2).Large(3));
 ```
-The breakpoints are the following sizes:
+
+The table below lists the minimum width for each breakpoint:
 
 | Breakpoint | Minimum width |
 | --- | --- |
@@ -110,17 +121,18 @@ The breakpoints are the following sizes:
 | `Medium` | 40rem |
 | `Large` | 56rem |
 
-`Base` defaults to one column, and a breakpoint you don't set uses the number of columns of the breakpoint below it. The number of columns must be from 1 to 12.
+`Base` defaults to `1` column, and any breakpoint you omit inherits the column count of the breakpoint below it. Column counts must be between `1` and `12`. Values outside that range are clamped and reported as a [configuration problem](/docs/admin/configuration-problems).
 
-The breakpoints measure the width of the form, section or group, not the width of the browser window. A narrow section, or a create page that opens in a side sheet from a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup), displays fewer columns.
+Breakpoints measure the width of the form, section, or group rather than the browser window. A narrow section, or a create form opened in a side sheet from a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup), automatically uses fewer columns.
 
-You can also set the number of columns an items spans, or the column number it should start in.
+You can also control how many columns an item spans and which column it starts in. The table below lists the placement methods available on fields, display fields, sections, details sections, and groups:
 
 | Method | What it does |
 | --- | --- |
-| `ColumnSpan(2)` | Spans two columns. |
-| `ColumnSpan(span => span.Medium(2))` | Spans two columns from the `Medium` breakpoint. |
-| `ColumnSpanFull()` | Spans every column. |
-| `ColumnStart(1)` | Starts in the first column, so the item starts a new row. |
+| `ColumnSpan(2)` | Spans two columns at every width (clamped to the grid's column count). |
+| `ColumnSpan(span => span.Medium(2))` | Sets the column span per breakpoint, including `BaseFull()`, `SmallFull()`, `MediumFull()`, and `LargeFull()`. |
+| `ColumnSpanFull()` | Spans every column in the grid. |
+| `ColumnStart(1)` | Starts in the first column so the item begins a new row. |
+| `ColumnStart(start => start.Medium(2))` | Sets the starting column per breakpoint, including `SmallAuto()`, `MediumAuto()`, and `LargeAuto()`. |
 
-StellarAdmin ignores `ColumnStart()` when the grid has one column, or when the item would extend past the last column.
+StellarAdmin ignores `ColumnStart()` when the grid has only one column or when the item would extend past the last column.

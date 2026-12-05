@@ -3,13 +3,13 @@ title: Overriding pages
 description: Replace a page of the admin panel with your own Razor view
 ---
 
-StellarAdmin renders each page of the admin panel with a Razor view that's compiled into the `StellarAdmin` package. To override a page, add a view with the same path to your app. As with any Razor class library, ASP.NET Core uses your app's view instead of the package's.
+StellarAdmin renders each admin panel page with a Razor view compiled into the `StellarAdmin` package. To override a page, add a view at the same path in your app. As with any Razor class library, ASP.NET Core uses your app's view instead of the package's.
 
-Most of the time, you'll keep StellarAdmin's content and add your own around it, such as a summary above the grid of an index page.
+In most overrides, you keep StellarAdmin's page content by rendering its page Tag Helper and add your own markup around or inside it, such as a summary alert above an index page's grid.
 
 ## Adding the view imports [#view-imports]
 
-StellarAdmin's own `_ViewImports.cshtml` is compiled into the package, so it doesn't apply to your views. Before you override a page or a template, add a `_ViewImports.cshtml` to your app's `Areas/StellarAdmin/Views/` folder that imports StellarAdmin's namespaces and Tag Helpers:
+StellarAdmin's own `_ViewImports.cshtml` is compiled into the package, so it does not apply to views in your app. Before you override a page or template, add a `_ViewImports.cshtml` file to your app's `Areas/StellarAdmin/Views/` folder that imports StellarAdmin's namespaces and Tag Helpers:
 
 ```razor title="Areas/StellarAdmin/Views/_ViewImports.cshtml"
 @using StellarAdmin
@@ -22,11 +22,11 @@ StellarAdmin's own `_ViewImports.cshtml` is compiled into the package, so it doe
 @addTagHelper *, StellarAdmin
 ```
 
-Replace `Voyager.Models` with the namespace of your own models. If the folder has no `_ViewImports.cshtml`, Razor doesn't process tags such as `<sa-index-page>`, and writes them to the page as plain HTML. The page then looks empty where the tag is, without an error.
+Replace `Voyager.Models` with the namespace of your own models. Without a `_ViewImports.cshtml` in that folder, Razor does not process Tag Helpers such as `<sa-index-page>`, writes them to the output as plain HTML tags, and renders an empty area without raising an error.
 
 ## Overriding a resource's page
 
-To override a page of one resource, add a view named after the page, in a folder named after the resource's [slug](/docs/admin/resources#changing-the-url-and-labels). The view's model depends on the page:
+To override a page for a single resource, add a view named after the page in a folder named after the resource's [slug](/docs/admin/resources#changing-the-urls). The following table lists the view path and model type for each resource page:
 
 | Page | View | Model |
 | --- | --- | --- |
@@ -35,15 +35,15 @@ To override a page of one resource, add a view named after the page, in a folder
 | Edit | `Areas/StellarAdmin/Views/{slug}/Edit.cshtml` | `ResourceFormPageViewModel` |
 | View | `Areas/StellarAdmin/Views/{slug}/View.cshtml` | `ResourceViewPageViewModel` |
 
-For example, the index page of a resource with the `bookings` slug is `Areas/StellarAdmin/Views/bookings/Index.cshtml`. The folder name ignores case, so `Views/Bookings/` works too.
+For example, the index page of a resource with the `bookings` slug is `Areas/StellarAdmin/Views/bookings/Index.cshtml`. Compiled view lookup ignores case, so `Areas/StellarAdmin/Views/Bookings/Index.cshtml` works too.
 
-To override a page for all resources, add `ResourceIndex.cshtml`, `ResourceCreate.cshtml`, `ResourceEdit.cshtml` or `ResourceView.cshtml` to `Areas/StellarAdmin/Views/Shared/`. The model of `ResourceIndex.cshtml` is `IResourceIndexPageViewModel`, because the view is used for resources of different types. A view in a resource's folder overrides the shared view for that resource.
+To override a page for every resource at once, add `ResourceIndex.cshtml`, `ResourceCreate.cshtml`, `ResourceEdit.cshtml`, or `ResourceView.cshtml` to `Areas/StellarAdmin/Views/Shared/`. Use `IResourceIndexPageViewModel` as the `@model` of `ResourceIndex.cshtml`, because that view renders resources of different types. A view in a specific resource's folder takes precedence over the shared view for that resource.
 
 ## Adding content to a page
 
-Your view renders StellarAdmin's content of the page with the page's [Tag Helper](/docs/admin/page-tag-helpers), such as `<sa-index-page>`, and adds its own content around it.
+An overridden view renders StellarAdmin's default page content through the page's [Tag Helper](/docs/admin/page-tag-helpers), such as `<sa-index-page>`, and places custom content before or after it.
 
-The example below displays the number of bookings that are waiting for confirmation above the grid of the bookings index page:
+The example below displays the number of bookings waiting for confirmation in an alert above the bookings index page:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/Index.cshtml"
 @model ResourceIndexPageViewModel<Booking>
@@ -63,15 +63,15 @@ The example below displays the number of bookings that are waiting for confirmat
 <sa-index-page model="Model" />
 ```
 
-Set `ViewData["Title"]` to `Model.Title`, as StellarAdmin's own views do, so the browser tab displays the page's title. `Model.Items` contains only the records on the current page of the grid, so count totals with your own query, as in the example above.
+Set `ViewData["Title"]` to `Model.Title`, as StellarAdmin's own views do, so the browser tab displays the page title. `Model.Items` holds only the records on the current page of the grid, so compute totals with your own query as shown above.
 
-Search, scopes, sorting and paging still work on an overridden index page. They replace only the grid, and leave your content as it is.
+Search, sorting, paging, scopes, and data layout switching continue to work on an overridden index page. Search, sorting, and paging replace only the grid and leave your content outside it unchanged, while switching scopes or data layouts re-renders the whole page.
 
-To add content inside the page, such as a button next to **Create**, use the [slots](/docs/admin/page-tag-helpers#slots) of the page's Tag Helper.
+To add content inside the page itself, such as a button next to the **Create** button, use the [slots](/docs/admin/page-tag-helpers#slots) on the page's Tag Helper.
 
 ## Adding a Delete button to the edit page
 
-The edit page has no **Delete** button. To add one, override the edit page and add the button and its confirmation dialog to your view. `Model.Delete` is `null` when [deleting](/docs/admin/delete) isn't enabled:
+By default, the edit page does not display a **Delete** button. To add one, override the edit page, place a button wrapped in `<sa-alert-dialog-trigger>` inside the `form-leading-actions` slot, and render the `_FormDeleteDialog` partial view. `Model.Delete` is `null` when [deleting](/docs/admin/delete) is not enabled:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/Edit.cshtml"
 @model ResourceFormPageViewModel
@@ -83,8 +83,9 @@ The edit page has no **Delete** button. To add one, override the edit page and a
     @if (Model.Delete is { } delete)
     {
         <sa-slot-content name="form-leading-actions">
-            <sa-button type="button" variant="ButtonVariant.OutlineDestructive"
-                       command="show-modal" commandfor="delete-confirm-dialog">@delete.Title</sa-button>
+            <sa-alert-dialog-trigger for="delete-confirm-dialog">
+                <sa-button type="button" variant="ButtonVariant.OutlineDestructive">@delete.Title</sa-button>
+            </sa-alert-dialog-trigger>
         </sa-slot-content>
     }
 </sa-form-page>
@@ -95,11 +96,11 @@ The edit page has no **Delete** button. To add one, override the edit page and a
 }
 ```
 
-The view page's **Delete** button is part of `<sa-view-page>`, so an overridden view page keeps it.
+The view page's **Delete** button and confirmation dialog are already built into `<sa-view-page>`, so an overridden view page keeps them automatically.
 
 ## Overriding other parts of the admin panel
 
-You can also override these views:
+You can also override the following views:
 
-- The [home page](/docs/admin/home-page), with `Areas/StellarAdmin/Views/Home/Index.cshtml`.
-- The editors and displays, the environment indicator, the [sidebar header](/docs/admin/branding#replacing-the-top-of-the-sidebar) and the [user menu](/docs/admin/user-menu#replacing-the-user-menu). See [overriding templates](/docs/admin/template-overrides) for their paths.
+- The [home page](/docs/admin/home-page), by adding `Areas/StellarAdmin/Views/Home/Index.cshtml`.
+- Built-in editors, display types, the environment indicator, the [sidebar header](/docs/admin/branding#replacing-the-top-of-the-sidebar), and the [user menu](/docs/admin/user-menu#replacing-the-user-menu), whose paths are listed in [Overriding templates](/docs/admin/template-overrides).

@@ -1,15 +1,15 @@
 ---
 title: Custom displays
-description: Write your own display type, with settings and its own template
+description: Write your own display type with settings, a Razor template, and optional data loading
 ---
 
 ## Create a custom display
 
-When none of the built-in [display types](/docs/admin/displays) suit your needs, you can write your own. A [display template](/docs/admin/display-templates) is simpler, but it applies to the property everywhere and has no settings. Use a *custom display* instead when you want to be more selective with which columns and fields use it using `UseDisplay()`, or if you need to add additional settings for configuration on a per column or field level.
+When none of the built-in [display types](/docs/admin/displays) fit a value, write a *custom display*. Unlike a [display template](/docs/admin/display-templates), a custom display is applied selectively with `UseDisplay<TDisplay>()` and can expose per-column or per-field settings, render empty states, and load external data.
 
-A custom display has two parts: a class with the display type's settings, and a Razor template that renders the value. The class derives from `FieldDisplay`, and names its template in `TemplateName`. 
+A custom display has two parts: a class deriving from `FieldDisplay` (with a public parameterless constructor) that returns its template name from `TemplateName`, and a Razor template that inherits `FieldDisplayView<TDisplay>`.
 
-The example below displays a booking's status as a badge, with a setting that indicates whether an icon must be displayed:
+The example below defines a custom display for booking statuses with a `ShowIcon` setting:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -22,7 +22,7 @@ public class BookingStatusDisplay : FieldDisplay
 }
 ```
 
-The template inherits `FieldDisplayView<TDisplay>`, and derives the badge's variant from the value:
+The Razor template below inherits `FieldDisplayView<BookingStatusDisplay>` and chooses the badge variant from the status value:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/BookingStatus.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -47,30 +47,34 @@ The template inherits `FieldDisplayView<TDisplay>`, and derives the badge's vari
 </sa-badge>
 ```
 
-To use the display type, call `UseDisplay()` with its type:
+<Callout type="info">
+    Templates that use `sa-*` Tag Helpers require a [`_ViewImports.cshtml`](/docs/admin/overriding-pages#view-imports) file in `Areas/StellarAdmin/Views/`.
+</Callout>
+
+To apply the custom display to a column, display field, card entry, or summary item, call `UseDisplay<TDisplay>()`:
 
 ```cs
 columns.Add(booking => booking.Status, column =>
     column.UseDisplay<BookingStatusDisplay>(status => status.ShowIcon = true));
 ```
 
-## Working with templates
+## Writing the template
 
-The grid template must be placed `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/`, and the template for display fields and view pages in `Areas/StellarAdmin/Views/Shared/DisplayTemplates/`, using the filename returned from `TemplateName`. If both templates are the same, you still need to create separate ones in each location.
+Place the template for compact views (index tables, cards, and record summaries) in `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/` and the template for display fields and view pages in `Areas/StellarAdmin/Views/Shared/DisplayTemplates/`, using `{TemplateName}.cshtml` as the file name. If you use the display in both contexts, create both files even when their markup is identical.
 
-Since your templates inherit from `FieldDisplayView<BookingStatusDisplay>`, they have the following properties:
+Because your templates inherit `FieldDisplayView<TDisplay>`, they expose the properties listed in the table below:
 
 | Property | Description |
 | --- | --- |
-| `Model` | The value that must be rendered, as an `object?`. It is up to you to cast it to the correct type. |
-| `Display` | The display type, with your settings. |
-| `DisplayData` | The data the display type's handler loaded. See [loading data for the display](#loading-data-for-the-display). |
+| `Model` | The value to render, typed as `object?`. Cast the value to its expected type when needed. |
+| `Display` | The `TDisplay` instance containing the column's or field's settings. |
+| `DisplayData` | The `object?` value returned by the display's handler, or `null` when the display has no handler. See [Loading data for the display](#loading-data-for-the-display). |
 
-To use consistent string formatting as StellarAdmin's own display types, call `FormatValue()`. It uses the property's `[DisplayFormat]`, an enum member's `[Display(Name)]`, and the title of a record of a registered resource. To use a .NET format string instead, pass it to `FormatValue()`, such as `FormatValue("N2")`.
+To format `Model` using the same rules as StellarAdmin's built-in display types, call `FormatValue()`. Without arguments, `FormatValue()` uses the property's `[DisplayFormat]`, an enum member's `[Display(Name)]`, or the title of a registered resource record. To apply a .NET format string instead, pass it to `FormatValue()`, such as `FormatValue("N2")`.
 
 ## Displaying empty values
 
-By default, StellarAdmin doesn't call the template for a `null` or empty value, and displays the [empty text](/docs/admin/displays#empty-values) instead. For some display type, however, you may want to handle rendering the empty state yourself - such as a placeholder for a missing photo. To do this, you can override `RendersEmptyValue` and return `true`.
+By default, StellarAdmin skips the template for a `null` or empty value and displays the [empty text](/docs/admin/displays#empty-values) instead. To render empty values inside your template, such as a placeholder for a missing image, override `RendersEmptyValue` on your `FieldDisplay` class and return `true`:
 
 ```cs
 public override bool RendersEmptyValue => true;
@@ -78,9 +82,9 @@ public override bool RendersEmptyValue => true;
 
 ## Loading data for the display
 
-In the previous examples, the display only used the data from the model for rendering. However, sometimes your display may need to load data from and external service. To do this you need to create a *handler* which derives from `FieldDisplayHandler<TDisplay>`, and returns the data from `PrepareAsync()`. Its constructor must take the display type as parameter, as well as any other services the handler needs.
+When a custom display needs data from a service registered in dependency injection, create a *handler* that derives from `FieldDisplayHandler<TDisplay>` and implements `PrepareAsync()`. Give the handler's constructor a `TDisplay` parameter along with any services to inject. StellarAdmin creates the handler automatically per request using dependency injection, so you do not need to register the handler itself. Inside the handler, read the display's settings from the protected `Display` property.
 
-The example below displays an airport's name for a stored airport code, and loads the name from an `IAirportDirectory` service:
+The example below looks up an airport's full name from an `IAirportDirectory` service:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -99,7 +103,7 @@ public class AirportDisplayHandler(AirportDisplay display, IAirportDirectory air
 }
 ```
 
-Connect the handler to the display type by implementing `IFieldDisplay<THandler>` on the display type:
+Connect the handler to the display type by implementing `IFieldDisplay<THandler>` on the `FieldDisplay` class:
 
 ```cs
 public class AirportDisplay : FieldDisplay, IFieldDisplay<AirportDisplayHandler>
@@ -109,10 +113,10 @@ public class AirportDisplay : FieldDisplay, IFieldDisplay<AirportDisplayHandler>
 ```
 
 <Callout type="warn">
-    A display type with a handler only works in display fields and on view pages, but not in the grid. If a column uses one, the column uses its default display type instead.
+    A display type with a handler works in display fields, on view pages, and in record summaries, but not in index table columns or cards. If a column or card uses a display type with a handler, StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems) and falls back to the default display type.
 </Callout>
 
-The template can read the data from the `DisplayData` property, which is of type `object?`, so cast it to the type the handler returns:
+In the template, read the prepared data from `DisplayData` and cast it to the type returned by `PrepareAsync()`:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/DisplayTemplates/Airport.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -121,12 +125,14 @@ The template can read the data from the `DisplayData` property, which is of type
 @(DisplayData as string ?? FormatValue()) (@Model)
 ```
 
+The screenshot below shows a guide's view page displaying the resolved airport name alongside its code:
+
 <Screenshot name="custom-displays-airport" alt="A guide's view page with the home airport's name beside its code" />
 
-`FieldDisplayContext` holds the field's name, the record, and the field's value, for a handler that loads data based on them.
+`PrepareAsync()` receives a `FieldDisplayContext` with the properties listed below:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `FieldName` | The property path of the field. For a field that computes its value, it's the field's title in PascalCase, such as `TotalPrice` for "Total price". |
+| `FieldName` | The property path of the field. For a field that computes its value, `FieldName` is the field's title in PascalCase, such as `"TotalPrice"` for `"Total price"`. |
 | `Model` | The record the field belongs to. |
 | `Value` | The value of the field. |

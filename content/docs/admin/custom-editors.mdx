@@ -1,13 +1,13 @@
 ---
 title: Custom editors
-description: Write your own editor, or change how a built-in editor renders
+description: Create your own field editors with Razor templates and data handlers
 ---
 
 ## Create a basic custom editor
 
-Even though StellarAdmin provides editors for most requirements, you may run into a situation where you need to create a *custom editor*. A custom editor has two parts: a class that derives from `FieldEditor`, and a Razor template that renders the editor. You link the editor to its associated template by returning the template name from the `TemplateName` property. 
+A *custom editor* has two parts: a class that derives from `FieldEditor` (with a public parameterless constructor), and a Razor partial template that renders the control. Override `TemplateName` on the editor class to return the template's name.
 
-The example below demonstrates a simple color picker editor:
+The example below defines a color picker editor:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -18,9 +18,7 @@ public class ColorEditor : FieldEditor
 }
 ```
 
-An editor template is a Razor partial you must create in the `Areas/StellarAdmin/Views/Shared/EditorTemplates/` directory. Name the file with the name returned from the `TemplateName` property using the `.cshtml` extension, for example `Color.cshtml` in the example above. The template must inherit from `FieldEditorView<TEditor>`.
-
-The bound value is passed as the model, so you can use data binding using the `asp-for="@Model"` syntax.
+Create the editor template in `Areas/StellarAdmin/Views/Shared/EditorTemplates/`, named after `TemplateName` with a `.cshtml` extension (`Color.cshtml` in this example). Inherit from `FieldEditorView<TEditor>` and bind to the field's value with `asp-for="@Model"`. The template below renders an HTML color input:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/EditorTemplates/Color.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -30,11 +28,11 @@ The bound value is passed as the model, so you can use data binding using the `a
           readonly="@IsReadOnly" disabled="@IsDisabled" />
 ```
 
-<Callout>
-    The `sa-*` Tag Helpers used in these examples need a [`_ViewImports.cshtml`](/docs/admin/overriding-pages#view-imports) in `Areas/StellarAdmin/Views/`.
+<Callout type="info">
+    Using `sa-*` Tag Helpers in your templates requires a [`_ViewImports.cshtml`](/docs/admin/overriding-pages#view-imports) file in `Areas/StellarAdmin/Views/`.
 </Callout>
 
-To use the editor for a field, call `UseEditor()` with the editor's type:
+Call `UseEditor<TEditor>()` on a field builder to assign the custom editor:
 
 ```cs
 fields.Add(trip => trip.BrandColor).UseEditor<ColorEditor>();
@@ -42,19 +40,21 @@ fields.Add(trip => trip.BrandColor).UseEditor<ColorEditor>();
 
 ### Template properties
 
-Because your template inherits from `FieldEditorView<TEditor>`, it has access to the following properties:
+Templates that inherit from `FieldEditorView<TEditor>` have access to the properties listed in the table below:
 
 | Property | Description |
 | --- | --- |
-| `Model` | The value of the field. |
-| `Editor` | The editor instance with your settings. See [adding settings](#adding-settings) below. |
+| `Model` | The field's value (`object?`). |
+| `Editor` | The `TEditor` instance with the configured settings, covered in [adding settings](#add-additional-settings). |
 | `Title`, `Description` | The field's label and help text. |
-| `IsReadOnly`, `IsDisabled` | Whether the field is read-only or disabled. See [rendering read-only and disabled fields](#rendering-read-only-and-disabled-fields). |
-| `EditorData` | The data loaded by the editor's handler. See [loading data for the editor](#loading-data-for-the-editor) below. |
+| `IsReadOnly`, `IsDisabled` | Whether the field is read-only or disabled, covered in [rendering read-only and disabled fields](#rendering-read-only-and-disabled-fields). |
+| `EditorData` | The `object?` data returned by the editor's handler, covered in [loading data for the editor](#loading-data-for-the-editor). |
+| `CellErrorId` | The ID of the validation error element under the editor in an inline grid cell, or `null` when there is no error. |
+| `Field` | The `FormFieldProperties` for the field, or `null` when rendered outside a resource form. |
 
 ## Add additional settings
 
-You can expose additional properties that allow other developers to configure your editor. The example below adds a setting that specifies whether the editor my display the color's hex value:
+Add properties to your `FieldEditor` class to make the editor configurable. The example below adds a `ShowHex` property that controls whether the editor displays the color's hex code:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -67,7 +67,7 @@ public class ColorEditor : FieldEditor
 }
 ```
 
-In the template, you can read the setting from the `Editor` property:
+Read custom settings from the `Editor` property in your Razor template:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/EditorTemplates/Color.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -81,7 +81,7 @@ In the template, you can read the setting from the `Editor` property:
 }
 ```
 
-You can then configure this setting by passing a callback to `UseEditor()`:
+Pass a configuration callback to `UseEditor<TEditor>()` to set those properties on a field:
 
 ```cs
 fields.Add(trip => trip.BrandColor).UseEditor<ColorEditor>(color => color.ShowHex = true);
@@ -89,18 +89,18 @@ fields.Add(trip => trip.BrandColor).UseEditor<ColorEditor>(color => color.ShowHe
 
 ## Rendering read-only and disabled fields
 
-A field can be [read-only or disabled](/docs/admin/fields#making-fields-read-only-or-disabled), so the template must support both:
+A field can be [read-only or disabled](/docs/admin/fields#making-fields-read-only-or-disabled), so your template must handle both states:
 
-- When `IsReadOnly` is `true`, render the input with `readonly`, so that it still posts its value.
-- When `IsDisabled` is `true`, render the input with `disabled`, so that it doesn't post.
+- When `IsReadOnly` is `true`, render the input with `readonly` so it displays its value and posts it on submit.
+- When `IsDisabled` is `true`, render the input with `disabled` so it cannot receive focus and does not post.
 
-StellarAdmin ignores any value posted for a read-only or disabled field, so these only change how the editor looks and behaves.
+When a field is both read-only and disabled, `IsDisabled` is `true` and `IsReadOnly` is `false`. StellarAdmin ignores posted values for read-only and disabled fields on the server, so these flags control the editor's appearance and interaction only.
 
 ## Loading data for the editor
 
-Some editors may require loading additional data or bootstrapping. For example, you may want to load data required by the editor from a service registered with dependency injection. For these situations, you can create an additional *editor handler* that derives from `FieldEditorHandler<TEditor>`, and returns the data from its `PrepareAsync()` method implementation. 
+When an editor needs per-request data from dependency injection, create an *editor handler* that derives from `FieldEditorHandler<TEditor>` and overrides `PrepareAsync()`. The constructor takes the `TEditor` instance along with any services to inject. StellarAdmin instantiates the handler through dependency injection automatically, so you do not need to register the handler class itself as a service (only the services it injects).
 
-The constructor must take the editor instance as a parameter and any additional parameters you want to inject. The example below loads the brand's colors from an `IBrandPalette` service, so that the color editor can list them under the input:
+The example below loads brand colors from an `IBrandPalette` service:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -117,7 +117,7 @@ public class ColorEditorHandler(ColorEditor editor, IBrandPalette palette)
 }
 ```
 
-To connect the handler to the editor, implement `IFieldEditor<THandler>` on the editor:
+Implement `IFieldEditor<THandler>` on the editor class to associate it with its handler:
 
 ```cs
 public class ColorEditor : FieldEditor, IFieldEditor<ColorEditorHandler>
@@ -128,7 +128,7 @@ public class ColorEditor : FieldEditor, IFieldEditor<ColorEditorHandler>
 }
 ```
 
-The template reads the data from the `EditorData` property, which has the type `object?`, so cast it to the type the handler returns:
+Read the returned data from `EditorData` in the template and cast it from `object?` to the expected type:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/EditorTemplates/Color.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -146,8 +146,23 @@ The template reads the data from the `EditorData` property, which has the type `
 }
 ```
 
-The `FieldEditorContext` passed to `PrepareAsync()` contains the field's name, the record the form is busy editing, and the field's current value, for a handler that loads data based on them.
+The `FieldEditorContext` passed to `PrepareAsync()` exposes `FieldName` (the property path), `Model` (the record being edited) and `Value` (the field's current value) for handlers that load data based on the record.
 
 ## Editing in an inline row
 
-For the editor to work in an [inline row](/docs/admin/data-layouts/tables/inline-editing), add a second template with the same name in `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/`. Render one compact input, without a label, because the cell provides the label for screen readers.
+To support [inline row editing](/docs/admin/data-layouts/tables/inline-editing), add a second template with the same file name under `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/`. Render a compact input without a field wrapper (`wrap-in-field="false"`), supply an `aria-label` from `Title` (falling back to `ViewData.ModelMetadata.GetDisplayName()`), and set `aria-describedby="@CellErrorId"` so screen readers announce cell validation errors.
+
+The example below provides a compact template for `ColorEditor`:
+
+```razor title="Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/Color.cshtml"
+@using StellarAdmin.Areas.StellarAdmin
+@inherits FieldEditorView<ColorEditor>
+
+@{
+    var label = Title ?? ViewData.ModelMetadata.GetDisplayName();
+}
+
+<sa-input class="sa-cell-editor" wrap-in-field="false" asp-for="@Model" type="color"
+          readonly="@IsReadOnly" disabled="@IsDisabled"
+          aria-label="@label" aria-describedby="@CellErrorId" />
+```

@@ -3,42 +3,46 @@ title: Agent Skills
 description: Teach your coding agent to build admin panels with StellarAdmin
 ---
 
-StellarAdmin has two skills that teach coding agents, such as Claude Code and Codex, how to use it:
+StellarAdmin provides two consumer skills that teach coding agents, such as Claude Code and Codex, how to install and build with the admin panel:
 
-| Skill | Description |
+| Skill | Teaches the agent to |
 | --- | --- |
-| `stellar-admin-setup` | Teaches your agent how to install StellarAdmin in your app: add the packages, call `AddStellarAdmin()` and `MapStellarAdmin()`, and check that the admin panel works. The agent also prompts you whether you want to define resources, configure authorization, or configure branding. |
-| `stellar-admin` | Teaches your agent how to build an app using StellarAdmin: how to define resources, index pages, forms, editors, and relationships. It also covers topics such as customizing the sidebar, configuring authorization, and more. This is the skill you will use the most often. |
+| `stellar-admin-setup` | Install StellarAdmin in your app by adding the NuGet packages, calling `AddStellarAdmin()` and `MapStellarAdmin()`, and verifying that the admin panel works. The agent also asks whether you want to define resources, configure authorization, customize branding, or add a theme. |
+| `stellar-admin` | Build an admin panel with StellarAdmin, including resources, index pages, forms, editors, relationships, sidebar customization, authorization, and view overrides. This is the skill you use most often. |
 
-Install the skills using [Vercel's skills installer](https://github.com/vercel-labs/skills). The source of the skills is in the [StellarAdmin repository](https://github.com/stellar-admin/stellar-admin/tree/master/skills).
+If you also want your agent to create custom themes or write `sa-*` component markup in host pages and view overrides, install the `stellar-admin-theme` and `stellar-admin-ui` skills described in [StellarAdmin.UI agent skills](/docs/ui/agent-skills).
+
+Install the skills with [Vercel's skills installer](https://github.com/vercel-labs/skills). The skill definitions live in the [StellarAdmin repository](https://github.com/stellar-admin/stellar-admin/tree/master/skills).
 
 ## Installing the skills
 
-<Callout>
-  The installer requires Node.js and Git, so ensure you have those installed before running the installer.
+<Callout type="info">
+    The installer requires Node.js and Git. Installing the skills adds agent guidance only and does not install or update NuGet packages.
 </Callout>
 
-Install the skills by running the following commands in your app's project directory:
+Install both admin panel skills by running the following commands in your app's project directory:
 
 ```bash
 npx skills add stellar-admin/stellar-admin --skill stellar-admin-setup
 npx skills add stellar-admin/stellar-admin --skill stellar-admin
 ```
 
-The `--skill` option installs only the specified skill. Without it, the installer lists all the StellarAdmin skills, including the ones for [StellarAdmin.UI](/docs/ui/agent-skills), and allow you to pick the ones you want to install. The installer prompts you which agent(s) to install the skills for. You can specify these via the commandline using the `--agent` flag, for example `--agent claude-code`. 
+The `--skill` option installs only the named skill. Without `--skill`, the installer lists all StellarAdmin skills, including `stellar-admin-ui` and `stellar-admin-theme`, and lets you select the ones to install.
 
-After installing, start a new agent session so that the agent loads the skills.
+The installer prompts for which coding agents to configure and installs the skills into the current project by default. Pass `--agent` with an agent identifier, such as `--agent claude-code`, to skip the agent prompt. Pass `--global` to make the skills available across all projects.
+
+After installation completes, start a new agent session so the agent loads the skills.
 
 ## Using the skills
 
-You can ask your agent to install StellarAdmin:
+Ask your agent to install StellarAdmin with `stellar-admin-setup`:
 
 > Use the stellar-admin-setup skill to add StellarAdmin to this app.
 
-Then ask it to build the admin panel:
+Once StellarAdmin is installed, ask your agent to configure resources and pages:
 
 > Add bookings to the admin panel, with search on the reference and Pending and Confirmed tabs.
 
 ## Versions
 
-The skills follow the main branch of the StellarAdmin repository, so they can describe features that aren't in the packages your app uses yet.
+The skills follow the default branch (`master`) of the StellarAdmin repository, so they can describe features that are not yet in your installed NuGet packages. The skills instruct the agent to check your app's installed package versions before applying API examples. Updating the skills does not update your NuGet packages.

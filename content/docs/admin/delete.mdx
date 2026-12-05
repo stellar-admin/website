@@ -3,19 +3,19 @@ title: Deleting records
 description: Let people delete records, with a confirmation
 ---
 
-You can allow deletion of records by calling the `AllowDelete()` method on the resource builder. This will add a delete button on the resource index page next to each record, as well as a delete button on the view page (if you added one).
+By default, records cannot be deleted. Call `AllowDelete()` on the resource builder to enable deletion, which adds a delete action to each record on the index page and a delete button to the view page if the resource has one:
 
 ```cs
 resource.AllowDelete();
 ```
 
-Before deleting a record, StellarAdmin asks the user to confirm.
+Before deleting a record, StellarAdmin asks the user to confirm in a dialog:
 
 <Screenshot name="delete-confirmation-default" alt="The confirmation dialog, titled Delete Booking, with Cancel and Delete Booking buttons" todo="Crop of the delete confirmation for a booking, with the default text." />
 
 ## Changing the confirmation text
 
-The labels used in the confirmation dialog is based on the [resource labels](/docs/admin/resources#changing-the-labels). To change the text of the confirmation dialog, set its properties in the `AllowDelete()` callback:
+By default, the confirmation dialog derives its title, message, and confirm button label from the resource's [singular label](/docs/admin/resources#changing-the-labels) (such as `"Delete Booking"`, `"Are you sure you want to delete this Booking?"`, and `"Delete Booking"`), with `"Cancel"` for the cancel button. To override this text for a resource, set the dialog properties in the `AllowDelete()` callback:
 
 ```cs
 resource.AllowDelete(delete =>
@@ -27,10 +27,12 @@ resource.AllowDelete(delete =>
 });
 ```
 
+The configuration above updates the confirmation dialog's title, message, and buttons:
+
 <Screenshot name="delete-confirmation-custom" alt="The confirmation dialog, titled Cancel this booking?, with Keep it and Delete booking buttons" todo="Crop of the delete confirmation with the text above." />
 
-To change the default text for every resource, see [global labels](/docs/admin/global-labels).
+To change the default confirmation text for every resource, see [Global labels](/docs/admin/global-labels).
 
 ## Database errors during delete
 
-If an error occurs when deleting a record, for example due to a foreign key constraint, an error will be displayed to the user. On the index page, the confirmation dialog stays open until the record is deleted, and displays the error there, so the user can try again. It is up to you to properly handle things like foreign key constraints correctly by configuring cascading deletes on your EF Core model.
+When the database rejects a delete, such as because of a foreign key constraint, StellarAdmin catches the `DbUpdateException` and displays an error message. On the index page, the confirmation dialog stays open and displays the error inside the dialog. On the view page, StellarAdmin returns to the view page and displays the error at the top. If deleting a record should also delete dependent records, configure cascading deletes on your EF Core model.

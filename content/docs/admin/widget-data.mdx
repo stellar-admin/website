@@ -5,13 +5,13 @@ description: Load a widget's data with a handler, pass it parameters and let peo
 
 ## Introduction
 
-It is common for [widgets](/docs/admin/widgets) to display data from a database or external service. StellarAdmin allows you to create *handlers* that will load the data asynchronously.
+[Widgets](/docs/admin/widgets) often display data from a database or external service. Write a *handler* to load that data asynchronously and pass the result to the widget's partial view as its model.
 
 ## Writing a handler
 
-Create a class that implements `IWidgetHandler<TModel>`, where `TModel` is the model that must be passed to the widget's partial view. Return this model from the handler's `LoadAsync()` method or return `null` to hide the widget. 
+Create a class that implements `IWidgetHandler<TModel>`, where `TModel` is the model passed to the widget's partial view. Return the model from `LoadAsync()`, or return `null` to hide the widget. Each handler class must implement exactly one widget handler interface (`IWidgetHandler<TModel>` or `IWidgetHandler<TParameters, TModel>`).
 
-The example below counts the bookings made this month:
+The example below counts the bookings made in the current month:
 
 ```cs
 using StellarAdmin.Widgets;
@@ -33,7 +33,7 @@ public class BookingStatsHandler(ApplicationDbContext db) : IWidgetHandler<Booki
 }
 ```
 
-To use the handler, pass it as the type argument when adding the widget:
+Pass the handler as the type argument to `Add<THandler>()` when registering the widget:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -45,21 +45,27 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-StellarAdmin registers the handler as a scoped service, unless you've already registered it, so you can inject services into its constructor. The `context` parameter has the request's `HttpContext`, `User` and the widget's `Name`.
+StellarAdmin registers the handler as a scoped service automatically unless it is already registered, so you can inject services through its constructor. The `WidgetLoadContext` parameter exposes `HttpContext`, `User` and the widget's `Name`.
 
-Widgets using handlers are lazy loaded after a page has rendered, so a slow handler doesn't block loading of the page. A placeholder is displayed while the data is loading.
+By default, StellarAdmin lazy-loads widgets with handlers after the page renders so a slow handler does not delay the page. A placeholder card is displayed while the handler runs.
+
+The screenshot below shows a loaded widget beside a loading placeholder:
 
 <Screenshot name="widget-data-loading" alt="The home page with the Bookings widget loaded and a placeholder in place of the Revenue widget" todo="The Revenue widget's placeholder beside the loaded Bookings widget." />
 
-If the handler throws an exception, StellarAdmin logs it, and the widget's place displays an error with a **Try again** button.
+If the handler throws an exception, StellarAdmin logs the error and displays an error card with a **Try again** button in the widget's place.
+
+The screenshot below shows the error card with the **Try again** button:
 
 <Screenshot name="widget-data-error" alt="The home page with the Bookings widget loaded and an error with a Try again button in place of the Revenue widget" todo="The Revenue widget's error with its Try again button beside the loaded Bookings widget." />
 
 ## Passing parameters to the handler
 
-To pass values from the page to the handler, call `Parameters()` with a delegate that returns the parameters. The delegate receives the page's [widget context](/docs/admin/widgets#using-the-widget-context), and returns an object of your own type. 
+To pass values from the page to the handler, call `Parameters()` with a delegate that receives the page's [widget context](/docs/admin/widgets#using-the-widget-context) and returns a parameters object. StellarAdmin serializes the parameters as JSON and protects them with ASP.NET Core Data Protection in the widget's request URL so the browser cannot alter them.
 
-When using parameters, your handler must implement `IWidgetHandler<TParameters, TModel>` where `TParameters` is the type of the parameters you are passing. The example below passes a region and a number of days:
+When a widget uses `Parameters()`, its handler must implement `IWidgetHandler<TParameters, TModel>`, where `TParameters` matches the parameters type. If the handler and `Parameters()` types do not match, StellarAdmin omits the widget and reports a configuration problem.
+
+The example below defines a `RevenueParameters` record and a handler that sums revenue for a region and number of days:
 
 ```cs
 public record RevenueParameters(string Region, int Days);
@@ -82,6 +88,8 @@ public class RevenueHandler(ApplicationDbContext db)
 }
 ```
 
+Pass the parameters in `Parameters()` when adding the widget:
+
 ```cs
 builder.Services.AddStellarAdmin(admin =>
 {
@@ -97,9 +105,9 @@ builder.Services.AddStellarAdmin(admin =>
 
 ## Passing the page's values to the handler
 
-A handler only receives the parameters you return from the `Parameters` delegate. You can use the [widget context](/docs/admin/widgets#using-the-widget-context) inside the `Parameters()` delegate to extract values specific to the page the widget is rendering on.
+Because a lazy-loaded handler runs in its own request, it receives only the parameters returned by the `Parameters()` delegate. Use the [widget context](/docs/admin/widgets#using-the-widget-context) inside `Parameters()` to extract values from the page, such as the current record's key or the active index search.
 
-The example below uses the `Record` property passed in a [view page's widget context](/docs/admin/widgets#using-the-widget-context) to access the current booking's primary key and passes that to the handler.
+The example below reads the current booking's `Id` from the view page's widget context and passes it to `OtherBookingsHandler`:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -121,7 +129,7 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The handler then uses that `bookingId` to load the other bookings of the booking's traveller:
+`OtherBookingsHandler` uses `parameters.BookingId` to load the traveller's other bookings:
 
 ```cs
 using StellarAdmin.Widgets;
@@ -154,17 +162,17 @@ public class OtherBookingsHandler(ApplicationDbContext db)
 
 ## Letting people change a widget
 
-A widget can have its own controls, such as a picker for the period it reports on. You can bind these controls to the properties of the parameters using the `[WidgetInput]` attribute. 
+A widget can include interactive controls, such as a period picker, that reload the widget with updated inputs. Mark the parameter properties users can change with `[WidgetInput]`. Unmarked properties keep the protected values returned by `Parameters()`.
 
-The example below specify a `Days` property that will allow the user to pick the number of days to report on.
+The example below marks `Days` with `[WidgetInput]` on a positional record so users can choose the reporting period:
 
 ```cs
 public record RevenueParameters(string Region, [property: WidgetInput] int Days);
 ```
 
-In the partial view, put the control that allow the user to select the number of days in `<sa-widget-form>`, and name the control after the property it changes - in this case `Days`. 
+In the partial view, wrap the controls in `<sa-widget-form>` and set each control's `name` attribute to the matching `[WidgetInput]` property name (`Days`). Whenever a control changes or the form is submitted, `<sa-widget-form>` reloads the widget with the updated value.
 
-When a control changes, the form loads the widget again with the new value. The example below lets people choose between 30 and 90 days:
+The example below lets users switch between 30 and 90 days:
 
 ```razor title="Areas/StellarAdmin/Views/Home/_RevenueWidget.cshtml"
 @model Revenue
@@ -188,14 +196,14 @@ When a control changes, the form loads the widget again with the new value. The 
 ```
 
 <Callout type="warn">
-    `<sa-widget-form>` is a StellarAdmin Tag Helper. The folder's `_ViewImports.cshtml` must include `@addTagHelper *, StellarAdmin`, or the form renders as plain text and doesn't load the widget.
+`<sa-widget-form>` is a StellarAdmin Tag Helper. Include `@addTagHelper *, StellarAdmin` in the folder's `_ViewImports.cshtml`, or `<sa-widget-form>` renders as an unprocessed HTML tag and does not reload the widget.
 </Callout>
 
 ## Controlling widget loading and refresh
 
-By default, StellarAdmin lazy loads widgets with handlers after the page has loaded. You can choose to load widgets inline with the rest of the page by setting the widget builder's `Inline` property to `true`. You can also specify a refresh interval.
+By default, StellarAdmin lazy-loads widgets with handlers once after the page renders. Set `Inline` to `true` to run the handler while rendering the page, or set `RefreshInterval` to reload the widget's data periodically while the page stays open.
 
-The example below loads the bookings widget inline with the page and refreshes the content every five minutes:
+The example below loads the bookings widget inline with the page and refreshes its data every five minutes:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -211,9 +219,9 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-You can set the following optional properties on the widget builder:
+The table below describes the loading and refresh properties on the widget builder:
 
 | Property | Description |
 | --- | --- |
-| `Inline` | When `true`, StellarAdmin runs the handler while it renders the page, instead of lazy loading the widget. Defaults to `false`. |
-| `RefreshInterval` | How often StellarAdmin must refresh the widget's data. When a refresh fails, the widget keeps its existing data. |
+| `Inline` | When `true`, StellarAdmin runs the handler while rendering the page instead of lazy-loading the widget. Inline handlers run sequentially because they share the request's scoped services. Defaults to `false`. |
+| `RefreshInterval` | Sets how often StellarAdmin reloads a handler-backed widget while the page is open. Must be at least one second (`TimeSpan.FromSeconds(1)`), or StellarAdmin reports a configuration problem and loads the widget once. When a refresh fails, the widget keeps its existing content. Defaults to `null`. |

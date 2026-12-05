@@ -3,21 +3,21 @@ title: Custom data sources
 description: Manage data that isn't in EF Core
 ---
 
-StellarAdmin was created primarily with EF Core in mind, but nothing is preventing you from adding your own data sources. For example, you may want to use data from a REST API, use Dapper, or use your existing service or repository classes.
+StellarAdmin integrates with EF Core out of the box, and you can also back any resource with your own data source, such as a REST API, Dapper, or existing repository and service classes.
 
-When using a custom data source, register your resource with `AddResource<T>()` (as opposed to `AddEfCoreResource<T>()`) and specify the data source by calling `UseDataSource<TDataSource>()` on the resource builder.
+To register a resource with a custom data source, call `AddResource<TResource>()` instead of `AddEfCoreResource<TEntity>()`, and call `UseDataSource<TDataSource>()` on the resource builder.
 
-The example below registers a `Supplier` resource with a custom `SupplierDataSource`.
+The example below registers a `Supplier` resource backed by a custom `SupplierDataSource`:
 
 ```cs
-using StellarAdmin.Resources;
+using StellarAdmin;
 
 admin.AddResource<Supplier>(resource =>
 {
-    // See the "Implementing the data source" section below for the source code of the SupplierDataSource
-    resource.UseDataSource<SupplierDataSource>(); 
+    // See "Implementing the data source" below for SupplierDataSource
+    resource.UseDataSource<SupplierDataSource>();
 
-    // Specify the property to be used for the primary key so view, edit, and delete will work correctly
+    // Specify the key property so view, edit, and delete work
     resource.UseKey(supplier => supplier.Code);
 
     resource.Index(index =>
@@ -35,23 +35,23 @@ admin.AddResource<Supplier>(resource =>
 });
 ```
 
-When using a custom data source, StellarAdmin is unable to automatically detect the property that must be used as the primary key for the resource. Make sure to call `UseKey()` and set the property. If you don't do this, your edit and view pages, and delete action will not work, since those require a key value.
+With a custom data source, StellarAdmin cannot infer the primary key from an EF Core model. Call `UseKey()` with a direct property that has a public getter. Without a key, the edit page, the view page, and deletion are unavailable.
 
-`UseDataSource()` automatically registers the data source as a scoped service, unless you've already registered it, so you can pass other services to its constructor.
+`UseDataSource<TDataSource>()` registers the data source as a scoped service automatically if you haven't already registered it, so you can inject other services into its constructor.
 
 ## Implementing the data source
 
-Every data source must implement `IResourceDataSource<T>`, which lists the records for the index page. The data source must also implement the matching interfaces for the other pages you enable. For example, if you allow creating new resources, you must also implement the `IResourceCreateHandler<T>` interface.
+Every data source must implement `IResourceDataSource<TResource>`, which lists records for the index page and for lookups referencing the resource. Implement the matching handler interfaces for each additional page or action you enable:
 
 | Interface | Methods | Used by |
 | --- | --- | --- |
-| `IResourceDataSource<T>` | `ListAsync()` | The index page |
-| `IResourceCreateHandler<T>` | `CreateAsync()` | The create page |
-| `IResourceViewHandler<T>` | `FindAsync()` | The view page |
-| `IResourceEditHandler<T>` | `FindAsync()` and `UpdateAsync()` | The edit and view pages |
-| `IResourceDeleteHandler<T>` | `DeleteAsync()` | Deleting |
+| `IResourceDataSource<TResource>` | `ListAsync()` | The index page and lookups |
+| `IResourceCreateHandler<TModel>` | `CreateAsync()` | The create page |
+| `IResourceViewHandler<TModel>` | `FindAsync()` | The view page |
+| `IResourceEditHandler<TModel>` | `FindAsync()` and `UpdateAsync()` | The edit and view pages |
+| `IResourceDeleteHandler<TResource>` | `DeleteAsync()` | Deleting records |
 
-The `IResourceCrudDataSource<T>` interface combines all of these interfaces, for a data source that supports every page. The example below implements `IResourceCrudDataSource<Supplier>` with an API client:
+`IResourceCrudDataSource<TResource>` combines all of these interfaces for a data source that supports every operation. The example below implements `IResourceCrudDataSource<Supplier>` over an API client:
 
 ```cs
 using StellarAdmin.Resources;
@@ -103,7 +103,8 @@ public class SupplierDataSource(SupplierApi api) : IResourceCrudDataSource<Suppl
         return ResourceOperationResult.Success();
     }
 
-    public async Task<ResourceOperationResult> DeleteAsync(string id, CancellationToken cancellationToken)
+    public async Task<ResourceOperationResult> DeleteAsync(
+        string id, CancellationToken cancellationToken)
     {
         if (await api.HasOpenOrdersAsync(id, cancellationToken))
             return ResourceOperationResult.ValidationFailed(null, "This supplier still has open orders.");
@@ -115,50 +116,52 @@ public class SupplierDataSource(SupplierApi api) : IResourceCrudDataSource<Suppl
 ```
 
 <Callout type="idea">
-    You can use `IResourceCrudDataSource<T>` even if you did not enable all the pages and features for the resource. For example, if you did not enable deleting records, you can simply throw a `NotImplementedException` in the `DeleteAsync()` method since that method will never be called.
+    You can implement `IResourceCrudDataSource<TResource>` even if you haven't enabled every page for the resource. For example, if deletion isn't enabled, `DeleteAsync()` is never called and can throw `NotImplementedException`.
 </Callout>
 
 ## Filtering, sorting and pagination in `ListAsync()`
 
-StellarAdmin passes the requested search, scope, sorting and pagination to the `ListAsync()` method via the `request` parameter. Your data source must apply these and return the records with filtering, sorting, and pagination applied. 
+StellarAdmin passes the requested search, scope, sorting, and pagination to `ListAsync()` in the `request` parameter. Your data source must apply those criteria and return the matching records. When paging, sort in a stable order by breaking ties with a unique key.
 
-The request parameter has the following properties.
+The `ResourceListRequest` parameter exposes the following properties:
 
 | Property | Description |
 | --- | --- |
-| `Search` | Contains the trimmed search text the user typed into the search box, or `null` if not specified. |
-| `Scope` | Specifies the id of the selected [scope](/docs/admin/scopes), or `null`. |
-| `Sort` | Specifies the `Field` by which the results must be sorted, the `Direction` of the sort and the `Selector`, the sorted column's sort expression, such as `supplier => supplier.Name`, or `null`. |
-| `Paging` | Specifies the `Page`, starting at 1, and the `PageSize`, or `null` to return all matching records. |
-| `Keys` | The keys of the specific records to return, or `null`. StellarAdmin sets it when [inline editing](/docs/admin/data-layouts/tables/inline-editing) reloads saved rows, and when a lookup loads the currently selected record(s). |
-| `Fields` | The expressions the selected data layout reads from each record, such as `supplier => supplier.Name` for a column, so your data source can load the related data they read. A [partial view](/docs/admin/data-layouts/partial-views) has no fields. |
+| `Search` | The trimmed search text entered in the search box, or `null` when no search is active. |
+| `Scope` | The identifier of the selected [scope](/docs/admin/scopes), or `null` when no scope is selected. |
+| `Sort` | The requested sort order (`Field`, `Direction`, and the column's `Selector` expression, such as `supplier => supplier.Name`), or `null` to use your default order. |
+| `Paging` | The requested `Page` (starting at 1) and `PageSize`, or `null` to return all matching records. |
+| `Keys` | The invariant-culture keys of the specific records to return, or `null`. StellarAdmin sets `Keys` when [inline editing](/docs/admin/data-layouts/tables/inline-editing) reloads saved rows and when a lookup loads currently selected records. |
+| `Fields` | The expressions the active data layout or lookup reads from each record, such as `supplier => supplier.Name`, so your data source can load related data they require. A [partial view](/docs/admin/data-layouts/partial-views) has no fields. |
+| `Layout` | The key of the active index [data layout](/docs/admin/data-layouts), or `null` when the list isn't for the index page (such as a lookup). |
 
-The `ListAsync()` method return a `ResourceListResult<TResource>` which is declared as follows:
+`ListAsync()` returns a `ResourceListResult<TResource>`, declared as follows:
 
 ```cs
 public sealed record ResourceListResult<TResource>(IReadOnlyList<TResource> Items, long TotalCount);
 ```
 
-The `Items` property must contain the items with the filtering, sorting and pagination applied. Return the total number of matching records before pagination in the `TotalCount` property.
+Populate `Items` with the records after filtering, sorting, and pagination. Set `TotalCount` to the total number of matching records before pagination.
 
 ## Returning results from create, update and delete
 
-`CreateAsync()`, `UpdateAsync()` and `DeleteAsync()` return a `ResourceOperationResult`:
+`CreateAsync()`, `UpdateAsync()`, and `DeleteAsync()` return a `ResourceOperationResult`. Use the following factory methods to report the outcome:
 
 | Result | Meaning |
 | --- | --- |
 | `Success()` | The record was saved or deleted. |
-| `Success(key)` | The record was saved, with the new record's key. Return this from `CreateAsync()` when the create page uses a [custom model](/docs/admin/custom-models), so that a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup) can select the new record. |
-| `NotFound()` | The record doesn't exist any more. |
-| `ValidationFailed(field, message)` | The form is displayed again, with the error on that field. Pass `null` as the field for an error that isn't about one field. The `field` parameter is the model's property name, such as `nameof(Supplier.Name)`|
+| `Success(key)` | The record was saved, along with the new record's key. Return `Success(key)` from `CreateAsync()` when the create page uses a [custom model](/docs/admin/custom-models), so a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup) can select the new record and inline creation can display the saved row. |
+| `NotFound()` | The record no longer exists. |
+| `ValidationFailed(fieldName, message)` | Rejects the operation with one validation error. Pass the model's property name (such as `nameof(Supplier.Name)`), or `null` for an error that applies to the whole operation. |
+| `ValidationFailed(errors)` | Rejects the operation with multiple `ResourceValidationError` entries. |
 
-For an unexpected failure, throw an exception. The page displays a general error, and StellarAdmin logs the exception.
+For an unexpected failure, throw an exception. StellarAdmin logs the exception and displays a general error on the page.
 
 ## Returning validation errors
 
-Typically we suggest that you handle validation errors using data annotations or a framework like [FluentValidation](https://fluentvalidation.net/). However, when you use a custom data source, you can also return validation errors from the `CreateAsync()` or `UpdateAsync()` methods.
+Prefer data annotations or a validation library such as [FluentValidation](https://fluentvalidation.net/) for standard input validation, because ASP.NET Core runs them automatically before calling your handler. When your backing store rejects a save, such as a REST API returning validation errors, return those errors from `CreateAsync()` or `UpdateAsync()`.
 
-For example, if your data source is a wrapper around a REST API, you'd want to map the API errors to the correct properties on your model. The code sample below maps the errors of a `SupplierApiValidationException` to the correct property names and return `ValidationFailed()` with all the validation errors.
+The example below maps errors from a `SupplierApiValidationException` to model property names and returns `ValidationFailed()`:
 
 ```cs
 public async Task<ResourceOperationResult> CreateAsync(
@@ -188,4 +191,4 @@ private static string? ToPropertyName(string? field) => field switch
 };
 ```
 
-StellarAdmin displays each error under its field, like any other validation error. If the property's name is `null`, or the property isn't a field of the form, StellarAdmin displays the error at the top of the form.
+StellarAdmin displays each error under its matching field, like any other validation error. If `FieldName` is `null`, or doesn't match a field on the form, StellarAdmin displays the error at the top of the form.

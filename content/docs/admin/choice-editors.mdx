@@ -5,25 +5,27 @@ description: Selects, radio groups, segmented controls, checkbox groups and togg
 
 ## Introduction
 
-StellarAdmin provides five different kinds of editors for selecting items(s) from a range of options.
+StellarAdmin provides five choice editors for selecting one or more values from a list of options. The table below compares each editor and when to use it:
 
 | Editor | Use it for |
 | --- | --- |
-| `UseSelectEditor()` | Select a single item from a list. This is the default for enums and `bool?`. |
-| `UseRadioGroupEditor()` | Select a single value, with every option visible, and room for descriptions. |
-| `UseSegmentedControlEditor()` | Select a single value from two to five short options, displayed in a row. |
-| `UseCheckboxGroupEditor()` | Select multiple values from a list. Useful when the backing property is an array or collection. |
-| `UseToggleGroupEditor()` | Select a single or multiple values displayed as chips or buttons. Single or multiple selection depends on the type of the backing property. |
+| `UseSelectEditor()` | Selecting a single item from a dropdown list. This is the default for non-flags enums and `bool?`. |
+| `UseRadioGroupEditor()` | Selecting a single value with every option visible and room for descriptions and media. |
+| `UseSegmentedControlEditor()` | Selecting a single value from two to five short options displayed in a row. |
+| `UseCheckboxGroupEditor()` | Selecting multiple values from a list on an array or collection property. |
+| `UseToggleGroupEditor()` | Selecting single or multiple values displayed as chips or buttons. Collection properties allow multiple selection, and other properties allow single selection. |
+
+The screenshot below displays all five choice editors:
 
 <Screenshot name="choice-editors-kinds" alt="Each kind of choice editor with a value selected" variants={["Select", "Radio group", "Segmented control", "Checkbox group", "Toggle group"]} />
 
 <Callout type="idea">
-    These choice editors display all the available options on the form. For long lists coming from a database table, such as customers or airports, use a lookup instead. See [selecting a related record](/docs/admin/foreign-keys) for selecting a single value, and [selecting several related records](/docs/admin/many-to-many) for selecting multiple values.
+    Choice editors render all available options on the form. For long lists from a database table, such as customers or airports, prefer a lookup for [selecting a related record](/docs/admin/foreign-keys) or a multi-lookup for [selecting several related records](/docs/admin/many-to-many) so the form stays responsive.
 </Callout>
 
 ## Supplying the options
 
-You can supply the items displayed to the user explicitly by calling the `UseItems()` method in the editor builder to supply the list of options.
+Call `UseItems()` inside the editor's configuration callback to supply an explicit list of options. The example below configures a radio group with three airports:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -38,30 +40,32 @@ fields.Add(guide => guide.HomeAirport).UseRadioGroupEditor(radio =>
 });
 ```
 
+The screenshot below displays the configured radio group with **Kyoto** selected:
+
 <Screenshot name="choice-editors-items" alt="A radio group with Not set, Lisbon, Kyoto and Cape Town, and Kyoto selected" />
 
-In this case, the underlying property is nullable, so the radio group also has an empty option, "Not set". See [changing the empty option](#changing-the-empty-option).
+Because `HomeAirport` is nullable, StellarAdmin adds an empty **Not set** option automatically. You can customize or omit it when [configuring the empty option](#configuring-the-empty-option).
 
-A `ChoiceItem` requires a value and a title. Values are strings, and converted to the property's type when the form is saved. You can also set the following properties:
+A `ChoiceItem` record requires a string `Value` and `Title`. StellarAdmin converts string values to the property's type when the form is saved. The table below lists the optional properties you can set on `ChoiceItem`:
 
 | Property | Use it for |
 | --- | --- |
-| `Description` | Secondary text displayed below the option's title. |
-| `Group` | The `ChoiceGroup` the option belongs to. Only selects display groups, as option groups. |
-| `Media` | An icon, image or short code beside the title. See [displaying an icon or image beside each option](#displaying-an-icon-or-image-beside-each-option). |
-| `Disabled` | Displaying the option without allowing people to select it. |
+| `Description` | Secondary text displayed below the option's title in radio groups and checkbox groups. |
+| `Group` | The `ChoiceGroup` the option belongs to. Only select editors render groups, as option groups. |
+| `Media` | An icon, avatar, image or short code beside the title, covered in [displaying an icon or image beside each option](#displaying-an-icon-or-image-beside-each-option). |
+| `Disabled` | Displaying the option without allowing selection. |
 
-`UseItems()` has a few different overloads:
+The table below lists the `UseItems()` overloads available on choice editors:
 
 | Overload | Use it for |
 | --- | --- |
-| `UseItems(items)` | A fixed list of `ChoiceItem` or `SelectListItem`. |
-| `UseItems((services, cancellationToken) => ...)` | Useful for loading the options from a service that must be resolved via DI. |
-| `UseItems<TProvider>()` | A provider that implements `IChoiceItemsProvider`. Register the provider as a service. |
-| `UseItems((form, services, cancellationToken) => ...)` | Options that depend on other fields. See [filtering options by another field](/docs/admin/dependent-fields). |
-| `UseItems<TEntity>(value, title)` | Rows of an EF Core entity that isn't a resource. The method is in the `StellarAdmin.EntityFrameworkCore` namespace. |
+| `UseItems(IEnumerable<ChoiceItem>)`, `UseItems(IEnumerable<SelectListItem>)` | A fixed list of `ChoiceItem` or `SelectListItem` values. For `SelectListItem`, `Selected` is ignored because the field's value controls selection. |
+| `UseItems((services, cancellationToken) => ...)` | Loading options per request from services resolved through dependency injection. |
+| `UseItems<TProvider>()` | Loading options from a registered service that implements `IChoiceItemsProvider`. |
+| `UseItems((form, services, cancellationToken) => ...)` | Loading options that depend on other fields, covered in [filtering options by another field](/docs/admin/dependent-fields). |
+| `UseItems<TEntity>(value, title)` and `UseItems<TEntity>(value, title, configure)` | Loading rows from an EF Core entity set that isn't a registered resource (in the `StellarAdmin.EntityFrameworkCore` namespace). |
 
-The example below loads the options from a service registered with dependency injection.
+The example below loads airports on each request from a service registered with dependency injection:
 
 ```cs
 fields.Add(guide => guide.HomeAirport).UseSelectEditor(select =>
@@ -76,15 +80,15 @@ fields.Add(guide => guide.HomeAirport).UseSelectEditor(select =>
 
 ## Inferring options from the property type
 
-When you don't call `UseItems()`, StellarAdmin will attempt to infer the options from the type of the property:
+When you do not call `UseItems()` or `UseResource()`, StellarAdmin infers the options from the property's type:
 
-- **Enums** list their members. An enum with `[Flags]` has no options.
-- **Booleans** get Yes and No.
-- **Collections of enums**, such as `List<Climate>`, list the members of the enum and allow users to select multiple items, so use them with a checkbox group or a toggle group.
+- **Non-flags enums** list each member of the enum. An enum decorated with `[Flags]` produces no options.
+- **Booleans** (`bool` and `bool?`) produce **Yes** and **No** options.
+- **Collections of enums or Booleans**, such as `List<Climate>`, infer options from the element type and allow selecting multiple items in a checkbox group or toggle group.
 
 ### Enums
 
-StellarAdmin generates an option for each member of an enum. Use the `[Display]` attribute on each member to set the title of the option with `Name`, and its description with `Description`. You can set `GroupName` in the `[Display]` attribute to divide the options into groups (only displayed in select editors).
+StellarAdmin generates an option for each member of an enum. Decorate enum members with `[Display]` to set the option title with `Name`, secondary text with `Description`, and option group heading with `GroupName` (displayed in select editors). The enum below defines three difficulty levels with descriptions:
 
 ```cs
 public enum TripDifficulty
@@ -100,11 +104,11 @@ public enum TripDifficulty
 }
 ```
 
-Using the radio group editor with a property of type `TripDifficulty` will display the following:
+A `TripDifficulty` property rendered with `UseRadioGroupEditor()` displays each member's title and description:
 
 <Screenshot name="choice-editors-radio-enum" alt="A radio group with Easy, Moderate and Challenging, each with its description" todo="Crop of the difficulty field as a radio group of TripDifficulty, with Moderate selected." />
 
-When the property is a collection of an enum, StellarAdmin generates the same options, and people can select several of them. Use a checkbox group or a toggle group for these properties. In the example below, a trip has a list of climates:
+When the property is a collection of an enum, StellarAdmin generates the same options and binds all selected values back to the collection. Use a checkbox group or toggle group for these properties. The example below defines a `Climates` list on `Trip`:
 
 ```cs
 public class Trip
@@ -124,7 +128,7 @@ public enum Climate
 }
 ```
 
-The checkbox group lists each member of `Climate`, and saves the checked ones to the list:
+Call `UseCheckboxGroupEditor()` to render each member of `Climate` as a checkbox and save the checked values to `Climates`:
 
 ```cs
 fields.Add(trip => trip.Climates).UseCheckboxGroupEditor();
@@ -132,18 +136,18 @@ fields.Add(trip => trip.Climates).UseCheckboxGroupEditor();
 
 ## Use another resource as options
 
-Call `UseResource<TResource>()` to list the records of another resource. Each option takes its title, description and media from that resource's [title and reference information](/docs/admin/titles-and-references).
+Call `UseResource<TResource>()` to populate options from another registered resource. Each option takes its title, description and media from that resource's [title and reference information](/docs/admin/titles-and-references). You can also pass a configuration callback to `UseResource<TResource>(configure)` to customize the items for that field. The example below lists `Destination` records in a radio group:
 
 ```cs
 fields.Add(trip => trip.DestinationId).UseRadioGroupEditor(radio =>
     radio.UseResource<Destination>());
 ```
 
-Foreign keys and many-to-many navigations on EF Core forms list the related resource's records without calling `UseResource()`. See [selecting a related record](/docs/admin/foreign-keys) and [selecting several related records](/docs/admin/many-to-many).
+Foreign keys and many-to-many navigations on EF Core forms load the related resource's records automatically without calling `UseResource()`, as covered in [selecting a related record](/docs/admin/foreign-keys) and [selecting several related records](/docs/admin/many-to-many).
 
 ## Displaying an icon or image beside each option
 
-Each option can display an icon, image or short code beside its title, to help people recognize it at a glance. Set the `Media` of the `ChoiceItem` to the media you want to display.
+Set the `Media` property on each `ChoiceItem` to display an icon, avatar, image or short code beside the option's title. The example below adds an icon to each transport option in a toggle group:
 
 ```cs
 fields.Add(trip => trip.Transport).UseToggleGroupEditor(toggle =>
@@ -156,22 +160,24 @@ fields.Add(trip => trip.Transport).UseToggleGroupEditor(toggle =>
 });
 ```
 
+The screenshot below displays the transport toggle group with its icons:
+
 <Screenshot name="choice-editors-media" alt="A toggle group with Plane, Train and Ship, each with its icon" todo="The transport toggle group with an icon beside each option." />
 
-There are four kinds of media:
+The table below lists the four `ItemMedia` types:
 
 | Media | Displays |
 | --- | --- |
-| `new ItemMedia.Icon(name)` | The [icon](/docs/ui/icons) with the specified name, in the text color. |
-| `new ItemMedia.Avatar(url)` | A round image from the specified URL. When the URL is `null`, the initials of the option's title. |
+| `new ItemMedia.Icon(name)` | The registered [icon](/docs/ui/icons) with the specified name, in the text color. |
+| `new ItemMedia.Avatar(url)` | A round image from the specified URL, or the initials of the option's title when `url` is `null`. |
 | `new ItemMedia.Image(url)` | A square image from the specified URL, with rounded corners. |
-| `new ItemMedia.Code(value)` | A short code, such as an airport or currency code, as a badge. |
+| `new ItemMedia.Code(value)` | A short code, such as an airport or currency code, as a monospace badge. |
 
-Radio groups, checkbox groups, segmented controls and toggle groups display the media. Selects only display the title, since a browser's native select cannot display images.
+Radio groups, checkbox groups, segmented controls and toggle groups display `Media`. Select editors display only the title because native HTML `<select>` elements cannot render images or icons.
 
 ## Configuring the empty option
 
-The *empty option* is available when the user can clear or unset a value. It will be enabled by default on nullable types and will display the text "Not set" as its label. You can use the `EmptyChoiceText` property to change the label text, and `EmptyChoice` to change when the empty option is added.
+The *empty option* lets users clear or leave a single-value field unset. By default (`EmptyChoice.Auto`), StellarAdmin adds an empty option labeled `"Not set"` for optional (nullable) properties. Set `EmptyChoiceText` to change the label, and set `EmptyChoice` to control when the empty option appears. The example below always includes an empty option labeled `"No guide yet"`:
 
 ```cs
 fields.Add(trip => trip.LeadGuideId).UseSelectEditor(select =>
@@ -181,21 +187,25 @@ fields.Add(trip => trip.LeadGuideId).UseSelectEditor(select =>
 });
 ```
 
+The table below lists the `EmptyChoice` values:
+
 | Value | Empty option |
 | --- | --- |
-| `EmptyChoice.Auto` | Added when the property type is nullable. This is the default. |
-| `EmptyChoice.Include` | Always added, even when the value is required. |
-| `EmptyChoice.Omit` | Never added, even when the property is nullable. |
+| `EmptyChoice.Auto` | Added when the property is optional. This is the default. |
+| `EmptyChoice.Include` | Always added on single-value properties, even when the property is required. |
+| `EmptyChoice.Omit` | Never added, even when the property is optional. |
 
-<Callout>
-    A select also displays the empty option while a required value matches no option, such as a new record's foreign key of 0, so that no other option appears selected. Once the value matches an option, the empty option no longer appears.
+Collection properties never display an empty option, even when `EmptyChoice` is set to `EmptyChoice.Include`. When your supplied items already contain an option with an empty value (`""`), StellarAdmin keeps your option instead of adding another.
+
+<Callout type="info">
+    A select editor also displays the empty option when a required value matches no option, such as a new record's foreign key of `0`, so another option does not appear selected. Once the value matches an option, the empty option is omitted.
 </Callout>
 
 ## Changing the layout of the options
 
 ### Columns
 
-Radio groups and checkbox groups display their options in a single column. Call `Columns()` to spread the options over more columns.
+Radio groups and checkbox groups display their options in a single column by default. Call `Columns()` to arrange options across multiple columns. The example below displays `Tags` in three columns:
 
 ```cs
 fields.Add(trip => trip.Tags).UseCheckboxGroupEditor(tags =>
@@ -204,17 +214,17 @@ fields.Add(trip => trip.Tags).UseCheckboxGroupEditor(tags =>
 });
 ```
 
-With `Columns(3)`, the options are displayed in one column when the field is narrow, and in three columns once the field is at least 40rem wide. 
+With `Columns(3)`, options display in one column when the field is narrower than `40rem`, and in three columns once the field is at least `40rem` wide. The screenshot below displays the three-column checkbox group:
 
 <Screenshot name="choice-editors-columns" alt="A trip's tags as a checkbox group in three columns" />
 
-To set the number of columns at each width, use the same [breakpoints](/docs/admin/form-layout#laying-out-fields-in-columns) as form layout:
+To configure column counts at specific field widths, pass a callback using the same [breakpoints](/docs/admin/form-layout#laying-out-fields-in-columns) as form layout:
 
 ```cs
 tags.Columns(columns => columns.Small(2).Large(3));
 ```
 
-Options fill each row from left to right before starting the next. Set `Flow` to `Down` to fill each column from top to bottom instead, so that people can read an alphabetical list down each column.
+Options fill each row from left to right (`Across`) by default. Set `Flow` to `CheckboxGroupFlow.Down` (or `RadioGroupFlow.Down` on a radio group) to fill each column from top to bottom instead, which makes alphabetical lists easier to scan:
 
 ```cs
 using StellarAdmin.UI;
@@ -228,9 +238,9 @@ fields.Add(trip => trip.Tags).UseCheckboxGroupEditor(tags =>
 
 ### Radio and Checkbox Cards
 
-Radio groups and checkbox groups display a list of options with labels. Set `Appearance` to `Cards` to display each option as a selectable card instead, which leaves more room for a description and media.
+Radio groups and checkbox groups display a plain list of controls and labels by default. Set `Appearance` to `RadioGroupAppearance.Cards` or `CheckboxGroupAppearance.Cards` to display each option as a selectable card with more room for descriptions and media.
 
-The example below displays the trip's difficulty as cards in three columns, each with its title and description.
+The example below displays `Difficulty` as selectable cards across three columns:
 
 ```cs
 fields.Add(trip => trip.Difficulty).UseRadioGroupEditor(difficulty =>
@@ -240,27 +250,33 @@ fields.Add(trip => trip.Difficulty).UseRadioGroupEditor(difficulty =>
 });
 ```
 
+The screenshot below displays the difficulty options as three cards side by side:
+
 <Screenshot name="choice-editors-cards" alt="Easy, Moderate and Challenging as three cards side by side, each with its description, and Moderate selected" todo="The difficulty as a radio group of cards in three columns." />
 
 ### Toggle groups
 
-The toggle group supports 3 different appearances.
+`ToggleGroupEditor` supports three appearances through its `Appearance` property. The table below describes each `ToggleGroupAppearance` value:
 
 | `ToggleGroupAppearance` | Displays |
 | --- | --- |
-| `Chips` | Separate rounded chips, with a check mark on the selected ones. This is the default. |
-| `Joined` | Buttons joined into a single connected group. |
-| `Buttons` | Separate buttons. |
+| `Chips` | Separate rounded chips with a check mark on selected options. This is the default. |
+| `Joined` | Toggle buttons joined into a single connected group. |
+| `Buttons` | Separate toggle buttons. |
+
+The screenshot below compares all three toggle group appearances:
 
 <Screenshot name="choice-editors-toggle-appearance" alt="A toggle group of trip difficulties with Moderate selected" variants={["Chips", "Joined", "Buttons"]} />
 
-When a toggle group uses `Chips`, use `CheckPlacement` to specify where the chips display their check mark:
+When `Appearance` is `ToggleGroupAppearance.Chips`, set `CheckPlacement` to control where selected chips display their check mark. The table below lists each `ToggleGroupCheckPlacement` value:
 
 | `ToggleGroupCheckPlacement` | Displays the check mark |
 | --- | --- |
-| `ReplaceMedia` | In place of the option's media, so the chip keeps its width. Before the title when the option has no media. This is the default. |
+| `ReplaceMedia` | In place of the option's media so the chip keeps its width, or before the title when the option has no media. This is the default. |
 | `Start` | Before the media and title. |
 | `End` | After the title. |
+
+The example below places the check mark at the end of each selected chip:
 
 ```cs
 fields.Add(guide => guide.Languages).UseToggleGroupEditor(languages =>

@@ -5,9 +5,9 @@ description: Editors for text, numbers, dates, yes-or-no values and codes
 
 ## Entering text and numbers
 
-A `string` or number property is rendered as an [HTML input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). The input's [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#input_types) is derived from the property: a number property is rendered as a number input, and a property with `[EmailAddress]`, `[Phone]`, `[Url]` or `[DataType(DataType.Password)]` as an email, phone, URL or password respectively. 
+A `string`, `Guid` or number property is rendered as an [HTML input element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input). StellarAdmin derives the input's [type](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input#input_types) from the property: number properties render as a number input, and properties decorated with `[EmailAddress]`, `[Phone]`, `[Url]` or `[DataType(DataType.Password)]` render as an email, phone, URL or password input respectively.
 
-To change the test editor's settings, call `UseTextInputEditor()`. The example below displays a euro sign before the price, and a placeholder in the phone number:
+Call `UseTextInputEditor()` to customize the text input editor's settings. The example below displays a euro sign before `BasePrice` with numeric bounds and a step of 10, and adds a telephone input type and placeholder to `Phone`:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -25,19 +25,23 @@ fields.Add(traveller => traveller.Phone).UseTextInputEditor(input =>
 });
 ```
 
+The screenshot below displays the configured price and phone fields:
+
 <Screenshot name="inputs-text" alt="The base price with a euro sign before it, and an empty phone number with its placeholder" variants={["Price", "Phone"]} />
+
+The table below lists the settings available on `TextInputEditor`:
 
 | Setting | What it does |
 | --- | --- |
-| `Type` | Sets the input's type: `TextInputType.Text`, `Email`, `Tel`, `Url`, `Password` or `Number`. The default comes from the property. |
-| `Placeholder` | Sets the text displayed while the input is empty. |
-| `Prefix`, `Suffix` | Sets the text displayed before or after the input, such as `€` or `km`. |
-| `Min`, `Max` | Sets the smallest and largest number a number input accepts. |
-| `Step` | Sets the interval between the numbers a number input accepts. The default is 1 for a whole-number property, and any number for other number properties. |
+| `Type` | Sets the input type to `TextInputType.Text`, `Email`, `Tel`, `Url`, `Password` or `Number`. Defaults to the type inferred from the property. |
+| `Placeholder` | Sets the hint text displayed while the input is empty. |
+| `Prefix`, `Suffix` | Sets the text displayed before or after the input, such as `"€"` or `"km"`. |
+| `Min`, `Max` | Sets the smallest and largest `decimal` values a number input accepts. Defaults to no limit. |
+| `Step` | Sets the `decimal` interval between values a number input accepts. Defaults to `1` for whole-number properties and `any` for fractional number properties. |
 
 ## Entering long text
 
-A `string` property with `[DataType(DataType.MultilineText)]` is rendered as a textarea. To use a textarea for another `string` property, or to change the textarea's settings, call `UseTextareaEditor()`:
+A `string` property decorated with `[DataType(DataType.MultilineText)]` is rendered as a textarea by default. Call `UseTextareaEditor()` to render any `string` property as a textarea or customize its settings:
 
 ```cs
 fields.Add(trip => trip.Summary).UseTextareaEditor(textarea =>
@@ -47,18 +51,22 @@ fields.Add(trip => trip.Summary).UseTextareaEditor(textarea =>
 });
 ```
 
+The screenshot below displays the configured four-line summary textarea:
+
 <Screenshot name="inputs-textarea" alt="An empty four-line summary textarea with its placeholder" />
+
+The table below lists the settings available on `TextareaEditor`:
 
 | Setting | What it does |
 | --- | --- |
-| `Rows` | Sets the number of lines the textarea displays. Longer text scrolls. By default, the textarea grows with its text. |
-| `Placeholder` | Sets the text displayed while the textarea is empty. |
+| `Rows` | Sets the number of visible lines of text. Longer text scrolls. When unset, the textarea grows with its content. |
+| `Placeholder` | Sets the hint text displayed while the textarea is empty. |
 
 For formatted text, use the [rich text editor](/docs/admin/rich-text-editor).
 
 ## Entering dates and times
 
-A `DateOnly`, `DateTime` or `TimeOnly` property is rendered as a date, date and time, or time input. You can also configure these editors by calling `UseDateInputEditor()`, `UseDateTimeInputEditor()` or `UseTimeInputEditor()`. The example below accepts only start dates from today:
+A `DateOnly`, `DateTime` or `TimeOnly` property is rendered as a date, date and time, or time input by default. Call `UseDateInputEditor()`, `UseDateTimeInputEditor()` or `UseTimeInputEditor()` to configure bounds or step intervals. The example below restricts `StartDate` to today or later:
 
 ```cs
 fields.Add(departure => departure.StartDate).UseDateInputEditor(date =>
@@ -67,32 +75,38 @@ fields.Add(departure => departure.StartDate).UseDateInputEditor(date =>
 });
 ```
 
+The table below lists the settings shared by `DateInputEditor`, `DateTimeInputEditor` and `TimeInputEditor`:
+
 | Setting | What it does |
 | --- | --- |
-| `Min`, `Max` | Sets the earliest and latest value the input accepts. |
-| `Step` | Sets the interval between the values the input accepts: a number of days for a date input, and a `TimeSpan` for a date and time input or a time input. By default, the input accepts any value. |
+| `Min`, `Max` | Sets the earliest and latest value the input accepts (`DateOnly?`, `DateTime?` or `TimeOnly?`). Defaults to no limit. |
+| `Step` | Sets the interval between accepted values: an `int?` number of days for `DateInputEditor`, or a `TimeSpan?` for `DateTimeInputEditor` and `TimeInputEditor`. By default, `DateInputEditor` accepts every day and `DateTimeInputEditor` and `TimeInputEditor` accept any time. |
 
-A `DateTimeOffset` property is rendered as a text input, so the value keeps its offset. That input ignores these settings.
+A `DateTimeOffset` property is rendered as a text input in round-trip (`"O"`) format so the value preserves its offset. That input ignores `Min`, `Max` and `Step`.
 
-A new record's `DateOnly` or `DateTime` property starts at 0001-01-01, the type's default value, so the input displays that date. To start the property at another date, [set a default value](/docs/admin/default-values).
+A new record's `DateOnly` or `DateTime` property starts at `0001-01-01`, the .NET type's default value, so the input displays that date. To start the property at another date, [set a default value](/docs/admin/default-values).
 
 ## Selecting boolean values
 
-A `bool` property is rendered as a [checkbox](/docs/ui/components/checkbox). To use a [switch](/docs/ui/components/switch) instead, call `UseToggleEditor()`:
+A `bool` property is rendered as a [checkbox](/docs/ui/components/checkbox) by default. Call `UseCheckboxEditor()` to configure its `ClassNames`, or call `UseToggleEditor()` to render a [switch](/docs/ui/components/switch) instead:
 
 ```cs
 fields.Add(trip => trip.IsPublished).UseToggleEditor();
 ```
 
+The screenshot below compares the default checkbox with the switch editor:
+
 <Screenshot name="inputs-boolean" alt="The trip's Published field as a checkbox and as a switch" variants={["Checkbox", "Switch"]} />
 
-A `bool?` property is rendered as a select with Yes, No and Not set. The checkbox and the switch need a `bool` property, so for a `bool?` property, use one of the [choice editors](/docs/admin/choice-editors), such as a radio group.
+A `bool?` property is rendered as a select with **Yes**, **No** and **Not set** options. `CheckboxEditor` and `ToggleEditor` require a non-nullable `bool` property, so for a `bool?` property use one of the [choice editors](/docs/admin/choice-editors), such as a radio group.
+
+The screenshot below displays a nullable `bool?` field as a select and as a radio group:
 
 <Screenshot name="inputs-nullable-boolean" alt="A nullable Published field as a select and as a radio group" variants={["Select", "Radio group"]} />
 
 ## Using a slider
 
-To let people choose a number in a range by dragging a slider, call `UseSliderEditor()`. The example below lets people choose a group size from 2 to 16, with a mark at every second value:
+Call `UseSliderEditor()` to let users select a numeric value within a range on a slider. The example below configures a slider from 2 to 16 with a tick mark at every second value:
 
 ```cs
 fields.Add(trip => trip.MaxGroupSize).UseSliderEditor(slider =>
@@ -100,30 +114,34 @@ fields.Add(trip => trip.MaxGroupSize).UseSliderEditor(slider =>
     slider.Min = 2;
     slider.Max = 16;
     slider.MarkInterval = 2;
-    slider.ValueFormat = "{0} people";
 });
 ```
 
+The screenshot below displays the configured group size slider:
+
 <Screenshot name="inputs-slider" alt="A trip's group size on a slider from 2 to 16 people" />
+
+The table below lists the settings and methods available on `SliderEditor`:
 
 | Setting | What it does |
 | --- | --- |
-| `Min`, `Max` | Sets the range. The default comes from the property's `[Range]`, and defaults to 0 to 100. |
-| `Step` | Sets the interval between values. The default is 1. |
-| `ShowValue` | Sets whether the current value is displayed beside the label. The default is `true`. |
-| `ValueFormat` | Sets how values are displayed, with `{0}` for the number, such as `"{0} km"`. The format also applies to the mark labels. |
-| `MarkInterval` | Sets the interval between marks. By default, the slider has no marks. |
-| `MarkLabels` | Sets which marks display their value: `SliderMarkLabels.None`, `Ends` or `All`. The default is `Ends`. |
-| `AddMark()` | Adds a mark at a value, with an optional label. Marks you add replace the marks from `MarkInterval` and `MarkLabels`. |
+| `Min`, `Max` | Sets the slider's `double?` bounds. Defaults to the property's `[Range]` attribute, or `0` and `100` when the property has no `[Range]`. |
+| `Step` | Sets the `double?` interval between accepted values. Defaults to `1`. |
+| `ShowValue` | Controls whether the current value is displayed beside the label. Defaults to `true`. |
+| `MarkInterval` | Sets the `double?` interval between tick marks on the track. When unset, no tick marks are drawn. |
+| `MarkLabels` | Sets which generated marks display their value: `SliderMarkLabels.None`, `Ends` or `All` (in `StellarAdmin.UI`). Defaults to `SliderMarkLabels.Ends`. |
+| `AddMark()` | Adds a custom mark at a value (`AddMark(double value)` or `AddMark(double value, string label)`). Custom marks replace the marks generated from `MarkInterval` and `MarkLabels`. |
 
 ## Entering a code or PIN
 
-To display one box for each digit of a code, such as a verification code or a PIN, call `UseOneTimeCodeEditor()`. The input accepts digits only. The example below displays a 4-digit badge code:
+Call `UseOneTimeCodeEditor()` to render one input box per digit for a verification code or PIN. The editor accepts digits only. The example below configures a 4-digit badge code:
 
 ```cs
 fields.Add(guide => guide.BadgeCode).UseOneTimeCodeEditor(code => code.Length = 4);
 ```
 
+The screenshot below displays the 4-digit badge code input:
+
 <Screenshot name="inputs-code" alt="A guide's badge code with one box for each of its 4 digits" />
 
-`Length` sets the number of digits. The default comes from the property's `[StringLength]` or `[MaxLength]`, and is 6 by default.
+`Length` sets the number of digit boxes. When `Length` is unset, StellarAdmin reads `MaximumLength` from `[StringLength]` or `Length` from `[MaxLength]`, and defaults to `6` when neither attribute is present.

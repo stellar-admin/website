@@ -5,16 +5,16 @@ description: Set the values a new record starts with
 
 ## Introduction
 
-StellarAdmin provides a number of ways to initialize values for a new instance of a resource model.
+By default, StellarAdmin creates a new record for a create form using the model's parameterless constructor. You can customize how default values are set in three ways depending on whether you need services, asynchronous code, or save-time generation:
 
-- `UseFactory()` allows you to create a new instance and is useful for resources without a parameterless constructor and for setting simple defaults, such as a date or a status.
-- The `OnInitialized` [form event](/docs/admin/form-events) is available for EF Core resources. It is passed an initialized instance before the form is displayed and is useful for generating default values that runs async code or require services from DI.
-- The `OnCreating` form event is available for EF Core resources. It runs when the user saves the form and is useful for generated values such as a booking reference.
+- `UseFactory()` creates the new model instance and sets synchronous defaults such as a date or status, and supports models without a parameterless constructor.
+- The `OnInitialized` [form event](/docs/admin/form-events) is available on EF Core resources. StellarAdmin calls `OnInitialized` with the new model before displaying the create form, so you can load defaults asynchronously or from services.
+- The `OnCreating` [form event](/docs/admin/form-events) is available on EF Core resources. StellarAdmin calls `OnCreating` once when the user saves the form, making it suitable for generated values such as a booking reference.
 
-The following table compares them:
+The table below compares these three options:
 
 | | `UseFactory()` | `OnInitialized` | `OnCreating` |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Available on | All resources | Only EF Core resources | Only EF Core resources |
 | Runs before the form is displayed | <Yes /> | <Yes /> | <No /> |
 | Runs when the record is saved | <Yes /> | <No /> | <Yes /> |
@@ -23,7 +23,7 @@ The following table compares them:
 
 ## Setting simple defaults
 
-As mentioned above, the `UseFactory()` method is useful for creating a new instance and setting simple default values. The example below starts a departure six weeks away, with a meeting time of 9:00 and a status of `Scheduled`:
+Call `UseFactory()` on the create form builder when you want to construct the model yourself or populate synchronous default values. The example below starts a new departure six weeks ahead with a meeting time of `9:00` and a status of `Scheduled`:
 
 ```cs
 resource.AllowCreate(create =>
@@ -45,9 +45,9 @@ resource.AllowCreate(create =>
 
 ## Setting default values that need services
 
-If your initialization code needs to use service or run async code, you can use the `OnInitialized` [form event](/docs/admin/form-events), which is available on EF Core Resources.
+On EF Core resources, use the `OnInitialized` [form event](/docs/admin/form-events) when initializing defaults requires services or asynchronous code.
 
-The example below starts a new departure with a meeting point that is read from the database:
+The example below reads the default meeting point from the database before displaying the departure create form:
 
 ```cs
 resource.AllowCreate(create =>
@@ -66,11 +66,13 @@ resource.AllowCreate(create =>
 });
 ```
 
-StellarAdmin runs `OnInitialized` wherever it displays a create form: on the create page, in a new [inline row](/docs/admin/data-layouts/tables/inline-editing), in the create sheet of a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup), and in the next form after saving and adding another, before it applies the values that are kept. It doesn't run when someone saves the form, so set values that must be set when the record is saved in `OnCreating`, as described below.
+StellarAdmin runs `OnInitialized` wherever it displays a create form: on the create page, in a new [inline row](/docs/admin/data-layouts/tables/inline-editing), in the create sheet of a [lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup), and in the next form after saving and adding another before applying kept field values. Because `OnInitialized` does not run when the form is submitted, set values that aren't displayed on the form or must be assigned at save time in `OnCreating`.
 
 ## Setting values when the record is saved
 
-For unique generated values that must be generated once, such as a booking reference, `UseFactory()` is not a good option since it runs twice - before the form is displayed and when the record is saved. For EF Core resources, a better option is to generate the value in the `OnCreating` [form event](/docs/admin/form-events), which runs once, before the record is saved:
+Because `UseFactory()` runs both when displaying the form and again when submitting it, avoid generating unique values such as a booking reference in `UseFactory()`. On EF Core resources, generate those values once in the `OnCreating` [form event](/docs/admin/form-events), which runs once right before the record is saved.
+
+The example below initializes the required `Reference` property in `UseFactory()` and assigns the generated booking reference in `OnCreating`:
 
 ```cs
 resource.AllowCreate(create =>
@@ -94,4 +96,4 @@ resource.AllowCreate(create =>
 
 ## Setting values with a custom data source
 
-The `OnInitialized` and `OnCreating` form events are only available on EF Core resources. With a [custom data source](/docs/admin/custom-data-sources), set defaults with `UseFactory()`, and set values when the record is saved in the data source's `CreateAsync()` method, or in a [create handler](/docs/admin/custom-models).
+The `OnInitialized` and `OnCreating` form events are only available on EF Core resources. With a [custom data source](/docs/admin/custom-data-sources), set initial defaults with `UseFactory()`, and assign save-time values in the data source's `CreateAsync()` method or in a [create handler](/docs/admin/custom-models).

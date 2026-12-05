@@ -3,11 +3,11 @@ title: Overview
 description: The page that lists a resource's records
 ---
 
-Every resource has an *index page*, which lists the resource's records. The resource's index page is located at `/stellaradmin/{resourceSlug}`, for example `/stellaradmin/bookings`.
+Every resource has an *index page* that lists its records at `/stellaradmin/{resourceSlug}`, such as `/stellaradmin/bookings`.
 
-The index page displays the records in one or more *data layouts*, which you add by calling `AddTable()`, `AddCards()` or `AddPartial()` on the index page builder. A [table](/docs/admin/data-layouts/tables) displays the records in a grid, [cards](/docs/admin/data-layouts/cards) display each record as a card, and a [partial view](/docs/admin/data-layouts/partial-views) displays the records in a way of your own. A resource without any data layout doesn't list its records on the index page.
+By default, an index page has no data layouts and lists no records. To list records, add one or more *data layouts* by calling `AddTable()`, `AddCards()`, or `AddPartial()` on the index page builder. A [table](/docs/admin/data-layouts/tables) displays records in a grid, [cards](/docs/admin/data-layouts/cards) display each record as a card, and a [partial view](/docs/admin/data-layouts/partial-views) renders records with your own Razor markup.
 
-To configure the index page, call `Index()` on the resource. The example below adds a table with three columns, a default sort and pagination, as well as a search box and **All** and **Pending** scopes.
+To configure the index page, call `Index()` on the resource builder. The example below adds a table with three columns, a default sort, pagination, a search box, and the **All** and **Pending** scope tabs:
 
 ```cs
 resource.Index(index =>
@@ -33,32 +33,34 @@ resource.Index(index =>
 });
 ```
 
+The screenshot below displays the configured bookings index page with its scope tabs, search box, and sorted table:
+
 <Screenshot name="index-pages-overview" alt="The bookings index page with All and Pending tabs, a search box, and the grid sorted by Booked at" todo="Whole window: the bookings grid configured as above." />
 
-You can find out more about configuring the various features of the index page in the following documentation:
+Configure individual index page features using the guides below:
 
-- [Search](/docs/admin/search) shows how to add a search box that provides filter-as-you-type capabilities.
-- [Scopes](/docs/admin/scopes) adds tabs at the top of the grid that allow you to filter records based on predefined filters, for example viewing just the pending or confirmed bookings.
-- [Data layouts](/docs/admin/data-layouts) let users switch the index page between multiple tables, cards or your own partial views.
+- [Search](/docs/admin/search) adds a search box that filters records as users type.
+- [Scopes](/docs/admin/scopes) adds tabs above the records that filter by predefined criteria, such as pending or confirmed bookings.
+- [Data layouts](/docs/admin/data-layouts) let users switch the index page between tables, cards, and custom partial views.
     - [Tables](/docs/admin/data-layouts/tables) explains how to list records in a grid.
-    - [Cards](/docs/admin/data-layouts/cards) shows how to display each record as a card.
-    - [Partial views](/docs/admin/data-layouts/partial-views) explains how to display records with your own partial view.
-    - [Data from a handler](/docs/admin/data-layouts/data-from-a-handler) explains how to display data that isn't the resource's records, for example the revenue per destination.
-- [Widgets](/docs/admin/widgets#index-page) add blocks such as stats above, beside or below the grid.
+    - [Cards](/docs/admin/data-layouts/cards) explains how to display each record as a card.
+    - [Partial views](/docs/admin/data-layouts/partial-views) explains how to render records with your own Razor partial view.
+    - [Data from a handler](/docs/admin/data-layouts/data-from-a-handler) explains how to display data other than the resource's records, such as revenue per destination.
+- [Widgets](/docs/admin/widgets#index-page) adds blocks such as stats above, beside, or below the list.
 
 ## Changing the title and labels
 
-To change the index page's title, or the labels of its buttons and row actions, configure these properties in the `Index()` callback:
+By default, StellarAdmin builds the index page title and action labels from the resource's singular and plural labels. To override them for a resource, set the following properties in the `Index()` callback:
 
 | Property | Description |
 | --- | --- |
-| `Title` | The title that is displayed at the top of the index page. It defaults to the plural label of the resource, for example "Bookings". |
-| `CreateLabel` | The title for the button a user clicks to create a new record. Default to "Create". |
-| `EditLabel` | The tooltip displayed when a user hovers over the edit button on each row or card. Defaults to "Edit" and the singular resource label, for example "Edit Booking". |
-| `ViewLabel` | The tooltip displayed when a user hovers over the view button on each row or card. Defaults to "View" and the singular resource label, for example "View Booking". |
-| `DeleteLabel` | The tooltip displayed when a user hovers over the delete button on each row or card. Defaults to "Delete" and the singular resource label, for example "Delete Booking". |
+| `Title` | The title displayed at the top of the index page. Defaults to the plural label of the resource, such as `"Bookings"`. |
+| `CreateLabel` | The label of the button that creates a new record. Defaults to `"Create"`. |
+| `EditLabel` | The tooltip and accessible label of the edit action on table rows, and the label of the edit action on cards. Defaults to `"Edit"` followed by the singular resource label, such as `"Edit Booking"`. |
+| `ViewLabel` | The tooltip and accessible label of the view action on table rows, and the label of the view action on cards. Defaults to `"View"` followed by the singular resource label, such as `"View Booking"`. |
+| `DeleteLabel` | The tooltip and accessible label of the delete action on table rows, and the label of the delete action on cards. Defaults to `"Delete"` followed by the singular resource label, such as `"Delete Booking"`. |
 
-The code sample below changes the index page title and the label of the **Create** button:
+The example below changes the index page title and the label of the **Create** button:
 
 ```cs
 resource.Index(index =>
@@ -68,4 +70,4 @@ resource.Index(index =>
 });
 ```
 
-To change the defaults for all resources, see [global labels](/docs/admin/global-labels).
+To customize the labels used for inline editing buttons and toast messages, configure the [inline editing labels](/docs/admin/data-layouts/tables/inline-editing#changing-the-labels). To change default labels for all resources at once, configure [global labels](/docs/admin/global-labels).

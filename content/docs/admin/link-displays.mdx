@@ -1,9 +1,11 @@
 ---
 title: Links and emails
-description: Display email addresses, phone numbers and web addresses as links
+description: Render email addresses, phone numbers, and web addresses as links
 ---
 
-StellarAdmin displays a `string` property with `[EmailAddress]`, `[Phone]` or `[Url]` as a link. To display a property without one of these attributes as a link, call `UseDisplay<LinkDisplay>()`.
+StellarAdmin automatically renders `string` properties with `[EmailAddress]`, `[Phone]`, or `[Url]` as links using `EmailDisplay`, `PhoneDisplay`, or `LinkDisplay`. To render a property without one of these attributes as a link, call `UseDisplay<EmailDisplay>()`, `UseDisplay<PhoneDisplay>()`, or `UseDisplay<LinkDisplay>()`.
+
+The example below renders a supplier's website as a link:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -11,27 +13,33 @@ using StellarAdmin.Resources.Displays;
 columns.Add(supplier => supplier.Website, column => column.UseDisplay<LinkDisplay>());
 ```
 
+The screenshot below shows the suppliers grid with email addresses, phone numbers, and websites rendered as links:
+
 <Screenshot name="link-displays-grid" alt="The suppliers grid with each supplier's email, phone number and website as links" />
 
 ## Email addresses
 
-`EmailDisplay` displays an email address as a `mailto:` link, which opens people's email app. It has no settings.
+`EmailDisplay` renders an email address as a `mailto:` link. `EmailDisplay` has no settings.
 
 ## Phone numbers
 
-`PhoneDisplay` displays a phone number as a `tel:` link, which dials the number's digits, and keeps a leading `+`. A value without digits is displayed as text. `PhoneDisplay` has no settings.
+`PhoneDisplay` renders a phone number as a `tel:` link. The link's `href` keeps the number's ASCII digits and any leading `+`, while the link text displays the formatted value. A value with no digits renders as plain text. `PhoneDisplay` has no settings.
 
 ## Web addresses
 
-`LinkDisplay` displays an `http` or `https` URL as a link, which opens in a new tab. A value that isn't an `http` or `https` URL is displayed as text. The example below opens the link in the same tab:
+`LinkDisplay` renders an absolute `http` or `https` URL as a link. By default, the link opens in a new tab with `target="_blank"` and `rel="noopener noreferrer"`. Any value that is not an absolute `http` or `https` URL renders as plain text.
+
+The example below opens the supplier's website in the same tab:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 columns.Add(supplier => supplier.Website, column =>
     column.UseDisplay<LinkDisplay>(link => link.OpenInNewTab = false));
 ```
 
-`LinkDisplay` has the following members:
+The following table lists the property of `LinkDisplay`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `OpenInNewTab` | Specifies whether the link opens in a new tab. The default is `true`. |
+| `OpenInNewTab` | Whether the link opens in a new browser tab. The default is `true`. |

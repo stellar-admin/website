@@ -3,9 +3,9 @@ title: Dependent fields / Cascading lookups
 description: Make a field's options depend on the value of another field, such as the cities of the selected country
 ---
 
-A field's options can depend on the value of another field on the same form, such as a city that must be in the selected country. Use `DependsOn()` to declare a dependency on another field, and filter its options by the other field's value.
+A field's options can depend on the value of another field on the same form, such as limiting cities to the selected country. Call `DependsOn()` to declare the dependency, and filter the available options using the other field's value.
 
-The example below registers countries and cities as resources, and adds a country and a city to the destination create page. The city field depends on the country, and the delegate in `Where()` filters the cities where the country matches the current country from the `Destination` model:
+The example below registers countries and cities as EF Core resources and adds country and city fields to the destination create page. The city field depends on `CountryId`, and `Where()` filters the cities to those matching the selected country on the `Destination` model:
 
 ```cs
 admin.AddEfCoreResource<Country>(resource => { /* ... */ });
@@ -28,19 +28,24 @@ admin.AddEfCoreResource<Destination>(resource =>
 });
 ```
 
-The `Where()` is called for each city and receives the city and the form's model. The expression must return `true` if you want to include the city in the lookup.
+`Where()` takes an expression receiving the related record and the form's model that EF Core uses to filter the available items. Only EF Core resources apply `Where()` filters.
 
-When a user changes the country, the city field's value will be reset and its options reloaded based on the new country. When no country is selected, the city field is disabled, and displays "Select Country first".
+When a user changes the country, StellarAdmin clears the city field's value and reloads its options for the new country. While no country is selected, the city field is disabled and displays `"Select Country first"`.
+
+The screenshot below shows the country lookup enabling the city lookup and filtering its sheet to Japan's cities:
 
 <Screenshot name="dependent-fields-cities" alt="Choosing Japan in the country lookup enables the city lookup, whose sheet lists only Japan's cities, and Kyoto is chosen" />
 
-`DependsOn()` works with every choice editor and lookup, on the create and edit pages, and in [inline rows](/docs/admin/data-layouts/tables/inline-editing). To make a field depend on several fields, call `DependsOn()` once for each of them. A field can also depend on a field that depends on another, such as a neighborhood that depends on the city.
+`DependsOn()` works with every choice editor and lookup editor on create pages, edit pages, and [inline rows](/docs/admin/data-layouts/tables/inline-editing). Call `DependsOn()` once for each parent field when a field depends on several fields. Dependencies can also chain across multiple levels, such as a neighborhood depending on a city that depends on a country.
 
 ## Depending on more than one field
 
-A field **must** declare all the fields it depends on. Let's expand on the previous example and say that, when the user checked the `RequiresAirport` field, we only want to list the cities with airports.
+You must declare every field that a dependent field's filter or item loader reads. When a parent field changes, StellarAdmin refreshes dependent fields with a background request that posts only the values of the declared parent fields (plus the record's key on an edit form). Every undeclared property on the model passed to `Where()` or `UseItems()` has its default value.
+
+In the incomplete example below, the city filter reads both `CountryId` and `RequiresAirport`, but only declares `CountryId` with `DependsOn()`:
 
 ```cs
+// Incomplete: RequiresAirport is not declared with DependsOn()
 fields.Add(destination => destination.CityId)
     .DependsOn(destination => destination.CountryId)
     .UseLookupSheetEditor(lookup =>
@@ -51,11 +56,9 @@ fields.Add(destination => destination.CityId)
     });
 ```
 
-This will work correctly on initial page load, but not once the user changes the country. The reason for this is that StellarAdmin performs an AJAX postback to refresh the list of cities and will only pass the current values for the fields on which you have explicitly declared a dependency.
+Because `RequiresAirport` is not declared as a dependency, `destination.RequiresAirport` is always `false` after the user changes the country, so the airport filter stops working.
 
-The model passed to the `Where()` delegate (i.e. the `destination` parameter) will therefore contain a sparse instance with only the the property values for the fields that you explicitly declare a dependency on. All other properties will contain their default value. So, in the example above, `HasAirport` will always be `false`.
-
-The solution to this is to ensure you declare **all** your field dependencies. The example below fixes this problem by adding a call to `DependsOn(destination => destination.RequiresAirport)`.
+The example below fixes the issue by calling `DependsOn()` for both `CountryId` and `RequiresAirport`:
 
 ```cs
 fields.Add(destination => destination.CityId)
@@ -70,12 +73,14 @@ fields.Add(destination => destination.CityId)
 ```
 
 <Callout type="warn">
-    A field can only depend on an editable field of the same form.
+    A field can only depend on an editable field of the same form, and circular dependencies are not allowed. Invalid or circular dependencies are dropped and reported as [configuration problems](/docs/admin/configuration-problems).
 </Callout>
 
 ## Changing the text of a disabled dependent field
 
-While a field it depends on has no value, a dependent field is disabled, and displays a text that asks for that value first, such as "Select Country first". To change this text, set `EmptyText` in the callback of `DependsOn()`.
+While any field it depends on has no value, a dependent field is disabled and displays a default prompt such as `"Select Country first"`. To customize that text, pass a callback to `DependsOn()` and set `EmptyText`.
+
+The example below sets custom waiting text for the city lookup while no country is selected:
 
 ```cs
 fields.Add(destination => destination.CityId)
@@ -88,9 +93,9 @@ fields.Add(destination => destination.CityId)
 
 ## Loading dependent options from a service
 
-The previous examples all used EF Core, so StellarAdmin knows how to load the lookup values from the referenced resource. However, when you want to load options from an external (or non-EF Core) service, you will have to supply the items for the lookup by calling `UseItems` on the lookup editor builder. 
+When options come from an external or non-EF Core service instead of an EF Core resource, supply them with `UseItems()` on choice editors or a custom lookup source with `UseSource()` on lookup editors.
 
-To access your model, you can use the `UseItems()` overload that takes the model as the first parameter of the delegate. The example below loads the cities of the selected country from a `CityDirectory` service:
+For a choice editor such as `UseSelectEditor()`, call the `UseItems()` overload that receives the form's model as its first parameter along with `IServiceProvider` and `CancellationToken`. The example below loads the cities for the selected country from a `CityDirectory` service:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -111,7 +116,7 @@ fields.Add(destination => destination.CityId)
     });
 ```
 
-For a lookup, derive the [lookup source](/docs/admin/foreign-keys#selecting-records-from-another-service) from `LookupSource<TItem, TValue, TArgument>`, where `TArgument` is the type of the value the search takes from the form.
+For a lookup editor, derive a [lookup source](/docs/admin/foreign-keys#selecting-records-from-another-service) from `LookupSource<TItem, TValue, TArgument>`, where `TArgument` is the type of the value passed from the form to `SearchAsync()`. The example below searches airports for a selected country ID:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -144,7 +149,7 @@ public class CountryAirportSource(AirportClient client) : LookupSource<Airport, 
 }
 ```
 
-To pass the value, call `UseSource()` with an expression that reads it from the form's model:
+Pass an expression that reads the argument from the form's model to `UseSource<TSource>()`. The example below passes `guide.CountryId` to `CountryAirportSource`:
 
 ```cs
 fields.Add(guide => guide.HomeAirport)
@@ -155,4 +160,4 @@ fields.Add(guide => guide.HomeAirport)
     });
 ```
 
-The value must have the type of `TArgument`, or its nullable type. If the search needs several values, pass a record that holds them.
+The argument expression must return `TArgument` or its nullable equivalent. When `SearchAsync()` needs several values from the form, pass a record that holds them and declare each field it reads with `DependsOn()`.

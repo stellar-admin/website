@@ -3,21 +3,20 @@ title: Data from a handler
 description: Display data other than the resource's records in a data layout, and link it to records
 ---
 
-## Introduction
-
-You may want to display data that doesn't come from the resource's data source in a [data layout](/docs/admin/data-layouts), such as the revenue per destination calculated from the bookings, or data from another service. StellarAdmin allows you to create *handlers* that load the data layout's items.
+By default, a [data layout](/docs/admin/data-layouts) displays records from the resource's data source. To display aggregated data such as revenue per destination, or data loaded from another service, implement a *data layout handler* that returns the items for that layout.
 
 ## Writing a handler
 
-There are two kinds of handler. For an EF Core resource, prefer an `IEfCoreDataLayoutHandler<TEntity, TItem>`, so that StellarAdmin applies the search and the scope for you. Otherwise, implement `IResourceDataLayoutHandler<TItem>`. In both, `TItem` is the type of the data layout's items.
+StellarAdmin supports two handler interfaces, where `TItem` is the type of the items the data layout displays. For an EF Core resource, prefer `IEfCoreDataLayoutHandler<TEntity, TItem>` so StellarAdmin applies the active search and scope to the query for you. To load data from another source or take full control of filtering, implement `IResourceDataLayoutHandler<TItem>`.
 
 ### Reshaping EF Core records
 
-An `IEfCoreDataLayoutHandler<TEntity, TItem>` reshapes the resource's records into the data layout's items. Its `ListAsync()` method receives a query of the records that are filtered according to the search and selected scope, and must return the items and the total number of items in a `ResourceListResult<TItem>`.
+An `IEfCoreDataLayoutHandler<TEntity, TItem>` reshapes the resource's EF Core entities into the data layout's items. Its `ListAsync()` method receives an untracked `IQueryable<TEntity>` already filtered by the active search and scope, along with the `ResourceListRequest`, and must return the items and total count in a `ResourceListResult<TItem>`.
 
-The example below calculates the number of bookings and the revenue per destination:
+The example below calculates booking counts and total revenue per destination:
 
 ```cs
+using Microsoft.EntityFrameworkCore;
 using StellarAdmin.EntityFrameworkCore;
 using StellarAdmin.Resources;
 
@@ -49,13 +48,13 @@ public class DestinationRevenueHandler : IEfCoreDataLayoutHandler<Booking, Desti
 }
 ```
 
-Because the query contains only the bookings that match the search and the selected scope, searching for a booking reference displays the revenue of the matching bookings only.
+Because `bookings` contains only entities matching the active search and scope, searching for a booking reference displays revenue only for the matching bookings.
 
 ### Loading items yourself
 
-If you want complete control of the data you return, you can create a handler that implements `IResourceDataLayoutHandler<TItem>`. Its `ListAsync()` method receives the search and the selected scope via the `Search` and `Scope` properties of the `request` parameter, and must apply them itself.
+Implement `IResourceDataLayoutHandler<TItem>` when your data layout loads data independently of EF Core or needs full control over query execution. Its `ListAsync()` method receives the active search and scope in `request.Search` and `request.Scope` (each `null` when inactive or ignored by the layout) and must apply them itself.
 
-The example below loads the departures per day from a service:
+The example below loads departures per day from an external calendar service:
 
 ```cs
 using StellarAdmin.Resources;
@@ -75,13 +74,17 @@ public class DepartureDaysHandler(DepartureCalendar calendar) : IResourceDataLay
 }
 ```
 
-StellarAdmin registers the handler as a scoped service, unless you've already registered it, so you can inject services into its constructor.
+StellarAdmin registers every data layout handler as a scoped service unless you have already registered it, so you can inject services into the handler's constructor. On an EF Core resource, registering a handler type that implements neither `IEfCoreDataLayoutHandler<TEntity, TItem>` nor `IResourceDataLayoutHandler<TItem>` throws an `InvalidOperationException`.
 
 ## Displaying the items in a table
 
-To display the items in a table, pass the item type and the handler as the type arguments of `AddTable<TItem, THandler>()`. The columns select the properties of the item type:
+To display a handler's items in a table, pass the item type and handler type to `AddTable<TItem, THandler>()`. The column selectors read properties of `TItem`.
+
+The example below adds a **Revenue per destination** table alongside the default bookings table:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 resource.Index(index =>
 {
     index.EnableSearch(term => booking => booking.Reference.Contains(term));
@@ -104,17 +107,21 @@ resource.Index(index =>
 });
 ```
 
+The screenshot below displays the **Revenue per destination** table selected on the bookings index page:
+
 <Screenshot name="data-from-a-handler-table" alt="The bookings index page with the Revenue per destination table selected, listing destinations with their bookings and revenue" todo="Crop of the bookings index page's controls row and the revenue table from the example above." />
 
-A table of items has no row details and no inline editing. Its rows have no row actions unless you [link them to records](#linking-items-to-records).
+A handler-backed table does not support row details or inline editing. Its rows display no row actions unless you [link the items to records](#linking-items-to-records).
 
 ### Sorting and paging the items
 
-When the table has sortable columns or paging, the handler must sort and page the items. StellarAdmin passes the requested sort and page via the `Sort` and `Paging` properties of the `request` parameter. `Sort.Field` is the name of the property the column sorts by.
+When a handler-backed table enables sortable columns or paging, the handler must sort and page the items itself. StellarAdmin passes the requested sort in `request.Sort` (`Field`, `Direction`, and `Selector`) and the requested page in `request.Paging` (`Page` starting at 1, and `PageSize`). `request.Sort.Field` matches the property name the column sorts by.
 
-The example below makes the revenue column sortable and pages the table:
+The example below makes the revenue column sortable, sets a descending default sort, and enables paging:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =>
 {
     table.Columns(columns =>
@@ -128,7 +135,7 @@ index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =
 });
 ```
 
-The handler below sorts by revenue when it's requested, breaks ties by destination, and returns only the items for the requested page:
+The handler method below applies the requested sort order, breaks ties by destination name, counts the total groups before paging, and returns only the requested page:
 
 ```cs
 public async Task<ResourceListResult<DestinationRevenue>> ListAsync(
@@ -168,15 +175,17 @@ public async Task<ResourceListResult<DestinationRevenue>> ListAsync(
 }
 ```
 
-The handler sorts and pages an anonymous type, and creates the `DestinationRevenue` items last, because EF Core can't translate a sort on the properties of a record that the query creates.
-
-Return the total number of items with the page, as `total` does above, so that the table can display how many pages there are.
+The query sorts and pages an anonymous projection before instantiating `DestinationRevenue` records because EF Core cannot translate a sort on properties of a projected record constructor. Return the total unpaged item count in `TotalCount` (`total` above) so the table pager can calculate the page count.
 
 ## Displaying the items as cards
 
-To display the items as [cards](/docs/admin/data-layouts/cards), pass the item type and the handler as the type arguments of `AddCards<TItem, THandler>()`. The parts of the card select the properties of the item type:
+To display a handler's items as [cards](/docs/admin/data-layouts/cards), pass the item type and handler type to `AddCards<TItem, THandler>()`. The card selectors read properties of `TItem`.
+
+The example below displays one card per destination with its booking count and revenue:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", cards =>
 {
     cards.Card(card =>
@@ -192,21 +201,25 @@ index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", ca
 });
 ```
 
+The screenshot below displays the destination revenue items rendered as cards:
+
 <Screenshot name="data-from-a-handler-cards" alt="The bookings index page with the destinations cards selected, showing a card per destination with its bookings and revenue" todo="Crop of the bookings index page's controls row and the first row of destination cards from the example above." />
 
-When you don't call `Title()`, the card's title is the key that the function passed to [`HasRecordKey()` or `LinkTo<TOther>()`](#linking-items-to-records) returns. Without either, the cards have no title, and StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems).
+If you omit `card.Title()`, StellarAdmin displays the key returned by [`HasRecordKey()` or `LinkTo<TOther>()`](#linking-items-to-records) as the card title. Without `card.Title()` or a key, the cards have no title and StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems).
 
-When the cards have a default sort or paging, the handler must sort and page the items, the same as [for a table](#sorting-and-paging-the-items).
+When handler-backed cards configure a default sort or paging, the handler must sort and page the items using `request.Sort` and `request.Paging`, the same as [for a table](#sorting-and-paging-the-items).
 
 ## Displaying the items in a partial view
 
-To display the items in a partial view, pass the item type and the handler as the type arguments of `AddPartial<TItem, THandler>()`:
+To render a handler's items with a partial view, pass the item type and handler type to `AddPartial<TItem, THandler>()`:
 
 ```cs
 index.AddPartial<DestinationRevenue, DestinationRevenueHandler>("revenue-cards", "_RevenueCards");
 ```
 
-The partial view's model is a `ResourceDataLayoutModel<DestinationRevenue>`, with the handler's items in `Items`. A partial view has no paging, so `Sort` and `Paging` of the request are always `null`, and the handler must return every item. The model has the same members as the model of a [partial view of records](/docs/admin/data-layouts/partial-views).
+The partial view receives a `ResourceDataLayoutModel<DestinationRevenue>` with the handler's items in `Items` and the same members as a [partial view of records](/docs/admin/data-layouts/partial-views). Because a partial view has no sorting or paging, `request.Sort` and `request.Paging` are always `null`, and the handler must return every matching item.
+
+The `_RevenueCards.cshtml` partial view below renders each `DestinationRevenue` item as a card in a three-column grid:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/_RevenueCards.cshtml"
 @using StellarAdmin.Resources
@@ -228,13 +241,13 @@ The partial view's model is a `ResourceDataLayoutModel<DestinationRevenue>`, wit
 
 ## Linking items to records
 
-By default, items don't link to any record, so a table or cards of items have no row actions, and `GetViewUrl()` and `GetEditUrl()` of the partial view's model return `null`. To link each item to a record, call `HasRecordKey()` or `LinkTo<TOther>()` in the data layout's callback.
+By default, a handler's items do not link to any record. Tables and cards display no row actions, and `GetViewUrl()` and `GetEditUrl()` on `ResourceDataLayoutModel<TItem>` return `null`. To link each item to a record, call `HasRecordKey()` or `LinkTo<TOther>()` in the data layout callback.
 
 ### Linking items to the resource's records
 
-When each item belongs to one of the resource's records, call `HasRecordKey()` with a function that returns the record's key. The rows of a table and the cards then display the view, edit and delete actions that are enabled on the resource, and `RowActions()` can [hide them](/docs/admin/data-layouts/tables#hiding-row-actions). In a partial view, `GetViewUrl()` and `GetEditUrl()` return the URLs of the record's pages.
+When each item represents a record of the current resource, call `HasRecordKey()` with a delegate that returns the record's key. Table rows and cards display the view, edit, and delete actions enabled on the resource, and you can call `RowActions()` to [hide specific actions](/docs/admin/data-layouts/tables#hiding-row-actions). In a partial view, `GetViewUrl()` and `GetEditUrl()` return the URLs of the record's view and edit pages.
 
-The example below lists each booking's balance, with the actions of the booking:
+The example below displays each booking's balance in a table with the booking resource's row actions:
 
 ```cs
 public record BookingBalance(int BookingId, string Reference, decimal Total, decimal Paid);
@@ -253,11 +266,13 @@ index.AddTable<BookingBalance, BookingBalanceHandler>("balances", table =>
 
 ### Linking items to another resource
 
-When each item belongs to a record of another resource, call `LinkTo<TOther>()` with the other resource's type, and a function that returns the record's key. The rows of a table then display a view action that opens the other record's view page, and the title of each card links to that page. In a partial view, `GetViewUrl()` returns the URL of that page, and `GetEditUrl()` returns `null`.
+When each item corresponds to a record of a different resource, call `LinkTo<TOther>()` with the target resource type and a delegate that returns the target record's key. Table rows display a view action linking to the target record's view page, and each card links its title (and header actions menu, when enabled) to that page. In a partial view, `GetViewUrl()` returns the URL of the target record's view page and `GetEditUrl()` returns `null`.
 
-The example below links each row of the revenue table to the destination:
+The example below links each row of the revenue table to its `Destination` record:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =>
 {
     table.LinkTo<Destination>(item => item.DestinationId);
@@ -270,6 +285,6 @@ index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =
 });
 ```
 
-The other resource must have a [view page](/docs/admin/view-pages). If it doesn't, the items don't link, and StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems). When the signed-in user isn't [authorized](/docs/admin/authorization) to view the other resource, the items don't link either.
+The target resource must be registered in StellarAdmin and must have a [view page](/docs/admin/view-pages). If the target resource is not registered or has no view page, the items do not link and StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems). If the signed-in user is not [authorized](/docs/admin/authorization) to view the target resource, the items do not link either.
 
-When the function passed to `HasRecordKey()` or `LinkTo<TOther>()` returns `null`, the item doesn't link, such as for a row with the total of all bookings. A data layout can link its items in only one way, so calling both methods throws an `InvalidOperationException`.
+If the delegate passed to `HasRecordKey()` or `LinkTo<TOther>()` returns `null` for an item, such as a summary total row, that item has no links or row actions. A data layout can link its items in only one way, so calling both `HasRecordKey()` and `LinkTo<TOther>()` on the same layout throws an `InvalidOperationException`.

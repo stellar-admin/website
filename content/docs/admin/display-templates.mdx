@@ -1,9 +1,9 @@
 ---
 title: Display templates
-description: Display a property's value with your own Razor template
+description: Render a property's value with your own Razor template
 ---
 
-A *display template* is a Razor view that renders a property's value in place of its [display type](/docs/admin/displays). To use a display template for a property, add `[UIHint]` with the template's name:
+A *display template* is a Razor view that renders a property's value in place of its default [display type](/docs/admin/displays). To associate a display template with a property, add `[UIHint]` with the template's name:
 
 ```cs
 public class Booking
@@ -13,7 +13,7 @@ public class Booking
 }
 ```
 
-The property then needs two templates with that name: one for the grid, and one for display fields and view pages. The example below displays a canceled booking's status as a red badge:
+When the property is displayed both in compact views (the grid, cards, or record summaries) and in display fields or view pages, create two templates with that name: one in the compact folder and one in the standard folder. The example below renders a canceled booking's status as a destructive badge in both locations:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/BookingStatus.cshtml"
 @using StellarAdmin.UI
@@ -24,6 +24,8 @@ The property then needs two templates with that name: one for the grid, and one 
 </sa-badge>
 ```
 
+The second template renders the same badge for display fields and view pages:
+
 ```razor title="Areas/StellarAdmin/Views/Shared/DisplayTemplates/BookingStatus.cshtml"
 @using StellarAdmin.UI
 @model BookingStatus
@@ -33,31 +35,35 @@ The property then needs two templates with that name: one for the grid, and one 
 </sa-badge>
 ```
 
+The screenshot below shows the `BookingStatus` template rendered in the grid and on a booking's view page:
+
 <Screenshot name="display-templates-booking-status" alt="Booking statuses as badges, with a canceled booking's status in red" variants={["Grid", "View page"]} />
 
-The template's model is the property value. StellarAdmin doesn't call the template for a `null` or empty value, and displays the [empty text](/docs/admin/displays#empty-values) instead.
+The template's model is the property value. For a `null` or empty value, StellarAdmin skips the template and displays the [empty text](/docs/admin/displays#empty-values) instead.
 
-A column or display field that calls `UseDisplay()` uses that display type instead of the template.
+When a column, display field, card entry, or summary item calls `UseDisplay<TDisplay>()`, that display type takes precedence over the property's `[UIHint]` template.
 
 ## Where to put the templates
 
-| Template for | Folder |
+Place each template in the folder for the context where the property is rendered, as listed in the table below:
+
+| Context | Folder |
 | --- | --- |
-| The grid | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/` |
+| The grid, cards, and record summaries | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/` |
 | Display fields and view pages | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/` |
 
-If a template is missing, the page that displays the property fails with an exception that lists the folders StellarAdmin searched.
+Display templates resolve by name only, never by CLR type. If a template is missing, the page fails with an `InvalidOperationException` listing every folder StellarAdmin searched.
 
-The `sa-*` Tag Helpers need a [`_ViewImports.cshtml`](/docs/admin/overriding-pages#view-imports) in `Areas/StellarAdmin/Views/`. Without it, the tags render as plain text. Add a `@using` for your model's namespace to the template, or to the `_ViewImports.cshtml`.
+To use `sa-*` Tag Helpers in your templates, add a [`_ViewImports.cshtml`](/docs/admin/overriding-pages#view-imports) file in `Areas/StellarAdmin/Views/`. Without that file, Razor renders `sa-*` tags as plain HTML elements. Add a `@using` directive for your model's namespace either in each template or in `_ViewImports.cshtml`.
 
 ## Changing a built-in display type
 
-To change how a built-in display type renders everywhere, add a template with the built-in template's path. The path is the display type's name without `Display`, in a `Displays` folder. For `BooleanDisplay`, the paths are:
+To change how a built-in display type renders across the admin panel, add a template at the built-in template's path. The path uses the display type's class name without `Display` inside a `Displays` subfolder. For `BooleanDisplay`, the paths are:
 
 - `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/Boolean.cshtml`
 - `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Displays/Boolean.cshtml`
 
-To read the display type's settings, the template inherits `FieldDisplayView<TDisplay>`. The example below displays a `bool` in the grid as a badge with the `TrueText` or `FalseText`:
+To read the display type's settings, inherit `FieldDisplayView<TDisplay>`. The example below overrides `BooleanDisplay` in compact views to render `TrueText` or `FalseText` inside a badge:
 
 ```razor title="Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/Boolean.cshtml"
 @using StellarAdmin.Areas.StellarAdmin
@@ -70,10 +76,12 @@ To read the display type's settings, the template inherits `FieldDisplayView<TDi
 </sa-badge>
 ```
 
+The screenshot below shows the trips grid using the overridden `BooleanDisplay` template in the **Published** column:
+
 <Screenshot name="display-templates-boolean" alt="The trips grid with each trip's published flag as a Yes or No badge" />
 
-See [custom displays](/docs/admin/custom-displays#writing-the-template) for the properties the template has.
+For the properties and helpers available on `FieldDisplayView<TDisplay>`, see [Custom displays](/docs/admin/custom-displays#writing-the-template).
 
 ## Choosing between a display template and a custom display
 
-A `[UIHint]` applies to the property everywhere it's displayed, and the template has no settings. To use a template for some columns or fields only, or to give it settings, write a [custom display](/docs/admin/custom-displays) instead.
+A `[UIHint]` display template applies everywhere the property is displayed, has no per-field settings, cannot render empty values itself, and cannot load data through a handler. To apply custom rendering to specific columns or fields, expose per-field settings, render custom empty states, or load external data, write a [custom display](/docs/admin/custom-displays) instead.

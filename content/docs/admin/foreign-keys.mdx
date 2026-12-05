@@ -3,15 +3,15 @@ title: Selecting a related record
 description: Select the record a foreign key refers to, with a lookup or a choice editor
 ---
 
-StellarAdmin lets people select a related record on a form, such as a booking's traveller.
+StellarAdmin lets users select a related record on a form, such as a booking's traveller.
 
 ## Using foreign keys on EF Core resources
 
-A *foreign key*, such as `Booking.TravellerId`, stores the key of a related record. On an EF Core resource, when you add the foreign key property to a form, StellarAdmin will display a *lookup editor*, which allows users to select the related record from the referenced resource.
+A *foreign key*, such as `Booking.TravellerId`, stores the key of a related record. When you add a foreign key property to a form on an EF Core resource, StellarAdmin displays a *lookup editor* so users can select the related record from the referenced resource.
 
-StellarAdmin finds the related resource from the relationship in your EF Core model. The property must be a foreign key in that model, which EF Core recognizes by [convention, from `[ForeignKey]` or from `HasForeignKey()`](https://learn.microsoft.com/ef/core/modeling/relationships). The entity the foreign key refers to, such as `Traveller`, must be registered as a resource. If either isn't the case, StellarAdmin renders the property with its default editor, such as a text or number input.
+StellarAdmin finds the related resource from the single-column foreign key relationship in your EF Core model. EF Core recognizes a foreign key by [convention, from `[ForeignKey]` or from `HasForeignKey()`](https://learn.microsoft.com/ef/core/modeling/relationships). The entity the foreign key refers to, such as `Traveller`, must be registered as a resource. If either condition is not met, StellarAdmin renders the property with its default editor, such as a text or number input.
 
-The example below registers travellers as a resource, and adds `TravellerId` to the booking create page:
+The example below registers travellers as a resource and adds `TravellerId` to the booking create page:
 
 ```cs
 admin.AddEfCoreResource<Traveller>(resource => { /* ... */ });
@@ -26,29 +26,34 @@ admin.AddEfCoreResource<Booking>(resource =>
 ```
 
 <Callout type="warn">
-    Add the foreign key property, not the navigation property. `booking => booking.Traveller` isn't a property EF Core maps, so StellarAdmin removes it from the form and reports a configuration problem. If the entity has only the navigation property, add a foreign key property, such as `TravellerId`, to it.
+Add the foreign key property, not the navigation property. EF Core does not map `booking => booking.Traveller` as a scalar property, so StellarAdmin removes the field from the form and reports a configuration problem. If the entity has only a navigation property, add a foreign key property such as `TravellerId`.
 </Callout>
 
-The field is labeled with the related resource's name, **Traveller**, and displays the selected traveller. Its **Choose traveller** button opens a sheet that lists the travellers, and searches them as people type. The title, description and media of each traveller, and how the sheet searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
+By default, StellarAdmin labels the field with the related resource's singular name (**Traveller**) and displays the selected traveller. Selecting the **Choose traveller** button opens a sheet that lists travellers and searches them as users type. Each traveller's title, description and media, along with how the sheet searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
+
+The screenshot below shows the traveller lookup sheet open on the booking create page:
 
 <Screenshot name="foreign-keys-lookup" alt="The booking create page with the traveller lookup's sheet open, searched for Walker, listing each traveller with their email address" />
 
 ### Using a choice editor instead of a lookup
 
-A lookup suits a long list, such as travellers. For a short list, such as a trip's guide, one of the [choice editors](/docs/admin/choice-editors) (such as a select or radio group) may be better suited. StellarAdmin lists the guides from the Guide resource, as it does for a lookup.
+A lookup suits a long list, such as travellers. Prefer one of the [choice editors](/docs/admin/choice-editors), such as a select or radio group, for a short list like a trip's guide because users can select a record without opening a sheet. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a lookup.
+
+The example below renders a trip's lead guide as a three-column radio group:
 
 ```cs
 fields.Add(trip => trip.LeadGuideId).UseRadioGroupEditor(radio => radio.Columns(3));
 ```
 
-<Screenshot name="foreign-keys-choice" alt="The trip's lead guide as a radio group that lists the guides in three columns" />
+The screenshot below shows the lead guide field rendered as a radio group:
 
+<Screenshot name="foreign-keys-choice" alt="The trip's lead guide as a radio group that lists the guides in three columns" />
 
 ## Configuring the lookup
 
-To configure the lookup, call `UseLookupSheetEditor()`. Call `Field()` to configure the field that is displayed on the form, and `Sheet()` to configure the sheet that opens to the side, allowing users to select a record. 
+Call `UseLookupSheetEditor()` to customize the lookup editor. Inside the callback, call `Field()` to configure the field displayed on the form and `Sheet()` to configure the searchable sheet.
 
-The example below displays the selected traveller using in input field, and sets the sheet's title and search hint:
+The example below displays the selected traveller in a single-row input layout and sets the sheet's title and search hint:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -64,30 +69,34 @@ fields.Add(booking => booking.TravellerId).UseLookupSheetEditor(lookup =>
 });
 ```
 
+The screenshot below shows the single-row input field and the customized lookup sheet:
+
 <Screenshot name="foreign-keys-configure" alt="The traveller lookup with the selected traveller in a single row, and the sheet titled Choose a traveller with the search hint Name or email" />
 
-The `Field()` builder callback has the following members:
+The `Field()` callback exposes the following properties on `LookupFieldOptions`:
 
 | Member | Description |
 | --- | --- |
-| `Layout` | Configures how the selected record is displayed: `LookupSheetEditorLayout.Input` displays its media and title in a single row, and `Card` adds its description in a taller row. The default is `Card` when the records have a description, and `Input` otherwise. |
-| `EmptyText` | Sets the text of the button while nothing is selected. The default is "Choose traveller", named after the field's label. |
-| `AllowClear` | Sets whether people can clear the selection. The default is `null`, which allows it when the field is optional. |
-| `ShowMedia` | Sets whether the selected record's media is displayed. The default is `true`. |
+| `Layout` | Controls how the selected record is displayed: `LookupSheetEditorLayout.Input` displays media and title in a single row, and `LookupSheetEditorLayout.Card` adds the description in a taller row. Defaults to `null`, which uses `Card` when the items have a description and `Input` otherwise. |
+| `EmptyText` | Sets the text of the button while nothing is selected. Defaults to `null`, which uses `"Choose"` followed by the field's label (such as `"Choose traveller"`). |
+| `AllowClear` | Controls whether users can clear the selection. Defaults to `null`, which allows clearing when the field is optional. |
+| `ShowMedia` | Controls whether the selected record's media is displayed. Defaults to `true`. |
 
-The `Sheet()` builder callback has the following members:
+The `Sheet()` callback exposes the following properties on `LookupSheetOptions`:
 
 | Member | Description |
 | --- | --- |
-| `Title` | Sets the sheet's title. The default is the field's label. |
-| `SearchPlaceholder` | Sets the hint text in the search input. |
-| `MinimumSearchLength` | Specifies the number of characters people must type before the sheet searches. The default is 0, which lists the records when the sheet opens. |
-| `PageSize` | Sets the number of records loaded at a time. The sheet displays a **Load more** button to load more records. The default is 20. |
-| `ShowMedia` | Sets whether each record's media is displayed. The default is `true`. |
+| `Title` | Sets the sheet's title. Defaults to `null`, which uses the field's label. |
+| `SearchPlaceholder` | Sets the placeholder text in the search input. Defaults to `null`. |
+| `MinimumSearchLength` | Sets the number of characters users must enter before the sheet searches. Defaults to `0`, which lists records as soon as the sheet opens. |
+| `PageSize` | Sets the number of records loaded per page. When more records follow, the sheet displays a **Load more** item at the end of the list. Defaults to `20`. |
+| `ShowMedia` | Controls whether each result's media is displayed in the sheet. Defaults to `true`. |
 
 ## Creating a record from a lookup
 
-Sometimes users must have the ability to create a new record from the lookup. Enable this using the `EnableCreate()` method. This adds a **New** button, which opens the create page of the related resource in a sheet, and selects the new record when it's saved:
+Call `EnableCreate()` to let users create a new related record directly from the lookup. Enabling creation displays a **New** button beside the **Choose traveller** button while nothing is selected. Activating the **New** button opens the related resource's create page in a sheet and selects the new record once saved.
+
+The example below enables creating a traveller from the booking form's traveller lookup:
 
 ```cs
 fields.Add(booking => booking.TravellerId).UseLookupSheetEditor(lookup =>
@@ -96,19 +105,19 @@ fields.Add(booking => booking.TravellerId).UseLookupSheetEditor(lookup =>
 });
 ```
 
-The **New** button is displayed beside **Choose traveller** while nothing is selected, and inside the sheet when a search finds nothing.
+The screenshot below shows the **New** button beside the **Choose traveller** button:
 
 <Screenshot name="foreign-keys-create" alt="The traveller lookup with a New button beside Choose traveller" />
 
-The related resource must have a [create page](/docs/admin/forms), enabled with `AllowCreate()`. If it doesn't, StellarAdmin doesn't display the button. Also, only users who are [authorized](/docs/admin/authorization) to create new records for the related resource will see the button.
+The related resource must have a [create page](/docs/admin/forms) enabled with `AllowCreate()`. If the related resource has no create page, StellarAdmin omits the **New** button and reports a configuration problem. Only users who are [authorized](/docs/admin/authorization) for the related resource see the **New** button.
 
 ## Selecting a related record on a form model
 
-On a [form model](/docs/admin/custom-models) that wraps the entity, a foreign key that the field reads through the entity, such as `form.Booking.TravellerId`, is rendered as a lookup, just as it is on the entity itself.
+On a [form model](/docs/admin/custom-models) that wraps the entity, a foreign key read through the entity (such as `form.Booking.TravellerId`) renders as a lookup automatically, just as it does on the entity itself.
 
-A property of the form model itself, or of a form model that you save with a handler, isn't part of your EF Core model, so StellarAdmin doesn't know which resource it refers to. For these, call `UseResource()` with the related resource's type.
+A property defined directly on a form model, or on a form model saved with a custom handler, is not part of your EF Core model, so StellarAdmin cannot infer the related resource. Call `UseResource<TResource>()` on the lookup or choice editor to specify the related resource type.
 
-The example below adds a lookup for the form model's `TravellerId` property:
+The example below configures a lookup for a form model's `TravellerId` property:
 
 ```cs
 fields.Add(form => form.TravellerId).UseLookupSheetEditor(lookup =>
@@ -119,11 +128,9 @@ fields.Add(form => form.TravellerId).UseLookupSheetEditor(lookup =>
 
 ## Selecting records that aren't a resource
 
-Sometimes you may not want to register EF Core entities that are used purely for lookup purposes as their own resources in StellarAdmin. You can still use these entities for lookup purpose on other resources by calling the `UseItems<TEntity>()` method on the lookup or choice builder.
+You can look up EF Core entities that are not registered as StellarAdmin resources by calling `UseItems<TEntity>()` on a lookup or choice editor builder.
 
-Let's, for example, take the case where you have a `Country` entity on your EF Core model which is not registered as a resource. This entity is referenced by the `CountryId` field on your `Destination` resource. 
-
-When declaring the `CountryId` field, call `UseItems<Country>()`, and specify the expressions to use for the value and title of those entities in the lookup:
+For example, suppose your EF Core model includes a `Country` entity that is not registered as a resource, and `Destination.CountryId` references it. Call `UseItems<Country>()` on the `CountryId` field and pass expressions for each entity's value and title:
 
 ```cs
 using StellarAdmin.EntityFrameworkCore;
@@ -134,7 +141,7 @@ fields.Add(destination => destination.CountryId).UseSelectEditor(select =>
 });
 ```
 
-You can add further configuration using the items builder callback. The example below displays each country's ISO code in a lookup, and searches both the name and the code when the user uses the search box in the lookup sheet:
+Pass a configuration callback to `UseItems<TEntity>()` to customize ordering, descriptions, media, searching or filtering. The example below displays each country's ISO code beside its name in a lookup and searches both the name and the code:
 
 ```cs
 fields.Add(destination => destination.CountryId).UseLookupSheetEditor(lookup =>
@@ -148,7 +155,7 @@ fields.Add(destination => destination.CountryId).UseLookupSheetEditor(lookup =>
 });
 ```
 
-The callback has these members:
+The table below lists the methods available on the `UseItems<TEntity>()` configuration callback:
 
 <table>
   <thead>
@@ -165,7 +172,7 @@ The callback has these members:
   <tbody>
     <tr>
       <td><code>OrderBy()</code></td>
-      <td>Orders the records by a property. Without it, a lookup orders the records by their title, and a choice editor lists them in the order the database returns them.</td>
+      <td>Orders the records by a property. Without <code>OrderBy()</code>, a lookup orders records by title, and a choice editor keeps the order returned by the database.</td>
       <td><Yes /></td>
       <td><Yes /></td>
     </tr>
@@ -177,7 +184,7 @@ The callback has these members:
     </tr>
     <tr>
       <td><code>UseAvatar()</code>, <code>UseCode()</code>, <code>UseIcon()</code>, <code>UseImage()</code></td>
-      <td>Displays an avatar, a short code, an icon or an image beside each record's title.</td>
+      <td>Displays an avatar, short code, icon or image beside each record's title.</td>
       <td><Yes /></td>
       <td><Yes /></td>
     </tr>
@@ -189,19 +196,19 @@ The callback has these members:
     </tr>
     <tr>
       <td><code>SearchOn()</code></td>
-      <td>Sets the properties the search matches. The default is the title.</td>
+      <td>Sets the properties that search matches. Defaults to the title expression.</td>
       <td><No /></td>
       <td><Yes /></td>
     </tr>
     <tr>
       <td><code>UseDbContext&lt;TContext&gt;()</code></td>
-      <td>Loads the records from another <code>DbContext</code>.</td>
+      <td>Loads the records from a specific <code>DbContext</code>.</td>
       <td><Yes /></td>
       <td><Yes /></td>
     </tr>
     <tr>
       <td><code>Where()</code></td>
-      <td>Filters the records by the values of other fields on the form. See <a href="/docs/admin/dependent-fields">filtering options by another field</a>.</td>
+      <td>Filters the records using values of other fields on the form, as described in <a href="/docs/admin/dependent-fields">filtering options by another field</a>.</td>
       <td><Yes /></td>
       <td><Yes /></td>
     </tr>
@@ -210,22 +217,22 @@ The callback has these members:
 
 ## Selecting records from another service
 
-You can also allow looking up records from another source by creating a custom *lookup source*. The lookup source derives from `LookupSource<TItem, TValue>`, where `TItem` is the type of the records and `TValue` is the type of the value the field stores. 
+To look up records from an API or another service, create a custom *lookup source* by deriving from `LookupSource<TItem, TValue>`. `TItem` is the record type and `TValue` is the value type the field binds.
 
-It must implement these members:
+Every `LookupSource<TItem, TValue>` subclass must implement these abstract members:
 
 | Member | Description |
 | --- | --- |
 | `GetValue()` | Returns the value the field stores for a record. |
 | `GetTitle()` | Returns a record's title. |
-| `FindAsync()` | Returns the records with the given values, which are the records already selected. Leave out the values that have no record. |
-| `SearchAsync()` | Returns a page of the records that match the search. |
+| `FindAsync()` | Returns the records matching the selected values. Leave out values that have no matching record. |
+| `SearchAsync()` | Returns a page of records that match the search query. |
 
-`SearchAsync()` receives a `LookupQuery`, which `Term` property holds the search term, or `null` when the search input is empty. The `Skip` and `Take` properties hold the page of records to return. It returns a `LookupPage`, with the records and whether more records follow them.
+`SearchAsync()` receives a `LookupQuery` whose `Term` property holds the search term (or `null` when the search input is empty) and whose `Skip` and `Take` properties specify the page to load. `SearchAsync()` returns a `LookupPage<TItem>` containing the matching records and a `HasMore` flag indicating whether more records follow.
 
-To display a description with each record, override `GetDescription()`. To display media, override one of `GetAvatar()`, `GetCode()`, `GetIcon()` or `GetImage()`.
+To display a description under each record's title, override `GetDescription()`. To display media beside each title, override one of `GetAvatar()`, `GetCode()`, `GetIcon()` or `GetImage()`.
 
-The example below looks up airports with an `AirportClient`, and displays each airport's code beside its city:
+The example below looks up airports through an `AirportClient` and displays each airport's code beside its city:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -249,7 +256,7 @@ public class AirportSource(AirportClient client) : LookupSource<Airport, string>
         LookupQuery query,
         CancellationToken cancellationToken)
     {
-        // Loads one more airport than the page holds, to find out whether more follow
+        // Load one extra airport to determine whether more records follow
         var airports = await client.SearchAsync(
             query.Term, query.Skip, query.Take + 1, cancellationToken);
 
@@ -260,7 +267,7 @@ public class AirportSource(AirportClient client) : LookupSource<Airport, string>
 }
 ```
 
-To use the lookup source, call `UseSource()` with its type:
+Call `UseSource<TSource>()` on the lookup editor to connect the custom lookup source:
 
 ```cs
 fields.Add(guide => guide.HomeAirport).UseLookupSheetEditor(lookup =>
@@ -269,4 +276,4 @@ fields.Add(guide => guide.HomeAirport).UseLookupSheetEditor(lookup =>
 });
 ```
 
-StellarAdmin resolves the lookup source from dependency injection. If it isn't registered, StellarAdmin creates it, with the services its constructor takes.
+StellarAdmin resolves the lookup source from dependency injection. If the source is not registered in the service container, StellarAdmin instantiates it using constructor injection with the request's services.

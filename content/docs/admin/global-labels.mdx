@@ -3,9 +3,9 @@ title: Global labels
 description: Change the default text of every resource's pages at once
 ---
 
-StellarAdmin builds the default text of each resource's pages from the resource's [labels](/docs/admin/resources), such as "Create Trip" for the create page's title, and "Search Trips..." for the search box. While you can override these on an individual resource level, you can also specify it on a global level to apply to all resources, using `ConfigureResourceLabels()` on the admin builder. 
+By default, StellarAdmin builds each resource's page titles, button labels and placeholders from the resource's [labels](/docs/admin/resources), such as `"Create Trip"` for the create page title and `"Search Trips..."` for the search box. To change these defaults across all resources at once, call `ConfigureResourceLabels()` on the admin builder.
 
-The example below changes the create button, the search box and the submit buttons:
+The example below customizes the create button, search box placeholder, submit buttons and delete confirmation button for all resources:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -24,30 +24,30 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-Each setting is a function that returns the text. Its parameter is a `ResourceLabelContext`, with the resource's `SingularLabel` and `PluralLabel`. 
+Each page-level setting is a `Func<ResourceLabelContext, string>` delegate. `ResourceLabelContext` provides the resource's `SingularLabel` and `PluralLabel`.
 
-Text you specify on a specific resource's configuration, such as `edit.Title` in `AllowEdit()`, overrides the global default for that resource.
+Text configured on an individual resource, such as `edit.Title` in `AllowEdit()`, overrides the global default for that resource.
 
 <Callout type="info">
-  The view and edit pages use the record's [title](/docs/admin/titles-and-references) as the page title. Their `Title` label is used only when the record's title is the key or empty.
+The view and edit pages display the record's [title](/docs/admin/titles-and-references) as the page title. Their `Title` label applies only when the record's title is the key or empty.
 </Callout>
 
 ## What you can change
 
-Call the method for the part of the admin panel you want to change, and set its properties in the callback:
+Call the method on `ResourceLabelsBuilder` for the part of the admin panel you want to customize and set its properties in the callback. The table below lists each method and its configurable properties:
 
 | Method | Properties |
 | --- | --- |
-| `Index()` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel` and `SearchPlaceholder`, and the [inline editing](/docs/admin/data-layouts/tables/inline-editing#changing-the-labels) texts |
-| `Create()` | `Title`, `SubmitLabel` and `AddAnotherLabel` |
-| `Edit()` | `Title` and `SubmitLabel` |
-| `View()` | `Title` |
-| `Delete()` | `Title`, `Message`, `ConfirmLabel` and `CancelLabel` of the delete confirmation, and the `PendingAnnouncement` screen readers hear while a delete from the index page runs |
-| `Lookup()` | The text of the [lookups](/docs/admin/foreign-keys), such as `ChooseLabel`, `CreateLabel`, `LoadMoreLabel` and `NoResultsTitle` |
-| `ListEditor()`, `DictionaryEditor()` | The text of the [list and dictionary editors](/docs/admin/list-and-dictionary-editors), such as `AddText` and `EmptyText`, and their error messages |
-| `Sheet()` | `ErrorTitle`, `ErrorDescription`, `SaveErrorDescription` and `RetryLabel`, displayed when a sheet can't load or save |
+| `Index()` | `Title`, `CreateLabel`, `EditLabel`, `ViewLabel`, `DeleteLabel`, `SearchPlaceholder`, and the [inline editing labels](/docs/admin/data-layouts/tables/inline-editing#changing-the-labels) (`SaveLabel`, `CancelLabel`, `CreatedMessage`, `SavedMessage` and `NotShownMessage`). |
+| `Create()` | `Title`, `SubmitLabel` and `AddAnotherLabel`. |
+| `Edit()` | `Title` and `SubmitLabel`. |
+| `View()` | `Title`. |
+| `Delete()` | `Title`, `Message`, `ConfirmLabel`, `CancelLabel`, and `PendingAnnouncement` (announced by screen readers while a delete from the index page runs). |
+| `Lookup()` | Labels and messages for [lookups](/docs/admin/foreign-keys), such as `ChooseLabel`, `CreateLabel`, `LoadMoreLabel` and `NoResultsTitle`. |
+| `ListEditor()`, `DictionaryEditor()` | Labels and validation messages for [list and dictionary editors](/docs/admin/list-and-dictionary-editors), such as `AddText`, `EmptyText` and `DuplicateText`. |
+| `Sheet()` | `ErrorTitle`, `ErrorDescription`, `SaveErrorDescription` and `RetryLabel`, displayed when a sheet cannot load or save. |
 
-The `Sheet()` properties are strings, not functions, because they don't depend on the resource:
+The `Sheet()` properties are plain `string` values rather than delegates because they do not depend on a resource or field. The example below changes the sheet retry button label:
 
 ```cs
 labels.Sheet(sheet => sheet.RetryLabel = "Reload");
@@ -55,7 +55,9 @@ labels.Sheet(sheet => sheet.RetryLabel = "Reload");
 
 ## Changing the text of lookups and editors
 
-The functions of `Lookup()`, `ListEditor()` and `DictionaryEditor()` take a parameter about the field instead of the resource, with the field's label in `FieldLabel`:
+Delegates for `Lookup()`, `ListEditor()` and `DictionaryEditor()` receive a field-specific context instead of `ResourceLabelContext`: `LookupLabelContext`, `ListEditorLabelContext` and `DictionaryEditorLabelContext`. All three expose the field's label in `FieldLabel`, along with field-specific details such as `Term`, `Count` and `MinimumSearchLength` on `LookupLabelContext` or `Min`, `Max`, `MinItems`, `MaxItems` and `MaxLength` on `ListEditorLabelContext` and `DictionaryEditorLabelContext` (plus `ColumnLabel` on `DictionaryEditorLabelContext`).
+
+The example below customizes the lookup choose button and the list editor add button using `FieldLabel`:
 
 ```cs
 admin.ConfigureResourceLabels(labels =>
@@ -65,7 +67,7 @@ admin.ConfigureResourceLabels(labels =>
 });
 ```
 
-Some list and dictionary texts contain a number or a value that StellarAdmin fills in, such as the number of items on the row with the add button. To include it in your text, put its placeholder in the text you return. The example below sets texts with placeholders for every list and dictionary editor:
+Some list and dictionary editor texts include a runtime number or value that StellarAdmin fills in, such as the current item count on the add row. Include the matching placeholder in the string your delegate returns. The example below sets placeholder-based texts for list and dictionary editors:
 
 ```cs
 admin.ConfigureResourceLabels(labels =>
@@ -81,18 +83,19 @@ admin.ConfigureResourceLabels(labels =>
 });
 ```
 
-These are the texts with placeholders:
+The table below lists every list and dictionary editor property that supports a placeholder:
 
-| Text | Placeholder | Replaced with |
+| Property | Placeholder | Replaced with |
 | --- | --- | --- |
-| `CountText` | `{count}` | The number of items or entries, displayed on the row with the add button when there is a maximum. |
-| `DuplicateText` | `{value}` | The item that is already in the list, or the key that is already used. |
-| `ItemLabel` (lists only) | `{n}` | The item's number, in its label for screen readers. |
-| `MoveLabel` (lists only) | `{n}` | The item's number, in the drag handle's label for screen readers. |
-| `RemoveLabel` | `{n}` | The item's or entry's number, in the remove button's label for screen readers. |
+| `CountText` | `{count}` | The number of items or entries, displayed on the add row when the editor has a maximum. |
+| `DuplicateText` | `{value}` | The item already in the list, or the key already used in the dictionary. |
+| `ItemLabel` (lists only) | `{n}` | The item's number in its screen reader label. |
+| `MoveLabel` (lists only) | `{n}` | The item's number in the drag handle's screen reader label. |
+| `RemoveLabel` | `{n}` | The item's or entry's number in the remove button's screen reader label. |
 
 ## Translating the admin panel
 
-StellarAdmin doesn't use `IStringLocalizer`. To translate the admin panel's text, return your translations from the functions. StellarAdmin calls the functions for every request, so they can use the request's culture.
+StellarAdmin does not use `IStringLocalizer`. To translate admin panel text, return translated strings from the `ConfigureResourceLabels()` delegates. StellarAdmin invokes these delegates on every request so they can read the request's current culture (except `Sheet()`, whose properties are static strings set at startup).
 
-Field labels come from the fields' configuration or from `[Display(Name = ...)]`. To translate them, set `ResourceType` on the `[Display]` attribute.
+Field labels come from each field's configuration or from `[Display(Name = ...)]`. To translate them, set `ResourceType` on the `[Display]` attribute.
+

@@ -6,13 +6,13 @@ description: Add the admin panel to an ASP.NET Core app
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minimal APIs) running on .NET 10 or later.
+To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages, or minimal APIs) running on .NET 10 or later.
 
 <Steps>
     <Step>
         ### Install the packages
 
-        Add the `StellarAdmin` package:
+        Add the `StellarAdmin` NuGet package:
 
         <Tabs items={['.NET CLI', 'Package Manager']}>
             <Tab>
@@ -27,7 +27,7 @@ To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minim
             </Tab>
         </Tabs>
 
-        If you want to use StellarAdmin with EF Core, also add the `StellarAdmin.EntityFrameworkCore` package:
+        To manage EF Core entities in the admin panel, also add the `StellarAdmin.EntityFrameworkCore` package:
 
         <Tabs items={['.NET CLI', 'Package Manager']}>
             <Tab>
@@ -45,7 +45,7 @@ To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minim
     <Step>
         ### Register StellarAdmin
 
-        Call `AddStellarAdmin` in `Program.cs` to register the StellarAdmin services.
+        Call `AddStellarAdmin()` in `Program.cs` to register the StellarAdmin services:
 
         ```cs
         using StellarAdmin;
@@ -59,7 +59,7 @@ To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minim
     <Step>
         ### Map StellarAdmin
 
-        Call `MapStellarAdmin` to map the StellarAdmin endpoints. StellarAdmin's CSS and scripts are static assets, so your app also needs to serve those. If it doesn't already call `MapStaticAssets` or `UseStaticFiles`, add a call to `MapStaticAssets`:
+        Call `MapStellarAdmin()` to map the admin panel's routes. Because StellarAdmin's stylesheets and scripts are static web assets, your app must serve static assets. If `Program.cs` doesn't already call `MapStaticAssets()` or `UseStaticFiles()`, add a call to `MapStaticAssets()`:
 
         ```cs
         var app = builder.Build();
@@ -73,7 +73,7 @@ To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minim
     <Step>
         ### Open the admin panel
 
-        Run the application and go to `/stellaradmin`. You will see the admin panel layout with a setup checklist that will help you get started with StellarAdmin.
+        Run the application and navigate to `/stellaradmin`. In Development, the admin panel displays a setup checklist to help you finish configuring StellarAdmin:
 
         <Screenshot name="home-page-setup-checklist" alt="The setup checklist on the admin panel's home page" />
     </Step>
@@ -81,7 +81,7 @@ To install StellarAdmin, you need an ASP.NET Core app (MVC, Razor Pages or minim
 
 ## Changing the path
 
-The admin panel is served at `/stellaradmin`. To serve it on another path, pass the path to `MapStellarAdmin()`:
+By default, the admin panel is served at `/stellaradmin`. To serve the admin panel on another path, pass that path to `MapStellarAdmin()`:
 
 ```cs
 app.MapStellarAdmin("/admin");
@@ -89,7 +89,7 @@ app.MapStellarAdmin("/admin");
 
 ## Requiring authorization
 
-By default, anyone who can reach your app can open the admin panel. To restrict access, call `RequireAuthorization`.
+By default, anyone who can reach your app can open the admin panel. To require an authenticated user for every admin panel page, call `RequireAuthorization()`:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -98,8 +98,8 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-StellarAdmin plugs in to the standard ASP.NET Core authentication and authorization. See [authorization](/docs/admin/authorization) for other options.
+StellarAdmin integrates with ASP.NET Core authentication and authorization. For policy, role, and per-resource rules, read the [authorization](/docs/admin/authorization) guide.
 
 ## Next steps
 
-Add your first resources in the [quick start](/docs/admin/quick-start). If something doesn't work, see [installation issues](/docs/admin/installation-troubleshooting).
+Add your first resources in the [quick start](/docs/admin/quick-start). If `/stellaradmin` returns 404 or renders without styles, check [installation issues](/docs/admin/installation-troubleshooting).

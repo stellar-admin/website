@@ -3,42 +3,42 @@ title: Configuration problems
 description: Find and fix mistakes in your StellarAdmin configuration
 ---
 
-When your configuration has a mistake, StellarAdmin attempts to gracefully recover from or work around the mistake. It reports a *configuration problem* that says what it changed and how to fix your configuration.
+When your configuration contains a mistake, StellarAdmin recovers from or works around the mistake instead of crashing the app. It reports a *configuration problem* explaining what changed and how to fix your configuration.
 
-The following table shows some of the mistakes StellarAdmin can recover from:
+The following table shows examples of configuration mistakes StellarAdmin recovers from:
 
 | Mistake | What StellarAdmin does |
 | --- | --- |
-| A default sort on a column that isn't sortable | Sorts the grid in the data source's order. |
-| A `PageSize` that isn't one of the `PageSizes` | Adds the page size to `PageSizes`. |
-| `AllowCreate()` with a data source that can't create records | Leaves out the **New** button, and returns 404 for the create page. |
-| A field whose property has no public setter | Leaves the field off the form. |
+| A default sort on a column that is not sortable | Sorts the grid in the data source's default order. |
+| A `PageSize` that is not in `PageSizes` | Adds that page size to `PageSizes`. |
+| `AllowCreate()` with a data source that cannot create records | Omits the **Create** button and returns 404 for the create page. |
+| A field whose property has no public setter | Omits the field from the form. |
 
-When StellarAdmin cannot recover from a configuration mistake, it makes the resource unavailable. For example, an EF Core resource is unavailable when no registered `DbContext` maps the entity. StellarAdmin hides an unavailable resource from the sidebar and the command palette, and returns 404 for its pages. In the Development environment, the 404 page says why the resource is unavailable. Your other resources, and the rest of your app, keep working.
+When StellarAdmin cannot recover from a mistake on a resource, it marks that resource unavailable. For example, an EF Core resource is unavailable when no registered `DbContext` maps the entity. StellarAdmin hides an unavailable resource from the sidebar, the command palette, and the home page, and returns 404 for its pages. In the Development environment, the 404 page explains why the resource is unavailable and how to fix it. Your other resources and the rest of your app keep working.
 
 ## Finding configuration problems
 
-In the Development environment, when your configuration has problems, a floating notification is displayed at the bottom of every admin panel page. Click the notification to open a panel that lists the lines of your code that caused each problem, and how to fix it.
+In the Development environment, when your configuration has problems, a floating notification appears at the bottom of every admin panel page. Select the notification to open a sheet that lists the lines of your code that caused each problem along with how to fix each one. The screenshot below shows the notification and the sheet it opens:
 
 <Screenshot name="configuration-problems" alt="The configuration problems notification, and the panel it opens" variants={["Notification", "Panel"]} />
 
-If a field, a column, a button or a sidebar item you configured is missing, check the configuration problems first.
+If a field, column, button, or sidebar item you configured is missing, check the configuration problems first.
 
-StellarAdmin also logs each problem once, in every environment, in the `StellarAdmin.Configuration` category. The log entry names the file and line that configured the problem. Each kind of problem has its own event ID, so you can filter on them or alert on them.
+StellarAdmin also logs each problem once in every environment under the `StellarAdmin.Configuration` log category. When debug symbols are available, the log entry includes the source file and line that configured the problem. Each kind of problem uses its own event ID so you can filter or alert on specific problems.
 
-The log level of a problem says how much of your configuration StellarAdmin could use:
+The following table describes what each log level means:
 
 | Log level | Used when | Example |
 | --- | --- | --- |
-| `Error` | StellarAdmin made the whole resource unavailable. | No registered `DbContext` maps the entity of an EF Core resource. |
-| `Warning` | StellarAdmin ignored something you configured. | The grid isn't sorted by the default sort, because its column isn't sortable. |
-| `Information` | StellarAdmin used what you configured, and adjusted something next to it. | The default `PageSize` is added to `PageSizes`, because it wasn't one of them. |
+| `Error` | StellarAdmin marked the whole resource unavailable. | No registered `DbContext` maps the entity of an EF Core resource. |
+| `Warning` | StellarAdmin ignored or fell back from something you configured. | The grid ignores the default sort because its column is not sortable. |
+| `Information` | StellarAdmin used what you configured and adjusted a related setting. | `PageSize` is added to `PageSizes` because it was not already listed. |
 
-Most configuration problems are discovered at startup, but some can only be discovered when a page renders, such as a lookup's `EnableCreate()` for a resource without a create page.
+Most configuration problems are detected when the app starts. Some can only be detected when a page renders, such as a lookup calling `EnableCreate()` for a resource that has no create page.
 
 ## Hiding the notification and failing on problems
 
-To change how StellarAdmin reports problems, call `ConfigureDiagnostics()`. The example below hides the notification, and throws an exception at startup in the Testing environment:
+To customize how StellarAdmin reports problems, call `ConfigureDiagnostics()` in `AddStellarAdmin()`. The example below hides the Development notification and throws an exception at startup in the `Testing` environment:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -51,11 +51,11 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-You can set the following properties in the `ConfigureDiagnostics()` callback:
+The following table lists the properties available in the `ConfigureDiagnostics()` callback:
 
 | Property | Description |
 | --- | --- |
-| `ShowIndicator` | Whether the Development environment displays the notification. The default is `true`. StellarAdmin logs the problems either way. |
-| `ThrowOnProblems` | Whether StellarAdmin throws an `InvalidOperationException` that lists every problem when the app starts. The default is `false`. Problems found when a page renders are only logged. |
+| `ShowIndicator` | Controls whether the Development environment displays the floating notification. Defaults to `true`. StellarAdmin logs problems regardless of this setting. |
+| `ThrowOnProblems` | Controls whether StellarAdmin throws an `InvalidOperationException` listing every startup problem when the app starts. Defaults to `false` and applies in every environment when enabled. Problems found while a page renders are logged instead of throwing at startup. |
 
-We suggest you set `ThrowOnProblems` in your tests or CI, so that a configuration mistake fails the build.
+Prefer enabling `ThrowOnProblems` in your tests or CI, so a configuration mistake fails the build instead of going unnoticed.

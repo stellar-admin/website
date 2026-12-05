@@ -5,15 +5,17 @@ description: A read-only page for one record
 
 ## Introduction
 
-You can give users a read-only view of a resource by using *View pages*.
+A *view page* displays a read-only page for a single record. Its header includes a **Back** button, along with an **Edit** button when editing is enabled and a **Delete** button when deletion is enabled.
+
+The screenshot below shows a booking view page with **Trip** and **Traveller** sections side by side:
 
 <Screenshot name="view-pages-overview" alt="A booking's view page with Trip and Traveller sections side by side, and Back, Delete Booking and Edit Booking buttons" />
 
 ## Configuring a basic view page
 
-Add a view page by calling `AllowView()` on the resource builder. To add fields to the page, call the `Fields()` method, which gives you a field builder.
+By default, a resource has no view page. Call `AllowView()` on the resource builder and add fields with `Fields()` to enable it.
 
-The example below adds a view page for bookings that displays the booking's reference, trip and departure date:
+The example below adds a view page for bookings displaying the reference, trip, and departure start date:
 
 ```cs
 admin.AddEfCoreResource<Booking>(resource =>
@@ -27,15 +29,15 @@ admin.AddEfCoreResource<Booking>(resource =>
 });
 ```
 
-StellarAdmin doesn't add fields automatically, so the page displays only the fields you add.
+StellarAdmin does not add fields automatically. A view page must have at least one field, or StellarAdmin leaves out the view page and reports a [configuration problem](/docs/admin/configuration-problems).
 
 ## Configuring fields
 
-Every field on a view page is a [display field](/docs/admin/fields#displaying-non-editable-fields), so it has the same settings, such as `Title`, `EmptyText` and `UseDisplay()`. You configure them using the field builder that is passed in the callback parameter when calling `Add()`.
+Every field on a view page is a [display field](/docs/admin/fields#displaying-non-editable-fields) with the same settings, including `Title`, `EmptyText`, `Orientation`, and `UseDisplay<TDisplay>()`. Configure them through the field builder returned by `Add()` or passed to its callback.
 
-A field can select a property of a related record, such as `booking.Traveller.Email`, or compute a value, such as the number of passengers. A field that selects a record of another resource, such as `booking.Traveller`, displays that record's [title](/docs/admin/titles-and-references).
+A field can select a property of a related record such as `booking.Traveller.Email` or compute a value such as `booking.Passengers.Count` (computed fields require a `Title`). A field that selects a navigation to another registered resource, such as `booking.Traveller`, displays that record's [title](/docs/admin/titles-and-references). For EF Core resources, StellarAdmin loads the related navigations automatically.
 
-The example below sets the label of the passenger count and the traveller's email, renders the total as currency, and sets the text displayed when there are no special requests:
+The example below sets labels for the passenger count and email, formats the total amount as currency, and sets custom empty text for special requests:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -54,13 +56,13 @@ resource.AllowView(view => view.Fields(fields =>
 }));
 ```
 
-To render a value differently, such as a badge or an image, see [displays](/docs/admin/displays).
+Use [displays](/docs/admin/displays) to render a value as a badge, an image, or another format.
 
 ## Using sections
 
-A view page uses the same [sections, groups and columns](/docs/admin/form-layout) as a form. To split the page into sections, call `AddSection()` with the section's title. To place the sections side by side, call `Columns()`.
+A view page uses the same [sections, groups, and columns](/docs/admin/form-layout) as a form. Call `AddSection()` with a section title to split the page into sections, and call `Columns()` to place sections or fields side by side.
 
-The example below displays the booking in a **Trip** and a **Traveller** section, side-by-side over two columns:
+The example below displays the booking in **Trip** and **Traveller** sections across two columns:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -88,9 +90,9 @@ resource.AllowView(view => view.Fields(fields =>
 }));
 ```
 
-To change how the page's sections look, set the page's `SectionLayout` to one of the [section layouts](/docs/admin/form-layout#section-layout). To display each label beside its value instead of above it, set a section's `Orientation` to `FieldOrientation.Horizontal`.
+Set `SectionLayout` on the view builder to choose one of the [section layouts](/docs/admin/form-layout#section-layout). By default, each field displays its label above its value. Set a section's `Orientation` to `FieldOrientation.Horizontal` to display labels beside their values instead (a field's own `Orientation` overrides the section's setting).
 
-The example below displays the page's sections in cards, and the **Audit** section's labels beside their values:
+The example below renders sections as cards and places labels beside values inside the **Audit** section:
 
 ```cs
 using StellarAdmin.UI;
@@ -112,7 +114,9 @@ resource.AllowView(view =>
 
 ## Changing the title
 
-The page's title defaults to the record's [title](/docs/admin/titles-and-references), such as the booking's reference. To change it, set `Title` using the field builder passed in the `AllowView()` callback:
+By default, the view page title uses the record's [title](/docs/admin/titles-and-references), such as the booking's reference. When the title is the key, is empty, or the page displays a custom model, the title falls back to `"View"` followed by the singular label, such as `"View Booking"`.
+
+To override the title, set `Title` on the view builder passed to `AllowView()`, as shown below:
 
 ```cs
 resource.AllowView(view =>
@@ -122,11 +126,11 @@ resource.AllowView(view =>
 });
 ```
 
-To display key values of the record under the title, such as the booking's status, add a [record summary](/docs/admin/record-summaries).
+To display key values of the record under the title, such as the booking's status, configure a [record summary](/docs/admin/record-summaries).
 
 ## Displaying a different model
 
-To display something other than the resource's entity, such as a summary that combines several records, give the page its own model and a *handler* that loads it. Call `AllowView()` with the model and the handler as type arguments:
+To display a projection or summary instead of the resource's entity, give the view page its own model and a *handler* that loads it. Pass the model type and handler type to `AllowView<TModel, THandler>()`, as shown below:
 
 ```cs
 resource.AllowView<BookingSummary, BookingSummaryHandler>(view => view.Fields(fields =>
@@ -136,10 +140,10 @@ resource.AllowView<BookingSummary, BookingSummaryHandler>(view => view.Fields(fi
 }));
 ```
 
-The handler implements `IResourceViewHandler<T>`. Its `FindAsync()` method loads the model for the record with the given key. Return `null` when the record doesn't exist, and StellarAdmin returns a 404. StellarAdmin registers the handler as a scoped service, unless you've registered it already, so the handler can take any service in its constructor.
+The handler must implement `IResourceViewHandler<TModel>`, whose `FindAsync()` method loads the model for the requested key. Return `null` when the record doesn't exist so StellarAdmin returns a `404 Not Found` response. StellarAdmin registers the handler as a scoped service unless you have already registered it, so its constructor can accept any registered service.
 
-Without a handler, StellarAdmin loads the record through the resource's data source, which an EF Core resource already does. A [custom data source](/docs/admin/custom-data-sources) must implement `IResourceViewHandler<T>`, which `IResourceEditHandler<T>` includes. If it doesn't, StellarAdmin leaves out the page and reports a configuration problem.
+Without a dedicated handler, StellarAdmin loads the record through the resource's data source, which EF Core resources support automatically. A [custom data source](/docs/admin/custom-data-sources) must implement `IResourceViewHandler<TResource>` (which `IResourceEditHandler<TResource>` inherits). Otherwise, StellarAdmin leaves out the view page and reports a configuration problem.
 
 ## Adding content to the page
 
-To add blocks such as stats or a list of related records above, beside or below the fields, add [widgets](/docs/admin/widgets#view-page).
+To display blocks such as statistics or related records above, beside, or below the fields, configure [widgets](/docs/admin/widgets#view-page) on the view builder.

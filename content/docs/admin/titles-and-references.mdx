@@ -5,23 +5,25 @@ description: Control how a record is named and displayed when other records refe
 
 ## Introduction
 
-Every record has a title which is used in various places in StellarAdmin. For example, when you edit a record, the title of the page will display the title of the record.
+Every record has a *title* that StellarAdmin displays on its view and edit pages and wherever another resource refers to it. For example, a record's edit page displays the record's title as the page heading:
 
 <Screenshot name="titles-and-references-page-title" alt="The title of the guide resource used as the edit page title" todo="A crop of the page title for the guide edit form using the firstname and lastname as the title" />
 
-Likewise, when a resource is referred to from another resource (i.e. when there is a foreign-key relationship), the title of the resource will be used.
+When another resource displays a foreign-key relationship to that resource, such as a trip's lead guide in a table column, StellarAdmin displays the related record's title:
 
 <Screenshot name="titles-and-references-resource-reference" alt="The title of the guide resource used as a reference in a grid" todo="A screenshot of the grid in the trips index page displaying the trip title, destination and lead guide, highlighting the name of one of the guides using a box annotation" />
 
 ## Choosing the title
 
-The resource title is determined in the following order.
+By default, StellarAdmin determines a record's title in the following order:
 
-1. The `string` property named by the class's `[DisplayColumn]` attribute.
-2. A `string` property called `Name` or `Title`.
-3. The key.
+1. The public `string` property named by the class's `[DisplayColumn]` attribute.
+2. A public `string` property named `Name`, or else `Title`.
+3. The record's key.
 
-For example, a `Destination` with a `Name` property uses the destination's name as its title. To use a different property, call `UseTitle()`:
+If a record's title evaluates to an empty value, references fall back to the record's key. On view and edit pages, a resource whose title falls back to its key or is empty displays the default page title (such as `"Edit Guide"`) instead of the key.
+
+For example, a `Destination` with a `Name` property uses the destination's name as its title. To compute or select a different title, call `UseTitle()` on the resource builder:
 
 ```cs
 admin.AddEfCoreResource<Guide>(resource =>
@@ -29,13 +31,16 @@ admin.AddEfCoreResource<Guide>(resource =>
     resource.UseTitle(guide => guide.FirstName + " " + guide.LastName);
 });
 ```
-<Callout>
-    For an EF Core resource, the title must use only the entity's own properties, and EF Core must be able to translate it to SQL. A title that reads a related record isn't loaded for a column.
+
+<Callout type="info">
+    For an EF Core resource, StellarAdmin automatically loads navigation properties read by a related resource's title when displaying that resource in columns, view fields, summaries, and lookups. However, when a lookup searches or orders by the title by default, EF Core must be able to translate the title expression to SQL. If EF Core can't translate the title expression, StellarAdmin still displays the title in lookups, but orders items by key, disables searching, and reports a configuration problem unless you configure `SearchOn()` and `OrderBy()` in `Reference()`.
 </Callout>
 
 ## Displaying a description and media
 
-`Reference()` configures how a record is displayed when someone selects it in a lookup or a select. You can add a description and an avatar.
+`Reference()` configures how a record is displayed when a user selects it in a lookup or choice editor. You can add a secondary description with `UseDescription()` and one media treatment with `UseAvatar()`, `UseImage()`, `UseIcon()`, or `UseCode()`.
+
+The example below displays each guide's email address as a description and their photo URL as an avatar (falling back to the title's initials when the photo URL is empty):
 
 ```cs
 admin.AddEfCoreResource<Guide>(resource =>
@@ -47,11 +52,25 @@ admin.AddEfCoreResource<Guide>(resource =>
 });
 ```
 
+With a description configured, a lookup displays the selected record as a card showing the avatar, title, and description:
+
 <Screenshot name="titles-and-references-resource-reference-full" alt="The title, email, and photo of a guide displayed in a reference" todo="A screenshot of the trip edit page with a reference field to guide using the card variant and using the reference configuration as per the code example above. Highlight the reference field with a red annotation" />
+
+The `Reference()` builder supports the following display methods:
+
+| Method | Displays |
+| --- | --- |
+| `UseDescription()` | Secondary text beneath the title. Lookups display the selected record as a card by default when a description is set. |
+| `UseAvatar()` | A circular avatar from an image URL, or the title's initials when the URL is empty. |
+| `UseImage()` | A thumbnail image from an image URL. |
+| `UseIcon()` | An icon selected by icon name. |
+| `UseCode()` | A short code badge, such as an airport or trip code. |
 
 ## Searching, sorting and filtering references
 
-For an EF Core resource, `Reference()` also configures how lookups search for records, the order records are returned in, as well as additional filter criteria.
+For an EF Core resource, lookup searches match the resource's index search predicate by default, or else the record's title. Items are ordered by the index table's default sort by default, or else by the record's title.
+
+Call `SearchOn()`, `OrderBy()`, and `Where()` inside `Reference()` to customize how lookups search, order, and filter records:
 
 ```cs
 resource.Reference(reference => reference
@@ -60,12 +79,12 @@ resource.Reference(reference => reference
     .Where(guide => guide.IsActive));
 ```
 
-In the code example above, when searching for a guide in a lookup, the user can search on the first name, last name, or email address. The guides displayed in the lookup are ordered by their last name, and only active guides are displayed.
+In the example above, `SearchOn()` matches guides whose first name, last name, or email address contains the search term (ignoring case), `OrderBy()` orders the results by last name, and `Where()` limits selectable records to active guides. Calling `Where()` more than once keeps only records matching every filter, while still displaying an already-selected record on an existing form:
 
 <Screenshot name="titles-and-references-resource-reference-search" alt="Searching a guide based in their last name" todo="An animation of the trip edit page with the guide reference open and the user searching for the last name Morin" />
 
 ## Access to related records
 
-Selecting a related record doesn't require access to its resource. Someone who can edit bookings can select a traveller for a booking, even if they can't manage travellers.
+Selecting a related record doesn't require access to the related resource's pages. A user who can edit bookings can select a traveller for a booking, even if that user can't manage travellers.
 
-See [selecting a related record](/docs/admin/foreign-keys) for the fields that use references.
+For the form fields that use these references, see [Selecting a related record](/docs/admin/foreign-keys).

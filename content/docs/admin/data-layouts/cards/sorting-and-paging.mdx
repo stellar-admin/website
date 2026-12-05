@@ -5,13 +5,17 @@ description: Set the order of the cards and split them into pages
 
 ## Introduction
 
-Cards don't have sort controls like the headers of a table. Instead, you specify the order in which the [cards](/docs/admin/data-layouts/cards) are displayed with a default sort. For long lists, you can also enable paging, so users can move through the cards one page at a time.
+Specify the display order of a [cards layout](/docs/admin/data-layouts/cards) with a default sort, and enable paging to split large record sets across pages.
+
+The screenshot below displays the trips index page with cards sorted by title and a pager beneath them:
 
 <Screenshot name="cards-sorting-and-paging-overview" alt="The trips index page with the cards sorted by title and the pager below them" todo="Whole window: the trips index page with the cards sorted by title and paging enabled as in the examples on this page, scrolled to show the pager below the cards." />
 
 ## Sorting the cards
 
-You can specify the order of the cards by calling `DefaultSortBy()` on the cards builder. The example below sorts the trips by their title:
+Without a default sort, cards appear in the order returned by the data source. For EF Core resources, StellarAdmin sorts by the entity's primary key.
+
+Set the sort order by calling `DefaultSortBy()` on the cards builder with a property path expression. The example below sorts trips by their title in ascending order:
 
 ```cs
 index.AddCards("trips", cards =>
@@ -25,17 +29,15 @@ index.AddCards("trips", cards =>
 });
 ```
 
-To sort the cards in descending order, call `DefaultSortByDescending()` instead. The example below displays the most expensive trips first:
+To sort in descending order instead, call `DefaultSortByDescending()`. The example below displays the most expensive trips first:
 
 ```cs
 cards.DefaultSortByDescending(trip => trip.BasePrice);
 ```
 
-Without a default sort, the cards are displayed in the order the data source returns them.
-
 ## Paging the cards
 
-By default, the index page displays a card for every record. You can split the cards into pages by calling `EnablePaging()` on the cards builder:
+By default, a cards layout displays every record on a single page. Call `EnablePaging()` on the cards builder to split records across pages:
 
 ```cs
 index.AddCards("trips", cards =>
@@ -46,15 +48,17 @@ index.AddCards("trips", cards =>
 });
 ```
 
-When there is more than one page, a pager is displayed below the cards with **Previous** and **Next** links and the current page, for example "Page 2 of 6".
+When there is more than one page, StellarAdmin displays a pager below the cards with **Previous** and **Next** links and the current page status, such as `"Page 2 of 6"`.
+
+The screenshot below displays the pager beneath the trip cards:
 
 <Screenshot name="cards-sorting-and-paging-pager" alt="The pager below the trip cards with Previous and Next links and Page 2 of 6" todo="Crop of the last row of trip cards and the pager below them, on page 2." />
 
-The paging builder has the following members:
+The following table lists the setting available on the cards paging builder:
 
 | Member | Description |
 | --- | --- |
-| `PageSize` | Specifies the number of cards on a page. Defaults to 25. |
+| `PageSize` | Sets the number of cards displayed per page. Must be greater than 0. Defaults to 25. |
 
 The example below displays 12 trips per page:
 
@@ -64,9 +68,9 @@ cards.EnablePaging(paging => paging.PageSize = 12);
 
 ## Sorting and paging cards with data from a handler
 
-When the cards [display data from a handler](/docs/admin/data-layouts/data-from-a-handler), StellarAdmin does not sort or page the items itself. It passes the default sort and the requested page to the handler in the `Sort` and `Paging` properties of the request, and the handler must return the items of that page in the correct order, together with the total number of items.
+When a cards layout [displays data from a handler](/docs/admin/data-layouts/data-from-a-handler), the handler is responsible for applying the sort and paging. StellarAdmin passes the default sort in `request.Sort` and the requested page in `request.Paging`, and the handler must return that page's items in the requested order along with the total item count in `ResourceListResult<TItem>`.
 
-The example below sorts the destinations by their revenue, and splits them into pages:
+The example below configures a handler-backed cards layout sorted by revenue in descending order with paging enabled:
 
 ```cs
 index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", cards =>

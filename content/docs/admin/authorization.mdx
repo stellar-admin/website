@@ -3,7 +3,7 @@ title: Authorization
 description: Control who can use the admin panel and each resource
 ---
 
-By default, your admin panel is unsecured and anyone who can access your application can access the admin panel. To require authorization for the admin panel, call `RequireAuthorization()` in `AddStellarAdmin`. The example below only lets signed-in users with the Staff role use the admin panel:
+By default, the admin panel is unsecured and anyone who can reach your application can open it. To require authorization for the admin panel, call `RequireAuthorization()` in `AddStellarAdmin()`. The example below lets only signed-in users in the `Staff` role open the admin panel:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -12,35 +12,35 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-`RequireAuthorization()` takes the same arguments as ASP.NET Core's `RequireAuthorization()` for endpoints:
+`RequireAuthorization()` accepts the same overloads as ASP.NET Core's `RequireAuthorization()` for endpoints:
 
 | Argument | Who can use the admin panel |
 | --- | --- |
 | None | Any signed-in user |
-| Policy names, such as `"Staff"` | Users who meet the named policies, which you register with `AddAuthorization()` |
+| Policy names, such as `"Staff"` | Users who meet the named policies registered with `AddAuthorization()` |
 | A delegate, such as `policy => policy.RequireRole("Staff")` | Users who meet the policy the delegate builds |
 | An `AuthorizationPolicy` | Users who meet the policy |
 | One or more `IAuthorizeData`, such as `AuthorizeAttribute` | Users who meet all of them |
 
 If you call `RequireAuthorization()` more than once, users must meet every requirement. You can also call `RequireAuthorization()` on `app.MapStellarAdmin()` instead, which has the same effect.
 
-StellarAdmin uses standard ASP.NET Core authorization, so your app must set up authentication and authorization as usual, including calling `app.UseAuthorization()`.
+StellarAdmin uses standard ASP.NET Core authorization, so your app must configure authentication and authorization as usual, including calling `app.UseAuthentication()` and `app.UseAuthorization()`.
 
-When someone who isn't signed in opens the admin panel, ASP.NET Core asks them to sign in. When someone is signed in but doesn't meet the requirements, ASP.NET Core denies them access. With cookie authentication, both redirect to a page, which is `/Account/Login` or `/Account/AccessDenied` by default. Make sure your app has these pages, or set the cookie's `LoginPath` and `AccessDeniedPath` to your own pages.
+When a user who is not signed in opens the admin panel, ASP.NET Core challenges them to sign in. When a signed-in user does not meet the requirements, ASP.NET Core forbids access. With cookie authentication, both redirect to a page, which defaults to `/Account/Login` or `/Account/AccessDenied`. Add these pages to your app, or configure the cookie's `LoginPath` and `AccessDeniedPath` to point to your own pages.
 
-Some parts of the admin panel's pages load after the page itself, such as [row details](/docs/admin/data-layouts/tables/row-details) that load when a row expands. When ASP.NET Core refuses one of these requests, for example because the user's session has expired, StellarAdmin reloads the whole page, so the user is redirected to the sign-in page or denied access as usual.
+Some parts of the admin panel load in the background after the page itself, such as [row details](/docs/admin/data-layouts/tables/row-details) that load when a row expands. When ASP.NET Core challenges or forbids one of these requests, such as after a session expires, StellarAdmin reloads the full page so the user is redirected to the sign-in page or denied access as usual.
 
 <Callout type="warn">
-StellarAdmin handles these refused requests by wrapping your app's `IAuthorizationMiddlewareResultHandler`. If your app registers its own `IAuthorizationMiddlewareResultHandler`, register it before calling `AddStellarAdmin()`. If you register it afterwards, it replaces StellarAdmin's, and a refused request displays the sign-in page inside the part of the page that was loading.
+StellarAdmin handles refused background requests by wrapping your app's `IAuthorizationMiddlewareResultHandler`. If your app registers its own `IAuthorizationMiddlewareResultHandler`, register it before calling `AddStellarAdmin()`. Registering a handler after `AddStellarAdmin()` replaces StellarAdmin's wrapper, causing refused background requests to render the sign-in page inside the section that was loading.
 </Callout>
 
 <Callout type="info">
-In the Development environment, the setup checklist on the admin panel's [home page](/docs/admin/home-page) shows whether the admin panel requires authorization.
+In the Development environment, the setup checklist on the admin panel's [home page](/docs/admin/home-page) displays whether the admin panel requires authorization.
 </Callout>
 
 ## Requiring authorization for a resource
 
-To require authorization for a single resource, call `RequireAuthorization()` on the resource. It takes the same arguments as the admin panel's `RequireAuthorization()`, and users must meet both. The example below only lets users with the Finance role use the Suppliers resource:
+To require authorization for a single resource, call `RequireAuthorization()` on the resource builder. This method takes the same arguments as the admin panel's `RequireAuthorization()`, and users must meet both the admin panel's requirements and the resource's requirements. The example below lets only users in the `Finance` role use the Suppliers resource:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -54,30 +54,31 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The requirement covers every page of the resource. StellarAdmin also hides the resource from the sidebar and the home page for users who don't meet it.
+A resource's authorization requirement covers every page of that resource. StellarAdmin also hides the resource from the sidebar, the command palette, and the home page for users who do not meet the requirement, and omits links to its view page from other resources' rows.
 
-A user who can't use the Suppliers resource can still select a supplier in a [lookup](/docs/admin/foreign-keys) on another resource, such as an accommodation's supplier. StellarAdmin hides the lookup's **New** button from them, since it opens the Suppliers resource's create page.
+A user who cannot open the Suppliers resource can still select a supplier in a [lookup](/docs/admin/foreign-keys) on another resource, such as an accommodation's supplier. StellarAdmin hides the lookup's **New** button from unauthorized users because that button opens the Suppliers create page.
 
 ## What each setting protects
 
-Only the admin panel's and the resources' requirements stop people from opening pages. The other settings only hide items from the sidebar:
+Only the admin panel's, resources', and widgets' authorization requirements stop users from accessing endpoints. The sidebar visibility settings only hide links from navigation. The following table summarizes what each setting enforces and hides:
 
-| Setting | Stops people from opening | Hides from the sidebar |
+| Setting | Stops users from accessing | Hides from the UI |
 | --- | --- | --- |
-| `admin.RequireAuthorization()` | Every page of the admin panel | |
-| `resource.RequireAuthorization()` | Every page of the resource | The resource |
-| `link.RequireAuthorization()` on a [sidebar link](/docs/admin/sidebar#hiding-a-link-from-some-people) | Nothing | The link |
-| `item.Visible = false` on a [resource's sidebar item](/docs/admin/sidebar#configuring-a-resources-item) | Nothing | The resource |
-| `[Authorize]` on your own page or controller | That page, or the controller's pages | |
+| `admin.RequireAuthorization()` | Every page of the admin panel | — |
+| `resource.RequireAuthorization()` | Every page of the resource | The resource in the sidebar, command palette, and home page |
+| `widget.RequireAuthorization()` on a [widget](/docs/admin/widgets#showing-a-widget-to-specific-users) | The widget's endpoint | The widget |
+| `link.RequireAuthorization()` on a [sidebar link](/docs/admin/sidebar#hiding-a-link-from-certain-users) | Nothing | The link in the sidebar and command palette |
+| `item.Visible = false` on a [resource's sidebar item](/docs/admin/sidebar#configuring-a-resources-sidebar-item) | Nothing | The resource in the sidebar, command palette, and home page |
+| `[Authorize]` on your own page or controller | That page, or the controller's pages | — |
 
-A sidebar link points to one of your own pages, so StellarAdmin can't protect that page. Add `[Authorize]` to the page or its controller.
+A sidebar link points to one of your own pages or actions, so StellarAdmin cannot protect that endpoint. Add `[Authorize]` directly to the page or controller.
 
 ## What StellarAdmin doesn't protect
 
-StellarAdmin can't require authorization for a single action of a resource. For example, you can't let everyone view a resource and only let managers delete. To do that, leave the action off the resource, or check the user in a [custom handler](/docs/admin/custom-models) and return `ResourceOperationResult.ValidationFailed()`. To get the user in the handler, inject `IHttpContextAccessor`.
+StellarAdmin applies authorization at the resource level rather than per individual action, so you cannot allow everyone to view a resource while restricting only delete to managers through `RequireAuthorization()`. To restrict a single action, leave that action off the resource, or check the user in a [custom handler](/docs/admin/custom-models) and return `ResourceOperationResult.ValidationFailed()`. Inject `IHttpContextAccessor` into the handler to read the current user.
 
-StellarAdmin also can't restrict which records a user can access. [Scopes](/docs/admin/scopes) only filter the index page, and anyone can select any scope by changing the URL. To hide records from some users, use an EF Core global query filter or a [custom data source](/docs/admin/custom-data-sources).
+StellarAdmin also does not restrict which records a user can view or edit. [Scopes](/docs/admin/scopes) only filter the index page, and any user can select any scope by changing the query string. To hide specific records from certain users, use an EF Core global query filter or a [custom data source](/docs/admin/custom-data-sources).
 
 ## Signing out
 
-When someone is signed in, the sidebar displays the [user menu](/docs/admin/user-menu), which has a **Log out** menu item.
+When a user is signed in, the sidebar footer displays the [user menu](/docs/admin/user-menu), which includes a **Log out** menu item.

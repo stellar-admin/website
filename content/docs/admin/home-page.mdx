@@ -3,19 +3,23 @@ title: Home page
 description: Turn off the setup checklist, or replace the home page with your own
 ---
 
-In the Development environment, the admin panel home page displays a setup checklist. It lists the steps for setting up StellarAdmin, such as adding resources, protecting the admin panel and setting the branding.
+In the Development environment, the admin panel home page displays a setup checklist by default. The checklist tracks steps for configuring StellarAdmin, such as adding resources, requiring authorization and setting branding.
+
+The screenshot below displays the setup checklist on the home page:
 
 <Screenshot name="home-page-setup-checklist" alt="The setup checklist on the admin panel's home page" />
 
-In other environments, the home page links to the resources the user can open, in the order of the sidebar.
+In other environments, or when you turn off the setup checklist, the home page displays any [home page widgets](/docs/admin/widgets#home-page) visible to the signed-in user. When the user sees no widgets, the home page displays links to the resources that are visible in the sidebar and authorized for that user, in sidebar order.
+
+The screenshot below displays the default home page with links to five resources:
 
 <Screenshot name="home-page-resource-links" alt="The admin panel home page with links to five resources" todo="Home page with the setup checklist off, linking to about five resources, such as Trips, Destinations, Bookings, Customers and Reviews. Full page, including the sidebar, so the order matches." />
 
 <Callout type="idea">
-    You can also [add widgets](/docs/admin/widgets#home-page) to the home page.
+When you [add widgets](/docs/admin/widgets#home-page) to the home page, those widgets appear below the setup checklist in Development and replace the resource links when the checklist is off.
 </Callout>
 
-You can hide the checklist in Development using the `ShowSetupChecklist` property:
+To turn off the setup checklist in Development, call `ConfigureHomePage()` and set `ShowSetupChecklist` to `false` (`ShowSetupChecklist` defaults to `true`):
 
 ```cs
 admin.ConfigureHomePage(home => home.ShowSetupChecklist = false);
@@ -23,19 +27,20 @@ admin.ConfigureHomePage(home => home.ShowSetupChecklist = false);
 
 ## Replacing the home page
 
-To replace the StellarAdmin home page entirely, add your own `Areas/StellarAdmin/Views/Home/Index.cshtml` to your app. This will replace StellarAdmin's home page in every environment. 
+To replace StellarAdmin's home page in every environment, add `Areas/StellarAdmin/Views/Home/Index.cshtml` to your app.
 
-<Callout>
-    We suggest that you consider [adding widgets](/docs/admin/widgets#home-page) to the home page before replacing it completely.
+<Callout type="idea">
+Prefer [adding widgets](/docs/admin/widgets#home-page) to the home page before replacing it completely, so you keep StellarAdmin's default layout and only build the blocks you need.
 </Callout>
 
-The example below displays the number of bookings waiting for confirmation:
+The example below replaces the home page with a card displaying the number of bookings waiting for confirmation:
 
 ```razor title="Areas/StellarAdmin/Views/Home/Index.cshtml"
+@using Microsoft.EntityFrameworkCore
 @inject ApplicationDbContext Db
 @{
     ViewData["Title"] = "Dashboard";
-    var pending = Db.Bookings.Count(booking => booking.Status == BookingStatus.Pending);
+    var pending = await Db.Bookings.CountAsync(booking => booking.Status == BookingStatus.Pending);
 }
 
 <sa-page-container>
@@ -50,4 +55,5 @@ The example below displays the number of bookings waiting for confirmation:
 </sa-page-container>
 ```
 
-To load data, inject a service, as in the example above, or use a view component. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+To load data in a custom home page view, inject a service as in the example above or render a view component. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+

@@ -5,11 +5,11 @@ description: Let people choose an icon instead of typing its name
 
 ## Introduction
 
-The *icon editor* edits a `string` property that stores an icon's name, such as a trip's or an amenity's icon. 
+The *icon editor* edits a `string` property that stores a registered icon's name, such as a trip's or an amenity's icon. The screenshot below displays the icon picker open under a trip's **Icon** field:
 
 <Screenshot name="icon-editor-picker" alt="The icon picker open under a trip's Icon field, with a search box and a grid of icons" />
 
-To use the icon editor, call `UseIconEditor()`:
+Call `UseIconEditor()` to render a `string` property with the icon editor:
 
 ```cs
 fields.Add(trip => trip.Icon).UseIconEditor();
@@ -17,9 +17,9 @@ fields.Add(trip => trip.Icon).UseIconEditor();
 
 ## Limiting the available icons
 
-By default, the icon editor offers every registered [icon](/docs/ui/icons) in a picker that searches the icons' names and keywords. You can limit the available icons by setting the `Icons` property to the names of the available icons.
+By default, the icon editor offers every registered [icon](/docs/ui/icons) in a searchable picker that matches icon names and keywords. Set the `Icons` property to limit the choices to specific registered icon names. Every name in `Icons` must be registered, and when a form is saved StellarAdmin validates that a newly chosen icon is in the offered list while keeping an already-stored value unchanged.
 
-The example below offers five icons:
+The example below limits `Icon` to five registered icons:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -30,16 +30,18 @@ fields.Add(trip => trip.Icon).UseIconEditor(icon =>
 });
 ```
 
+The screenshot below displays those five icons in an inline grid:
+
 <Screenshot name="icon-editor-icons" alt="A trip's Icon field offering five icons in an inline grid" />
 
-When limiting the number of icons, and the `Icons` property contains fewer than 24 icons, the icons are displayed inline as per the screenshot above. You can control the layout by setting the `Layout` property to one of the following:
+When `Icons` contains 24 icon names or fewer, StellarAdmin displays the icons in an inline grid automatically. Set `Layout` to an `IconEditorLayout` value to override that behavior. The table below lists each `IconEditorLayout` value:
 
 | Layout | Description |
 | --- | --- |
-| `Auto` | Displays an inline grid of icons when `Icons` has 24 names or fewer. Displays the picker when `Icons` is not set of contains more than 24 icon names. |
-| `Picker` | Displays the icon picker. |
-| `Inline` | Displays an inline grid of icons, even when `Icons` has more than 24 names. |
+| `IconEditorLayout.Auto` | Displays an inline grid when `Icons` has 24 names or fewer, and the searchable picker when `Icons` is `null` or contains more than 24 names. This is the default. |
+| `IconEditorLayout.Picker` | Always displays the searchable icon picker. |
+| `IconEditorLayout.Inline` | Always displays an inline grid of icons, even when `Icons` has more than 24 names. Requires `Icons` to be set (without `Icons`, StellarAdmin falls back to `Auto` and reports a [configuration problem](/docs/admin/configuration-problems)). |
 
-In an [inline row](/docs/admin/data-layouts/tables/inline-editing), the icon editor is always a button that opens the picker.
+In an [inline row](/docs/admin/data-layouts/tables/inline-editing), the icon editor always renders as a button that opens the searchable picker. The screenshot below displays the icon editor inside an inline editing row:
 
 <Screenshot name="icon-editor-inline-row" alt="The trips grid with a row being edited, its icon shown as a button that opens the icon picker" />

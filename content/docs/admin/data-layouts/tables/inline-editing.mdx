@@ -3,16 +3,17 @@ title: Inline editing
 description: Edit and add records in the grid
 ---
 
-*Inline editing* allows users to edit records inline in the grid without navigation to another page. The works well with resources that contains only around 2 to 4 fields and allows for rapid data entry.
+*Inline editing* lets users edit records directly in a table without navigating to a separate edit page. Inline editing works best for resources with roughly 2 to 4 fields.
+
+The screenshot below displays the destinations table with one row in edit mode while the remaining rows are dimmed:
 
 <Screenshot name="inline-editing-edit-row" alt="The destinations grid with one row being edited, with a name input, a country lookup, a featured checkbox and Save and Cancel buttons, and the other rows dimmed" todo="Crop of the destinations grid configured as above, with the second row being edited." />
 
+To enable inline editing, call `EnableInlineEditing()` on the table builder. The inline row edits the fields configured on the [edit page](/docs/admin/forms), so the resource must also call `AllowEdit()` and have a resource key (configured automatically for EF Core resources, or with `UseKey()` for custom resources).
 
-To edit records inline, call `EnableInlineEditing()` on the table builder. The row edits the fields of the [edit page](/docs/admin/forms), so the resource must also call `AllowEdit()`. The example below edits the name, country and featured flag of a destination inline:
+The example below configures inline editing for the name, country, and featured flag of a destination:
 
 ```cs
-using StellarAdmin.Resources;
-
 admin.AddEfCoreResource<Destination>(resource =>
 {
     resource.Index(index => index.AddTable("destinations", table =>
@@ -39,11 +40,13 @@ admin.AddEfCoreResource<Destination>(resource =>
 });
 ```
 
-When the user clicks a row's edit action, the row's cells change to editors, and **Save** and **Cancel** buttons replace the row actions. Press <kbd>Enter</kbd> in an input, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Enter</kbd> on a Mac) in any field, to save the row. Press <kbd>Esc</kbd> to cancel the edits.
+When a user activates a row's edit action, the row's cells switch to editors and the **Save** and **Cancel** buttons replace the row actions. Press <kbd>Enter</kbd> in a text input, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Enter</kbd> on a Mac) in any field, to save the row. Press <kbd>Esc</kbd> to cancel the edits. If validation fails, the row stays in edit mode with field errors displayed beneath the invalid cells and row-level errors displayed directly under the row.
 
 ## Configuring the edited row
 
-You configure the edited row using the inline edit builder. By default, other rows are dimmed once you start editing an inline row. The example below keeps the rest of the page usable while a row is edited.
+By default, StellarAdmin dims and locks the rest of the page while a row is being edited, and reloads the table after a save. Configure inline editing by passing a callback to `EnableInlineEditing()`.
+
+The example below keeps the rest of the page interactive while a row is being edited:
 
 ```cs
 table.EnableInlineEditing(inline =>
@@ -52,18 +55,20 @@ table.EnableInlineEditing(inline =>
 });
 ```
 
+The following table lists the settings available on the inline edit builder:
+
 | Setting | Description |
 | --- | --- |
-| `DimOtherRows` | Determines whether the user is prevented from editing other rows while editing a row inline. When `true`, the default, StellarAdmin dims and locks the rest of the page while the row is edited. When `false`, editing another row cancels the first one. |
-| `AfterSave` | Determines the grid's behaviour [when a row is saved](#choosing-what-happens-after-a-save). `ReloadGrid` (the default) will reload the entire grid after saving a record. This may be jarring to the user as the record may disappear from the page due to sorting or filtering rules. You can prevent this by using `KeepInPlace`. |
+| `DimOtherRows` | Controls whether other rows and page controls (add buttons, scopes, search, sort links, and the pager) are dimmed and locked while a row is edited. When `true` (the default), those controls stay locked until the row is saved or canceled. When `false`, editing another row cancels the active row. |
+| `AfterSave` | Controls what the table does [after a row is saved](#choosing-what-happens-after-a-save) using `InlineRowAfterSave`. `ReloadGrid` (the default) reloads the entire table, while `KeepInPlace` leaves the saved row in its current position. |
 
 ## Matching fields to columns
 
-Since the grid's columns and the edit page's fields are defined independently, you need to take care to ensure that the index columns and the edit fields match. 
+Because a table's columns and an edit form's fields are configured independently, StellarAdmin matches each editable form field to a column with the same property path and renders the field's editor in that cell. A column without a matching editable field displays its read-only value.
 
-When the inline editing mode is enabled, StellarAdmin attempts to match each field in the edit form with a column mapped to the same field. The editor for the field is then displayed in the matching grid column. A column without a matching edit field displays its value and the user won't be able to edit it.
+When a column displays a different property than the form field it edits (such as displaying the country name while editing `CountryId`), call `EditsField()` on the column builder to map the column to that field. You can pass either a property expression or a field name string (useful when editing through a separate model).
 
-When a column displays a different property than the field it edits, such as the country's name for the `CountryId` field, call `EditsField()` on the column to name the field.
+The example below maps the **Country** column to the `CountryId` field:
 
 ```cs
 columns.Add(destination => destination.Country!.Name, column =>
@@ -73,17 +78,21 @@ columns.Add(destination => destination.Country!.Name, column =>
 });
 ```
 
-If a field doesn't have a column, StellarAdmin turns off inline editing for the table, because saving the row could leave out that field's value. The table then links to the edit page instead. It reports a [configuration problem](/docs/admin/configuration-problems) that names the field.
+If an editable field has no matching column, StellarAdmin disables inline editing for the table so saving a row cannot omit that field's value. The table links to the edit page instead and reports a [configuration problem](/docs/admin/configuration-problems) naming the unmatched fields.
 
 ## Use inline editing for adding records
 
-You can also enable inline creation of new records in the grid by calling `EnableInlineCreate()` on the table builder. The new row uses the fields of the create page, so the resource must also call `AllowCreate()`.
+Enable inline creation of new records by calling `EnableInlineCreate()` on the table builder. The new row uses the fields of the create form, so the resource must also call `AllowCreate()` and have a resource key.
+
+The screenshot below displays a new inline row at the bottom of the destinations table with the **Featured** checkbox preselected:
 
 <Screenshot name="inline-editing-new-row" alt="A new, empty row at the bottom of the destinations grid, with Featured already checked" todo="Crop of the bottom of the destinations grid after clicking the Create button in the grid, with the configuration above. Box around the new row." />
 
-The example below enables adding new records via an inline row and removes the **Create** button from index page header in favour of an inline button directly on the grid. It also initializes each new record with the specified default values using `UseFactory()`.
+The example below enables inline creation with the **Create** button placed only in the grid, and initializes each new record using `UseFactory()`:
 
 ```cs
+using StellarAdmin.Resources;
+
 resource.Index(index => index.AddTable("destinations", table =>
 {
     // ...
@@ -104,35 +113,36 @@ resource.AllowCreate(create =>
     create.UseFactory(() => new Destination { Name = "", IsFeatured = true });
 });
 ```
-<Callout>
-    Every `[Required]` property of the model must have a field. If one doesn't, StellarAdmin turns off adding records inline for the table, and reports a configuration problem. The table then links to the create page instead.
+
+<Callout type="info">
+    Every `[Required]` property on the create model must have an editable field on the create form. If any required property is missing, StellarAdmin disables inline creation for the table, links to the create page instead, and reports a configuration problem.
 </Callout>
 
-The `EnableInlineCreate()` method returns a builder that allows you to configure the behaviour of the row.
+The following table lists the settings available on the inline create builder:
 
 | Setting | What it does |
 | --- | --- |
-| `Position` | Adds the new row at the `Top` of the current page (the default) or at the `Bottom`. |
-| `AddButton` | Specifies whether the **Create** button must be displayed in the page `Header` as usual, in a row of the `Grid`, or in `Both` (the default). |
-| `DimOtherRows` | When `true` (the default), StellarAdmin dims and locks the rest of the page while the row is open. When `false`, opening another row cancels the first one. |
-| `AfterSave` | Determines the [grid's behaviour after a new row is saved](#choosing-what-happens-after-a-save). `ReloadGrid` reloads the entire grid, but this can be jarring to the user as the sorting and filtering rules may mean the record disappears from its position.`KeepInPlace` keeps displaying the new record in the same position that the new row appeared. |
+| `Position` | Places the new row at `InlineCreatePosition.Top` (the default) or `InlineCreatePosition.Bottom` of the current page. |
+| `AddButton` | Places the **Create** button in the page `Header`, in a row of the `Grid`, or in `Both` (the default) using `InlineAddButton`. |
+| `DimOtherRows` | When `true` (the default), StellarAdmin dims and locks the rest of the page while the new row is open. When `false`, opening another row cancels the active row. |
+| `AfterSave` | Controls what the table does [after a new row is saved](#choosing-what-happens-after-a-save) using `InlineRowAfterSave`. `ReloadGrid` (the default) reloads the entire table, while `KeepInPlace` keeps the saved record where the new row appeared. |
 
-To speed up data entry, call [`EnableAddAnother()`](/docs/admin/forms#rapid-data-capturing) on the create page. The new row then has a third button, which saves the row and opens another new row. Pressing <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> on a Mac) does the same.
+To enter several records in sequence, call [`EnableAddAnother()`](/docs/admin/forms#rapid-data-capturing) on the create page builder. The new row then displays a third button that saves the record and opens another new row. Pressing <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> on a Mac) performs the same action.
 
 ## Choosing what happens after a save
 
-`AfterSave` sets what the grid does after a row is saved:
+`AfterSave` accepts an `InlineRowAfterSave` value (from `StellarAdmin.Resources`) that controls what the table does after an inline row is saved:
 
-- `ReloadGrid` reloads the current page of the grid, with its search, scope, sort and page, so that the saved row moves to where it belongs. If the saved row isn't on the page any more, a message says so.
-- `KeepInPlace` keeps the saved row where it is until the grid next reloads. It suits entering several records quickly into a short list.
+- `InlineRowAfterSave.ReloadGrid` reloads the current page with its active search, scope, sort, and paging so the saved row moves to its sorted position. If the saved row is no longer on the current page, StellarAdmin displays a toast notification.
+- `InlineRowAfterSave.KeepInPlace` keeps the saved row in place until the table next reloads. Prefer `KeepInPlace` when entering several records in a short list and you want to avoid rows jumping or disappearing due to sorting or filtering.
 
 ## Editors that work in a cell
 
-Not every [editor](/docs/admin/editors) works in a cell:
+The following table lists which built-in [editors](/docs/admin/editors) have compact templates for inline table cells:
 
 | Editor | Method | Works in a cell |
 | --- | --- | --- |
-| Text input, including number, email and the other single-line inputs | `UseTextInputEditor()` | <Yes /> |
+| Text input, including number, email, and other single-line inputs | `UseTextInputEditor()` | <Yes /> |
 | Select | `UseSelectEditor()` | <Yes /> |
 | Checkbox | `UseCheckboxEditor()` | <Yes /> |
 | Switch | `UseToggleEditor()` | <Yes /> |
@@ -154,20 +164,20 @@ Not every [editor](/docs/admin/editors) works in a cell:
 | One-time code | `UseOneTimeCodeEditor()` | <No /> |
 | Multi-lookup | `UseMultiLookupSheetEditor()` | <No /> |
 
-In Development, a cell with an editor that doesn't work in a cell displays an error that names the missing template. Saving the row leaves the value of that field unchanged.
+In Development, a cell configured with an editor that has no compact template displays an error naming the missing template path. In Production, the cell renders empty, and saving the row leaves that field's value unchanged.
 
-A [custom editor](/docs/admin/custom-editors) works in a cell once you add a template for it to `EditorTemplates/Compact/`.
+To use a [custom editor](/docs/admin/custom-editors) inside an inline table cell, add its compact template under `EditorTemplates/Compact/`.
 
 ## Changing the labels
 
-To change the labels and messages of inline rows, set these properties in the `Index()` callback:
+Override the button labels and toast messages for inline rows by setting these properties in the `Index()` callback:
 
 | Property | Default |
 | --- | --- |
-| `SaveLabel` | "Save" |
-| `CancelLabel` | "Cancel" |
-| `CreatedMessage` | The singular label and "added", such as "Destination added" |
-| `SavedMessage` | The singular label and "saved", such as "Destination saved" |
-| `NotShownMessage` | "It isn't on this page with the current search, scope and sort." |
+| `SaveLabel` | `"Save"` |
+| `CancelLabel` | `"Cancel"` |
+| `CreatedMessage` | The singular label followed by `"added"`, such as `"Destination added"` |
+| `SavedMessage` | The singular label followed by `"saved"`, such as `"Destination saved"` |
+| `NotShownMessage` | `"It isn't on this page with the current search, scope and sort."` |
 
-To change the defaults for every resource, see [global labels](/docs/admin/global-labels).
+You can also change these defaults across every resource in [Global labels](/docs/admin/global-labels).

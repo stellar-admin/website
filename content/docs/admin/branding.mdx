@@ -3,7 +3,9 @@ title: Branding
 description: Set the admin panel's name and logo
 ---
 
-To configure the admin panel's name and logo, call `ConfigureBranding()`. These are displayed at the top of the sidebar:
+By default, StellarAdmin derives the admin panel's name from your application name (such as `"Voyager Admin"` for `Voyager.Admin`, or `"Admin"` when the application has no name) and displays it without a logo or subtitle at the top of the sidebar, in the app header and in the browser tab.
+
+To customize the admin panel's name, subtitle and logo, call `ConfigureBranding()`. The example below sets the title, subtitle and an icon logo:
 
 ```cs
 using StellarAdmin.Sidebar;
@@ -16,55 +18,64 @@ admin.ConfigureBranding(branding =>
 });
 ```
 
+With that configuration, the sidebar header displays the compass icon beside the title and subtitle:
+
 <Screenshot name="branding-sidebar-header" alt="The top of the sidebar, with a compass icon, the Voyager Travel title and the Admin subtitle" todo="Crop of the sidebar header with exactly the configuration above." />
 
-The branding builder has the following members:
+The `ConfigureBranding()` callback configures the following properties on `BrandingBuilder`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `Title` | Sets the admin panel's name. The default is derived from your app's name, for example, an app named `Voyager.Admin` will result in the name "Voyager Admin". |
-| `Subtitle` | Sets a second line under the title. The default is none. |
-| `Logo` | Sets the logo. The default is none, which displays the title on its own. |
-| `Href` | Sets the URL that the title and logo link to: an absolute URL, or a path in your app that starts with `~/`. The default is the admin panel's [home page](/docs/admin/home-page). |
+| `Title` | Sets the admin panel's name. Defaults to your application name formatted as words, such as `"Voyager Admin"` for `Voyager.Admin`, or `"Admin"` when the application has no name. |
+| `Subtitle` | Sets a second line under the title in the sidebar header. Defaults to `null` (no subtitle). |
+| `Logo` | Sets the logo in the sidebar header. Defaults to `null`, which displays the title on its own. |
+| `Href` | Sets the URL that the sidebar header links to, as an absolute URL or an app-relative path starting with `~/`. Defaults to the admin panel's [home page](/docs/admin/home-page). |
 
-The browser tab also displays the title after the page's name, such as "Bookings - Voyager Travel".
+StellarAdmin also displays `Title` in the app header and after the page's name in the browser tab, such as `"Bookings - Voyager Travel"`.
 
 ## Choosing a logo
 
-To set the logo, set `Logo` to one of the following:
+To display a logo in the sidebar header, set `Logo` to one of the following `BrandingLogo` factory methods:
 
-| Logo Type | Description |
+| Logo | Description |
 | --- | --- |
-| `BrandingLogo.Icon(name)` | Displays an [icon](/docs/ui/icons) in a colored tile, beside the title. |
+| `BrandingLogo.Icon(name)` | Displays an [icon](/docs/ui/icons) in an accent tile beside the title. |
 | `BrandingLogo.Image(path)` | Displays a square image beside the title. |
-| `BrandingLogo.Wordmark(path)` | Displays an image in place of the title and the subtitle, with the title as its alt text. |
+| `BrandingLogo.Wordmark(path)` | Displays an image in place of the title and subtitle, using `Title` as its `alt` text. |
+
+The screenshot below compares the sidebar header without a logo and with each logo type:
 
 <Screenshot name="branding-logo" alt="The top of the sidebar with each kind of logo" variants={["No logo", "Icon", "Image", "Wordmark"]} todo="Sidebar header crops of title Voyager Travel and subtitle Admin with no logo, an icon and an image, and of a wordmark." />
 
-The path is an absolute URL, or a path in your app that starts with `~/`. You can specify an second image to be displayed in dark mode by passing it as the `darkPath` parameter of `Image()` or `Wordmark()`:
+Pass an absolute URL or an app-relative path starting with `~/` to `Image()` or `Wordmark()`. To display a different image in dark mode, pass the dark-mode image as the `darkPath` argument:
 
 ```cs
 branding.Logo = BrandingLogo.Wordmark("~/img/wordmark.svg", "~/img/wordmark-dark.svg");
 ```
 
+Because a wordmark replaces both the title and the subtitle, setting `Subtitle` together with `BrandingLogo.Wordmark()` hides the subtitle and reports a configuration problem.
+
 ### Placing a wordmark
 
-StellarAdmin centers a wordmark, at the height of the title and the subtitle it replaces. To change the layout and placement, pass a `WordmarkLayout` as the last argument of `Wordmark()`. The example below stretches a wide wordmark across the sidebar, so it doesn't look small:
+By default, StellarAdmin centers a wordmark at the height of the title and subtitle it replaces. To change its alignment or width, pass a `WordmarkLayout` value as the last argument of `BrandingLogo.Wordmark()`. The example below stretches a wide wordmark across the sidebar header:
 
 ```cs
 branding.Logo = BrandingLogo.Wordmark("~/img/wordmark.svg", WordmarkLayout.Fill);
 ```
 
-The layout can be one of the following:
+`WordmarkLayout` supports the following values:
 
 | Layout | Description |
 | --- | --- |
-| `WordmarkLayout.Center` | Centers the wordmark. This is the default. |
-| `WordmarkLayout.Start` | Lines the wordmark up with the sidebar items. |
-| `WordmarkLayout.Fill` | Stretches the wordmark across the sidebar, up to twice its height. |
+| `WordmarkLayout.Center` | Centers the wordmark at its standard height. This is the default. |
+| `WordmarkLayout.Start` | Aligns the wordmark with the start of the sidebar items at its standard height. |
+| `WordmarkLayout.Fill` | Stretches the wordmark across the sidebar header, up to twice its standard height. |
+
+The screenshot below displays the same wordmark in each layout:
 
 <Screenshot name="branding-wordmark-layout" alt="A wordmark at the top of the sidebar in each layout" variants={["Center", "Start", "Fill"]} todo="Sidebar header crops of the same wordmark in each layout." />
 
 ## Replacing the top of the sidebar
 
-When the settings can't produce the design you want, add your own `Areas/StellarAdmin/Views/Shared/_SidebarBrand.cshtml` to your app, which replaces StellarAdmin's. The view's model is a `SidebarBrandModel`, with the `Title`, `Subtitle`, `Logo` and `Href` you configured. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+To replace StellarAdmin's sidebar header with custom markup, add `Areas/StellarAdmin/Views/Shared/_SidebarBrand.cshtml` to your app. The view's model is `SidebarBrandModel` (in the `StellarAdmin.Sidebar` namespace), which exposes the configured `Title`, `Subtitle`, `Logo` and `Href`. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+

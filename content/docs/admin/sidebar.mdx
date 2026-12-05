@@ -3,13 +3,11 @@ title: Sidebar
 description: Group and order the sidebar's items, and add links to your own pages
 ---
 
-## Introduction
-
-When registering a resource, StellarAdmin adds an item to the sidebar, which links to the resource's index page. StellarAdmin allows full control over how these are registered, as well as registering links to other pages in your app, or external links.
+When you register a resource, StellarAdmin adds an item for it in the sidebar's `"Resources"` group that links to the resource's index page. You can customize each resource's sidebar item, group and sort items, add links to your own pages or external URLs, and provide dynamic items at request time.
 
 ## Configuring a resource's sidebar item
 
-To change a resource's sidebar item, call `SidebarItem()` on the resource builder. The example below moves the bookings into a Sales group, with a ticket icon, as the group's first item:
+To customize a resource's sidebar item, call `SidebarItem()` on the resource builder. The example below moves the bookings resource into a `"Sales"` group with a ticket icon as the first item in that group:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -27,27 +25,29 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+With that configuration, the **All bookings** item appears first in the **Sales** group:
+
 <Screenshot name="sidebar-resource-item" alt="The sidebar with All bookings, with a ticket icon, first in the Sales group" todo="Sidebar crop: bookings configured as above, another resource in Sales after it, and a few resources in the default Resources group. Box around All bookings." />
 
-A sidebar item has the following members:
+The `SidebarItem()` callback configures the following properties:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `Group` | Sets the label of the group the item is in. The default is "Resources". |
-| `Label` | Sets the item's label. The default is the resource's plural label. |
-| `Icon` | Sets the name of the [icon](/docs/ui/icons) displayed before the label. The default is none. |
-| `Order` | Sets the item's position in its group. See [ordering the sidebar](#ordering-the-sidebar). |
-| `Visible` | Sets whether the item is in the sidebar. The default is `true`. |
+| `Group` | Sets the label of the group the item belongs to. Defaults to `"Resources"`. |
+| `Label` | Sets the item's label. Defaults to `null`, which uses the resource's plural label. |
+| `Icon` | Sets the name of the [icon](/docs/ui/icons) displayed before the label. Defaults to `null` (no icon). |
+| `Order` | Sets the item's position in its group. Defaults to `null`. See [Ordering the sidebar](#ordering-the-sidebar). |
+| `Visible` | Sets whether the item appears in the sidebar. Defaults to `true`. |
 
-StellarAdmin hides the item from users who aren't [authorized](/docs/admin/authorization) to access the resource. Setting `Visible` to `false` only hides the item, but users can still open the resource's pages by their URL.
+StellarAdmin hides a resource's sidebar item from users who are not [authorized](/docs/admin/authorization) to access the resource. Setting `Visible` to `false` hides the item from the sidebar while leaving the resource's pages accessible by URL.
 
 <Callout type="idea">
-    An item without an icon doesn't leave space for one, so the labels in a group only line up when every item in the group has an icon, or none has.
+An item without an icon leaves no placeholder space, so labels in a group line up only when every item in the group has an icon or none has one.
 </Callout>
 
 ## Adding links to your own pages
 
-To add a link to one of your app's pages, call `AddSidebarLink()` with the link's label and a target. The example below links to a Razor Page and an MVC action in the Sales group, and to a help site in a new tab:
+To add a link to one of your app's pages or an external site, call `AddSidebarLink()` with the link's label and a `SidebarLinkTarget`. The example below links to a Razor Page and an MVC action in the `"Sales"` group, and to an external help site that opens in a new tab:
 
 ```cs
 using StellarAdmin.Sidebar;
@@ -68,32 +68,38 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+With those links registered, the **Departures this week** and **Invoices** links appear in the **Sales** group, and the **Help center** link appears at the top level:
+
 <Screenshot name="sidebar-links" alt="The sidebar with Departures this week and Invoices in the Sales group, and Help center at the top level" todo="Sidebar crop with the three links above. Box around Help center." />
+
+Pass one of the following `SidebarLinkTarget` factory methods as the target:
 
 | Target | Links to |
 | --- | --- |
-| `SidebarLinkTarget.Page(page)` | A Razor Page. To link to a page in an area, pass the area as well: `Page(page, area)`. |
-| `SidebarLinkTarget.Action(action, controller)` | An MVC action. To link to an action in an area, pass the area as well: `Action(action, controller, area)`. |
-| `SidebarLinkTarget.Url(url)` | An absolute URL, or a path in your app that starts with `~/`. |
+| `SidebarLinkTarget.Page(page)` | A Razor Page outside any area. To link to a page in an area, pass the area as the second argument: `SidebarLinkTarget.Page(page, area)`. |
+| `SidebarLinkTarget.Action(action, controller)` | An MVC action outside any area. To link to an action in an area, pass the area as the third argument: `SidebarLinkTarget.Action(action, controller, area)`. |
+| `SidebarLinkTarget.Url(url)` | An absolute URL, or an app-relative path starting with `~/`. |
 
-The link builder callback has the following members:
+The optional `AddSidebarLink()` callback configures the following properties on `SidebarLinkBuilder`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `Group` | Sets the label of the group the link is in. The default is `null`, which displays the link at the top level of the sidebar, without a group heading. |
-| `Icon` | Sets the name of the [icon](/docs/ui/icons) displayed before the label. The default is none. |
-| `Order` | Sets the link's position. See [ordering the sidebar](#ordering-the-sidebar). |
-| `OpenInNewTab` | Sets whether the link opens in a new tab. The default is `false`. |
+| `Group` | Sets the label of the group the link belongs to. Defaults to `null`, which places the link at the top level of the sidebar without a group heading. |
+| `Icon` | Sets the name of the [icon](/docs/ui/icons) displayed before the label. Defaults to `null` (no icon). |
+| `Order` | Sets the link's position in its group, or among the groups and other top-level links when `Group` is `null`. Defaults to `null`. See [Ordering the sidebar](#ordering-the-sidebar). |
+| `OpenInNewTab` | Sets whether the link opens in a new browser tab. Defaults to `false`. |
 
-To display the page inside the admin panel, with the sidebar and the header, see [custom pages](/docs/admin/host-pages).
+To render your own Razor Page or MVC view inside the admin panel with the sidebar and header, use the [custom pages](/docs/admin/host-pages) layout.
 
-When the page or the action of a target doesn't exist, StellarAdmin displays the link in red in the Development environment, with the reason, such as "No page /Admin/Reports". In other environments, it hides the link and logs a warning.
+When a page or action target does not match any route in your app, StellarAdmin displays the link in red in the Development environment with the reason, such as `"No page /Admin/Reports"`. In other environments, StellarAdmin hides the link and logs a warning once.
+
+The screenshot below displays a broken page link in Development:
 
 <Screenshot name="sidebar-missing-link" alt="The Reports link in red, with the reason No page /Admin/Reports" todo="Sidebar crop with the Reports link to a page that doesn't exist, in the Sales group. Box around the link." />
 
 ### Hiding a link from certain users
 
-To hide a link from users who don't meet an authorization requirement, call `RequireAuthorization()` on the link. It takes the same arguments as the resource's [`RequireAuthorization()`](/docs/admin/authorization). The example below displays the Invoices link only to people in the Finance role:
+To hide a sidebar link from users who do not meet an authorization requirement, call `RequireAuthorization()` on `SidebarLinkBuilder`. The method accepts the same overloads as a resource's [`RequireAuthorization()`](/docs/admin/authorization). The example below displays the **Invoices** link only to users in the `"Finance"` role:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -104,16 +110,16 @@ builder.Services.AddStellarAdmin(admin =>
 ```
 
 <Callout type="warn">
-    `RequireAuthorization()` only hides the link from the sidebar. To prevent users from opening the page, add `[Authorize]` to the page or the controller.
+`RequireAuthorization()` on a sidebar link only hides the link from the sidebar. To prevent unauthorized users from opening the page directly, add `[Authorize]` to the Razor Page or MVC controller.
 </Callout>
 
 ## Ordering the sidebar
 
-StellarAdmin displays the sidebar's items in the order you add them, so adding your resources and links in the order you want is usually enough. Resources and links with the same `Group` share a group.
+By default, StellarAdmin displays groups and items in the order you add resources and links. Resources and links with the same `Group` share one group.
 
-Items with an `Order` appears before the items without one, with the lowest `Order` first. A resource's `Order` sets its position in its group. A link's `Order` sets its position in its group.
+Items and groups with an `Order` appear before those without one, with the lowest `Order` first. On a resource, `Order` sets its position within its group. On a link, `Order` sets its position within its group when `Group` is set, or its position among the groups and other top-level links when `Group` is `null`.
 
-To move a group, or to sort its items by label, call `ConfigureSidebarGroup()` with the group's label. The example below displays the Catalog group first and the Sales group second, and sorts the items in the Settings group by label:
+To reorder a group or sort its items by label, call `ConfigureSidebarGroup()` with the group's label. The example below places the `"Catalog"` group first and the `"Sales"` group second, and sorts items in the `"Settings"` group alphabetically:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -124,9 +130,9 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-`ConfigureSidebarGroup()` doesn't add a group. The group is displayed when a resource or a link is in it.
+Calling `ConfigureSidebarGroup()` does not create a group on its own. The group appears only when at least one visible resource or link belongs to it.
 
-To sort every group and every item by label, call `ConfigureSidebar()` and set `SortGroupsByLabel` and `SortItemsByLabel`:
+To sort all groups, top-level links and group items alphabetically by default, call `ConfigureSidebar()` and set `SortGroupsByLabel` and `SortItemsByLabel` (both default to `false`):
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -139,15 +145,15 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+A group's `SortItemsByLabel` property overrides the sidebar-wide `SortItemsByLabel` setting for that group.
+
 <Callout type="info">
-    Sorting by label only applies to the items and groups without an `Order`, and are positioned after the items with an `Order`.
+Sorting by label applies only to items, top-level links and groups without an `Order`, which appear after those with an `Order`.
 </Callout>
 
 ## Adding dynamic sidebar items
 
-Normally you register sidebar items in the StellarAdmin configuration. However, sometimes you may want to add items to the sidebar that are not known ahead of time and are generated dynamically, for example, from a database. You can do this by adding a class that implements `ISidebarItemsProvider` and return the items from the `GetItemsAsync()` method. 
-
-The example below adds a Featured trips group, with a link to the edit page of each of the first 3 published trips:
+To add sidebar items that are determined at request time, such as items loaded from a database, implement `ISidebarItemsProvider` and return the items from `GetItemsAsync()`. The example below adds a `"Featured trips"` group linking to the edit page of the first three published trips:
 
 ```cs
 using StellarAdmin.Sidebar;
@@ -176,23 +182,22 @@ public class FeaturedTripsSidebarItemsProvider(ApplicationDbContext db) : ISideb
 }
 ```
 
-Register the `FeaturedTripsSidebarItemsProvider` with dependency injection:
+Register your provider in dependency injection as a scoped or singleton `ISidebarItemsProvider` service:
 
 ```cs
 builder.Services.AddScoped<ISidebarItemsProvider, FeaturedTripsSidebarItemsProvider>();
 ```
 
-You can return the following types from `GetItemsAsync()`:
+You can return any of the following `SidebarItem` types from `GetItemsAsync()`:
 
 | Type | Description |
 | --- | --- |
-| `SidebarGroupItem(label, items)` | A group of links. Its items join the group with the same label, if there is one. |
-| `SidebarLinkItem(label, href)` | A link to an absolute URL, or a path in your app that starts with `~/`. |
-| `SidebarPageLinkItem(label, page, area)` | A link to a Razor Page. Pass `""` as the area for a page without an area. |
-| `SidebarActionLinkItem(label, controller, action, area)` | A link to an MVC action. Pass `""` as the area for an action without an area. |
+| `SidebarGroupItem(label, items)` | A group of links. Its items merge into any existing group with the same label. |
+| `SidebarLinkItem(label, href)` | A link to an absolute URL, or an app-relative path starting with `~/`. |
+| `SidebarPageLinkItem(label, page, area)` | A link to a Razor Page. Pass `""` as `area` for a page outside any area, or `null` for the current area. |
+| `SidebarActionLinkItem(label, controller, action, area)` | A link to an MVC action. Pass `""` as `area` for an action outside any area, or `null` for the current area. |
 
-A link that isn't inside a `SidebarGroupItem` is displayed at the top level of the sidebar. The items from a provider come after the items you added in `AddStellarAdmin()`, unless they have an `Order`.
+`SidebarLinkItem`, `SidebarPageLinkItem` and `SidebarActionLinkItem` all support `Icon`, `OpenInNewTab` and `Order` init properties. A link returned outside a `SidebarGroupItem` appears at the top level of the sidebar. Items from a custom provider appear after items registered in `AddStellarAdmin()`, unless you set `Order` or enable label sorting.
 
-Your sidebar items provider will be called every time the sidebar is rendered (i.e. for every page), so keep it fast, and consider implementing some sort of caching if necessary.
+StellarAdmin calls `GetItemsAsync()` on every page request, so keep the implementation fast and cache results if needed. To restrict dynamic links to specific users, check `httpContext.User` inside `GetItemsAsync()` and omit links the user should not see.
 
-If links need to be available only to certain users, you need apply the logic for this yourself inside the `GetItemsAsync` method. You can access the current user from the `httpContext` parameter.

@@ -5,9 +5,9 @@ description: Run your own code when an EF Core create or edit form loads or save
 
 ## Introduction
 
-When using EF Core resources, StellarAdmin exposes a number of events that allow you to perform additional work such as writing an audit entry. To add events, call `Events()` in the callback of `AllowCreate()` or `AllowEdit()`, and set the delegate of each event you need. 
+EF Core resources expose lifecycle events that let you run custom code when a create or edit form loads or saves a record, such as setting audit fields or writing an audit log entry. Call `Events()` inside the `AllowCreate()` or `AllowEdit()` callback and assign the delegate for each event you need.
 
-The example below sets the creation time of a new booking before it's saved:
+The example below sets a booking's creation timestamp before saving it:
 
 ```cs
 resource.AllowCreate(create =>
@@ -28,39 +28,41 @@ resource.AllowCreate(create =>
 });
 ```
 
-StellarAdmin supports the following events:
+The table below lists the supported form events and when each runs:
 
 | Event | Form | Runs |
 | --- | --- | --- |
 | `OnInitialized` | Create | Before a create form is displayed. |
-| `OnCreating` | Create | Before a new record is saved. |
-| `OnCreated` | Create | After a new record is saved. |
-| `OnLoaded` | Edit | After the edit form loads the record. |
-| `OnUpdating` | Edit | Before the changes to a record are saved. |
-| `OnUpdated` | Edit | After the changes to a record are saved. |
+| `OnCreating` | Create | Before a new record is saved, inside the save transaction. |
+| `OnCreated` | Create | After a new record is saved and the transaction commits. |
+| `OnLoaded` | Edit | After the edit form loads the record, both before displaying the form and before binding a submission. The entity isn't tracked by `Db`. |
+| `OnUpdating` | Edit | Before changes to a record are saved, inside the save transaction. |
+| `OnUpdated` | Edit | After changes to a record are saved and the transaction commits. |
 
-Each event receives a context with the following properties:
+Each event receives a context object (`EfCoreFormContext<TEntity, TModel>`, or `EfCoreSaveContext<TEntity, TModel>` for `OnCreating` and `OnUpdating`) with the properties listed below:
 
 | Property | Contains |
 | --- | --- |
-| `Db` | The `DbContext` that loads and saves the record. |
+| `Db` | The `DbContext` that loads and saves the entity. |
 | `Entity` | The entity the form creates or edits. |
-| `Entry` | The entity's change tracking entry, whose original values are the stored ones when the form edits a record. Only in `OnCreating` and `OnUpdating`. |
-| `Model` | The model the form binds to. It's the same object as `Entity`, unless the form uses its own [form model](/docs/admin/custom-models#wrapping-the-entity-in-a-form-model). |
-| `Services` | The request's services. |
+| `Entry` | The entity's EF Core change tracking entry (`EntityEntry<TEntity>`), whose original values are the stored values when editing a record. Available only in `OnCreating` and `OnUpdating`. |
+| `Model` | The model the form binds to. The same object as `Entity`, unless the form wraps the entity in a [form model](/docs/admin/custom-models#wrapping-the-entity-in-a-form-model). |
+| `Services` | The request's `IServiceProvider`. |
 
 ## Rejecting a save
 
-To stop a record from being saved, call `Fail()` in `OnCreating` or `OnUpdating`. StellarAdmin displays the form again with the values that were entered and the error, and rolls back the transaction. The `Fail()` method has the following overloads:
+To reject a save in `OnCreating` or `OnUpdating`, call `Fail()` on the save context. StellarAdmin clears tracked changes, rolls back the transaction, and displays the form again with the submitted values and your error messages.
+
+The table below lists the `Fail()` overloads:
 
 | Overload | Displays the error |
 | --- | --- |
 | `Fail(message)` | Above the form. |
-| `Fail(field, message)` | Under the field that `field` selects, such as `trip => trip.BasePrice`. |
+| `Fail(field, message)` | Under the field selected by `field`, such as `trip => trip.BasePrice`. An error for a property that isn't on the form displays above the form. |
 
-We suggest you always use normal [validation](/docs/admin/validation) when possible, but there are scenarios where simple validation rules won't suffice. Suppose you want to ensure a price does not drop by more that half when updating. For a rule like this, you need the previous value. 
+Prefer standard [form validation](/docs/admin/validation) for field-level rules so ASP.NET Core checks them before database work runs, and use `Fail()` in `OnCreating` or `OnUpdating` when a rule needs database queries or the record's previous values.
 
-Since you have access to EF Core's entity tracking entry in the `OnUpdating` event via the `Entry` property of the context, you can easily compare the current and previous values, which allows you to implement such a rule.
+Because `OnUpdating` provides the entity's `Entry`, you can compare the submitted value against the original stored value. The example below prevents a trip's base price from dropping by more than half in a single edit:
 
 ```cs
 edit.Events(events =>
@@ -79,7 +81,11 @@ edit.Events(events =>
 
 ## Handling saving of records
 
-Sometime records must be saved through a service and not via the DbContext. A prime example of this is when you want to manage users with StellarAdmin. ASP.NET Core Identity allows you to read and query users via the DbContext, but users must be saved using `UserManager`, which hashes the password and normalizes the email address. 
+Sometimes a record must be saved through a domain service instead of calling `SaveChangesAsync()` directly on the `DbContext`. For example, ASP.NET Core Identity reads users through the `DbContext`, while creating a user requires `UserManager<TUser>` so the password is hashed and the email address is normalized.
+
+Call `Handled()` on the save context after saving through your service so StellarAdmin skips calling `SaveChangesAsync()` itself. Any work performed through the same `DbContext` participates in the form's transaction, so calling `Fail()` rolls back those changes too.
+
+The example below creates an `ApplicationUser` with `UserManager<ApplicationUser>` and reports Identity errors on the form:
 
 ```cs
 create.Events(events =>
@@ -104,15 +110,15 @@ create.Events(events =>
 );
 ```
 
-Call the `Handled()` method on the context to indicate to StellarAdmin that you saved the record and it should not attempt to save the record itself. Call `Fail()` when an error occurs. StellarAdmin will display the error message to the user and roll back the transaction.
-
-<Callout>
-    The example above also uses a custom model to handle password confirmation during creation. You can read more in the [form models documentation](/docs/admin/custom-models).
+<Callout type="info">
+    The example above also uses a [form model](/docs/admin/custom-models) to capture the password alongside the user entity.
 </Callout>
 
 ## Running code after a record is saved
 
-`OnCreated` and `OnUpdated` run after the transaction is committed. Use them for work that must only happen once the record is saved, such as sending an email. The example below sends a confirmation for a new booking:
+`OnCreated` and `OnUpdated` run after the save transaction commits. Use them for side effects that must only occur once the record is stored, such as sending an email.
+
+The example below sends a confirmation email after a new booking is created:
 
 ```cs
 create.Events(events =>
@@ -124,13 +130,13 @@ create.Events(events =>
 );
 ```
 
-The record is already saved, so these events can't reject the save. 
+Because the record is already committed, `OnCreated` and `OnUpdated` cannot reject the save. If either event throws an exception, StellarAdmin logs the error and continues as saved.
 
 ## Using an events class
 
-When the events need services, place them in a class. The class must inherit from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>`, and override the methods of the events it needs, such as `CreatingAsync()` or `UpdatingAsync()`. `TModel` is the entity type, unless the form uses its own [form model](/docs/admin/custom-models).
+When your form events need injected services, place them in a class derived from `EfCoreCreateEvents<TEntity, TModel>` or `EfCoreEditEvents<TEntity, TModel>` and override the virtual methods you need (`InitializedAsync()`, `CreatingAsync()`, `CreatedAsync()`, `LoadedAsync()`, `UpdatingAsync()`, or `UpdatedAsync()`). Use the entity type for `TModel` unless the form wraps the entity in a [form model](/docs/admin/custom-models).
 
-The example below sets the user who created a booking:
+The example below records the signed-in user who created a booking:
 
 ```cs
 using StellarAdmin.EntityFrameworkCore;
@@ -147,7 +153,7 @@ public class BookingEvents(IHttpContextAccessor http) : EfCoreCreateEvents<Booki
 }
 ```
 
-To use the class, call `UseEvents()` with the class as the type argument:
+Register the events class on the form builder by calling `UseEvents<TEvents>()`, as shown below:
 
 ```cs
 resource.AllowCreate(create =>
@@ -157,4 +163,4 @@ resource.AllowCreate(create =>
 });
 ```
 
-StellarAdmin registers the class as a scoped service, unless you've registered it already, so its constructor can take any service. An events class replaces any delegates set with `Events()`.
+StellarAdmin registers the events class as a scoped service unless you have already registered it, so its constructor can accept any registered service. Calling `UseEvents<TEvents>()` replaces any inline delegates configured with `Events()`.

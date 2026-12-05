@@ -3,33 +3,33 @@ title: Installation issues
 description: Fix common problems when you first set up StellarAdmin
 ---
 
-The following table lists common problems when you first set up StellarAdmin, and how to fix them:
+The following table lists common problems during initial StellarAdmin setup and how to fix each one:
 
 | Problem | Fix |
 | --- | --- |
-| `/stellaradmin` returns 404 | Call `app.MapStellarAdmin()`. If you passed it a path, open the admin panel at that path instead. |
-| The admin panel has no styles | Call `app.MapStaticAssets()` or `app.UseStaticFiles()`, so that your app serves StellarAdmin's CSS and scripts. |
-| A page you overrode displays raw `<sa-...>` tags | Add the [view imports](/docs/admin/overriding-pages#view-imports) to `Areas/StellarAdmin/Views/`. |
-| Anyone can open the admin panel | Call [`RequireAuthorization()`](/docs/admin/authorization), and make sure your app calls `app.UseAuthorization()`. |
-| A resource's pages return 404 | Check the [configuration problems](/docs/admin/configuration-problems) for the resource. For an EF Core resource, the cause is often that no registered `DbContext` maps the entity, or that more than one does. Register the context with `AddDbContext()`, or select one by calling `resource.UseDbContext<TContext>()`. |
-| A resource isn't at the URL you expected | Use the resource's slug, which by default is the kebab-case plural of the type's name. For example, `TripExtra` is at `/stellaradmin/trip-extras`. |
-| A foreign key is rendered as a number input | Register the related type as a resource. See [selecting a related record](/docs/admin/foreign-keys). |
-| The index page has no **New** button, or rows have no edit action | Call `AllowCreate()` or `AllowEdit()` on the resource. |
-| Dates on the create page start at 0001-01-01 | Set the values a new record starts with by calling [`UseFactory()`](/docs/admin/default-values). |
-| Signed-in users without access get a 404 | Add an `/Account/AccessDenied` page, which cookie authentication redirects them to, or set the cookie's `AccessDeniedPath` to your own page. |
-| A sidebar link is red in the Development environment, or missing in other environments | Check that the link's page or action exists, with the right name, controller and area. |
+| `/stellaradmin` returns 404 | Call `app.MapStellarAdmin()`. If you passed a custom path to `MapStellarAdmin()`, open the admin panel at that path instead. |
+| The admin panel has no styles | Call `app.MapStaticAssets()` or `app.UseStaticFiles()` so your app serves StellarAdmin's stylesheets and scripts. |
+| An overridden page displays raw `<sa-...>` tags | Add the [view imports](/docs/admin/overriding-pages#view-imports) file to `Areas/StellarAdmin/Views/`. |
+| Anyone can open the admin panel | Call [`RequireAuthorization()`](/docs/admin/authorization) in `AddStellarAdmin()` or on `app.MapStellarAdmin()`, and ensure your app calls `app.UseAuthentication()` and `app.UseAuthorization()`. |
+| A resource's pages return 404 | Check the [configuration problems](/docs/admin/configuration-problems) for the resource. For an EF Core resource, common causes are that no registered `DbContext` maps the entity, more than one `DbContext` maps it, or the entity lacks a supported single primary key (`int`, `long`, `Guid`, or `string`). Register the context with `AddDbContext()`, select one with `resource.UseDbContext<TContext>()`, or use a supported primary key. |
+| A resource is not at the URL you expected | Use the resource's slug, which defaults to the kebab-case plural of the type's name. For example, `TripExtra` is at `/stellaradmin/trip-extras`. |
+| A foreign key is rendered as a number input | Register the related entity type as a resource and ensure EF Core maps the property as a foreign key, as shown in [Selecting a related record](/docs/admin/foreign-keys). |
+| The index page has no **Create** button, or rows have no edit action | Call `AllowCreate()` or `AllowEdit()` on the resource. |
+| Dates on the create page start at `0001-01-01` | Set default values for new records by calling [`UseFactory()`](/docs/admin/default-values) on `AllowCreate()`. |
+| Signed-in users without access receive a 404 | Cookie authentication redirects forbidden requests to `/Account/AccessDenied` by default. Add that page, or set the cookie's `AccessDeniedPath` to your own page. |
+| A sidebar link is red in the Development environment, or missing in other environments | Verify that the target Razor Page or MVC action exists with the exact name, controller, and area. |
 
 ## Every page returns a 500 error
 
-A 500 error means your app threw an exception. Look for the exception in your app's log. In the Development environment, the developer exception page also displays it.
+An unhandled exception in your application causes the admin panel to return a 500 error. Check your application logs for the exception details, or inspect the developer exception page in the Development environment.
 
 ## Checking the admin panel from the command line
 
-You can check that a page loads, for example in a script, with `curl`. The example below prints the status code of the bookings page, then counts the raw `<sa-` tags on it:
+You can verify that an admin panel page renders properly from the command line or a script using `curl`. The example below prints the HTTP status code of the bookings page and counts any unrendered `<sa-` tags in the response:
 
 ```bash
 curl -s -o /dev/null -w '%{http_code}\n' http://localhost:5000/stellaradmin/bookings
 curl -s http://localhost:5000/stellaradmin/bookings | grep -c '<sa-'
 ```
 
-The first command should print 200, and the second should print 0. If the admin panel requires authorization, a request without a signed-in user gets a redirect to your sign-in page (302) or a 401 instead.
+The first command prints `200`, and the second prints `0` when Razor processes all Tag Helpers. When the admin panel requires authorization, an unauthenticated request receives a redirect to your sign-in page (`302`) or `401` instead.

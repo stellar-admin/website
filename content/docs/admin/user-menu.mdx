@@ -3,17 +3,19 @@ title: User menu
 description: Configure the signed-in user's details and menu at the bottom of the sidebar
 ---
 
-When a user is logged in, the footer of the sidebar displays their avatar, name and email address. Clicking these opens the *user menu*, with a **Log out** menu item.
+When a user is signed in, the footer of the sidebar displays their avatar, name and email address. Activating the footer opens the *user menu*, which includes a **Log out** item by default.
+
+The screenshot below displays the default user menu open at the bottom of the sidebar:
 
 <Screenshot name="user-menu-open" alt="The bottom of the sidebar with the user's avatar, name and email address, and the user menu open with Log out" todo="Crop of the bottom of the sidebar with the user menu open, with the default configuration." />
 
-<Callout>
-    The user menu will not be visible to users who aren't logged in.
+<Callout type="info">
+The user menu appears only when the user is authenticated, so it requires ASP.NET Core authentication.
 </Callout>
 
 ## Specifying the user's details
 
-StellarAdmin reads the user's details from their claims. You can specify different user claims using `ConfigureUserMenu()`. The example below displays the user's roles under their name, instead of their email address:
+By default, StellarAdmin reads the user's name, email address and avatar URL from standard claims. To read different claims, call `ConfigureUserMenu()`. The example below displays the user's roles under their name instead of their email address:
 
 ```cs
 using System.Security.Claims;
@@ -21,19 +23,19 @@ using System.Security.Claims;
 admin.ConfigureUserMenu(menu => menu.DescriptionClaimType = ClaimTypes.Role);
 ```
 
-The menu builder has the following members:
+The `ConfigureUserMenu()` callback configures the following claim properties on `UserMenuBuilder`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `NameClaimType` | Sets the claim displayed as the user's name. The default is `User.Identity.Name`, or else the `ClaimTypes.Name` or `name` claim. |
-| `DescriptionClaimType` | Sets the claim displayed under the name. When the user has several of these claims, such as a role claim for each role, StellarAdmin displays them all, such as "Sales, Finance". The default is the `ClaimTypes.Email` or `email` claim. |
-| `AvatarClaimType` | Sets the claim with the URL of the user's picture. The default is `picture`. Without a picture, the avatar displays the user's initials. |
+| `NameClaimType` | Sets the claim type displayed as the user's name. Defaults to `User.Identity.Name`, falling back to `ClaimTypes.Name` or `"name"`. |
+| `DescriptionClaimType` | Sets the claim type displayed under the name. Defaults to `ClaimTypes.Email` or `"email"`. When you set a claim type that has multiple values, such as `ClaimTypes.Role`, StellarAdmin joins all distinct values with commas, such as `"Sales, Finance"`. |
+| `AvatarClaimType` | Sets the claim type containing the URL of the user's picture. Defaults to `"picture"`. Without a picture, the avatar displays the user's initials. |
 
-When the user has no name, StellarAdmin displays their `DescriptionClaimType` claim, such as their email address, in place of the name.
+When the user has no name, StellarAdmin displays their description claim in place of the name, or `"User"` when neither claim is present.
 
 ## Adding items to the menu
 
-You can add your own items to the user menu by calling `Add()` on the user menu builder. The example below adds a link to the account page of ASP.NET Core Identity, with a separator between it and **Log out**:
+To add links and separators to the user menu, call `Add()` on `UserMenuBuilder`. The example below adds a link to the ASP.NET Core Identity account management page with a separator before the **Log out** item:
 
 ```cs
 using StellarAdmin.Sidebar;
@@ -46,28 +48,30 @@ admin.ConfigureUserMenu(menu =>
 });
 ```
 
+With those items configured, the **Account** item and the separator appear above the **Log out** item:
+
 <Screenshot name="user-menu-items" alt="The user menu with an Account item, a line, and Log out" todo="Crop of the bottom of the sidebar with the user menu open, configured as above." />
 
-The parameter passed to `Add()` can be one of the following:
+Create items for `Add()` with one of the following `UserMenuItem` factory methods:
 
 | Item | Description |
 | --- | --- |
-| `UserMenuItem.Url(text, url)` | A link to an absolute URL, or a path in your app that starts with `~/`. |
-| `UserMenuItem.Page(text, page)` | A link to a Razor Page. To link to a page in an area, pass the area as well: `Page(text, page, area)`. |
-| `UserMenuItem.Action(text, action, controller)` | A link to an MVC action. To link to an action in an area, pass the area as well: `Action(text, action, controller, area)`. |
-| `UserMenuItem.Separator()` | A line between groups of items. |
+| `UserMenuItem.Url(text, url)` | A link to an absolute URL, or an app-relative path starting with `~/`. |
+| `UserMenuItem.Page(text, page)` | A link to a Razor Page outside any area. To link to a page in an area, pass the area as well: `UserMenuItem.Page(text, page, area)`. |
+| `UserMenuItem.Action(text, action, controller)` | A link to an MVC action outside any area. To link to an action in an area, pass the area as well: `UserMenuItem.Action(text, action, controller, area)`. |
+| `UserMenuItem.Separator()` | A horizontal line between groups of items. |
 
-To display an [icon](/docs/ui/icons) before a link's text, pass a callback that sets `Icon`, as in the example above.
+To display an [icon](/docs/ui/icons) before a link's text, pass a `UserMenuItemBuilder` callback as the last argument and set `Icon`, as in the example above.
 
-StellarAdmin displays the items in the order you add them, and **Log out** always appears last. To remove the items you added, call `Clear()`. It does not remove the **Log out** option.
+StellarAdmin displays items in the order you add them, and the **Log out** item always appears last. Call `Clear()` to remove previously added items. Calling `Clear()` leaves the **Log out** item in place.
 
 ## Configuring log out
 
-The **Log out** item posts to StellarAdmin's own logout endpoint, which signs the user out of the default authentication scheme and then opens the admin panel's home page. This works with cookie authentication and ASP.NET Core Identity.
+By default, selecting the **Log out** item posts a form to StellarAdmin's logout endpoint, which signs the user out of the default authentication scheme and redirects to the admin panel's home page. This default works with cookie authentication and ASP.NET Core Identity.
 
 ### Signing out of several schemes
 
-When your app signs people in with more than one scheme, such as a cookie and OpenID Connect, call `AddAuthenticationScheme()` for each one, in the order StellarAdmin signs out of them. Add the local schemes, such as cookies, first, and the remote scheme last, because it may redirect to the identity provider:
+When your app signs users in with more than one authentication scheme, such as a cookie and OpenID Connect, call `AddAuthenticationScheme()` in `Logout()` for each scheme in the order StellarAdmin should sign out of them. Add local schemes such as cookies first, and add a remote scheme last because it may redirect to the identity provider:
 
 ```cs
 admin.ConfigureUserMenu(menu => menu.Logout(logout =>
@@ -78,17 +82,17 @@ admin.ConfigureUserMenu(menu => menu.Logout(logout =>
 }));
 ```
 
-`RedirectPath` sets the page that opens after the user is signed out. A remote scheme, such as OpenID Connect, returns to this page from the identity provider. The default is the admin panel's home page.
+`RedirectPath` sets the app-relative path that opens after StellarAdmin signs the user out. A remote scheme such as OpenID Connect returns to this path from the identity provider. `RedirectPath` defaults to the admin panel's home page.
 
 ### Using your app's logout endpoint
 
-To sign out with your app's own logout endpoint, such as the one in ASP.NET Core Identity, set `Path`. **Log out** then posts to that endpoint, with an antiforgery token, and the endpoint decides which page opens afterwards:
+To sign out through your app's own logout endpoint, such as the one in ASP.NET Core Identity, set `Path` in `Logout()`. The **Log out** item then posts a form with an antiforgery token to that endpoint, and your endpoint controls the sign-out and redirect (`AddAuthenticationScheme()` and `RedirectPath` do not apply):
 
 ```cs
 admin.ConfigureUserMenu(menu => menu.Logout(logout => logout.Path = "~/Identity/Account/Logout"));
 ```
 
-StellarAdmin will always do an HTTP POST to the logout endpoint. If your logout endpoint uses a GET request, hide **Log out** and add a normal link to the endpoint:
+StellarAdmin always sends an HTTP POST request to the logout endpoint. If your logout endpoint expects an HTTP GET request, hide the built-in **Log out** item by setting `Show` to `false` and add a regular link with `UserMenuItem.Url()`:
 
 ```cs
 admin.ConfigureUserMenu(menu =>
@@ -98,15 +102,16 @@ admin.ConfigureUserMenu(menu =>
 });
 ```
 
-The logout builder has the following members:
+The `Logout()` callback configures the following properties on `LogoutBuilder`:
 
-| Member | Description |
+| Property | Description |
 | --- | --- |
-| `Show` | Sets whether the user menu displays **Log out**. The default is `true`. |
-| `Icon` | Sets the name of the icon displayed before **Log out**. The default is `log-out`. |
-| `Path` | Sets your app's logout endpoint, as a path that starts with `~/`. The default is `null`, which uses StellarAdmin's logout endpoint. |
-| `RedirectPath` | Sets the page that opens after StellarAdmin's logout endpoint signs the user out. The default is the admin panel's home page. |
+| `Show` | Sets whether the user menu displays the **Log out** item. Defaults to `true`. |
+| `Icon` | Sets the name of the [icon](/docs/ui/icons) displayed before the **Log out** item. Defaults to `"log-out"`. |
+| `Path` | Sets your app's logout endpoint as an app-relative path starting with `~/`. Defaults to `null`, which uses StellarAdmin's logout endpoint. |
+| `RedirectPath` | Sets the app-relative path that opens after StellarAdmin's logout endpoint signs the user out. Defaults to the admin panel's home page. |
 
 ## Replacing the user menu
 
-You can replace the user menu entirely by replacing the template by adding your own `Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml` to your app. The view's model is a `SidebarUserMenuModel`, with the user's `Name`, `Description` and `AvatarUrl`, the menu's `Items`, and the `Logout` item. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+To replace the user menu with custom markup, add `Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml` to your app. The view's model is `SidebarUserMenuModel` (in the `StellarAdmin.Sidebar` namespace), which exposes `Name`, `Description`, `AvatarUrl`, `Items` and `Logout`. The folder needs the [view imports](/docs/admin/overriding-pages#view-imports).
+

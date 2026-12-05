@@ -5,13 +5,15 @@ description: Add stats, lists and other blocks to the home page, index pages, vi
 
 ## Introduction
 
-*Widgets* are small panels you can add to StellarAdmin that typically displays data as a chart, table, or counter. Widgets can be added to the admin panel's home page, and to a resource's index page, view page, and create and edit pages.
+*Widgets* are self-contained panels that display charts, lists, counters or custom content inside StellarAdmin. You can add widgets to the admin panel's home page and to a resource's index, view, create and edit pages.
+
+The screenshot below shows the home page with bookings, revenue, upcoming departures and quick links widgets arranged in two rows:
 
 <Screenshot name="widgets-home-page" alt="The admin panel's home page with bookings, revenue, upcoming departures and quick links widgets in two rows" todo="The home page outside Development: Bookings and Revenue in the first row, Upcoming departures and Quick links in the second." />
 
 ## Adding a widget
 
-To add widgets to a page, call `Widgets()` in the page's builder and add widgets using the widget builder's `Add()` method. `Add()` takes a name that identifies the widget on the page, and the name of the partial view that renders the widget contents.
+Call `Widgets()` on a page's builder and register each widget with `Add()`. Pass `Add()` a unique name that identifies the widget on that page and the name of the partial view that renders the widget's content. The widget name is not displayed automatically, so render any heading inside the partial view.
 
 The example below adds a widget to the home page that renders the `_QuickLinksWidget` partial view:
 
@@ -27,7 +29,7 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-StellarAdmin renders the partial view with the page, and passes the page's [widget context](#using-the-widget-context) as its model. The `_QuickLinksWidget` partial view below links to the bookings create page:
+Without a handler, StellarAdmin renders the partial view with the page and passes the page's [widget context](#using-the-widget-context) as the partial view's model. The `_QuickLinksWidget` partial view below links to the bookings create page:
 
 ```razor title="Areas/StellarAdmin/Views/Home/_QuickLinksWidget.cshtml"
 @model WidgetContext
@@ -43,18 +45,18 @@ StellarAdmin renders the partial view with the page, and passes the page's [widg
 </sa-card>
 ```
 
-Put the partial view of a home page widget in `Areas/StellarAdmin/Views/Home/`. Put the partial view of a resource's widget in `Areas/StellarAdmin/Views/{resourceSlug}/`, for example `Areas/StellarAdmin/Views/bookings/`. To use a partial view on several pages, put it in `Areas/StellarAdmin/Views/Shared/`. 
+Place home page widget partial views in `Areas/StellarAdmin/Views/Home/`. Place resource widget partial views in `Areas/StellarAdmin/Views/{resourceSlug}/`, such as `Areas/StellarAdmin/Views/bookings/`. To share a widget partial view across pages, place it in `Areas/StellarAdmin/Views/Shared/`.
 
-Most widgets display data, such as a count from your database. To load the data, you write a *handler*, and pass it as the type argument of `Add()`, such as `widgets.Add<BookingStatsHandler>("Bookings", "_BookingStatsWidget")`. StellarAdmin loads a widget with a handler after the page has rendered, and passes the data to the partial view as its model. Some examples on this page use handlers, which are described in [loading widget data](/docs/admin/widget-data).
+To load data from a database or service, write a *handler* and pass it as the type argument to `Add<THandler>()`, such as `widgets.Add<BookingStatsHandler>("Bookings", "_BookingStatsWidget")`. By default, StellarAdmin loads widgets with handlers after the page renders and passes the loaded data to the partial view as its model. Some examples on this page use handlers, which are covered in [loading widget data](/docs/admin/widget-data).
 
 ## Using the widget context
 
-The *widget context* contains information about the request and the page the widget is displayed on, such as the signed-in user or the record a view page displays. You receive the widget context in the following places:
+The *widget context* provides information about the current request and page, such as the signed-in user or the record a view page displays. StellarAdmin passes the widget context in two places:
 
-- As the model of the partial view, when the widget has no [handler](/docs/admin/widget-data).
-- As the parameter of the delegates you pass to `ShowWhen()` and `Parameters()`.
+- As the model of the partial view when a widget has no [handler](/docs/admin/widget-data).
+- As the parameter to the `ShowWhen()` and `Parameters()` delegates.
 
-The example below adds a notes widget to the bookings view page, and uses the widget context in `ShowWhen()` to hide the widget for cancelled bookings:
+The example below adds a notes widget to the bookings view page and uses `ShowWhen()` to hide the widget for canceled bookings:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -75,7 +77,7 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The `_BookingNotesWidget` partial view reads the booking from the `Record` property of the context and displays its special requests:
+The `_BookingNotesWidget` partial view below reads the booking from `Model.Record` and displays its special requests:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/_BookingNotesWidget.cshtml"
 @model RecordWidgetContext<Booking>
@@ -90,33 +92,35 @@ The `_BookingNotesWidget` partial view reads the booking from the `Record` prope
 </sa-card>
 ```
 
-Every widget context has the request's `HttpContext` and `User`. You can also resolves services from DI via the `Services` property. The type of the widget context depends on the page and may have additional properties as described below.
+Every widget context exposes `HttpContext`, `User` and `Services` (for resolving scoped services from dependency injection). The table below lists the widget context type and additional properties for each page:
 
 | Page | Widget context | Additional properties |
 | --- | --- | --- |
 | Home page | `WidgetContext` | — |
 | Index page | `IndexWidgetContext<TResource>`, where `TResource` is the resource's type | `Search`, `Scope` |
-| View and edit pages | `RecordWidgetContext<T>`, where `T` is the form's model | `Key`, `Record` |
+| View and edit pages | `RecordWidgetContext<T>`, where `T` is the page's model | `Key`, `Record` |
 | Create page | `CreateWidgetContext<T>`, where `T` is the form's model | — |
 
-On the view and edit pages, `Record` is the record the page displays or the form edits, and `T` is its type. Usually `T` is the resource's type, such as `Booking`. If the [view page](/docs/admin/view-pages#displaying-a-different-model) or the [form](/docs/admin/custom-models) has its own model, `T` is the model's type, and `Record` is an instance of that model.
+On view and edit pages, `Record` is the model displayed or edited on the page, and `T` is its type. Usually `T` is the resource type, such as `Booking`. When the [view page](/docs/admin/view-pages#displaying-a-different-model) or the [form](/docs/admin/custom-models) uses a custom model, `T` is that model type and `Record` is an instance of it.
 
-The additional properties listed above contain the following values:
+The table below describes each page-specific property:
 
 | Property | Description |
 | --- | --- |
-| `Search` | The text the grid is searched for, trimmed, or `null` when the grid isn't searched. |
-| `Scope` | The id of the selected scope, or `null` when the resource has no scopes. |
-| `Key` | The key of the record the page displays or the form edits, as it appears in the page's URL. |
-| `Record` | The record the page displays or the form edits. When the edit form is displayed again because it isn't valid, the record has the values that were submitted. |
+| `Search` | The trimmed search text on the index page, or `null` when no search is active. |
+| `Scope` | The identifier of the selected scope, or `null` when the index has no scopes. |
+| `Key` | The key of the record displayed or edited on the page, as it appears in the URL. |
+| `Record` | The record or model displayed or edited on the page. When an edit form redisplays after validation errors, `Record` contains the submitted values. |
 
-StellarAdmin renders the widgets of an index page again when the search or the scope changes, so `Search` and `Scope` have the new values. Sorting and paging the grid leave the widgets as they are.
+StellarAdmin re-renders index page widgets whenever the search query or selected scope changes, updating `Search` and `Scope`. Sorting and paging the index leave the widgets unchanged.
 
 ## Adding widgets to each page
 
 ### Home page
 
-To add widgets to the home page, call `Widgets()` in `ConfigureHomePage()`. The example below adds a bookings widget and a quick links widget:
+To add widgets to the home page, call `Widgets()` inside `ConfigureHomePage()`. When the current user can see at least one widget, the home page displays the widgets instead of the default links to resources.
+
+The example below adds a bookings stats widget and a quick links widget to the home page:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -134,7 +138,7 @@ builder.Services.AddStellarAdmin(admin =>
 
 ### Index page
 
-To add widgets to an index page, call `Widgets()` in `Index()`. The example below adds a booking totals widget above the bookings grid, and an upcoming departures widget beside it:
+To add widgets to a resource's index page, call `Widgets()` inside `Index()`. The example below displays booking totals above the bookings table and upcoming departures beside it:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -163,11 +167,13 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+The screenshot below shows the booking totals widget above the table and the upcoming departures widget in the side column:
+
 <Screenshot name="widgets-index-page" alt="The bookings index page with the totals of the listed bookings above the grid and upcoming departures beside it" todo="The bookings index page at 1440px wide: booking totals above the grid, Upcoming departures in the column beside it." />
 
 ### View page
 
-To add widgets to a view page, call `Widgets()` in `AllowView()`. The example below adds an other bookings widget beside a booking's fields, and a notes widget below them:
+To add widgets to a resource's view page, call `Widgets()` inside `AllowView()`. The example below displays a traveller's other bookings beside a booking's fields and the booking's notes below them:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -193,11 +199,13 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+The screenshot below shows the other bookings widget beside the booking details and the notes widget below them:
+
 <Screenshot name="widgets-view-page" alt="A booking's view page with the traveller's other bookings beside the fields and the booking's notes below them" todo="A booking's view page at 1440px wide: Other bookings in the column beside the fields, Notes below them." />
 
 ### Create and edit pages
 
-To add widgets to the create and edit pages, call `Widgets()` in `AllowCreate()` and `AllowEdit()`. The example below adds a tip widget to the trips create page, and an upcoming departures widget beside the trips edit form:
+To add widgets to create and edit pages, call `Widgets()` inside `AllowCreate()` and `AllowEdit()`. The example below adds a tip widget to the trips create page and an upcoming departures widget beside the trips edit form:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -224,19 +232,21 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
+The screenshot below shows the upcoming departures widget beside the trip edit form:
+
 <Screenshot name="widgets-edit-page" alt="A trip's edit page with the trip's upcoming departures beside the form" todo="A trip's edit page at 1440px wide: Upcoming departures in the column beside the form." />
 
 ## Specifying the widget position
 
-On a resource's index, view, create and edit pages, set `Placement` in the widget's callback to specify where the widget is displayed. `Placement` can be one of the following:
+On a resource's index, view, create and edit pages, set `Placement` in the widget's configuration callback to choose where the widget appears. The table below lists the values of `WidgetPlacement`:
 
 | Value | Description |
 | --- | --- |
-| `WidgetPlacement.Top` | Above the grid, the fields or the form. This is the default. |
-| `WidgetPlacement.Aside` | In a column beside the grid, the fields or the form. On the create and edit pages, the column stays in view as the form scrolls. When the page is narrow, the column is displayed below the grid, the fields or the form. |
-| `WidgetPlacement.Bottom` | Below the grid, the fields or the form. |
+| `WidgetPlacement.Top` | Displays the widget above the page's content. This placement is the default. |
+| `WidgetPlacement.Aside` | Displays the widget in a column beside the page's content, or below the content when the page container is narrow. On create and edit pages, the aside column stays in view as the form scrolls. |
+| `WidgetPlacement.Bottom` | Displays the widget below the page's content. |
 
-The example below displays a list of upcoming departures beside the bookings grid:
+The example below places an upcoming departures widget beside the bookings table:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -261,13 +271,13 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The home page displays its widgets in a grid, and has no other placements. If you set `Placement` on a home page widget, StellarAdmin displays the widget in the grid, and reports a [configuration problem](/docs/admin/configuration-problems).
+The home page displays every widget in a single grid and supports only the default placement. Setting `Placement` to `WidgetPlacement.Aside` or `WidgetPlacement.Bottom` on a home page widget displays the widget in the grid and reports a [configuration problem](/docs/admin/configuration-problems).
 
-The widgets on the home page, and the at the tip and bottom of the other pages, are displayed in a grid of 12 columns. Configure how many columns a widget spans by setting the `Span` property in the widget builder to a number between 1 and 12. `Span` defaults to 12. 
+Widgets on the home page, and widgets in the `Top` and `Bottom` placements on resource pages, are arranged in a 12-column grid in the order they are added. Set `Span` to an integer from `1` to `12` to control how many columns a widget occupies. `Span` defaults to `12`. Setting `Span` outside `1` to `12` reports a configuration problem and falls back to `12`.
 
-In a narrow window, every widget spans the whole row, and a widget with a span of 6 or less spans half of it at medium widths. Widgets in the same row are stretched to the same height, so their cards line up.
+The widget grid responds to its own container width: in a narrow container every widget spans the full row, at medium widths widgets with a `Span` of `6` or less span half the row, and in wide containers each widget uses its configured `Span`. Widgets in the same row stretch to the same height so their cards align.
 
-The example below makes the quick links widget on the home page span half of the grid:
+The example below sets the home page quick links widget to span half of the 12-column grid:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -282,11 +292,13 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-Widgets on the side of a page are stacked in one column, so `Span` doesn't apply to them.
+Widgets with `WidgetPlacement.Aside` stack vertically in a single column, so `Span` does not apply to them.
 
 ## Showing a widget to specific users
 
-To display a widget only to certain users, call `RequireAuthorization()`. StellarAdmin doesn't display the widget to users who don't meet the requirements. The example below displays the quick links widget only to users in the `Agent` role:
+Call `RequireAuthorization()` on the widget builder to restrict a widget to users who satisfy an authorization requirement. Users who do not meet the requirement do not see the widget, and StellarAdmin checks the same requirement again if the widget loads data lazily.
+
+The example below displays the quick links widget only to users in the `Agent` role:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>

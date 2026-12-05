@@ -5,13 +5,13 @@ description: Register the types you manage in the admin panel
 
 ## Introduction
 
-A *resource* is a type you manage in the admin panel, such as `Trip` or `Booking`. This is most typically an EF Core entity, though StellarAdmin [is not limited to EF Core](/docs/admin/custom-data-sources). 
+A *resource* is a type you manage in the admin panel, such as `Trip` or `Booking`. A resource is typically an EF Core entity, though you can also back a resource with a [custom data source](/docs/admin/custom-data-sources).
 
-Every resource has an index page that lists its records inside a grid. You can also enable create, edit, and view pages for the resources, as well as allow deleting records.
+Every resource has an index page that lists its records. You can also enable create, edit, and view pages for the resource, and allow deleting records.
 
 ## Adding an EF Core resource
 
-To manage an entity from your `DbContext`, call `AddEfCoreResource<T>()`. The example below adds a resource for the `Trip` entity with an index page with two columns displayed in the grid. It also defines an edit page, allowing you to edit those same two field from the grid.
+To manage an entity from your `DbContext`, call `AddEfCoreResource<TEntity>()`. The example below registers `Trip` with an index table displaying two columns and an edit page for those fields:
 
 ```cs
 using StellarAdmin.EntityFrameworkCore;
@@ -31,9 +31,9 @@ admin.AddEfCoreResource<Trip>(resource =>
 });
 ```
 
-StellarAdmin finds the registered `DbContext` that maps `Trip`, and reads the entity's key from the EF Core model. The key must be a single `int`, `long`, `Guid` or `string` property.
+StellarAdmin finds the registered `DbContext` that maps `Trip` and reads the entity's primary key from the EF Core model. The primary key must be a single `int`, `long`, `Guid`, or `string` property with a public getter.
 
-If more than one `DbContext` maps the entity, you must explicitly link the entity to the correct one by calling `UseDbContext<TContext>()`.
+If more than one registered `DbContext` maps the entity, call `UseDbContext<TContext>()` on the resource builder to select the context to use:
 
 ```cs
 resource.UseDbContext<ApplicationDbContext>();
@@ -41,26 +41,26 @@ resource.UseDbContext<ApplicationDbContext>();
 
 ## Adding pages
 
-The `Index()` method configures the resource's index page. It allows you to add the [data layouts](/docs/admin/data-layouts) that display the records, such as a table with its columns, sorting and paging, as well as search and scopes. All of these are discussed in more detail in the [index pages section](/docs/admin/index-pages).
+The `Index()` method configures the resource's [index page](/docs/admin/index-pages), including its [data layouts](/docs/admin/data-layouts) (tables, cards, or partial views), search, and scopes.
 
-Besides the index page, you can also enable other pages for the resource by calling the methods below on your resource builder.
+Besides the index page, you can enable additional pages and actions by calling the following methods on the resource builder:
 
 | Method | Adds |
 | --- | --- |
-| `AllowCreate()` | Enables the [resource create page](/docs/admin/forms) and will add a create button on the index page. |
-| `AllowEdit()` | Adds a [resource edit page](/docs/admin/forms) allowing you to edit a resource. An edit action will be displayed on each row of the index page. |
-| `AllowView()` | Adds a [resource view page](/docs/admin/view-pages) which provides a read-only view of a record. A view action will be displayed on each row in the index page. |
-| `AllowDelete()` | Enables deletion of records. A [delete action](/docs/admin/delete) will be displayed on each row and on the view page, as well as on the View page. |
+| `AllowCreate()` | Enables the [create page](/docs/admin/forms) and adds a **Create** button to the index page. |
+| `AllowEdit()` | Enables the [edit page](/docs/admin/forms) and displays an edit action on each row or card of the index page. |
+| `AllowView()` | Enables the [view page](/docs/admin/view-pages), which displays a read-only view of a record, and displays a view action on each row or card of the index page. |
+| `AllowDelete()` | Enables [deleting records](/docs/admin/delete) and displays a delete action on each row or card of the index page and on the view page. |
 
-Each method takes a callback that configures the page or action.
+Each method has an overload that accepts a callback to configure the page or action.
 
 ## Changing the URLs
 
-A resource's Index page will be at the URL `/stellaradmin/{resourceSlug}`. This is also called the base url of the resource and all other pages are based on that. For example, the create page is located at `/stellaradmin/{resourceSlug}/create`, the edit page at `/stellaradmin/{resourceSlug}/edit/{id}`, etc.
+A resource's index page is served at `/stellaradmin/{slug}`. The resource's other pages are served beneath that base URL: `/stellaradmin/{slug}/create` for creating, `/stellaradmin/{slug}/edit/{id}` for editing, and `/stellaradmin/{slug}/view/{id}` for viewing.
 
-So, in the case of a `TripExtra` resource, the index page is `/stellaradmin/trip-extras`. The other pages are at `/stellaradmin/trip-extras/create`, `/stellaradmin/trip-extras/edit/{id}` and `/stellaradmin/trip-extras/view/{id}`.
+By default, StellarAdmin derives the slug from the kebab-case plural of the resource type's name. For a `TripExtra` resource, the slug is `trip-extras`, producing `/stellaradmin/trip-extras`, `/stellaradmin/trip-extras/create`, `/stellaradmin/trip-extras/edit/{id}`, and `/stellaradmin/trip-extras/view/{id}`.
 
-The resource slug is automatically derived from the plural form of the resource's type. In the URLs above, the resource `TripExtra` has a resource slug `trip-extras`. You can change the slug of a resource when you add the resource by passing the `slug` parameter. For example, you can change the slug of the `TripExtra` resource to "add-ons" as follows:
+To use a different slug, pass it as the first argument to `AddEfCoreResource<TEntity>()` or `AddResource<TResource>()`. A slug must use lowercase letters and digits, optionally separated by single hyphens. The example below changes the slug for `TripExtra` to `"add-ons"`:
 
 ```cs
 admin.AddEfCoreResource<TripExtra>("add-ons", resource =>
@@ -71,9 +71,9 @@ admin.AddEfCoreResource<TripExtra>("add-ons", resource =>
 
 ## Changing the labels
 
-Page titles and action labels, are derived from the resource's singular and plural label. For example, the index page of the `TripExtra` resource has a default label of "Trip extras" - i.e. using the plural label. On the index page, the create button will have a label which uses the singular label of the resource, for example "Create trip extra".
+Page titles and action labels are derived from the resource's singular and plural labels. By default, `SingularLabel` splits the resource type's name into words with only the first word capitalized (such as `"Trip extra"` for `TripExtra`), and `PluralLabel` uses the English plural of `SingularLabel` (such as `"Trip extras"`). For example, the `TripExtra` index page title defaults to `"Trip extras"`, and its create page title and submit button default to `"Create Trip extra"`.
 
-You can override the singular and plural label when adding a resource.
+To override these labels, set `SingularLabel` and `PluralLabel` on the resource builder. If you set only `SingularLabel`, `PluralLabel` defaults to its plural form:
 
 ```cs
 admin.AddEfCoreResource<TripExtra>(resource =>
@@ -84,5 +84,5 @@ admin.AddEfCoreResource<TripExtra>(resource =>
 ```
 
 <Callout type="idea">
-    You can also override individual pages titles and button labels when configuring the various pages such as the [Index page](/docs/admin/index-pages#changing-the-title-and-labels) and [Edit page](/docs/admin/forms#changing-the-title-and-button-label). You can also override the pattern used to generate these labels by [setting the global labels](/docs/admin/global-labels).
+    You can also override individual page titles and button labels when configuring each page, such as on the [index page](/docs/admin/index-pages#changing-the-title-and-labels) or [create and edit pages](/docs/admin/forms#changing-the-title-and-button-label). To change the default patterns for all resources at once, configure [global labels](/docs/admin/global-labels).
 </Callout>

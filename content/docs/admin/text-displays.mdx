@@ -1,15 +1,17 @@
 ---
 title: Text
-description: Display text and HTML, and cut long text off after a number of lines
+description: Render text and HTML, and truncate long text after a number of lines
 ---
 
 ## Introduction
 
-StellarAdmin display `string` properties using `TextDisplay`, unless an attribute on the property specifies a different display type, such as `[EmailAddress]`.
+StellarAdmin renders `string` properties using `TextDisplay`, unless an attribute on the property selects a different display type, such as `[EmailAddress]` or `[DataType(DataType.Html)]`. Related resource records also use `TextDisplay` to display their record title.
 
 ## Cutting long text off
 
-By default, `TextDisplay` displays all the text in the string. To cut the text off after a number of lines, set `LineClamp`. The example below displays at most 2 lines of each trip's summary in the grid:
+By default, `TextDisplay` displays the full string. To truncate text after a fixed number of lines, set `LineClamp` to `1` or greater. Setting `LineClamp` to a value less than `1` reports a [configuration problem](/docs/admin/configuration-problems) and leaves the setting unchanged.
+
+The example below displays at most 2 lines of each trip's summary in the grid:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -18,25 +20,33 @@ columns.Add(trip => trip.Summary, column =>
     column.UseDisplay<TextDisplay>(text => text.LineClamp = 2));
 ```
 
+The screenshot below shows each summary truncated after 2 lines in the grid:
+
 <Screenshot name="text-displays-line-clamp" alt="The trips grid with each summary cut off after 2 lines" />
 
-In the grid, text with a `LineClamp` wraps at a readable width, instead of widening the column.
+In the grid, clamped text wraps at a readable width instead of widening the column. `LineClamp` works in display fields and view pages as well as in the grid.
 
 ## Displaying line breaks
 
-Text that a user entered over several lines, such as in a [textarea](/docs/admin/inputs#entering-long-text), contains line breaks. By default, `TextDisplay` ignores them and displays the text as a single paragraph.
+Text entered over several lines, such as in a [textarea](/docs/admin/inputs#entering-long-text), contains line breaks. By default, `TextDisplay` collapses line breaks and renders the text as a single paragraph.
 
-To keep the line breaks in a display field, add `[DataType(DataType.MultilineText)]` to the property. In the grid, the line breaks are kept only when the column sets `LineClamp`.
+To preserve line breaks in a display field or on a view page, add `[DataType(DataType.MultilineText)]` to the property. In the grid, line breaks are preserved only when the column sets `LineClamp`.
 
 ## Displaying HTML
 
-StellarAdmin displays a property with `[DataType(DataType.Html)]` using `HtmlDisplay`. `HtmlDisplay` [sanitizes the HTML](/docs/admin/rich-text-editor#sanitizing-the-html), and displays it formatted.
+StellarAdmin renders a property with `[DataType(DataType.Html)]` using `HtmlDisplay`. On view pages and in display fields, `HtmlDisplay` [sanitizes the HTML](/docs/admin/rich-text-editor#sanitizing-the-html) and renders the formatted markup.
 
-In the grid, `HtmlDisplay` displays the text without formatting, cut off after 2 lines. The example below displays 4 lines instead:
+In compact views (the grid, cards, and record summaries), `HtmlDisplay` strips HTML formatting and truncates the plain text after `LineClamp` lines, which defaults to `2`. Setting `LineClamp` to a value less than `1` reports a [configuration problem](/docs/admin/configuration-problems) and leaves the setting unchanged.
+
+The example below displays 4 lines of plain text for each trip's description in the grid:
 
 ```cs
+using StellarAdmin.Resources.Displays;
+
 columns.Add(trip => trip.Description, column =>
     column.UseDisplay<HtmlDisplay>(html => html.LineClamp = 4));
 ```
+
+The screenshot below shows each trip's description stripped of HTML formatting and truncated after 4 lines:
 
 <Screenshot name="text-displays-html-grid" alt="The trips grid with each description displayed without formatting and cut off after 4 lines" />

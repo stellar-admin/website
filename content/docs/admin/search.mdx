@@ -3,11 +3,13 @@ title: Search
 description: Add a search box to the index page
 ---
 
-You can enable search-as-you-type for any resource by calling `EnableSearch()` on the index page builder. This adds a text search box on the index page which filters the records based on the value the user types. 
+By default, an index page has no search box. Call `EnableSearch()` on the index page builder to add a search-as-you-type input above the list.
 
-For an EF Core resource, you can pass a filter expression which will be passed to the database. The filter runs on the database, so EF Core must be able to translate the expression to SQL. You can also use [database functions](https://learn.microsoft.com/en-us/ef/core/querying/database-functions) in the expression.
+As the user types, StellarAdmin waits 400ms after the last change, trims leading and trailing whitespace, updates the `search` query string parameter, resets pagination to page 1, and reloads the list. Whitespace-only input clears the search.
 
-The example below searches bookings by their reference and by the traveller's last name:
+For an EF Core resource, pass a delegate to `EnableSearch()` that takes the search term and returns a filter expression. StellarAdmin runs the filter on the database, so EF Core must be able to translate the expression to SQL, including any [EF Core database functions](https://learn.microsoft.com/en-us/ef/core/querying/database-functions) you use.
+
+The example below searches bookings by reference and by the traveler's last name:
 
 ```cs
 resource.Index(index =>
@@ -21,15 +23,19 @@ resource.Index(index =>
 });
 ```
 
+The recording below demonstrates filtering the bookings table as a user types a last name into the search box:
+
 <Screenshot name="search-as-you-type" alt="Typing Walker in the search box filters the bookings to the travellers called Walker" todo="GIF: type a traveller's last name in the search box, and the records filter to their bookings." />
 
-<Callout type="warn">
-    Make sure the underlying database columns you filter on have the appropriate indexes, so that the search does not do a full table scan and bring your database to a halt.
+<Callout type="idea">
+    Add database indexes on the columns your search predicate filters on so search queries do not trigger full table scans.
 </Callout>
 
 ## Changing the placeholder
 
-The search box's default placeholder is "Search" plus the plural resource label, for example "Search Bookings...". Change it by setting the `Placeholder` in the search builder.
+By default, the search box placeholder is `"Search"` followed by the resource's plural label and `"..."`, such as `"Search Bookings..."`. To customize the placeholder for a resource, pass a configuration callback to `EnableSearch()` and set the `Placeholder` property on the search builder.
+
+The example below sets a custom placeholder for the bookings search box:
 
 ```cs
 index.EnableSearch(
@@ -37,8 +43,14 @@ index.EnableSearch(
     search => search.Placeholder = "Search by reference");
 ```
 
-To change the default placeholder for every resource, see [global labels](/docs/admin/global-labels).
+To change the default search placeholder for all resources, configure `SearchPlaceholder` in [global labels](/docs/admin/global-labels).
 
 ## Searching a custom data source
 
-When using a [custom data source](/docs/admin/custom-data-sources), call `EnableSearch()` without a filter expression. StellarAdmin passes the search text when calling the `ListAsync()` method, and your data source decides which records match.
+For a resource backed by a [custom data source](/docs/admin/custom-data-sources), call `EnableSearch()` without a filter expression. StellarAdmin passes the trimmed search term in `request.Search` when calling `ListAsync()`, or `null` when the search box is empty, and your data source filters the matching records.
+
+To customize the placeholder for a custom data source, pass a callback to `EnableSearch()` that sets `Placeholder`:
+
+```cs
+index.EnableSearch(search => search.Placeholder = "Search suppliers");
+```

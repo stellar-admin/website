@@ -5,15 +5,15 @@ description: Display a record's key values under the title of its view and edit 
 
 ## Introduction
 
-A *record summary* displays key values of a record, such as a trip's code, destination and difficulty, in a line under the title of the record's view and edit pages.
+A *record summary* displays key values of a record, such as a trip's code, destination, and difficulty, on a line under the title of the record's view and edit pages:
 
 <Screenshot name="record-summaries-overview" alt="A trip's view page with its code, destination and difficulty badge under the title" todo="A crop of the page header of a trip's view page, with the summary from the first example on this page under the title" />
 
 ## Adding a summary
 
-To add a summary, call `Summary()` on the resource builder, and add fields to it by calling `Add()`. The summary is displayed on the view page and the edit page, and displays the items in the order you add them.
+By default, view and edit pages display no summary. To add a summary, call `Summary()` on the resource builder and add fields with `Add()`. The summary appears on both the view page and the edit page and renders its items in the order you add them.
 
-The example below displays the trip's code, its destination and its difficulty in a badge:
+The example below displays a trip's code, destination, and difficulty badge:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -30,13 +30,13 @@ admin.AddEfCoreResource<Trip>(resource =>
 });
 ```
 
-A field displays only its value, without a label. A field that selects a record of another resource, such as `trip.Destination`, displays that record's [title](/docs/admin/titles-and-references). For an EF Core resource, StellarAdmin loads the related records that the summary's fields read.
+A field displays only its value, without a label. A field that selects a record of another resource, such as `trip.Destination`, displays that record's [title](/docs/admin/titles-and-references). For an EF Core resource, StellarAdmin automatically loads the related records that the summary's fields read.
 
-When a value is empty, the field displays the `NullDisplayText` of the property's `[DisplayFormat]` attribute, or a dash when the attribute doesn't set one.
+When a value is empty, the field displays the `NullDisplayText` from the property's `[DisplayFormat]` attribute, or an em dash (`—`) when no `NullDisplayText` is set.
 
 ## Separating items
 
-To display a separator between every two items, set `SeparateItems` to `true`, as in the example above. You can also choose to display separators only at specific points, call `AddSeparator()` where you want each one:
+By default, summary items are rendered without separators. To display a separator between every two items, set `SeparateItems` to `true`, as in the example above. To place separators only at specific points, call `AddSeparator()` where you want each separator:
 
 ```cs
 resource.Summary(summary =>
@@ -49,14 +49,14 @@ resource.Summary(summary =>
 ```
 
 <Callout type="info">
-    Use either `SeparateItems` or `AddSeparator()`, not both. When you set `SeparateItems` to `true`, StellarAdmin ignores the separators added with `AddSeparator()`.
+    Use either `SeparateItems` or `AddSeparator()`, not both. When you set `SeparateItems` to `true`, StellarAdmin ignores any separators added with `AddSeparator()` and reports a configuration problem.
 </Callout>
 
 ## Adding labels and text
 
-To label a value, call `AddText()` before the field. StellarAdmin displays the text exactly as you pass it, and doesn't add a colon.
+To label a value, call `AddText()` before the field. StellarAdmin renders the text exactly as you pass it and doesn't append a colon.
 
-The example below labels the trip's code and its duration:
+The example below adds labels before the trip's code and duration:
 
 ```cs
 resource.Summary(summary =>
@@ -69,15 +69,17 @@ resource.Summary(summary =>
 });
 ```
 
+The configuration above renders the custom labels inline beside their values:
+
 <Screenshot name="record-summaries-label-and-text" alt="A trip's view page with custom text in the summary" todo="A crop of the page header of a trip's view page, with the summary from the example code snippet above" />
 
 A summary that contains only text displays the same text for every record.
 
 ## Choosing how a value is displayed
 
-A field uses the same [display](/docs/admin/displays) as it would in a grid column. Without a display, the field uses the template named by the property's `[UIHint]` attribute, or the default display for the property's type.
+A summary field uses the same compact [display](/docs/admin/displays) template as an index table column. Without an explicit display, the field uses the template named by the property's `[UIHint]` attribute, or the default display for the property's type.
 
-To use a different display, call `UseDisplay()` using the item builder passed in the callback parameter when calling `Add()`. The example below displays the trip's base price with two decimals:
+To choose a different display, call `UseDisplay<TDisplay>()` on the item builder passed to `Add()`. The example below formats the trip's base price with two decimal places:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -95,9 +97,9 @@ To format the value with the property's `[DisplayFormat]` attribute instead of a
 
 ## Using a different summary on a page
 
-When adding a summary to a resource, the summary will be displayed on both the view and edit page. You can specify a summary for only a specific page, or override the resource summary for a page, by calling `Summary()` in the page builder.
+A summary configured on the resource builder is displayed on both the view page and the edit page. To define a summary for one page only, override the resource summary, or hide the summary on a page, call `Summary()` on the view or edit page builder.
 
-The example below displays the trip's title on the view page, and no summary on the edit page:
+The example below displays the trip's title on the view page and hides the summary on the edit page by passing an empty callback:
 
 ```cs
 admin.AddEfCoreResource<Trip>(resource =>
@@ -116,8 +118,8 @@ admin.AddEfCoreResource<Trip>(resource =>
 });
 ```
 
-A page with its own model, such as a page added with `AllowEdit<TModel, THandler>()`, doesn't display the resource's summary. To add a summary to the page, call `Summary()` in the page's configuration, and add fields of the page's model.
+A view or edit page with its own [form model](/docs/admin/custom-models), such as one added with `AllowEdit<TModel, THandler>()`, doesn't inherit the resource's summary. To add a summary to that page, call `Summary()` in the page's configuration and add fields from the page's model.
 
 ## Values on the edit page
 
-The edit page's summary displays the saved values of the record. When a save fails, such as when a value isn't valid, the summary still displays the saved values, not the values that were entered on the form.
+The edit page's summary displays the record's saved values. When a save fails, such as because of a validation error, the summary continues to display the saved values rather than the unsaved values entered in the form.

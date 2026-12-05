@@ -5,7 +5,7 @@ description: Editors for lists of text or numbers, and for keys and values
 
 ## Editing a list
 
-An array or list of strings or numbers, such as `List<string>` or `int[]`, is rendered as a [list editor](/docs/ui/components/list-editor). The list editor displays one row for each item, and a button that adds a row. To change the list editor's settings, call `UseListEditor()`. The example below allows at most eight highlights, and lets people reorder them:
+An array (`T[]`, except `byte[]`) or collection (`List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>` or `IReadOnlyCollection<T>`) of strings or non-nullable numbers is rendered as a [list editor](/docs/ui/components/list-editor) by default. The list editor displays one row per item and a button to add a row. Call `UseListEditor()` to customize its settings. The example below allows at most eight numbered highlights and enables reordering:
 
 ```cs
 fields.Add(trip => trip.Highlights).UseListEditor(list =>
@@ -18,9 +18,11 @@ fields.Add(trip => trip.Highlights).UseListEditor(list =>
 });
 ```
 
+The screenshot below displays the configured `Highlights` list editor with three items:
+
 <Screenshot name="list-and-dictionary-editors-list" alt="A numbered list of three trip highlights, with an Add highlight button and the count, 3 of 8" todo="Crop of the highlights field configured as above, with three highlights." />
 
-The example below accepts only three-letter airport codes, changes them to upper case as people type, and rejects duplicates:
+The example below accepts only unique three-letter airport codes and converts text to upper case as users type:
 
 ```cs
 using StellarAdmin.UI;
@@ -34,36 +36,34 @@ fields.Add(trip => trip.DepartureAirports).UseListEditor(list =>
 });
 ```
 
+The table below lists the settings available on `ListEditor`:
+
 | Setting | Description |
 | --- | --- |
-| `MinItems`, `MaxItems` | Sets the minimum or maximum number of items the list should contain. The defaults come from the property's `[MinLength]`, `[MaxLength]` or `[Length]`. |
-| `Sortable` | Specifies whether items can be reordered. When enabled, users can reorder items by dragging them, or by pressing <kbd>Alt</kbd>+<kbd>Up</kbd> or <kbd>Alt</kbd>+<kbd>Down</kbd>. The default is `false`. |
-| `Numbered` | Specifies whether each row displays its row number. The default is `false`. |
-| `Unique` | Specifies whether each item must be unique. The default is `false`. |
-| `Pattern`, `PatternMessage` | Specifies a regular expression each item must match, and the error message when an item doesn't. |
-| `MaxLength` | Sets the maximum text length of an item. |
-| `Min`, `Max`, `Step` | Lists of numbers display a number editor. These properties set the minimum and maximum value of the numbers, as well as the step for the number editor. |
-| `Casing` | Changes the case of text as people type: `ListEditorCasing.Upper` or `Lower`. The default is `None`. |
-| `Prefix`, `Suffix` | Adds a prefix or suffix to display for each item, for example `€` or `km`. |
-| `Placeholder` | Sets the text displayed in an empty row. |
-| `Align` | Sets how each item is aligned in its row: `ListEditorAlign.Start` or `End`. By default, numbers align to the end, and text to the start. |
-| `AddText`, `EmptyText` | Sets the text of the button that adds a row, and the text displayed when the list is empty. The defaults are "Add item" and "No items yet". |
+| `MinItems`, `MaxItems` | Sets the minimum or maximum number of items. Defaults to `[MinLength]`, `[MaxLength]` or `[Length]` on the property. |
+| `Sortable` | Enables reordering items by dragging their handle or pressing <kbd>Alt</kbd>+<kbd>Up</kbd> or <kbd>Alt</kbd>+<kbd>Down</kbd>. Defaults to `false`. |
+| `Numbered` | Displays the row number beside each item. Defaults to `false`. |
+| `Unique` | Rejects duplicate items, ignoring case for text and comparing by value for numbers. Defaults to `false`. |
+| `Pattern`, `PatternMessage` | Sets a regular expression each text item must match and the error message displayed when an item does not match. |
+| `MaxLength` | Sets the maximum character length of each text item. |
+| `Min`, `Max`, `Step` | Sets the minimum value, maximum value and step interval for number lists. `Step` defaults to `1` for whole-number types and `any` for fractional numbers. |
+| `Casing` | Transforms text case as users type: `ListEditorCasing.None`, `Upper` or `Lower` (in `StellarAdmin.UI`). Defaults to `ListEditorCasing.None`. |
+| `Prefix`, `Suffix` | Sets text displayed before or after each item, such as `"€"` or `"km"`. |
+| `Placeholder` | Sets the hint text displayed in an empty row. |
+| `Align` | Sets how each item is aligned in its row: `ListEditorAlign.Start` or `End` (in `StellarAdmin.UI`). Defaults to `End` for numbers and `Start` for text. |
+| `AddText`, `EmptyText` | Sets the add button label and the text displayed when the list is empty. Default to `"Add item"` and `"No items yet"`. |
 
-Blank rows aren't saved. EF Core maps a list of strings or numbers as a primitive collection, so the property needs no extra configuration.
+Blank rows are ignored when saving, and StellarAdmin validates `MinItems`, `MaxItems`, `Unique`, `Pattern`, `MaxLength`, `Min` and `Max` again on the server. EF Core maps a list of strings or numbers as a primitive collection without extra configuration.
 
-<Callout>
-    The list editor edits text and numbers only. For a list of enum values, use a [checkbox group or toggle group](/docs/admin/choice-editors). For related records, use a [multi-lookup](/docs/admin/many-to-many).
+<Callout type="info">
+    The list editor supports strings and non-nullable numbers only. For a list of enum values, use a [checkbox group or toggle group](/docs/admin/choice-editors). For related records, use a [multi-lookup](/docs/admin/many-to-many).
 </Callout>
 
 ## Editing a dictionary
 
-The dictionary editor allows you to edit C# dictionaries. It supports dictionaries where the key is either a string or enum, and the value is a string, number or enum. The dictionary editor displays one row for each entry, with the key beside the value.
+A `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` property with a string or enum key and a string, number (or nullable number), or enum (or nullable enum) value is rendered as a dictionary editor by default. The dictionary editor displays one row per entry with the key beside the value, and each key can be used only once.
 
-<Screenshot name="list-and-dictionary-editors-dictionary" alt="A dictionary editor with Cabin and Allowance columns, and two cabins with allowances in kg" todo="Crop of the baggage allowance field configured as above, with two entries." />
-
-To change the dictionary editor's settings, call `UseDictionaryEditor()`. In the callback, call `Key()` and `Value()` to configure the key and the value columns of the editor.
-
-The example below labels the columns **Cabin** and **Allowance**, and accepts allowances up to 50 kg:
+Call `UseDictionaryEditor()` to customize its settings, and call `Key()` and `Value()` inside the callback to configure the key and value columns. The example below labels the columns **Cabin** and **Allowance** and accepts allowances up to 50 kg:
 
 ```cs
 fields.Add(trip => trip.BaggageAllowance).UseDictionaryEditor(dictionary =>
@@ -78,18 +78,24 @@ fields.Add(trip => trip.BaggageAllowance).UseDictionaryEditor(dictionary =>
 });
 ```
 
-The dictionary editor has the `MinItems`, `MaxItems`, `Numbered`, `AddText` and `EmptyText` settings of the list editor. The keys and the values have these settings:
+The screenshot below displays the configured `BaggageAllowance` dictionary editor with two entries:
+
+<Screenshot name="list-and-dictionary-editors-dictionary" alt="A dictionary editor with Cabin and Allowance columns, and two cabins with allowances in kg" todo="Crop of the baggage allowance field configured as above, with two entries." />
+
+`DictionaryEditor` supports the `MinItems`, `MaxItems`, `Numbered`, `AddText` and `EmptyText` settings from `ListEditor`. When keys come from an enum or a list of choices, `MaxItems` is capped at the number of available keys. StellarAdmin re-validates entry counts, duplicate keys, missing keys or values, text rules and numeric ranges on the server when the form is saved.
+
+The table below lists the settings available inside `Key()` and `Value()`:
 
 | Setting | Description | Available for Key | Available for Value |
 | --- | --- | --- | --- |
-| `Label` | Sets the column's label. | <Yes /> | <Yes /> |
-| `Placeholder` | Sets the text displayed in an empty key or value. | <Yes /> | <Yes /> |
-| `Pattern`, `PatternMessage` | Sets a regular expression the text must match, and the error message when it doesn't. | <Yes /> | <Yes /> |
-| `MaxLength` | Sets the maximum length of the text. | <Yes /> | <Yes /> |
-| `Casing` | Changes the case of text as users type: `DictionaryEditorCasing.Upper` or `Lower`. | <Yes /> | <Yes /> |
-| `Min`, `Max`, `Step` | For number values, sets the minimum and maximum value and the step for the number editor. | <No /> | <Yes /> |
-| `Prefix`, `Suffix` | Sets a prefix or suffix that must be displayed before or after each value, such as `€` or `kg`. | <No /> | <Yes /> |
-| `Align` | Sets how each value is aligned in its column: `DictionaryEditorAlign.Start` or `End`. | <No /> | <Yes /> |
+| `Label` | Sets the column heading. Defaults to `"Key"` and `"Value"`. | <Yes /> | <Yes /> |
+| `Placeholder` | Sets the hint text in an empty input, or the empty choice label for a select. | <Yes /> | <Yes /> |
+| `Pattern`, `PatternMessage` | Sets a regular expression a text input must match and the error message when it does not match. | <Yes /> | <Yes /> |
+| `MaxLength` | Sets the maximum character length of a text input. | <Yes /> | <Yes /> |
+| `Casing` | Transforms text case as users type: `DictionaryEditorCasing.None`, `Upper` or `Lower`. Defaults to `None`. | <Yes /> | <Yes /> |
+| `Min`, `Max`, `Step` | Sets the minimum value, maximum value and step interval for number values. | <No /> | <Yes /> |
+| `Prefix`, `Suffix` | Sets text displayed before or after each value, such as `"€"` or `"kg"`. | <No /> | <Yes /> |
+| `Align` | Sets value alignment: `DictionaryEditorAlign.Start` or `End`. Defaults to `End` for numbers and `Start` for other values. | <No /> | <Yes /> |
 
 <Callout type="idea">
     `DictionaryEditorCasing` and `DictionaryEditorAlign` are in the `StellarAdmin.UI` namespace.
@@ -97,9 +103,9 @@ The dictionary editor has the `MinItems`, `MaxItems`, `Numbered`, `AddText` and 
 
 ### Selecting keys and values from a list
 
-An enum key or value will display a select with the enum's members. You can specify a custom list options by calling `UseItems()` or `UseResource()` on the key or value, the same way as on a [choice editor](/docs/admin/choice-editors#supplying-the-options). 
+An enum key or value renders a select containing the enum's members. Call `UseItems()` or `UseResource<TResource>()` inside `Key()` or `Value()` to supply a custom list of options from a fixed list, `SelectListItem` sequence, `IChoiceItemsProvider`, dependency-injection delegate, form-aware delegate or another registered resource, following the same patterns as [supplying choice editor options](/docs/admin/choice-editors#supplying-the-options).
 
-The example below selects the key from three languages, and the value from the guides:
+The example below selects keys from three languages and values from registered `Guide` records:
 
 ```cs
 using StellarAdmin.Resources.Editors;
@@ -117,9 +123,9 @@ fields.Add(trip => trip.GuidesByLanguage).UseDictionaryEditor(dictionary =>
 
 ## Displaying validation errors
 
-To display a [validation](/docs/admin/validation) error under a specific row, name the row in the error's member name, with the property and the row's index, which starts at 0. For a dictionary, add `.Key` or `.Value` to display the error under the key or the value, such as `BaggageAllowance[1].Key`.
+To display a [validation](/docs/admin/validation) error under a specific row, include the property name and zero-based row index in the validation error's member name, such as `Highlights[1]`. For a dictionary entry, append `.Key` or `.Value` to target the key or value cell, such as `BaggageAllowance[1].Key`.
 
-The example below implements `IValidatableObject`, and displays an error under each highlight that only repeats the trip's name:
+The example below implements `IValidatableObject` and attaches a validation error to any highlight that repeats the trip's title:
 
 ```cs
 using System.ComponentModel.DataAnnotations;
@@ -141,5 +147,7 @@ public class Trip : IValidatableObject
     }
 }
 ```
+
+The screenshot below displays the row validation error under the second highlight:
 
 <Screenshot name="list-and-dictionary-editors-row-error" alt="A list of highlights with the error A highlight can't be the trip's name under the second row" todo="Crop of the highlights field after saving a trip whose second highlight is its name." />

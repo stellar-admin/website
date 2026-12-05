@@ -5,9 +5,9 @@ description: Create and edit pages for your resources
 
 ## Introduction
 
-A resource's *create* and *edit* pages display a form for adding or editing a record. You can enable these pages for a resource by calling the `AllowCreate()` and `AllowEdit()` methods respectively. Each of these give you form builder that allows you to configure fields by calling the `Fields()` method. 
+By default, a resource has no create or edit pages. Call `AllowCreate()` and `AllowEdit()` on the resource builder to enable them, and call `Fields()` on each form builder to configure the form's fields.
 
-The example below adds a create and edit page for trips:
+The example below enables create and edit pages for trips:
 
 ```cs
 admin.AddEfCoreResource<Trip>(resource =>
@@ -29,22 +29,29 @@ admin.AddEfCoreResource<Trip>(resource =>
 });
 ```
 
-Once a user submits a form, StellarAdmin will validate the form, save the data, and return the user to the resource's index page.
+When someone submits a form, StellarAdmin validates the input, saves the record, and returns to the resource's index page. Users can also press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Enter</kbd> on a Mac) to submit the form.
 
-You can read more about configuring forms on these pages:
+The following pages cover the rest of form configuration:
 
-- [Fields](/docs/admin/fields) covers the basics: labels, help text, and read-only or disabled fields.
-- [Layout](/docs/admin/form-layout) shows how to split a long form into sections and arrange fields in columns.
-- [Setting default values](/docs/admin/default-values) explains how to set the values when adding a new record.
-- [Validating forms](/docs/admin/validation) shows how to validate the data on the form.
-- [Choosing an editor](/docs/admin/editors) explains how to specify the editor for a field.
-- [Form events](/docs/admin/form-events) shows how to run your own code when an EF Core form loads or saves a
-record.
-- [Form models](/docs/admin/custom-models) explains how create forms that contain additional fields that are not part of the resource model, for example a password confirmation field.
+- [Fields](/docs/admin/fields) covers labels, help text, display fields, and read-only or disabled fields.
+- [Layout](/docs/admin/form-layout) shows how to split a form into sections and arrange fields in columns.
+- [Dependent fields](/docs/admin/dependent-fields) explains how to filter a field's options based on another field on the same form.
+- [Setting default values](/docs/admin/default-values) explains how to initialize values when adding a new record.
+- [Validating forms](/docs/admin/validation) covers form validation and database errors.
+- [Choosing an editor](/docs/admin/editors) explains how to choose and configure an editor for a field.
+- [Form events](/docs/admin/form-events) shows how to run your own code when an EF Core form loads or saves a record.
+- [Form models](/docs/admin/custom-models) explains how to build forms with fields that aren't on the resource entity, such as a password confirmation field.
 
 ## Changing the title and button label
 
-You can change the edit or create page's title and submit button label in the form builder. The example below changes the edit page's title and the label of its submit button:
+Each form page derives its default title and submit button label from the resource's singular label and record title. The table below lists the default values for the `Title` and `SubmitLabel` properties:
+
+| Property | Create page default | Edit page default |
+| --- | --- | --- |
+| `Title` | `"Create"` and the singular label, such as `"Create Trip"` | The record's [title](/docs/admin/titles-and-references), such as the trip's name. When the title is the key, is empty, or the page uses a custom model that doesn't wrap the resource, `"Edit"` and the singular label, such as `"Edit Trip"` |
+| `SubmitLabel` | `"Create"` and the singular label, such as `"Create Trip"` | `"Save"` and the singular label, such as `"Save Trip"` |
+
+To override either value, set `Title` or `SubmitLabel` on the create or edit form builder. The example below overrides both on the trip edit page:
 
 ```cs
 resource.AllowEdit(edit =>
@@ -55,26 +62,19 @@ resource.AllowEdit(edit =>
 });
 ```
 
-The default values for these two properties are determined as follows:
-
-| Property | Create page default | Edit page default |
-| --- | --- | --- |
-| `Title` | "Create" and the singular label, such as "Create Trip" | The record's [title](/docs/admin/titles-and-references), such as the trip's name. When the title is the key, "Edit" and the singular label, such as "Edit Trip" |
-| `SubmitLabel` | "Create" and the singular label, such as "Create Trip" | "Save" and the singular label, such as "Save Trip" |
-
 ## Rapid data capturing
 
-Allow users to quickly capture multiple records by calling `EnableAddAnother()` on the create page's form builder. This adds a **Save and add another** button to the form. 
+By default, submitting a create form saves the record and returns to the index page. Call `EnableAddAnother()` on the create form builder to add a **Save and add another** button that saves the record, displays a confirmation toast, and opens a fresh create form with focus on the first field.
+
+The screenshot below shows the trip create page with a custom **Save and add another trip** button beside the primary submit button:
 
 <Screenshot name="forms-add-another" alt="The trip create page with Create Trip and Save and add another trip buttons" />
 
-This button saves the record and resets the form, allowing the user to quickly capture multiple records without navigating back and forth.
-
 <Callout type="idea">
-    Your users can use the <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> on a Mac) shortcut to save and add a new record.
+    Users can press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> (<kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> on a Mac) to save the record and start the next one.
 </Callout>
 
-You can also allow the values of some fields to carry over to the next new record. For example, if you know your users typically capture a series of trips for a specific destination, you can indicate that the `DestinationId` must keep its value when resetting the form by calling `KeepForNext()`.
+To carry selected field values into the next new record, pass a callback to `EnableAddAnother()` and call `KeepForNext()` for each editable field to preserve. The example below keeps `DestinationId` across consecutive trips and customizes the button label:
 
 ```cs
 resource.AllowCreate(create =>
@@ -93,9 +93,11 @@ resource.AllowCreate(create =>
 });
 ```
 
+The add-another builder provides the following settings:
+
 | Setting | What it does |
 | --- | --- |
-| `KeepForNext()` | Carries the field's value over to the next record. Call it once for each field to carry over. |
-| `Label` | Sets the button's label. The default is "Save and add another". |
+| `KeepForNext()` | Carries an editable field's saved value over to the next new record. Call it once for each field to keep. |
+| `Label` | Sets the button's label. The default is `"Save and add another"`. |
 
-With [inline editing](/docs/admin/data-layouts/tables/inline-editing#use-inline-editing-for-adding-records), `EnableAddAnother()` adds the button to the new row instead.
+When a table also enables [inline creating](/docs/admin/data-layouts/tables/inline-editing#use-inline-editing-for-adding-records), `EnableAddAnother()` adds the button to the new inline row as well as the create page. The create sheet opened from a lookup never displays the add-another button because it closes and selects the new record immediately.

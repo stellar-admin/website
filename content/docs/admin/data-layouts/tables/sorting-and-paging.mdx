@@ -5,11 +5,13 @@ description: Sort the grid by its columns and split it into pages
 
 ## Enable sorting for a column
 
-You can enable sorting for a column by calling `Sortable()` on the column builder, allowing users to sort the data in the grid by that column's value. Clicking the header sorts the grid in ascending order. Clicking it again sorts in descending order.
+By default, table columns are not sortable. Call `Sortable()` on a column builder to let users sort the table by that column's value. Activating a sortable column header sorts in ascending order, and activating it again sorts in descending order.
+
+The screenshot below highlights the sort indicators on the **Booked at** and **Total amount** headers in the bookings table:
 
 <Screenshot name="tables-sorting-and-paging-sortable" alt="The top of the bookings grid sorted by Booked at, with the sort indicators on the Booked at and Total amount headers marked" todo="The bookings grid's headers sorted by Booked At, with both sort indicators annotated." />
 
-The example below makes the booking date and total amount columns sortable.
+The example below makes the booking date and total amount columns sortable:
 
 ```cs
 resource.Index(index => index.AddTable("bookings", table =>
@@ -25,7 +27,7 @@ resource.Index(index => index.AddTable("bookings", table =>
 
 ### Sorting by a different value
 
-By default, a column will sort by the property it is bound to. You can sort by a different property by passing a sort expression when calling `Sortable()`. In the example below, the column is bound to the `Traveller` property, but sorting is based on the traveller's last name.
+By default, a sortable column sorts by the property it is bound to. To sort by a different expression, pass a sort selector to `Sortable()`. The example below displays the `Traveller` property while sorting by the traveler's last name:
 
 ```cs
 columns.Add(booking => booking.Traveller, column =>
@@ -34,33 +36,37 @@ columns.Add(booking => booking.Traveller, column =>
 
 ## Setting the default sort
 
-You can specify the default sort for a table by calling `DefaultSortBy()` on the table builder. Call `DefaultSortByDescending()` to sort in descending order instead. In the example below, the data is sorted by the departure start date.
+Set a table's initial sort order by calling `DefaultSortBy()` on the table builder, or call `DefaultSortByDescending()` to sort in descending order. The example below sorts bookings by their departure start date:
 
 ```cs
 table.DefaultSortBy(booking => booking.Departure.StartDate);
 ```
 
-The default sort must be on a sortable column. If it isn't, StellarAdmin ignores the default sort and reports a [configuration problem](/docs/admin/configuration-problems).
+The default sort expression must match a sortable column. If the column is missing or not sortable, StellarAdmin ignores the default sort, falls back to the data source's order, and reports a [configuration problem](/docs/admin/configuration-problems).
 
-<Callout>
-    When no default sort order is specified, StellarAdmin sorts EF Core resources by their key.
+<Callout type="info">
+    When no default sort is specified, StellarAdmin sorts EF Core resources by their primary key.
 </Callout>
 
 ## Enabling pagination
 
-A table displays all records for a resource unless you call `EnablePaging()` to split the records into pages.
+By default, a table displays all records for a resource on a single page. Call `EnablePaging()` on the table builder to split records into pages:
 
 ```cs
 table.EnablePaging();
 ```
 
-By default, each page will display 25 records, and users can switch the number of records per page between 10, 25, 50 or 100 records per page.
+By default, each page displays 25 records, and users can select 10, 25, 50, or 100 records per page.
+
+The screenshot below displays the pager beneath the bookings table:
 
 <Screenshot name="tables-sorting-and-paging-pager" alt="The pager under the grid, with rows per page, the range of records and the page links" todo="Crop of the pager under the bookings grid." />
 
 ### Changing the page sizes
 
-The default page size can be changed using the `PageSize` property. Use the `PageSizes` array to change the page sizes available to the user.
+Configure the default page size with `PageSize` and the selectable options with `PageSizes`. The values in `PageSizes` must be positive and distinct, and should include `PageSize`.
+
+The example below sets the default page size to 20 and offers 20, 50, and 100 rows per page:
 
 ```cs
 table.EnablePaging(paging =>
@@ -72,11 +78,9 @@ table.EnablePaging(paging =>
 
 ## Sorting and paging a custom data source
 
-When using a [custom data source](/docs/admin/custom-data-sources), the data source must implement sorting and pagination. StellarAdmin passes the requested sorting and pagination to the `ListAsync()` method:
+When using a [custom data source](/docs/admin/custom-data-sources), the data source must apply the sort and page settings passed in the `ResourceListRequest` parameter of `ListAsync()`. When a sort is active, `request.Sort.Field` contains the sorted column's field name, `request.Sort.Direction` contains the `ResourceSortDirection` (`Ascending` or `Descending`), and `request.Sort.Selector` contains its sort expression, such as `supplier => supplier.Name`. When paging is enabled, `request.Paging` provides the 1-based `Page` number and `PageSize`.
 
-`request.Sort.Field` is the name of the sorted column, and `request.Sort.Selector` is its sort expression, such as `supplier => supplier.Name`.
-
-The example below sorts suppliers by name, and returns only the records for the requested page.
+The example below sorts suppliers by name and returns only the records for the requested page:
 
 ```cs
 if (request.Sort is { Field: nameof(Supplier.Name) } sort)
@@ -92,4 +96,4 @@ var page = request.Paging is { } paging
 return new ResourceListResult<Supplier>(page, all.Count);
 ```
 
-Return the total number of records with the page, as `all.Count` does above, so that the grid can display how many pages there are.
+Return the total number of matching records before paging (such as `all.Count` above) in `ResourceListResult<TResource>` so the pager can calculate the total number of pages.

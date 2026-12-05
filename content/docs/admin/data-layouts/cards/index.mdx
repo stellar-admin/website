@@ -5,15 +5,17 @@ description: Display a resource's records as cards on the index page
 
 ## Introduction
 
-The *Cards layout* displays each record on the index page as a card in a grid, instead of a row in a table.
+A *cards layout* displays each record on the index page as a card in a responsive grid.
+
+The screenshot below displays the trips index page using a cards layout with cover images, titles, summaries, difficulty badges, stats, and fields:
 
 <Screenshot name="cards-overview" alt="The trips index page with each trip as a card with its cover image, title, summary, difficulty badge, stats and fields" todo="Whole window: the trips index page with the cards configured in the first example below." />
 
 ## Adding the cards layout
 
-You can add a cards layout to the index page by calling `AddCards()` on the index page builder, and then configuring the parts of each card by calling `Card()` on the cards builder. The first argument of `AddCards()` is the data layout's key, which must be unique within the index page.
+Add a cards layout to an index page by calling `AddCards()` on the index page builder with a unique key, then call `Card()` on the cards builder to configure each card's parts.
 
-The example below displays each trip as a card with its cover image, title, summary, difficulty, three stats and two fields:
+The example below displays each trip as a card with its cover image, title, summary, difficulty badge, three stats, and two fields:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -51,40 +53,42 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-The index page can display cards alongside other [data layouts](/docs/admin/data-layouts), such as a table, and users can switch between them.
+An index page can combine a cards layout with other [data layouts](/docs/admin/data-layouts) so users can switch between views.
 
 ## The parts of a card
 
-A card displays only the parts you configure, with the exception of the title, which is always displayed. The card builder has the following members:
+A card displays only the parts you configure, except for the title, which is always displayed. The following table lists the members available on the card builder:
 
 | Member | Description |
 | --- | --- |
-| `Title()` | Specifies the card's title, which links to the record's [view page](/docs/admin/view-pages). Defaults to the resource's [title](/docs/admin/titles-and-references), or the record's key when the resource has no title. |
-| `Description()` | Specifies the text displayed below the title. |
-| `Image()` | Specifies the URL of the image displayed on the card. A record without an image displays a placeholder. |
-| `Badge()` | Specifies the property displayed as a [badge](/docs/admin/badge-display) beside the title, or on the image. A record with an empty value displays no badge. |
-| `Stats()` | Adds stats, which are short values displayed in a strip below the title, for example the duration and price of a trip. |
-| `Fields()` | Adds fields, which are displayed as labels and values below the stats. |
-| `Arrangement` | Specifies how the image and the content are arranged. See [card arrangement](/docs/admin/data-layouts/cards/card-arrangement). |
-| `ActionsPlacement` | Specifies where the row actions are displayed. See [card arrangement](/docs/admin/data-layouts/cards/card-arrangement#placing-the-actions). |
+| `Title()` | Sets the card's title, which links to the record's [view page](/docs/admin/view-pages). Defaults to the resource's [title](/docs/admin/titles-and-references), or the record's key when the resource has no title. |
+| `Description()` | Sets the text displayed beneath the title. |
+| `Image()` | Sets the image URL displayed on the card. A record with an empty URL displays a placeholder icon. |
+| `Badge()` | Displays a property as a [badge](/docs/admin/badge-display) on the image (for vertical and overlay cards with an image) or beside the title. A record with an empty value displays no badge. |
+| `Stats()` | Adds short values displayed in a strip above the fields, such as the duration and price of a trip. |
+| `Fields()` | Adds label-and-value pairs displayed below the stats. |
+| `Arrangement` | Sets how the image and content are arranged, as described in [Card arrangement](/docs/admin/data-layouts/cards/card-arrangement). |
+| `ActionsPlacement` | Sets where row actions appear, as described in [Placing the actions](/docs/admin/data-layouts/cards/card-arrangement#placing-the-actions). |
+
+The screenshot below labels each part of a trip card:
 
 <Screenshot name="cards-parts" alt="A single trip card with its image, title, description, badge, stats and fields" todo="Crop of the first trip card from the example above. Has red rectangle annotations labelled Image, Title, Description, Badge, Stats and Fields around each part." />
 
-The title and description are displayed as plain text. When a value is too long and gets cut off, users can hover over it to see the full text.
+The title and description render as plain text. When a title, description, stat, or field value is truncated to fit, hovering over it displays the full text.
 
 ### Stats and fields
 
-You can add stats and fields by calling `Add()` on the stats builder or the fields builder. A card displays a maximum of four stats.
+Add stats and fields by calling `Add()` on the stats builder or fields builder. A card displays up to four stats. Adding more than four displays only the first four and reports a [configuration problem](/docs/admin/configuration-problems).
 
-Both builders take an optional callback that allows you to configure the stat or field. The stat or field builder has the following members:
+Both `Add()` methods accept an optional callback that configures the stat or field. The following table lists the members available on the entry builder:
 
 | Member | Description |
 | --- | --- |
-| `Title` | Specifies the label displayed with the value. Defaults to the property's `[Display(Name)]`, or else the property name split into words. |
-| `EmptyText` | Specifies the text displayed when the value is null or empty. Defaults to the property's `[DisplayFormat(NullDisplayText)]`, or else a dash. |
-| `UseDisplay<TDisplay>()` | Renders the value with a different [display type](/docs/admin/displays). |
+| `Title` | Sets the label displayed with the value. Defaults to the property's `[Display(Name)]`, or the property name split into words. |
+| `EmptyText` | Sets the text displayed when the value is null or empty. Defaults to the property's `[DisplayFormat(NullDisplayText)]`, or an em dash (`"—"`). |
+| `UseDisplay<TDisplay>()` | Renders the value with a specific [display type](/docs/admin/displays). |
 
-Unless specified otherwise, a stat or field renders its value with the same [display type](/docs/admin/displays) StellarAdmin would use for the property in a table column. The example below changes the label of the base price stat, and displays it as a currency:
+Unless specified otherwise, a stat or field renders its value with the same default [display type](/docs/admin/displays) StellarAdmin chooses for that property in a table column. The example below renames the base price stat to `"From"` and formats it as currency:
 
 ```cs
 card.Stats(stats =>
@@ -99,7 +103,7 @@ card.Stats(stats =>
 
 ### Arranging the fields
 
-By default, a card displays each field on its own row, with the label at the start and the value at the end. You can display the fields in two columns, with each label above its value, by setting the `Layout` property of the fields builder to `ResourceCardFieldLayout.Grid`:
+By default, a card displays each field on its own row (`ResourceCardFieldLayout.Rows`), with the label at the start and the value at the end. To display fields in two columns with each label above its value, set `Layout` on the fields builder to `ResourceCardFieldLayout.Grid`:
 
 ```cs
 using StellarAdmin.Resources;
@@ -114,11 +118,13 @@ card.Fields(fields =>
 });
 ```
 
+The screenshot below compares the `Rows` and `Grid` field layouts on a trip card:
+
 <Screenshot name="cards-field-layout" alt="The fields of a trip card in each field layout" variants={["Rows", "Grid"]} todo="Crops of the first trip card's fields from the example above, with the fields layout set to Rows and to Grid." />
 
 ### Changing the badge's display
 
-A badge uses `BadgeDisplay` by default. You can configure it, or use another display type, by calling `UseDisplay()` on the badge builder. The example below displays the difficulty as an outline badge:
+By default, a badge uses `BadgeDisplay`. Call `UseDisplay<TDisplay>()` on the badge builder to configure `BadgeDisplay` or switch to another display type. The example below renders the difficulty as an outline badge:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -128,15 +134,17 @@ card.Badge(trip => trip.Difficulty, badge =>
     badge.UseDisplay<BadgeDisplay>(display => display.Variant = BadgeVariant.Outline));
 ```
 
-To vary the badge's color depending on its value, for example a red badge for challenging trips, use a [custom display](/docs/admin/custom-displays).
+To vary the badge's color based on its value, such as a red badge for challenging trips, use a [custom display](/docs/admin/custom-displays).
 
 ## Row actions
 
-Each card may display a view, edit or delete action, depending on whether you've [enabled the view page, the edit page or the delete action](/docs/admin/resources#adding-pages) on the resource builder. When the resource has a view page, the card's title links to it, and users can click anywhere on the card to open it. By default, the edit and delete actions are displayed in a menu in the card's header. See [card arrangement](/docs/admin/data-layouts/cards/card-arrangement#placing-the-actions) to display them in the card's footer instead.
+Each card displays a view, edit, or delete action when you [enable those actions on the resource](/docs/admin/resources#adding-pages) by calling `AllowView()`, `AllowEdit()`, or `AllowDelete()` on the resource builder. When the resource has a view page, the card's title links to it and selecting anywhere on the card opens that page. By default, the enabled actions appear in a menu in the card's header. You can also place them in the card's footer by configuring [action placement](/docs/admin/data-layouts/cards/card-arrangement#placing-the-actions).
+
+The screenshot below displays a trip card with its actions menu open:
 
 <Screenshot name="cards-row-actions" alt="A trip card with its actions menu open, showing View, Edit and Delete" todo="Crop of the first two trip cards with the first card's ⋯ menu open. Has a red rectangle annotation around the open menu." />
 
-You can hide some of these actions on the cards by calling `RowActions()` on the cards builder. The example below hides the delete action from the cards, while still allowing users to delete a trip from its view page:
+To hide specific actions on the cards, call `RowActions()` on the cards builder and set the action properties to `false`. The example below hides the delete action on the cards while keeping it available on the trip's view page:
 
 ```cs
 index.AddCards("trips", cards =>
@@ -146,13 +154,13 @@ index.AddCards("trips", cards =>
 });
 ```
 
-You can set `View`, `Edit` and `Delete`. Setting an action to `true` doesn't display an action that isn't enabled on the resource.
+You can set `View`, `Edit`, and `Delete` on the row actions builder. Setting a property to `true` displays the action only if the resource also enables it.
 
 ## Cards with data from a handler
 
-By default, cards display the data from the resource. You can however, display custom data by implementing a data layout handler by passing the item type and the handler as the type arguments of `AddCards<TItem, THandler>()`.
+By default, cards display records from the resource's data source. To display custom items loaded by a handler, call `AddCards<TItem, THandler>()` with the item type and handler type.
 
-The example below displays a card for each destination with its number of bookings, which links to the destination's view page:
+The example below displays a card for each destination with its booking count, linking each card to that destination's view page:
 
 ```cs
 index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", cards =>
@@ -166,4 +174,4 @@ index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", ca
 });
 ```
 
-Call `HasRecordKey()` instead of `LinkTo()` when each item is a record of the resource itself, so the cards also display the row actions. See [data from a handler](/docs/admin/data-layouts/data-from-a-handler) for how to write the handler.
+Call `HasRecordKey()` instead of `LinkTo()` when each item represents a record of the current resource so the cards also display row actions. Read [Data from a handler](/docs/admin/data-layouts/data-from-a-handler) to learn how to implement the handler.

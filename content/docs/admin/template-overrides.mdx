@@ -3,50 +3,50 @@ title: Overriding templates
 description: Change how an editor, a display type or a part of the layout renders everywhere
 ---
 
-StellarAdmin renders each built-in editor and display type with a template, which is a partial view that's compiled into the `StellarAdmin` package. Some parts of the layout, such as the user menu, are partial views too. To change how one of them renders everywhere, add a view with the same path to your app, which ASP.NET Core uses instead of StellarAdmin's.
+StellarAdmin renders each built-in editor and display type with a Razor partial view compiled into the `StellarAdmin` package. Several layout elements, such as the user menu, are partial views as well. To change how one renders across the entire admin panel, add a view at the same path in your app, which ASP.NET Core resolves ahead of StellarAdmin's compiled view.
 
-Your views need the [view imports](/docs/admin/overriding-pages#view-imports).
+Before adding template overrides, create the [view imports](/docs/admin/overriding-pages#view-imports) file in `Areas/StellarAdmin/Views/`.
 
 ## Overriding an editor
 
-An editor has a template for forms, and another for [inline rows](/docs/admin/data-layouts/tables/inline-editing) if it [works in a cell](/docs/admin/data-layouts/tables/inline-editing#editors-that-work-in-a-cell). To override an editor, add one of the following views:
+Each editor has a template for forms, and editors that [work in a cell](/docs/admin/data-layouts/tables/inline-editing#editors-that-work-in-a-cell) also have a compact template for [inline rows](/docs/admin/data-layouts/tables/inline-editing). The following table lists the view paths for overriding a built-in editor:
 
 | To change the editor in | Add |
 | --- | --- |
 | Forms | `Areas/StellarAdmin/Views/Shared/EditorTemplates/Editors/{Name}.cshtml` |
 | Inline rows | `Areas/StellarAdmin/Views/Shared/EditorTemplates/Compact/Editors/{Name}.cshtml` |
 
-`{Name}` is the name of the editor's class without `Editor`, such as `TextInput` for `TextInputEditor` and `RadioGroup` for `RadioGroupEditor`. `ListEditor` and `DictionaryEditor` keep their full names.
+Replace `{Name}` with the editor's class name without `Editor`, such as `TextInput` for `TextInputEditor` and `RadioGroup` for `RadioGroupEditor`. `ListEditor` and `DictionaryEditor` keep their full class names.
 
-StellarAdmin uses the editor's template for every field with that editor, including the fields for which StellarAdmin chooses the editor from the property's type.
+StellarAdmin uses your overridden editor template for every field rendered with that editor, including fields whose editor StellarAdmin infers from the property type.
 
 ## Overriding a display type
 
-Each display type has a template for the grid, and another for display fields and view pages. To override a display type, add one or both of the following views:
+Each display type has a compact template for the grid and cards, and a full template for display fields and view pages. The following table lists the view paths for overriding a built-in display type:
 
 | To change the display type in | Add |
 | --- | --- |
 | The grid and cards | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/{Name}.cshtml` |
 | Display fields and view pages | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Displays/{Name}.cshtml` |
 
-`{Name}` is the name of the display type without `Display`, such as `Boolean` for `BooleanDisplay`.
+Replace `{Name}` with the display type's class name without `Display`, such as `Boolean` for `BooleanDisplay`.
 
 ## Writing the template
 
-The built-in templates use internal StellarAdmin APIs, so you can't copy one into your app as a starting point. Write your template for the behavior you need instead. Your template replaces the built-in one completely, so it must handle each of the editor's or display type's settings that you use.
+Built-in templates call internal StellarAdmin APIs, so write your own template for the markup and behavior you need instead of copying a built-in view. Because your template completely replaces the built-in one, handle every setting on the editor or display type that your app uses.
 
-To read the settings, an editor's template inherits `FieldEditorView<TEditor>`, and a display type's template inherits `FieldDisplayView<TDisplay>`, as for a [custom editor](/docs/admin/custom-editors#writing-the-template) or a [custom display type](/docs/admin/custom-displays#writing-the-template). For an example, see [changing a built-in display type](/docs/admin/display-templates#changing-a-built-in-display-type).
+To read those settings, inherit `FieldEditorView<TEditor>` in an editor template and `FieldDisplayView<TDisplay>` in a display template, as described in [Custom editors](/docs/admin/custom-editors#template-properties) and [Custom displays](/docs/admin/custom-displays#writing-the-template). A complete example is shown in [changing a built-in display type](/docs/admin/display-templates#changing-a-built-in-display-type).
 
 ## Overriding parts of the layout
 
-To override a part of the layout, add one of the following views:
+The following table lists the partial views and model types for overriding parts of the admin panel layout:
 
 | To change | Add | Model |
 | --- | --- | --- |
-| The [environment indicator](/docs/admin/environment-indicator) | `Areas/StellarAdmin/Views/Shared/_EnvironmentIndicator.cshtml` | `StripeEnvironmentIndicator`, `FrameEnvironmentIndicator` or `BannerEnvironmentIndicator`, depending on the indicator you configure |
+| The [environment indicator](/docs/admin/environment-indicator) | `Areas/StellarAdmin/Views/Shared/_EnvironmentIndicator.cshtml` | `EnvironmentIndicator`, or `StripeEnvironmentIndicator`, `FrameEnvironmentIndicator`, or `BannerEnvironmentIndicator` |
 | The [sidebar header](/docs/admin/branding#replacing-the-top-of-the-sidebar) | `Areas/StellarAdmin/Views/Shared/_SidebarBrand.cshtml` | `SidebarBrandModel` |
 | The [user menu](/docs/admin/user-menu#replacing-the-user-menu) | `Areas/StellarAdmin/Views/Shared/_SidebarUserMenu.cshtml` | `SidebarUserMenuModel` |
 
-`SidebarBrandModel` and `SidebarUserMenuModel` are in the `StellarAdmin.Sidebar` namespace. To accept any environment indicator, declare the model of `_EnvironmentIndicator.cshtml` as `EnvironmentIndicator`.
+`SidebarBrandModel` and `SidebarUserMenuModel` live in the `StellarAdmin.Sidebar` namespace, while `EnvironmentIndicator` and its subclasses live in the `StellarAdmin` namespace. Declare `@model EnvironmentIndicator` in `_EnvironmentIndicator.cshtml` to handle any indicator style.
 
-You can't override the rest of the sidebar. To change it, use the [sidebar settings](/docs/admin/sidebar).
+To customize the rest of the sidebar, use the [sidebar settings](/docs/admin/sidebar).

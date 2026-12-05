@@ -3,9 +3,9 @@ title: Custom pages
 description: Display your own Razor Pages and MVC views inside the admin panel
 ---
 
-As mentioned in the [Sidebar documentation](/docs/admin/sidebar), you can add links to pages from your own application to the sidebar. When doing so, you would probably also want those pages to have the same layout and navigation bar as the StellarAdmin pages, so it appears as one unified application.
+To display your own Razor Pages or MVC views inside the admin panel with the same sidebar, header and styles, set their `Layout` to `StellarAdminLayouts.Default` (in the `StellarAdmin` namespace).
 
-You can achieve this by setting the layout of your own pages to use `StellarAdminLayouts.Default`. This ensure your pages share the same layout as the StellarAdmin pages. The example below lists the bookings that depart this week:
+The Razor Page below lists bookings departing in the next seven days inside the admin panel layout:
 
 ```razor title="Pages/Admin/Departures.cshtml"
 @page
@@ -41,6 +41,8 @@ You can achieve this by setting the layout of your own pages to use `StellarAdmi
 </sa-page-container>
 ```
 
+The page model below loads those bookings and requires the `"Sales"` role:
+
 ```cs title="Pages/Admin/Departures.cshtml.cs"
 [Authorize(Roles = "Sales")]
 public class DeparturesModel(ApplicationDbContext db) : PageModel
@@ -59,27 +61,29 @@ public class DeparturesModel(ApplicationDbContext db) : PageModel
 }
 ```
 
+With `Layout` set to `StellarAdminLayouts.Default`, the page renders inside the admin panel:
+
 <Screenshot name="host-pages-departures" alt="The Departures this week page inside the admin panel, with its link highlighted in the sidebar" />
 
-`ViewData["Title"]` sets the page's name in the browser tab, such as "Departures this week - Voyager Travel".
+`ViewData["Title"]` sets the page's name in the browser tab, such as `"Departures this week - Voyager Travel"`. To apply `StellarAdminLayouts.Default` to every page in a folder, set `Layout` in a `_ViewStart.cshtml` file in that folder instead. If a page needs extra stylesheets, add them inside `@section Styles`.
 
-To set the layout of every page in a folder, set it in a `_ViewStart.cshtml` in that folder instead.
+## Adding the page to the sidebar
 
-### Adding the page to the sidebar
-
-To link to the page from the sidebar, call `AddSidebarLink()`:
+To link to the page from the sidebar, call `AddSidebarLink()` with a `SidebarLinkTarget`:
 
 ```cs
+using StellarAdmin.Sidebar;
+
 admin.AddSidebarLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
     link.Group = "Sales");
 ```
 
-While the page is open, StellarAdmin highlights its link in the sidebar. See [adding links to your own pages](/docs/admin/sidebar#adding-links-to-your-own-pages) for the other targets and settings.
+When a sidebar link uses `SidebarLinkTarget.Page()` or `SidebarLinkTarget.Action()`, StellarAdmin highlights that link in the sidebar while the page is open. For other target types and link options, see [Adding links to your own pages](/docs/admin/sidebar#adding-links-to-your-own-pages).
 
 ## Protecting the page
 
-The admin panel's [authorization](/docs/admin/authorization) only protects StellarAdmin's own pages, so protect your page yourself, with `[Authorize]` or a Razor Pages authorization convention, as in the example above.
+Admin panel [authorization](/docs/admin/authorization) protects only StellarAdmin's own pages. Protect your custom pages with `[Authorize]` or a Razor Pages authorization convention, as in `DeparturesModel` above.
 
 ## Styling the page
 
-Build the page with the [StellarAdmin.UI components](/docs/ui), such as `<sa-card>` and `<sa-table>`. These are the same components that StellarAdmin uses and will ensure a unified look-and-feel.
+Build custom pages with [StellarAdmin.UI components](/docs/ui), such as `<sa-card>` and `<sa-table>`, so they match StellarAdmin's built-in pages.

@@ -3,13 +3,15 @@ title: Page Tag Helpers and slots
 description: Add your own content inside a page of the admin panel
 ---
 
-StellarAdmin renders the content of each resource page with a Tag Helper. When you [override a page](/docs/admin/overriding-pages), your view uses the Tag Helper for the page, and passes it the view's model:
+StellarAdmin renders the content of each resource page with a Tag Helper. When you [override a page](/docs/admin/overriding-pages), your view renders that Tag Helper and passes the view's model to its `model` attribute. The following table lists the Tag Helper and model type for each resource page:
 
 | Tag Helper | Page | Model |
 | --- | --- | --- |
 | `<sa-index-page>` | Index | `ResourceIndexPageViewModel<TResource>` or `IResourceIndexPageViewModel` |
 | `<sa-form-page>` | Create and edit | `ResourceFormPageViewModel` |
 | `<sa-view-page>` | View | `ResourceViewPageViewModel` |
+
+The example below renders the default bookings view page inside an overridden view:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/View.cshtml"
 @model ResourceViewPageViewModel
@@ -22,9 +24,9 @@ StellarAdmin renders the content of each resource page with a Tag Helper. When y
 
 ## Adding content with slots [#slots]
 
-A *slot* is a place inside the page where you can add your own content, such as a button in the page's header. To fill a slot, put an `<sa-slot-content>` element with the slot's name inside the Tag Helper.
+A *slot* is a named placeholder inside a page Tag Helper where you can inject your own content, such as a button in the page header. To fill a slot, place an `<sa-slot-content>` element with a matching `name` attribute inside the page Tag Helper. Each slot name can be used only once per Tag Helper.
 
-The example below adds an **Invoice** button after the **Edit** button of the bookings view page, and a card below the fields:
+The example below adds an **Invoice** button after the **Edit** button on the bookings view page and a card below the fields:
 
 ```razor title="Areas/StellarAdmin/Views/bookings/View.cshtml"
 @model ResourceViewPageViewModel
@@ -47,33 +49,37 @@ The example below adds an **Invoice** button after the **Edit** button of the bo
 ```
 
 <Callout type="info">
-The Tag Helper renders only the content of its `<sa-slot-content>` elements. Anything else you put inside it isn't rendered. To add content outside the slots, put it before or after the Tag Helper.
+A page Tag Helper renders only the content of its `<sa-slot-content>` children and ignores any other child markup. To add content outside a slot, place that markup before or after the Tag Helper.
 </Callout>
 
-Each Tag Helper has the following slots:
+The following table lists the slots supported by each page Tag Helper:
 
 | Tag Helper | Slot | Where the content goes |
 | --- | --- | --- |
 | `<sa-index-page>` | `pre-page-actions` | In the header, before the **Create** button |
 | | `post-page-actions` | In the header, after the **Create** button |
-| `<sa-form-page>` | `pre-form-fields` | Above the fields |
-| | `post-form-fields` | Below the fields |
-| | `form-leading-actions` | In the header, at the start of the form's buttons |
+| `<sa-form-page>` | `form-leading-actions` | In the header, at the start of the form's buttons |
 | | `pre-form-actions` | In the header, before the **Cancel** button |
 | | `post-form-actions` | In the header, after the submit button |
+| | `pre-form-fields` | Inside the form, above the fields |
+| | `post-form-fields` | Inside the form, below the fields |
 | `<sa-view-page>` | `pre-page-actions` | In the header, at the start of the page's buttons |
-| | `post-page-actions` | In the header, after the **Edit** button |
+| | `post-page-actions` | In the header, after the **Edit** button, or after the **Back** button when editing is not enabled |
 | | `pre-view-fields` | Above the fields |
 | | `post-view-fields` | Below the fields |
 
-The edit page has no **Delete** button. To add one, see [adding a Delete button to the edit page](/docs/admin/overriding-pages#adding-a-delete-button-to-the-edit-page).
+By default, the edit page does not display a **Delete** button. Follow [adding a Delete button to the edit page](/docs/admin/overriding-pages#adding-a-delete-button-to-the-edit-page) to add one using the `form-leading-actions` slot.
 
-The index page has no slot between its header and the grid. To add content there, put it above the Tag Helper, as in the example on [overriding pages](/docs/admin/overriding-pages#adding-content-to-a-page).
+The index page has no slot between its header and the grid. To place content above the index page, put it before `<sa-index-page>`, as shown in [adding content to a page](/docs/admin/overriding-pages#adding-content-to-a-page).
 
 ## Replacing the content of the page
 
-To replace the content that a Tag Helper renders, set its `view` attribute to the name of your own partial view, or to its path from your app's root. The partial view receives the Tag Helper's model, and renders the content of a slot where it contains an `<sa-slot-outlet>` element with the slot's name:
+To replace the partial view that a page Tag Helper renders for one page, set its `view` attribute to the name of your own partial view or to its path relative to the application root. To replace a Tag Helper's default partial view across the whole admin panel, add `Areas/StellarAdmin/Views/Shared/_IndexPage.cshtml`, `_FormPage.cshtml`, or `_ViewPage.cshtml` to your app.
+
+The partial view receives the Tag Helper's model. Place an `<sa-slot-outlet>` element wherever you want a named slot's content to render:
 
 ```razor
 <sa-slot-outlet name="post-page-actions" />
 ```
+
+If you include child markup inside `<sa-slot-outlet>`, StellarAdmin renders that markup as fallback content when no `<sa-slot-content>` fills the slot.

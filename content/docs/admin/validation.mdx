@@ -3,9 +3,11 @@ title: Validating forms
 description: Check what people enter before a record is saved
 ---
 
-StellarAdmin fully integrates with ASP.NET Core validation, and runs validation before saving a record. If a field isn't valid, StellarAdmin will not save the record and will displays the form again with the validation errors.
+StellarAdmin integrates with ASP.NET Core model validation and validates every create and edit form before saving a record. When validation fails, StellarAdmin does not save the record and displays the form again with the validation errors.
 
-The example below requires a code of up to 12 characters, and a group size between 1 and 40:
+StellarAdmin binds and validates only the form's configured editable fields, dropping errors for unconfigured properties such as required navigation properties. Validation errors for a field display under that field using its resolved label, and model-level errors display in a summary above the form.
+
+The example below requires a trip code of up to 12 characters and a maximum group size between 1 and 40:
 
 ```cs
 public class Trip
@@ -18,18 +20,16 @@ public class Trip
 }
 ```
 
-The screenshot below demonstrates what happens when the user attempts to save the form with invalid values.
+The screenshot below shows the trip edit form after submitting invalid values:
 
 <Screenshot name="validation-errors" alt="The trip edit form with an empty code and a group size of 60, each with its error under it" />
 
-StellarAdmin validates forms with the ASP.NET Core model validation pipeline, so validation libraries that plug into the pipeline work with StellarAdmin too. 
-    
-For example, to validate StellarAdmin's forms with [FluentValidation](https://docs.fluentvalidation.net/en/latest/aspnet.html) validators, enable FluentValidation's automatic validation by calling `AddFluentValidationAutoValidation()` from the `FluentValidation.AspNetCore` package.
+Because StellarAdmin uses the ASP.NET Core model validation pipeline, validation libraries that plug into that pipeline work automatically. For example, to validate forms with [FluentValidation](https://docs.fluentvalidation.net/en/latest/aspnet.html), call `AddFluentValidationAutoValidation()` from the `FluentValidation.AspNetCore` package.
 
-A [custom data source](/docs/admin/custom-data-sources#returning-validation-errors) can also return validation errors when it saves a record. This is useful when you want to map validation errors from an external source such as a REST API.
+You can also reject a save with custom errors from EF Core [form events](/docs/admin/form-events#rejecting-a-save), from a [custom data source](/docs/admin/custom-data-sources#returning-validation-errors), or from a [custom form handler](/docs/admin/custom-models#saving-a-form-model-with-a-handler) when mapping errors from an external service such as a REST API.
 
 ## Displaying database errors
 
-When EF Core reports a concurrency conflict, the form displays "This record changed while you were working. Reload it and try again." If the record was deleted in the meantime, StellarAdmin returns a 404 Not Found response.
+When EF Core reports a concurrency conflict, the form displays `"This record changed while you were working. Reload it and try again."` If the record was deleted in the meantime, StellarAdmin returns a `404 Not Found` response.
 
-When saving fails for any other reason, such as a duplicate value in a unique index, StellarAdmin logs the exception, and the form displays "This record couldn't be saved. Try again."
+When saving fails with any other exception, such as a duplicate value in a unique index, StellarAdmin logs the exception and displays `"This record couldn't be saved. Try again."` above the form.

@@ -5,15 +5,15 @@ description: Forms with fields your entity doesn't have
 
 ## Introduction
 
-By default, the create and edit pages bind their fields to the resource's entity. When a form needs fields the entity doesn't have, such as a password confirmation or a reason for a change, you can give the page its own *form model*.
+By default, create and edit forms bind their fields directly to the resource's entity. When a form needs extra fields that aren't on the entity, such as a password confirmation or a reason for a change, give the page its own *form model*.
 
-On an EF Core resource, the form model wraps the entity, and StellarAdmin still loads and saves the entity for you. On any resource, you can instead write a *handler* that saves the form model yourself.
+On an EF Core resource, a form model can wrap the entity so StellarAdmin still loads and saves the entity automatically. On any resource, you can write a *handler* that loads and saves the form model yourself.
 
 ## Wrapping the entity in a form model
 
-Sometimes you may want to capture additional fields that are not on the resource model. For example, let's say your edit pages contains a field where the user must enter the reason for changing the resource. In situations like this, you can wrap the resource model inside a *form model*.
+Wrap the entity in a form model when you want EF Core to handle loading and saving while capturing extra input on the form. The property holding the entity must have a public getter and setter, and an edit form model must have a parameterless constructor.
 
-In the example below, we created a form model for trips that holds the `Trip` resource, and an additional property named `Reason` to capture the reason the user changed the trip.
+The example below defines an `EditTripForm` that wraps `Trip` and adds a required `Reason` field for audit logging:
 
 ```cs
 public class EditTripForm
@@ -26,9 +26,9 @@ public class EditTripForm
 }
 ```
 
-To use the form model, call `AllowEdit()` with the form model as the type argument, and a lambda that specifies the property that holds the resource. If you use [form events](/docs/admin/form-events), the form model is passed to the event, rather that the resource/entity.
+Pass the form model as the type argument to `AllowEdit<TModel>()` along with an expression selecting the entity property. In [form events](/docs/admin/form-events), `context.Entity` holds the wrapped entity and `context.Model` holds the form model.
 
-The example below adds the reason to an audit entry in `OnUpdating`:
+The example below configures the trip edit page with `EditTripForm` and writes the change reason to a `TripChange` audit record in `OnUpdating`:
 
 ```cs
 admin.AddEfCoreResource<Trip>(resource =>
@@ -60,7 +60,7 @@ admin.AddEfCoreResource<Trip>(resource =>
 });
 ```
 
-When using a form model with `AllowCreate()`, be sure to initialize the resource property on the form model.
+When using a wrapped form model with `AllowCreate<TModel>()`, initialize the entity property with a property initializer or in `UseFactory()`. The example below initializes `Trip` on `CreateTripForm`:
 
 ```cs
 public class CreateTripForm
@@ -75,9 +75,9 @@ public class CreateTripForm
 
 ## Saving a form model with a handler
 
-A *handler* allows you to write completely custom code to create or save a resource.
+Use a *handler* when you want full control over loading or saving a page's model instead of using the resource's default data source. Pass the model type and handler type as type arguments to `AllowCreate<TModel, THandler>()`.
 
-The example below adds a create page that gives a new guide a sign-in. Call `AllowCreate()` with the form model and the handler as type arguments:
+The example below configures a guide create page that binds to `NewGuideForm` and saves through `NewGuideHandler`:
 
 ```cs
 admin.AddEfCoreResource<Guide>(resource =>
@@ -93,7 +93,7 @@ admin.AddEfCoreResource<Guide>(resource =>
 });
 ```
 
-The form model has a property for each field, with the attributes that validate it:
+The form model defines a property for each field along with its validation attributes, as shown below:
 
 ```cs
 public class NewGuideForm
@@ -116,7 +116,9 @@ public class NewGuideForm
 }
 ```
 
-When someone saves the form, StellarAdmin calls the handler's `CreateAsync()` method with the form model. The example below saves the guide and sets the password:
+When the user submits the form, StellarAdmin calls the handler's `CreateAsync()` method with the bound form model. Return `ResourceOperationResult.Success(key)` with the new record's key so lookups and inline table rows can select or display the created record.
+
+The example below saves the guide, sets the account password, and returns the created guide's key:
 
 ```cs
 using StellarAdmin.Resources;
@@ -132,22 +134,22 @@ public class NewGuideHandler(ApplicationDbContext db, GuideAccounts accounts)
         await db.SaveChangesAsync(cancellationToken);
         await accounts.SetPasswordAsync(guide, form.Password, cancellationToken);
 
-        // The key lets a lookup that opened the create page select the new guide
+        // The key lets a lookup or inline row select the new guide
         return ResourceOperationResult.Success(guide.Id.ToString());
     }
 }
 ```
 
-StellarAdmin registers the handler as a scoped service, unless you've registered it already, so the handler can take any service in its constructor. To reject the form, return [validation errors](/docs/admin/custom-data-sources#returning-validation-errors) the same way a data source does.
+StellarAdmin registers the handler as a scoped service unless you have already registered it, so its constructor can accept any registered service. To reject the submission, return `ResourceOperationResult.ValidationFailed()` with [validation errors](/docs/admin/custom-data-sources#returning-validation-errors) the same way a custom data source does.
 
 ### Available handlers
 
-Each page that can use a form model has its own handler interface. Pass the handler as the second type argument of the page's method:
+Each resource page that accepts a custom model has a matching handler interface. The table below lists the builder methods, interfaces, and methods to implement:
 
 | Page | Method | Handler interface | Handler methods |
 | --- | --- | --- | --- |
-| Create | `AllowCreate<TModel, THandler>()` | `IResourceCreateHandler<TModel>` | `CreateAsync()` saves the new record and returns its key. |
-| Edit | `AllowEdit<TModel, THandler>()` | `IResourceEditHandler<TModel>` | `FindAsync()` loads the form model for a record, and `UpdateAsync()` saves it. |
+| Create | `AllowCreate<TModel, THandler>()` | `IResourceCreateHandler<TModel>` | `CreateAsync()` saves the new record and returns a `ResourceOperationResult` with its key. |
+| Edit | `AllowEdit<TModel, THandler>()` | `IResourceEditHandler<TModel>` | `FindAsync()` loads the form model for a record, and `UpdateAsync()` saves changes. |
 | View | `AllowView<TModel, THandler>()` | `IResourceViewHandler<TModel>` | `FindAsync()` loads the model the [view page displays](/docs/admin/view-pages#displaying-a-different-model). |
 
-Handlers do not require custom models. You can use the resource model itself, for example `AllowCreate<Booking, BookingHandler>()` with a `BookingHandler` that implements `IResourceCreateHandler<Booking>`.
+Handlers do not require a separate form model class. You can also pass the resource type itself, such as `AllowCreate<Booking, BookingHandler>()` with a `BookingHandler` implementing `IResourceCreateHandler<Booking>`.
