@@ -1,9 +1,12 @@
 ---
 title: Questionnaire
-description: Asks the reader a question and collects the answer as a set of large, tappable choices
+description: Presents one or more questions as selectable choice cards with optional free-text answers, keyboard shortcuts and step navigation
+webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
+
+Questionnaire presents one or more questions as selectable choice cards, with support for single or multiple answers, optional free-text responses, keyboard shortcuts and step navigation. Use it for onboarding flows, surveys, wizards and preference forms.
 
 <Demo src="/demo/ui/questionnaire-intro.html">
   <include>./_include/questionnaire-intro.mdx</include>
@@ -32,13 +35,17 @@ sa-questionnaire
     └── sa-questionnaire-submit
 ```
 
-Place `<sa-questionnaire>` inside a `<form>` and bind each `<sa-questionnaire-item>` (not its individual choices) with `asp-for` or `name`, giving each `<sa-questionnaire-choice>` a `value`. `<sa-questionnaire-progress>`, `<sa-questionnaire-description>`, `<sa-questionnaire-choice-description>`, `<sa-questionnaire-input>`, `<sa-questionnaire-error>` and `<sa-questionnaire-actions>` are optional. Each item renders a `<fieldset>` of native radios or checkboxes and submits like a standard server-rendered form.
+Place `<sa-questionnaire>` inside a `<form>` and bind each `<sa-questionnaire-item>` (not individual choices) with `asp-for` or `name`, giving each `<sa-questionnaire-choice>` a `value`. `<sa-questionnaire-progress>`, `<sa-questionnaire-description>`, `<sa-questionnaire-choice-description>`, `<sa-questionnaire-input>`, `<sa-questionnaire-error>` and `<sa-questionnaire-actions>` are optional. Each item renders a `<fieldset>` of native radio buttons or checkboxes that submits with the surrounding form.
+
+## Web component
+
+<WebComponent tag="sa-questionnaire" element="ui-sa-questionnaire" uiSdkCore />
 
 ## Examples
 
 ### Multiple answers
 
-Set `multiple` on the item to let the reader pick more than one answer. Its choices render as checkboxes rather than radio buttons, so bind the item to a collection property.
+Set `multiple="true"` on `<sa-questionnaire-item>` to allow selecting more than one answer. The choices render as checkboxes instead of radio buttons, so bind `asp-for` to a collection property on your model.
 
 <Demo src="/demo/ui/questionnaire-multiple.html">
   <include>./_include/questionnaire-multiple.mdx</include>
@@ -46,15 +53,19 @@ Set `multiple` on the item to let the reader pick more than one answer. Its choi
 
 ### Free-text answer
 
-`<sa-questionnaire-input>` adds a free-text answer alongside the fixed choices, for the reader whose answer is not on the list. It binds to a property of its own — it is a different answer from the one the choices post — so give it its own `asp-for`.
+Add `<sa-questionnaire-input>` inside `<sa-questionnaire-choices>` to accept a custom answer alongside the fixed choices. Bind `<sa-questionnaire-input>` to its own model property with `asp-for`, separate from the property bound to `<sa-questionnaire-item>`.
 
-Always give it an accessible name with a visible label, `aria-label` or `aria-labelledby`. A placeholder is not a name: it disappears as soon as the reader types.
+<Callout type="warn">
+  Always give `<sa-questionnaire-input>` an accessible name using a visible label, `aria-label` or `aria-labelledby`. A `placeholder` disappears once the user types and does not replace an accessible label.
+</Callout>
 
-A question that takes one answer takes it from one place, so the free text and the choices stand in for each other: typing here clears the selected choice, and selecting a choice takes the typed answer back out of the form. Only one of the two ever posts, and what the reader typed is never thrown away — it stays on the page to come back to, out of the form until it is the answer again. An empty free-text answer is out of the form too, so an untouched one binds as `null` rather than an empty string.
+On a single-answer question, the free-text input and the fixed choices are mutually exclusive by default: typing into the input clears the selected radio button, and selecting a radio button detaches the text input from form submission (`form=""`) without erasing what the user typed. When the input is empty or a choice is selected, only the active answer is submitted and validated, so an unused free-text field binds as `null` rather than an empty string.
 
-Set `replaces-choices="false"` to turn that off and let both answers stand and post together. It is off already on a `multiple` question, where free text adds to the answer rather than replacing it.
+Set `replaces-choices="false"` on `<sa-questionnaire-input>` to submit both answers together. This mutual exclusion is disabled by default when `multiple="true"` is set on `<sa-questionnaire-item>`.
 
-All of this requires JavaScript, which `<sa-questionnaire>` loads automatically. Without JavaScript, both answers post and your handler decides between them.
+<Callout type="info">
+  Mutual exclusion requires JavaScript. Without JavaScript, both fields submit and your server handler decides which value to use.
+</Callout>
 
 <Demo src="/demo/ui/questionnaire-freeform.html">
   <include>./_include/questionnaire-freeform.mdx</include>
@@ -62,39 +73,39 @@ All of this requires JavaScript, which `<sa-questionnaire>` loads automatically.
 
 ### Validation
 
-A bound question renders its own validation message, so there is nothing to remember: bind the item and an invalid answer reports itself. The message is rendered even while the answer is valid — hidden until it says something — which is what lets client-side validation write into it without the layout shifting.
+When `<sa-questionnaire-item>` is bound with `asp-for`, it automatically renders a validation message at the end of the question. The empty message element is rendered in the DOM before validation fails so client-side validation can populate it without shifting the layout.
 
-A free-text answer reports separately, next to the input, because it is bound to its own property. In the example below the choices are fine and the typed answer is too short, so only the input's message shows.
+A bound `<sa-questionnaire-input>` renders its own validation message directly below the input, because it reports errors for its own model property. In the example below, the fixed choices are valid and only the typed answer fails validation.
 
 <Demo src="/demo/ui/questionnaire-validation.html">
   <include>./_include/questionnaire-validation.mdx</include>
 </Demo>
 
-Place `<sa-questionnaire-error>` yourself when you want the message somewhere other than the end of the question, or want to write your own text. Doing so replaces the automatic message rather than adding a second one. To leave the message out altogether, set `show-error="false"` on the item.
+To control where the message appears or supply custom error text, place `<sa-questionnaire-error>` inside `<sa-questionnaire-item>`. Adding an explicit `<sa-questionnaire-error>` replaces the automatic message instead of rendering a second one. Set `show-error="false"` on `<sa-questionnaire-item>` or `<sa-questionnaire-input>` to omit automatic validation messages altogether.
 
 ### Shortcut keys
 
-Set `shortcuts` on `<sa-questionnaire-choices>` to label each choice with a key that selects it. `QuestionnaireShortcuts.Letters` uses A through Z and `QuestionnaireShortcuts.Numbers` 1 through 9. A choice can override the key with `shortcut`.
+Set `shortcuts` on `<sa-questionnaire-choices>` to assign a single-key shortcut to each enabled choice: `QuestionnaireShortcuts.Letters` assigns A through Z, and `QuestionnaireShortcuts.Numbers` assigns 1 through 9. You can override the assigned key for an individual choice with the `shortcut` attribute.
 
 <Demo src="/demo/ui/questionnaire-shortcuts.html">
   <include>./_include/questionnaire-shortcuts.mdx</include>
 </Demo>
 
-The badge is decorative and hidden from assistive technology; the key is announced from the control it operates, through `aria-keyshortcuts` on the input.
+Moving focus anywhere inside a question activates its shortcut keys, and moving focus outside the questionnaire deactivates them so keys are never intercepted elsewhere on the page. Shortcut keys are also ignored while focus is inside an editable input, when modifier keys are held, or during IME composition.
 
 ### Steps
 
-Pair `<sa-questionnaire-progress>` with an actions row to present one question at a time. Give the progress bar `current` and `total` and it reports position both visually and to assistive technology; supply your own content instead to replace the wording.
+Combine `<sa-questionnaire-progress>` with `<sa-questionnaire-actions>` to present one question per step. Set `current` and `total` on `<sa-questionnaire-progress>` to render a progress bar that reports the current step both visually and to assistive technology.
 
 <Demo src="/demo/ui/questionnaire-steps.html">
   <include>./_include/questionnaire-steps.mdx</include>
 </Demo>
 
-The actions render submit buttons. Give them a shared `name` and distinct `value` attributes to identify which one was clicked on the server.
+Each button inside `<sa-questionnaire-actions>` renders a submit `<button>`. Give the buttons a shared `name` and distinct `value` attributes so your POST handler can tell which button submitted the form.
 
 ### Custom progress
 
-Give `<sa-questionnaire-progress>` content of your own to replace the default wording — a row of segments, a step label, whatever suits the flow. Keep `current` and `total` on it so it still reports as a progress bar, and set `aria-valuetext` to match your custom text.
+Supply child content inside `<sa-questionnaire-progress>` to replace the default text with custom markup, such as segmented bars or custom step labels. Keep `current` and `total` on `<sa-questionnaire-progress>` so it retains `role="progressbar"`, and set `aria-valuetext` to match your custom label.
 
 <Demo src="/demo/ui/questionnaire-custom-progress.html">
   <include>./_include/questionnaire-custom-progress.mdx</include>
@@ -102,7 +113,7 @@ Give `<sa-questionnaire-progress>` content of your own to replace the default wo
 
 ### In a card
 
-A questionnaire drops into `<sa-card-content>` unchanged, which is the usual way to present a step of a longer flow.
+Place `<sa-questionnaire>` inside `<sa-card-content>` to frame a question or wizard step inside a card.
 
 <Demo src="/demo/ui/questionnaire-card.html">
   <include>./_include/questionnaire-card.mdx</include>
@@ -110,26 +121,84 @@ A questionnaire drops into `<sa-card-content>` unchanged, which is the usual way
 
 ### Long form
 
-Several questions can share one questionnaire and post together, which suits a preferences page better than stepping through them one at a time. Each question restarts its own shortcut keys, and a key answers the question it was pressed in.
+Place multiple `<sa-questionnaire-item>` elements inside a single `<sa-questionnaire>` to collect several answers in one form submission. Each item starts its own shortcut sequence, and pressing a shortcut key applies only to the question that currently has focus.
 
 <Demo src="/demo/ui/questionnaire-long-form.html">
   <include>./_include/questionnaire-long-form.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-questionnaire>` an `id` and look up the rendered `<ui-sa-questionnaire>` element with `document.getElementById()` to read answers, update selections programmatically or listen for changes.
+
+The example below reads the current answers, listens for `valuechange`, selects choices programmatically and clears a question:
+
+```js
+await customElements.whenDefined("ui-sa-questionnaire");
+
+const questionnaire = document.getElementById("trip-preferences");
+
+// Read all active answers keyed by field name
+console.log(questionnaire.value);
+
+// Listen for any answer change (cancelable)
+questionnaire.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+
+  // Call event.preventDefault() to reject the change and restore previous inputs
+});
+
+// Select a choice by value, or target a specific question or free-text input by name
+questionnaire.api.select("one-stop");
+questionnaire.api.select(["transfers", "lounge"], "Extras");
+questionnaire.api.select("Reykjavik", "OtherDestination");
+
+// Clear a single question, or omit the argument to clear every question
+questionnaire.api.clear("Budget");
+questionnaire.api.clear();
+```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-questionnaire>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Read-only object mapping each field `name` (or item `id`/index when unnamed) to its active answer: a string or `null` for single-answer items and free-text inputs, or `string[]` for `multiple` items. Inactive replacing free-text inputs report `null`. |
+| `api.getValue(target?)` | Returns the full answers object when `target` is omitted, or the active value of a single question or free-text input identified by field `name`, element `id`, zero-based index or DOM element. |
+| `api.select(value, target?, options?)` | Selects a choice (`string`) or set of choices (`string[]`), or sets the text of a free-text input when `target` identifies it. When `target` is omitted on a multi-question form, selects the first question containing a matching choice value. Returns `true` if the value changed, or `false` if unchanged, disabled or canceled. |
+| `api.clear(target?, options?)` | Clears choices and free-text inputs for the specified question or input, or for every question when `target` is omitted. Returns `true` if any answer changed. |
+| `api.focus(target?)` | Moves focus to the answered control (or first enabled answer) of the specified question, or the first question when `target` is omitted. |
+
+### Events
+
+The table below lists the custom event dispatched by `<ui-sa-questionnaire>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired whenever a choice or free-text answer changes via activating a choice (`"item-press"`), shortcut (`"shortcut"`), keyboard navigation (`"keyboard"`), text entry (`"input"`), `api.select()` (`"imperative"`), `api.clear()` (`"clear"`) or form reset (`"reset"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change and restores the previous input states. |
+
+## Accessibility
+
+- **Semantic form controls:** Each `<sa-questionnaire-item>` renders a native `<fieldset>` with `<sa-questionnaire-title>` as its `<legend>`, and each `<sa-questionnaire-choice>` pairs a native `<input type="radio">` or `<input type="checkbox">` with a `<label for>`.
+- **Keyboard navigation:** Within a question, press <kbd>ArrowDown</kbd> and <kbd>ArrowUp</kbd> to move across radio buttons, checkboxes and empty free-text inputs (wrapping at either end), and press <kbd>Home</kbd> and <kbd>End</kbd> to jump to the first or last answer. Arriving at a radio button selects it; checkboxes are focused without toggling. Once text is entered into a free-text input, arrow, <kbd>Home</kbd> and <kbd>End</kbd> keys stay bound to caret navigation.
+- **Shortcuts and IME safety:** Decorative shortcut badges use `aria-hidden="true"`, while each choice's native input exposes its key through `aria-keyshortcuts`. Shortcut matching ignores modified keystrokes, editable fields and active IME composition.
+- **Progress reporting:** Setting `current` and `total` on `<sa-questionnaire-progress>` sets `role="progressbar"`, `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.
+
 ## API Reference
 
 ### `<sa-questionnaire>`
 
-Renders a custom element holding the questions, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It handles the shortcut keys assigned by `<sa-questionnaire-choices>`, the arrow keys that move between a question's answers, and keeping a free-text answer and the choices from both posting.
+Renders `<ui-sa-questionnaire>` holding one or more questions, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Handles choice shortcuts, keyboard navigation across answers, free-text mutual exclusion and the JavaScript API.
 
 ### `<sa-questionnaire-progress>`
 
-Renders a `<div>` showing how far through the questionnaire the reader is. Supply both `current` and `total` to render a progress bar, or supply your own content to replace the default wording.
+Renders a `<div>` showing progress through a multi-step questionnaire. Provide `current` and `total` to render an accessible progress bar, or provide child content to customize the visual display.
 
 <TypeTable
   type={{
     current: {
-      description: "The one-based position of the question being shown.",
+      description: "The one-based index of the current question.",
       type: "int",
     },
     total: {
@@ -141,34 +210,34 @@ Renders a `<div>` showing how far through the questionnaire the reader is. Suppl
 
 ### `<sa-questionnaire-item>`
 
-Renders a `<fieldset>` holding one question, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<fieldset>` representing a single question, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     "asp-for": {
       description:
-        "An expression to be evaluated against the current model, naming the answer to this question. Its choices take their name and selected state from it, and its validation message reports it.",
+        "Model expression for this question's answer. Child choices inherit its field name and selected state, and its validation message reports errors for this property.",
       type: "ModelExpression",
     },
     multiple: {
       description:
-        "Whether the question accepts more than one answer, rendering its choices as checkboxes instead of radio buttons.",
+        "Allows selecting more than one answer by rendering choices as checkboxes instead of radio buttons.",
       type: "bool",
       default: "false",
     },
     name: {
       description:
-        "The name the answer posts under. Set automatically when bound with asp-for.",
+        "Form field name used when posting the answer. Derived automatically when asp-for is set.",
       type: "string",
     },
     required: {
-      description: "Whether the question must be answered.",
+      description: "Marks the question as required.",
       type: "bool",
       default: "false",
     },
     "show-error": {
       description:
-        "Whether to render the answer's validation message at the end of the question. Applies only when bound with asp-for, and the message is left out when the item holds its own sa-questionnaire-error.",
+        "Automatically renders the bound property's validation message at the end of the item. Ignored when asp-for is not set or when an explicit sa-questionnaire-error is present.",
       type: "bool",
       default: "true",
     },
@@ -177,21 +246,21 @@ Renders a `<fieldset>` holding one question, forwarding any [global attributes](
 
 ### `<sa-questionnaire-title>`
 
-Renders the item's `<legend>`, naming the question the item asks.
+Renders the item's `<legend>` containing the question prompt.
 
 ### `<sa-questionnaire-description>`
 
-Renders a `<div>` holding supporting text for the question.
+Renders a `<div>` containing supporting help text for the question.
 
 ### `<sa-questionnaire-choices>`
 
-Renders a `<div>` holding the question's answers, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<div>` containing a question's choices and optional free-text input, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
     shortcuts: {
       description:
-        "Assigns a shortcut key to each choice that does not set one itself, selecting the choice when pressed. Keys are assigned in order over the choices that can be picked, skipping any that are disabled.",
+        "Automatically assigns a sequential shortcut key to each enabled choice that does not set its own shortcut attribute.",
       type: "QuestionnaireShortcuts",
       typeDescription:
         "QuestionnaireShortcuts.Letters | QuestionnaireShortcuts.Numbers",
@@ -201,28 +270,28 @@ Renders a `<div>` holding the question's answers, forwarding any [global attribu
 
 ### `<sa-questionnaire-choice>`
 
-Renders a `<div>` wrapping a native radio button — or a checkbox when the question accepts multiple answers — together with its label.
+Renders a choice card wrapping a native radio button (or checkbox when `multiple="true"` is set on the item) and its associated `<label>`.
 
 <TypeTable
   type={{
     checked: {
       description:
-        "Whether the choice is selected. Ignored when the question is bound with asp-for, which takes its state from the model.",
+        "Sets the initial selected state. Ignored when the parent item is bound with asp-for.",
       type: "bool",
       default: "false",
     },
     disabled: {
-      description: "Whether the choice is disabled, so it can't be selected.",
+      description: "Disables the choice so it cannot be selected.",
       type: "bool",
       default: "false",
     },
     shortcut: {
       description:
-        "The shortcut key shown beside the choice, which selects it when pressed. Overrides the key the choices container would assign. Use a single character, since the key is matched against one key press.",
+        "Single-character shortcut key displayed on the choice card and wired to select the choice when pressed. Overrides the key assigned by sa-questionnaire-choices.",
       type: "string",
     },
     value: {
-      description: "The value the answer posts when the choice is selected.",
+      description: "Value submitted when the choice is selected.",
       type: "string",
     },
   }}
@@ -230,43 +299,43 @@ Renders a `<div>` wrapping a native radio button — or a checkbox when the ques
 
 ### `<sa-questionnaire-choice-description>`
 
-Renders a `<span>` holding supporting text for a single choice.
+Renders a `<span>` containing secondary description text inside a choice card.
 
 ### `<sa-questionnaire-input>`
 
-Renders a free-text `<input>` alongside the question's fixed choices, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). It binds to a property of its own rather than the one the choices post.
+Renders a free-text `<input>` alongside a question's fixed choices, forwarding any [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). Bind it to a separate model property from `<sa-questionnaire-item>`.
 
 <TypeTable
   type={{
     "asp-for": {
       description:
-        "An expression to be evaluated against the current model. Enables ASP.NET Core model binding.",
+        "Model expression bound to this input for ASP.NET Core model binding and validation.",
       type: "ModelExpression",
     },
     "asp-format": {
       description:
-        "The format string used to format the value bound via asp-for.",
+        "Format string applied when rendering the value bound via asp-for.",
       type: "string",
     },
     "replaces-choices": {
       description:
-        "Whether this answer and the item's choices replace one another, so that only one of the two posts: typing here clears the selected choice, and selecting a choice takes this answer out of the form. Set it to false to let both stand and post together.",
+        "Makes the free-text input mutually exclusive with the item's choices so only one answer submits. Set to false to submit both answers together.",
       type: "bool",
       default: "true, or false on a multiple item",
     },
     "show-error": {
       description:
-        "Whether to render this answer's validation message after the input. The message reports the property this input is bound to, which is not the one the question's choices post. Applies only when bound with asp-for; set it to false to place the message yourself.",
+        "Automatically renders the validation message for this input's bound property directly below it. Applies only when asp-for is set.",
       type: "bool",
       default: "true",
     },
     type: {
-      description: "The type of the HTML input.",
+      description: "HTML input type attribute.",
       type: "string",
       default: "text",
     },
     value: {
-      description: "The value of the input.",
+      description: "Initial value of the input.",
       type: "string",
     },
   }}
@@ -274,15 +343,15 @@ Renders a free-text `<input>` alongside the question's fixed choices, forwarding
 
 ### `<sa-questionnaire-error>`
 
-Renders a `<div>` holding the answer's validation message. A bound question renders one automatically, so place this only to position the message yourself or to write your own text — an explicit one replaces the automatic message rather than adding to it.
+Renders a `<div>` displaying the validation message for a question or free-text input. Bound items render this automatically; place `<sa-questionnaire-error>` explicitly to reposition the message or supply custom text.
 
 ### `<sa-questionnaire-actions>`
 
-Renders a `<div>` holding the questionnaire's navigation buttons.
+Renders a `<div>` holding the questionnaire's step navigation and submit buttons.
 
 ### `<sa-questionnaire-previous>`
 
-Renders a submit `<button>` that moves back to the previous question.
+Renders a submit `<button>` aligned to the start of `<sa-questionnaire-actions>` for returning to the previous step.
 
 <TypeTable
   type={{
@@ -305,12 +374,12 @@ Renders a submit `<button>` that moves back to the previous question.
 
 ### `<sa-questionnaire-skip>`
 
-Renders a submit `<button>` that leaves the current question unanswered and moves on. Takes the same `size` and `variant` attributes as `<sa-questionnaire-previous>`, and defaults to `ButtonVariant.Outline`.
+Renders a submit `<button>` for skipping the current question. Accepts the same `size` and `variant` attributes as `<sa-questionnaire-previous>` and defaults to `ButtonVariant.Outline`.
 
 ### `<sa-questionnaire-next>`
 
-Renders a submit `<button>` that moves on to the next question. Takes the same `size` and `variant` attributes as `<sa-questionnaire-previous>`, and defaults to `ButtonVariant.Default`.
+Renders a submit `<button>` for advancing to the next step. Accepts the same `size` and `variant` attributes as `<sa-questionnaire-previous>` and defaults to `ButtonVariant.Default`.
 
 ### `<sa-questionnaire-submit>`
 
-Renders a submit `<button>` that completes the questionnaire. Takes the same `size` and `variant` attributes as `<sa-questionnaire-previous>`, and defaults to `ButtonVariant.Default`.
+Renders a submit `<button>` for submitting the completed questionnaire. Accepts the same `size` and `variant` attributes as `<sa-questionnaire-previous>` and defaults to `ButtonVariant.Default`.
