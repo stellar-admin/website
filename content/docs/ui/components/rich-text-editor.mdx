@@ -6,7 +6,7 @@ webComponent: true
 
 import { Demo } from "@/components/demo";
 
-Rich Text Editor lets users compose formatted HTML content with headings, lists, links, tables and images in a form. It includes a formatting toolbar, a selection bubble, a `/` slash command menu, Markdown shortcuts and interactive table handles.
+Rich Text Editor lets users compose formatted HTML content with headings, lists, links, tables and images. It provides a formatting toolbar, a selection bubble, a `/` command menu, Markdown shortcuts and interactive table handles.
 
 <Demo src="/demo/ui/rich-text-editor-intro.html">
   <include>./_include/rich-text-editor-intro.mdx</include>
@@ -20,13 +20,13 @@ Rich Text Editor lets users compose formatted HTML content with headings, lists,
 <sa-rich-text-editor asp-for="..." />
 ```
 
-Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `rows` to set the initial height in lines (8 by default). The editor expands with its content and scrolls once it reaches `32rem`.
+Bind `asp-for` to a `string` property, or set `name` and `value` directly. Use `rows` to set the initial height in lines (8 by default); the editor expands with its content and scrolls once it reaches `32rem`.
 
 ## Web component
 
-<WebComponent tag="sa-rich-text-editor" element="sel-rich-text-editor" />
+<WebComponent tag="sa-rich-text-editor" element="ui-sa-rich-text-editor" uiSdkCore />
 
-The editor loads its script (`rich-text-editor.js`, about 135 KB compressed) automatically by rendering a `<script type="module">` tag once per request, so you do not need to add it to your layout. Pages without an editor never download it, pages with multiple editors download it once, and editors swapped in by htmx load it on arrival.
+The editor's module (`rich-text-editor.js`, about 140 KB compressed plus shared ui-sdk chunks) loads only on pages that render an editor, downloads once when multiple editors appear on the same page, and loads on arrival for editors swapped in by htmx.
 
 ## Examples
 
@@ -40,7 +40,7 @@ When bound with `asp-for`, the editor reads its label, description and placehold
 
 ### Image uploads
 
-Set `upload-url` to allow users to paste, drop or insert images from the toolbar or the `/` menu. Images upload immediately with a progress overlay, and selected images can be resized by dragging their corner handle. When `upload-url` is omitted, the image button and slash command are hidden and pasted image files are ignored.
+Set `upload-url` to enable pasting, dropping or inserting images from the toolbar or the `/` menu. Images upload immediately with a progress overlay, and selected images can be resized with their corner handle. When `upload-url` is omitted, the image button and slash command are hidden and pasted image files are ignored.
 
 <Demo src="/demo/ui/rich-text-editor-images.html">
   <include>./_include/rich-text-editor-images.mdx</include>
@@ -50,7 +50,7 @@ Set `upload-url` to allow users to paste, drop or insert images from the toolbar
   The demo above simulates uploads in the browser rather than sending files to a server, so selected files never leave your machine.
 </Callout>
 
-The editor sends each image to `upload-url` as a `multipart/form-data` POST request with the file in the `file` field. The form's antiforgery token is included in both the `__RequestVerificationToken` form field and the `RequestVerificationToken` header.
+The editor posts each image to `upload-url` as a `multipart/form-data` POST request with the file in the `file` field. The form's antiforgery token is sent in both the `__RequestVerificationToken` form field and the `RequestVerificationToken` header.
 
 Return a `200 OK` JSON response containing the URL where the stored image can be loaded:
 
@@ -88,7 +88,7 @@ Set `disabled="true"` to disable the editor and its toolbar. Like a disabled `<t
 
 ## HTML output and sanitization
 
-The editor keeps a child `<textarea>` synchronized with its HTML content and dispatches an `input` event on the `<textarea>` whenever the document changes. Lists serialize as standard `<ul>` and `<ol>` elements, and an empty document submits an empty string. Plain text values without HTML tags are converted into `<p>` elements separated by blank lines when loaded. Until `rich-text-editor.js` loads, or if JavaScript is unavailable, the `<textarea>` is displayed in place of the editor so the form remains usable.
+The editor keeps a child `<textarea>` synchronized with its HTML content and dispatches an `input` event on the `<textarea>` whenever the document changes. Lists serialize as standard `<ul>` and `<ol>` elements, and an empty document submits an empty string. Plain text values without HTML tags are converted into `<p>` elements separated by blank lines when loaded. Until the editor's script loads, or if JavaScript is unavailable, the `<textarea>` is displayed in place of the editor so the form remains usable.
 
 <Callout type="warn">
   Always sanitize submitted HTML on the server before storing or rendering it. Although the editor outputs safe markup, incoming requests can carry scripts or event handlers. Allow only the elements and attributes the editor produces: `p`, `h1` to `h3`, `strong`, `em`, `u`, `s`, `code`, `pre`, `blockquote`, `ul`, `ol`, `li`, `a` (`href`), `img` (`src`, `width`, `height`), `table`, `tbody`, `tr`, `th` and `td` (`colspan`, `rowspan`, `data-colwidth`), `hr` and `br`. Restrict `href` and `src` values to `http`, `https`, `mailto` or relative URLs using a library such as [HtmlSanitizer](https://github.com/mganss/HtmlSanitizer).
@@ -100,11 +100,60 @@ To render saved HTML with the same typography, lists, code blocks and table styl
 <div class="sa-rich-text">@Html.Raw(sanitizedHtml)</div>
 ```
 
+## JavaScript API
+
+Give `<sa-rich-text-editor>` an `id` and look up the rendered `<ui-sa-rich-text-editor>` element with `document.getElementById()` to read or replace its HTML, control focus, open the link popover or image picker, or listen for changes.
+
+The example below reads the current HTML, listens for `valuechange`, updates the content programmatically and moves focus into the editor:
+
+```js
+await customElements.whenDefined("ui-sa-rich-text-editor");
+
+const editor = document.getElementById("guide-bio");
+
+// Read the current serialized HTML
+console.log(editor.value);
+
+// Listen for document changes (cancelable)
+editor.addEventListener("valuechange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+
+  // Call event.preventDefault() to reject the change and restore the previous document
+});
+
+// Replace the editor's content programmatically
+editor.api.setValue("<p>Welcome to <strong>Lisbon</strong>.</p>");
+
+// Move focus into the editing area
+editor.api.focus();
+```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-rich-text-editor>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | Live HTML string of the editor's document (empty string when blank). Assigning a string updates the editor and child `<textarea>` through `api.setValue()`, converting plain text without tags into paragraphs. |
+| `api.getValue()` | Returns the current serialized HTML string. |
+| `api.setValue(value, options?)` | Replaces the document with the given HTML or plain text string and dispatches a cancelable `valuechange` event. Returns `true` if updated or already equal, or `false` if disabled, read-only or canceled. |
+| `api.focus()` | Moves focus into the editing area (or focuses the content box when read-only). Returns `false` when disabled. |
+| `api.openLinkPopover()` | Opens the link popover anchored to the toolbar's **Link** control. Returns `false` when disabled or read-only. |
+| `api.pickImage()` | Opens the image file picker when `upload-url` is configured. Returns `false` when uploads are disabled or the editor is disabled or read-only. |
+
+### Events
+
+The table below lists the custom event dispatched by `<ui-sa-rich-text-editor>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `valuechange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired whenever the serialized HTML changes via typing or pasting (`"input"`), toolbar controls (`"toolbar"`), the `/` menu (`"slash-menu"`), table handle actions (`"table-action"`), applying or removing a link (`"link"`), `api.setValue()` or assigning `value` (`"imperative"`), or resetting the surrounding form (`"reset"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change and restores the previous document and `<textarea>` value. |
+
 ## Accessibility
 
-The editing area has `role="textbox"` and `aria-multiline="true"`, labeled by the field label and described by the field description and validation error. Clicking the field label moves focus into the editing area. Upload errors are announced in a polite live region beneath the editing area.
+The editing area has `role="textbox"` and `aria-multiline="true"`, labeled by the field label and described by the field description and validation error. Activating the field label moves focus into the editing area. Upload errors are announced in a polite live region beneath the editing area.
 
-The toolbar uses the WAI-ARIA toolbar pattern with a single <kbd>Tab</kbd> stop. Formatting toggles report their state with `aria-pressed`, each control has an accessible name and a shortcut tooltip (displaying `⌘` on Apple platforms), and the **Link** button opens a dialog popover that focuses the URL input.
+The toolbar uses the WAI-ARIA toolbar pattern with a single <kbd>Tab</kbd> stop. Formatting toggles report their state with `aria-pressed`, controls expose their keyboard shortcuts through `aria-keyshortcuts` and platform-formatted tooltips (showing `⌘`, `⇧` and `⌥` on Apple platforms), and the **Link** control opens a popover that focuses the URL input.
 
 Use the following keys while focus is inside the toolbar:
 
@@ -129,7 +178,7 @@ The table below maps each `RichTextEditorClassNames` property to its target elem
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The `<sel-rich-text-editor>` root element. |
+| `Control` | The `<ui-sa-rich-text-editor>` root element. |
 | `Editor` | The editing surface element. |
 | `Toolbar` | The formatting toolbar element. |
 
@@ -139,7 +188,7 @@ The table below maps each `RichTextEditorClassNames` property to its target elem
 
 ### `<sa-rich-text-editor>`
 
-Renders a `<sel-rich-text-editor>` custom element containing the formatting toolbar, editing surface, child `<textarea>` for form submission, link popover, slash menu, table handles, selection bubble and module script.
+Renders a `<ui-sa-rich-text-editor>` custom element containing the formatting toolbar, editing surface, child `<textarea>` for form submission, link popover, slash menu, table handles, selection bubble and module script.
 
 <TypeTable
   type={{
