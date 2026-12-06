@@ -1,6 +1,7 @@
 ---
 title: Avatar
 description: Display a user's image or initials, with optional status badges and overlapping groups
+uiSdk: avatar
 ---
 
 An avatar represents a person or entity with an image or fallback initials, and can include a status badge or be stacked in an overlapping group.
@@ -29,6 +30,12 @@ sa-avatar-group
 
 Pass `src` and `name` on `<sa-avatar>` for an image avatar, or pass `name` or `initials` when no image is available. `<sa-avatar-badge>` and `<sa-avatar-group-count>` are optional.
 
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-avatar" element="ui-avatar" name="Avatar" page="avatar" />
+
+Only avatars with a non-empty `src` render `<ui-avatar>` and load its script. Avatars without `src` render plain `<span>` elements without JavaScript.
+
 ## Examples
 
 ### Sizes
@@ -41,10 +48,18 @@ Set `size` to `AvatarSize.Small` or `AvatarSize.Large` to override the default `
 
 ### Name or initials
 
-Set `initials` to display explicit initials when `src` is not set. Set `name` without `src` or `initials` to derive initials automatically from the first letters of the first two words, or the first two letters of a single word.
+Set `initials` to display explicit initials when `src` is not set. Set `name` without `initials` to derive initials automatically from the first letters of the first two words, or the first two letters of a single word.
 
 <Demo src="/demo/ui/avatar-name-or-initials.html">
   <include>./_include/avatar-name-or-initials.mdx</include>
+</Demo>
+
+### Fallback
+
+When `src` is set, the avatar displays the fallback initials while the image loads and keeps displaying them if the image fails to load. Set `fallback-delay` to a delay in milliseconds to wait before showing the fallback so fast images appear without flashing initials first.
+
+<Demo src="/demo/ui/avatar-fallback.html">
+  <include>./_include/avatar-fallback.mdx</include>
 </Demo>
 
 ### Badge
@@ -95,11 +110,32 @@ Avatars and avatar groups can serve as the media inside an [Empty](/docs/ui/comp
   <include>./_include/avatar-in-empty.mdx</include>
 </Demo>
 
+## JavaScript API
+
+When `src` is set, `<sa-avatar>` renders a `<ui-avatar>` element that tracks the image's loading status through `data-loading-status` (`"idle"`, `"loading"`, `"loaded"`, or `"error"`) and raises `loadingstatuschange` whenever the status changes. Give `<sa-avatar>` an `id` and retrieve it with `document.getElementById()` to listen for loading changes.
+
+The example below logs failed avatar images by listening to `loadingstatuschange`:
+
+```js
+const avatar = document.getElementById("traveller-avatar");
+avatar.addEventListener("loadingstatuschange", (event) => {
+  if (event.detail.value === "error") {
+    console.warn("Avatar image failed to load", event.detail.reason);
+  }
+});
+```
+
+The table below describes the custom event dispatched by `<sa-avatar>` when `src` is set:
+
+| Event | Detail | Bubbles | Cancelable |
+| --- | --- | --- | --- |
+| `loadingstatuschange` | `{ value, reason, event }`, where `value` is `"idle"`, `"loading"`, `"loaded"`, or `"error"`, `reason` is `"image-load"`, `"image-error"`, or `"src-change"`, and `event` is the underlying `load` or `error` event (or `undefined` when resolved immediately from cache) | No | No |
+
 ## Accessibility
 
-When `src` is set, `<sa-avatar>` renders a native `<img>` element and sets its `alt` attribute from `name`. Provide `name` for standalone image avatars so screen readers announce who the image represents, or omit `name` when an adjacent visible label already identifies the person.
+When `src` is set, `<sa-avatar>` renders a native `<img>` element and sets its `alt` attribute from `name` (or `""` when `name` is omitted). Provide `name` for standalone avatars so screen readers announce who the avatar represents, or omit `name` when an adjacent visible label already identifies the person.
 
-When `src` is omitted, `<sa-avatar>` renders fallback initials inside a `<span>`. Because initials alone can be ambiguous to assistive technology, pair initials avatars with visible names or add an `aria-label` on `<sa-avatar>` when an avatar stands alone.
+When `name` is set, the fallback hides the visual initials with `aria-hidden="true"` and includes the full `name` inside a visually hidden `<span>`, so screen readers announce the same name whether the image loads, is omitted, or fails to load. When you pass only `initials` without `name`, pair the avatar with a visible name or add `aria-label` on `<sa-avatar>` when it stands alone.
 
 `<sa-avatar-badge>` and `<sa-avatar-group-count>` render non-interactive `<span>` and `<div>` elements. Add `aria-label` or visually hidden text when a badge status or overflow count conveys information not stated elsewhere on the page.
 
@@ -107,18 +143,23 @@ When `src` is omitted, `<sa-avatar>` renders fallback initials inside a `<span>`
 
 ### `<sa-avatar>`
 
-Renders a `<span>` element containing either an `<img>` (when `src` is set) or a fallback `<span>` displaying the initials, followed by any child content such as `<sa-avatar-badge>`, and forwards additional HTML attributes.
+Renders a `<ui-avatar>` containing a direct-child `<img>` and `<ui-avatar-fallback>` when `src` is non-empty, or a plain `<span>` containing a fallback `<span>` when `src` is omitted or blank, followed by any child content such as `<sa-avatar-badge>`, and forwards additional HTML attributes.
 
 <TypeTable
   type={{
+    "fallback-delay": {
+      description:
+        "How long to wait, in milliseconds, before showing the fallback while the image loads. Only applies when src is set.",
+      type: "int",
+    },
     initials: {
       description:
-        "The initials displayed when src is not set. Takes precedence over initials derived from name.",
+        "The initials displayed in the fallback when src is omitted or while the image loads or fails. Takes precedence over initials derived from name.",
       type: "string",
     },
     name: {
       description:
-        "The user's name. Sets the image alt text, and derives fallback initials from the first letters of the first two words (or the first two letters of a single word) when neither src nor initials is set.",
+        "The user's name. Sets the image alt text and screen-reader fallback text, and derives fallback initials from the first letters of the first two words (or the first two letters of a single word) when initials is not set.",
       type: "string",
     },
     size: {
@@ -129,7 +170,7 @@ Renders a `<span>` element containing either an `<img>` (when `src` is set) or a
     },
     src: {
       description:
-        "The URL of the avatar image. When omitted, the avatar displays initials.",
+        "The URL of the avatar image. When omitted or blank, the avatar displays initials without loading JavaScript.",
       type: "string",
     },
   }}
