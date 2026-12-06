@@ -1,9 +1,10 @@
 ---
 title: Segmented Control
-description: A single-choice control with the appearance of tabs and native radio behavior
+description: A single-choice control with a sliding selection indicator and radio group behavior
+uiSdk: segmented-control
 ---
 
-Segmented Control is a single-choice form control styled as joined segments and backed by native radio buttons. Use it when users need to select one option from a short list.
+Segmented Control is a single-choice control styled as joined segments with an indicator that slides to the selected option. Use it when users need to pick one option from a short list.
 
 <Demo src="/demo/ui/segmented-control-intro.html">
   <include>./_include/segmented-control-intro.mdx</include>
@@ -19,21 +20,33 @@ sa-segmented-control
 └── sa-segmented-control-item
 ```
 
-Give each `<sa-segmented-control-item>` a distinct `value` and visible label content. Bind `<sa-segmented-control>` with `asp-for`, or pass `name` and an optional initial `value`.
+Give each `<sa-segmented-control-item>` a unique `value` and visible label content. Bind `<sa-segmented-control>` with `asp-for` or set `name` to submit its value with a form, or omit both for a client-only control.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-segmented-control" element="ui-segmented-control" name="Segmented Control" page="segmented-control" />
 
 ## Examples
 
 ### Icons
 
-Place an `<sa-icon>` alongside each option's text label. The icon is decorative and the text supplies the accessible label.
+Place an `<sa-icon>` alongside each option's text label. The icon is decorative, and the text supplies the accessible name.
 
 <Demo src="/demo/ui/segmented-control-icons.html">
   <include>./_include/segmented-control-icons.mdx</include>
 </Demo>
 
+### Vertical
+
+Set `orientation="SegmentedControlOrientation.Vertical"` to stack the options in a vertical column instead of the default horizontal row.
+
+<Demo src="/demo/ui/segmented-control-vertical.html">
+  <include>./_include/segmented-control-vertical.mdx</include>
+</Demo>
+
 ### Model binding
 
-Set `asp-for` on `<sa-segmented-control>` to bind a string, enum, or nullable property through ASP.NET Core model binding. When `asp-for` is set, it supplies the radio group name and selected value and takes precedence over `name` and `value`. StellarAdmin wraps bound controls in a [Field](field) with the label, description, and validation message from model metadata, and preserves submitted values when redisplaying a form with validation errors.
+Set `asp-for` on `<sa-segmented-control>` to bind a string, enum, or nullable property through ASP.NET Core model binding. When `asp-for` is set, it supplies the form field name and selected value, taking precedence over `name` and `value`. StellarAdmin wraps bound controls in a [Field](field) with the label, description, and validation message from model metadata, and preserves submitted values when redisplaying a form with validation errors.
 
 <Demo src="/demo/ui/segmented-control-model-binding.html">
   <include>./_include/segmented-control-model-binding.mdx</include>
@@ -41,25 +54,15 @@ Set `asp-for` on `<sa-segmented-control>` to bind a string, enum, or nullable pr
 
 ### Validation
 
-Add validation attributes to the bound property or set `required="true"` to require a selection before form submission. Use `label`, `description`, and `error` to provide explicit field text, or set `wrap-in-field="false"` to compose the control inside an explicit `<sa-field>`. Form submission sends the selected enabled radio's value, and an unselected group sends no value.
+Add validation attributes to the bound property or set `required="true"` to require a selection before form submission. Use `label`, `description`, and `error` to provide explicit field text, or set `wrap-in-field="false"` to compose the control inside an explicit `<sa-field>`. Form submission sends the selected value under `name`, and an unselected control sends no value.
 
 <Demo src="/demo/ui/segmented-control-validation.html">
   <include>./_include/segmented-control-validation.mdx</include>
 </Demo>
 
-### Change event
-
-Attach the standard `onchange` attribute to `<sa-segmented-control>`, or call `addEventListener("change", handler)` on its rendered element. The native `change` event bubbles from the selected radio, with the new value in `event.target.value` and the outer control in `event.currentTarget`.
-
-<Demo src="/demo/ui/segmented-control-change-event.html">
-  <include>./_include/segmented-control-change-event.mdx</include>
-</Demo>
-
-Selecting a different option raises one `change` event. Initialization, reselecting the current option, form reset, and assigning a radio's `checked` property do not raise a `change` event.
-
 ### Disabled
 
-Set `disabled="true"` on an `<sa-segmented-control-item>` to disable one option, or on `<sa-segmented-control>` to disable the entire group. Disabled radios cannot be selected and are excluded from form submission.
+Set `disabled="true"` on an `<sa-segmented-control-item>` to disable one option, or on `<sa-segmented-control>` to disable the entire control. Disabled items cannot be focused or selected, and a disabled control is excluded from form submission.
 
 <Demo src="/demo/ui/segmented-control-disabled.html">
   <include>./_include/segmented-control-disabled.mdx</include>
@@ -73,11 +76,38 @@ Set `readonly="true"` to display the selection without letting users change it. 
   <include>./_include/segmented-control-read-only.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-segmented-control>` an `id` and look up the custom element with `document.getElementById()`. Await `customElements.whenDefined("ui-segmented-control")` before reading `value` or calling `api` right after page load.
+
+The following example listens for `valuechange` on a segmented control and displays the newly selected value from `event.detail.value`:
+
+<Demo src="/demo/ui/segmented-control-change-event.html">
+  <include>./_include/segmented-control-change-event.mdx</include>
+</Demo>
+
+The following table lists the properties and controller methods exposed by the rendered `<ui-segmented-control>` element.
+
+| Member | Type | Description |
+| --- | --- | --- |
+| `value` | `string \| null` | Reads or sets the selected value, or `null` when nothing is selected. Setting `value` updates the control without raising `valuechange`. |
+| `api.getValue()` | `() => string \| null` | Returns the selected value, or `null` when nothing is selected. |
+| `api.setValue(value, options?)` | `(string \| null, object?) => boolean` | Selects the item matching `value` (or clears the selection for `null`) and raises `valuechange`. Returns `false` when canceled, disabled, or read-only. |
+| `api.focus()` | `() => void` | Moves focus to the selected item, or to the first enabled item when nothing is selected. |
+
+The following table lists the custom event raised by `<ui-segmented-control>`. Attach listeners directly to the element because the event does not bubble.
+
+| Event | Detail | Bubbles | Cancelable | When it fires |
+| --- | --- | --- | --- | --- |
+| `valuechange` | `{ value, reason, event, source }` | <No /> | <Yes /> | Raised when the user selects another option, a form resets, or `api.setValue()` is called. Call `event.preventDefault()` to cancel the change. |
+
 ## Accessibility
 
-`<sa-segmented-control>` renders a `<div role="radiogroup">`, and each `<sa-segmented-control-item>` renders a `<label>` wrapping a visually hidden native `<input type="radio">`. Pressing <kbd>Tab</kbd> moves focus into and out of the group, pressing <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>, <kbd>Up Arrow</kbd>, or <kbd>Down Arrow</kbd> moves selection between enabled options using native browser radio behavior, and pressing <kbd>Space</kbd> selects a focused option. The visible segment displays the keyboard focus ring, and form reset restores the initial selection.
+`<sa-segmented-control>` follows the WAI-ARIA [radio group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/). The root element carries `role="radiogroup"`, each `<sa-segmented-control-item>` carries `role="radio"`, and the sliding indicator is presentational so screen readers ignore it.
 
-When `asp-for` or `label` is set, StellarAdmin assigns the accessible group name automatically, which you can override with `aria-label` or `aria-labelledby`. Implicit fields also wire `aria-describedby` on the outer `<div role="radiogroup">` to the generated description and error elements, and invalid state sets `aria-invalid="true"` on the group and its radio inputs. For unbound groups without `label`, supply `aria-label` or `aria-labelledby`, and include visible text in every item without nesting interactive controls inside the label.
+Press <kbd>Tab</kbd> to move focus into the control onto the selected item (or the first enabled item when nothing is selected), and press <kbd>Tab</kbd> again to leave the control. Press <kbd>Left Arrow</kbd>, <kbd>Right Arrow</kbd>, <kbd>Up Arrow</kbd>, or <kbd>Down Arrow</kbd> to move between enabled items and select them, skipping disabled items and wrapping around unless `loop="false"` is set. Press <kbd>Space</kbd> to select the focused item, and press <kbd>Enter</kbd> to submit an enclosing form. When the control is read-only, arrow keys move focus without changing the selection.
+
+When `asp-for` or `label` is set on an implicit field, StellarAdmin connects the field label to the control with `aria-labelledby`, wires `aria-describedby` to the generated description and error elements, and sets `aria-invalid="true"` when the field has an error. For unbound controls without `label`, provide `aria-label` or `aria-labelledby`, and include visible text (or an `.sr-only` label alongside an icon) in every item without nesting interactive elements inside it.
 
 ## Part classes
 
@@ -92,8 +122,9 @@ The following table lists the properties on `SegmentedControlClassNames` and the
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The `<div role="radiogroup">` element that holds the options. |
-| `Item` | Every `<label>` option inside the group. |
+| `Control` | The `<ui-segmented-control>` element that holds the options. |
+| `Indicator` | The `<ui-segmented-control-indicator>` element that slides behind the selected option. |
+| `Item` | Every `<ui-segmented-control-item>` option inside the control. |
 
 `Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and style only generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself while the control-specific parts continue to apply. Review [Field part classes](field#part-classes) for the shared field styling behavior.
 
@@ -103,7 +134,7 @@ The following table lists the properties on `SegmentedControlClassNames` and the
 
 ### `<sa-segmented-control>`
 
-Renders a `<div role="radiogroup">` element containing the option labels and native radio inputs. Standard HTML attributes such as `id`, `class`, `aria-*`, `data-*`, and `onchange` are forwarded to the outer `<div>`.
+Renders ui-sdk's `<ui-segmented-control>` custom element containing the sliding `<ui-segmented-control-indicator>` and option items. Standard HTML attributes such as `id`, `class`, `aria-*`, and `data-*` are forwarded to `<ui-segmented-control>`.
 
 <TypeTable
   type={{
@@ -132,7 +163,7 @@ Renders a `<div role="radiogroup">` element containing the option labels and nat
       type: "string",
     },
     disabled: {
-      description: "Disables every option in the control and excludes them from form submission.",
+      description: "Disables every option in the control and excludes the value from form submission.",
       type: "bool?",
       default: "false",
     },
@@ -140,13 +171,29 @@ Renders a `<div role="radiogroup">` element containing the option labels and nat
       description: "Error text for the implicit Field wrapper. Setting it also marks the control as invalid.",
       type: "string",
     },
+    form: {
+      description: "The id of the form that the control posts with when it is outside the form.",
+      type: "string",
+    },
     label: {
       description: "Label text for the implicit Field wrapper.",
       type: "string",
     },
+    loop: {
+      description: "Whether arrow keys wrap from the last option to the first.",
+      type: "bool?",
+      default: "true",
+    },
     name: {
-      description: "Required form field name when asp-for is not set.",
+      description: "The form field name the selected value posts under when asp-for is not set. Omit for a client-only control.",
       type: "string",
+    },
+    orientation: {
+      description: "The direction in which the options are arranged.",
+      type: "SegmentedControlOrientation?",
+      typeDescription:
+        "SegmentedControlOrientation.Horizontal | SegmentedControlOrientation.Vertical",
+      default: "SegmentedControlOrientation.Horizontal",
     },
     readonly: {
       description: "Displays the selection without letting users change it. The control remains focusable and posts its value.",
@@ -172,12 +219,12 @@ Renders a `<div role="radiogroup">` element containing the option labels and nat
 
 ### `<sa-segmented-control-item>`
 
-Renders a `<label>` element containing a visually hidden native `<input type="radio">` with a generated `id`. Standard HTML attributes such as `id` and `class` are applied to the `<label>`.
+Renders ui-sdk's `<ui-segmented-control-item>` custom element. Standard HTML attributes such as `id`, `class`, `title`, and `data-*` are forwarded to `<ui-segmented-control-item>`.
 
 <TypeTable
   type={{
     disabled: {
-      description: "Disables this option and excludes it from form submission.",
+      description: "Disables this option so arrow keys skip it and it cannot be focused or selected.",
       type: "bool?",
       default: "false",
     },
@@ -187,7 +234,7 @@ Renders a `<label>` element containing a visually hidden native `<input type="ra
       type: "bool?",
     },
     value: {
-      description: "Required value submitted when this option is selected. Use distinct values within a group.",
+      description: "Required value submitted when this option is selected. Use distinct values within a control.",
       type: "string",
     },
   }}
