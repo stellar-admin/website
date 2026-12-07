@@ -29,15 +29,15 @@ admin.AddEfCoreResource<Booking>(resource =>
 Add the foreign key property, not the navigation property. EF Core does not map `booking => booking.Traveller` as a scalar property, so StellarAdmin removes the field from the form and reports a configuration problem. If the entity has only a navigation property, add a foreign key property such as `TravellerId`.
 </Callout>
 
-By default, StellarAdmin labels the field with the related resource's singular name (**Traveller**) and displays the selected traveller. Selecting the **Choose traveller** button opens a sheet that lists travellers and searches them as users type. Each traveller's title, description and media, along with how the sheet searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
+By default, StellarAdmin labels the field with the related resource's singular name (**Traveller**) and displays the selected traveller in a select trigger (or `"Choose traveller"` while nothing is selected). Activating the trigger opens a searchable popup that lists travellers, filters them on the server as users type, and loads additional pages as needed. Each traveller's title, description and media, along with how the popup searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
 
-The screenshot below shows the traveller lookup sheet open on the booking create page:
+The screenshot below displays the traveller lookup popup open on the booking create page:
 
-<Screenshot name="foreign-keys-lookup" alt="The booking create page with the traveller lookup's sheet open, searched for Walker, listing each traveller with their email address" />
+<Screenshot name="foreign-keys-lookup" alt="The booking create page with the traveller lookup popup open, searched for Walker, listing each traveller with their email address" />
 
 ### Using a choice editor instead of a lookup
 
-A lookup suits a long list, such as travellers. Prefer one of the [choice editors](/docs/admin/choice-editors), such as a native select, custom select or radio group, for a short list like a trip's guide because users can select a record without opening a sheet. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a lookup. `UseSelectEditor()` also displays each record's description and media and supports filtering options with `EnableSearch()`.
+A lookup suits a long list, such as travellers, because it searches and pages records on the server. Prefer one of the [choice editors](/docs/admin/choice-editors), such as a native select, custom select or radio group, for a short list like a trip's guide because all options render upfront with no server requests while selecting. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a lookup. `UseSelectEditor()` also displays each record's description and media and supports client-side filtering with `EnableSearch()`.
 
 The example below renders a trip's lead guide as a three-column radio group:
 
@@ -51,63 +51,63 @@ The screenshot below shows the lead guide field rendered as a radio group:
 
 ## Configuring the lookup
 
-Call `UseLookupSheetEditor()` to customize the lookup editor. Inside the callback, call `Field()` to configure the field displayed on the form and `Sheet()` to configure the searchable sheet.
+Call `UseLookupSelectEditor()` to customize the lookup editor.
 
-The example below displays the selected traveller in a single-row input layout and sets the sheet's title and search hint:
+The example below sets custom placeholder and search placeholder text, hides item media, and loads ten travellers per page:
 
 ```cs
-using StellarAdmin.Resources.Editors;
-
-fields.Add(booking => booking.TravellerId).UseLookupSheetEditor(lookup =>
+fields.Add(booking => booking.TravellerId).UseLookupSelectEditor(lookup =>
 {
-    lookup.Field(field => field.Layout = LookupSheetEditorLayout.Input);
-    lookup.Sheet(sheet =>
-    {
-        sheet.Title = "Choose a traveller";
-        sheet.SearchPlaceholder = "Name or email";
-    });
+    lookup.Placeholder = "Select a traveller";
+    lookup.SearchPlaceholder = "Name or email";
+    lookup.ShowMedia = false;
+    lookup.PageSize = 10;
 });
 ```
 
-The screenshot below shows the single-row input field and the customized lookup sheet:
+The screenshot below displays the customized traveller lookup trigger and popup:
 
-<Screenshot name="foreign-keys-configure" alt="The traveller lookup with the selected traveller in a single row, and the sheet titled Choose a traveller with the search hint Name or email" />
+<Screenshot name="foreign-keys-configure" alt="The traveller lookup with Select a traveller in the trigger, Name or email in the search input, and travellers listed without avatars" />
 
-The `Field()` callback exposes the following properties on `LookupFieldOptions`:
-
-| Member | Description |
-| --- | --- |
-| `Layout` | Controls how the selected record is displayed: `LookupSheetEditorLayout.Input` displays media and title in a single row, and `LookupSheetEditorLayout.Card` adds the description in a taller row. Defaults to `null`, which uses `Card` when the items have a description and `Input` otherwise. |
-| `EmptyText` | Sets the text of the button while nothing is selected. Defaults to `null`, which uses `"Choose"` followed by the field's label (such as `"Choose traveller"`). |
-| `AllowClear` | Controls whether users can clear the selection. Defaults to `null`, which allows clearing when the field is optional. |
-| `ShowMedia` | Controls whether the selected record's media is displayed. Defaults to `true`. |
-
-The `Sheet()` callback exposes the following properties on `LookupSheetOptions`:
+The table below lists the configuration properties on `LookupSelectEditor`:
 
 | Member | Description |
 | --- | --- |
-| `Title` | Sets the sheet's title. Defaults to `null`, which uses the field's label. |
-| `SearchPlaceholder` | Sets the placeholder text in the search input. Defaults to `null`. |
-| `MinimumSearchLength` | Sets the number of characters users must enter before the sheet searches. Defaults to `0`, which lists records as soon as the sheet opens. |
-| `PageSize` | Sets the number of records loaded per page. When more records follow, the sheet displays a **Load more** item at the end of the list. Defaults to `20`. |
-| `ShowMedia` | Controls whether each result's media is displayed in the sheet. Defaults to `true`. |
+| `Placeholder` | Sets the text displayed in the trigger while nothing is selected. Defaults to `null`, which uses `"Choose"` followed by the field's label (such as `"Choose traveller"`). |
+| `SearchPlaceholder` | Sets the hint text displayed in the search input. Defaults to `null`, which uses `"Search..."`. |
+| `AllowClear` | Controls whether users can clear the selection. Defaults to `null`, which allows clearing for optional single-value fields and collection fields. |
+| `ShowMedia` | Controls whether each item's media is displayed in the trigger and popup. Defaults to `true`. |
+| `PageSize` | Sets the number of records loaded per page. When more records follow, the popup displays a **Load more** button at the end of the list. Defaults to `20`. |
+| `MinimumSearchLength` | Sets the number of characters users must enter before the popup searches. Defaults to `0`, which loads records as soon as the popup opens. |
+| `Presentation` | Controls how the popup list is presented using `SelectPresentation` (in `StellarAdmin.UI`): `SelectPresentation.Popover` (the default) opens beside the trigger, `SelectPresentation.Sheet` opens a bottom sheet, and `SelectPresentation.Auto` opens a bottom sheet on small touch screens and a popover elsewhere. |
+| `ClassNames` | Adds CSS classes to parts of the editor via `LookupSelectEditorClassNames`: `Trigger`, `Popover`, `Item` and `Media`, in addition to the standard editor parts. |
 
 ## Creating a record from a lookup
 
-Call `EnableCreate()` to let users create a new related record directly from the lookup. Enabling creation displays a **New** button beside the **Choose traveller** button while nothing is selected. Activating the **New** button opens the related resource's create page in a sheet and selects the new record once saved.
+Call `EnableCreate()` to let users create a new related record directly from the lookup. By default (`LookupSelectCreatePlacement.Popup`), enabling creation displays a **New** button in the popup footer and in the popup's empty state when a search finds no results. Activating the **New** button opens the related resource's create page in a side sheet and selects the new record once saved.
 
 The example below enables creating a traveller from the booking form's traveller lookup:
 
 ```cs
-fields.Add(booking => booking.TravellerId).UseLookupSheetEditor(lookup =>
+fields.Add(booking => booking.TravellerId).UseLookupSelectEditor(lookup =>
 {
     lookup.EnableCreate();
 });
 ```
 
-The screenshot below shows the **New** button beside the **Choose traveller** button:
+The screenshot below displays the **New** button in the traveller lookup popup footer:
 
-<Screenshot name="foreign-keys-create" alt="The traveller lookup with a New button beside Choose traveller" />
+<Screenshot name="foreign-keys-create" alt="The traveller lookup popup open with a New button in the footer" />
+
+Pass a `LookupSelectCreatePlacement` value (in `StellarAdmin.Resources.Editors`) to `EnableCreate()` to control where the **New** button appears. The table below lists each placement option:
+
+| Value | Displays the **New** button |
+| --- | --- |
+| `LookupSelectCreatePlacement.Popup` | Inside the open popup footer and when a search finds no results. This is the default. |
+| `LookupSelectCreatePlacement.Trigger` | As an icon button beside the select trigger. |
+| `LookupSelectCreatePlacement.Both` | Both inside the open popup and beside the select trigger. |
+
+When the lookup's items come from `UseItems<TEntity>()` or a custom lookup source rather than `UseResource<TResource>()`, call `EnableCreate<TResource>()` to specify the registered resource whose create page opens.
 
 The related resource must have a [create page](/docs/admin/forms) enabled with `AllowCreate()`. If the related resource has no create page, StellarAdmin omits the **New** button and reports a configuration problem. Only users who are [authorized](/docs/admin/authorization) for the related resource see the **New** button.
 
@@ -120,7 +120,7 @@ A property defined directly on a form model, or on a form model saved with a cus
 The example below configures a lookup for a form model's `TravellerId` property:
 
 ```cs
-fields.Add(form => form.TravellerId).UseLookupSheetEditor(lookup =>
+fields.Add(form => form.TravellerId).UseLookupSelectEditor(lookup =>
 {
     lookup.UseResource<Traveller>();
 });
@@ -144,7 +144,7 @@ fields.Add(destination => destination.CountryId).UseNativeSelectEditor(select =>
 Pass a configuration callback to `UseItems<TEntity>()` to customize ordering, descriptions, media, searching or filtering. The example below displays each country's ISO code beside its name in a lookup and searches both the name and the code:
 
 ```cs
-fields.Add(destination => destination.CountryId).UseLookupSheetEditor(lookup =>
+fields.Add(destination => destination.CountryId).UseLookupSelectEditor(lookup =>
 {
     lookup.UseItems<Country>(
         country => country.Id,
@@ -270,7 +270,7 @@ public class AirportSource(AirportClient client) : LookupSource<Airport, string>
 Call `UseSource<TSource>()` on the lookup editor to connect the custom lookup source:
 
 ```cs
-fields.Add(guide => guide.HomeAirport).UseLookupSheetEditor(lookup =>
+fields.Add(guide => guide.HomeAirport).UseLookupSelectEditor(lookup =>
 {
     lookup.UseSource<AirportSource>();
 });

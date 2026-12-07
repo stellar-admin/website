@@ -55,9 +55,9 @@ labels.Sheet(sheet => sheet.RetryLabel = "Reload");
 
 ## Changing the text of lookups and editors
 
-Delegates for `Lookup()`, `ListEditor()` and `DictionaryEditor()` receive a field-specific context instead of `ResourceLabelContext`: `LookupLabelContext`, `ListEditorLabelContext` and `DictionaryEditorLabelContext`. All three expose the field's label in `FieldLabel`, along with field-specific details such as `Term`, `Count` and `MinimumSearchLength` on `LookupLabelContext` or `Min`, `Max`, `MinItems`, `MaxItems` and `MaxLength` on `ListEditorLabelContext` and `DictionaryEditorLabelContext` (plus `ColumnLabel` on `DictionaryEditorLabelContext`).
+Delegates for `Lookup()`, `ListEditor()` and `DictionaryEditor()` receive a field-specific context instead of `ResourceLabelContext`: `LookupLabelContext`, `ListEditorLabelContext` and `DictionaryEditorLabelContext`. All three expose the field's label in `FieldLabel`, along with field-specific details such as `Term` and `MinimumSearchLength` on `LookupLabelContext` or `Min`, `Max`, `MinItems`, `MaxItems` and `MaxLength` on `ListEditorLabelContext` and `DictionaryEditorLabelContext` (plus `ColumnLabel` on `DictionaryEditorLabelContext`).
 
-The example below customizes the lookup choose button and the list editor add button using `FieldLabel`:
+The example below customizes the lookup placeholder and the list editor add button using `FieldLabel`:
 
 ```cs
 admin.ConfigureResourceLabels(labels =>

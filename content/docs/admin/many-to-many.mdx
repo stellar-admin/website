@@ -1,13 +1,13 @@
 ---
 title: Selecting several related records
-description: Select the records of a many-to-many relationship, with a multi-lookup or a choice editor
+description: Select the records of a many-to-many relationship, with a lookup or a choice editor
 ---
 
 StellarAdmin lets users select several related records on a form, such as a trip's tags.
 
 ## Using many-to-many navigations on EF Core resources
 
-A *many-to-many navigation*, such as `Trip.Tags`, holds the related records of a many-to-many relationship. When you add a many-to-many navigation property to a form on an EF Core resource, StellarAdmin displays a *multi-lookup editor* so users can select multiple records from the referenced resource. StellarAdmin finds the related resource from the many-to-many relationship in your EF Core model.
+A *many-to-many navigation*, such as `Trip.Tags`, holds the related records of a many-to-many relationship. When you add a many-to-many navigation property to a form on an EF Core resource, StellarAdmin displays a *lookup editor* in multi-select mode so users can select multiple records from the referenced resource. StellarAdmin finds the related resource from the many-to-many relationship in your EF Core model.
 
 The `Trip` entity below defines a `Tags` navigation property:
 
@@ -36,18 +36,18 @@ admin.AddEfCoreResource<Trip>(resource =>
 ```
 
 <Callout type="info">
-For StellarAdmin to display the default multi-lookup automatically, the related entity (such as `TripTag`) must be registered as a resource. If the related entity is not registered as a resource, StellarAdmin omits the field and reports a configuration problem unless you configure an editor with its own items.
+For StellarAdmin to display the default lookup automatically, the related entity (such as `TripTag`) must be registered as a resource. If the related entity is not registered as a resource, StellarAdmin omits the field and reports a configuration problem unless you configure an editor with its own items.
 </Callout>
 
-When records are selected, the field displays them as chips alongside an **Add tags** button that opens a searchable sheet (or a **Choose tags** button while nothing is selected). When users save the form, StellarAdmin adds and removes rows in the join table automatically. The navigation property does not need a public setter as long as it is initialized, such as with `= []`.
+The trigger displays the selected tag titles (or `"Choose tags"` while nothing is selected) along with a clear button. Activating the trigger opens a searchable popup that pins currently selected tags in a **Selected** group at the top of the list and filters the remaining tags on the server as users type. The default lookup also works in [inline table rows](/docs/admin/data-layouts/tables/inline-editing). When users save the form, StellarAdmin adds and removes rows in the join table automatically. The navigation property does not need a public setter as long as it is initialized, such as with `= []`.
 
-The screenshot below shows a trip's tags displayed as chips with the **Add tags** button:
+The screenshot below displays a trip's tags field with its lookup popup open and selected tags pinned in the **Selected** group:
 
-<Screenshot name="many-to-many-multi-lookup" alt="The trip edit page with the trip's tags as chips, and an Add tags button" />
+<Screenshot name="many-to-many-multi-lookup" alt="The trip edit page with the tags lookup popup open, displaying selected tags pinned in the Selected group and listed in the trigger" />
 
-### Using a choice editor instead of a multi-lookup
+### Using a choice editor instead of a lookup
 
-A multi-lookup suits a long list. Prefer a custom select, checkbox group or toggle group for a short list, such as tags, because users can select records without opening a sheet. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a multi-lookup.
+A lookup suits a long list because it searches and pages records on the server. Prefer a custom select, checkbox group or toggle group for a short list, such as tags, because all options render upfront with no server requests while selecting. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a lookup.
 
 The example below renders a trip's tags as a checkbox group:
 
@@ -55,7 +55,7 @@ The example below renders a trip's tags as a checkbox group:
 fields.Add(trip => trip.Tags).UseCheckboxGroupEditor();
 ```
 
-The screenshot below shows the tags field rendered as a checkbox group:
+The screenshot below displays the tags field rendered as a checkbox group:
 
 <Screenshot name="many-to-many-choice" alt="The trip's tags as a checkbox group, with the trip's tags checked" />
 
@@ -63,52 +63,46 @@ The table below lists the built-in editors that support many-to-many navigations
 
 | Editor | Method |
 | --- | --- |
-| Multi-lookup | `UseMultiLookupSheetEditor()` |
+| Lookup | `UseLookupSelectEditor()` |
 | [Custom select](/docs/admin/choice-editors#configuring-the-custom-select-editor) | `UseSelectEditor()` |
 | [Checkbox group](/docs/admin/choice-editors) | `UseCheckboxGroupEditor()` |
 | [Toggle group](/docs/admin/choice-editors) | `UseToggleGroupEditor()` |
 
 If you configure another built-in editor that selects a single value, such as a native select or a radio group, StellarAdmin leaves the field off the form and reports a configuration problem.
 
-## Configuring the multi-lookup
+## Configuring the lookup
 
-Call `UseMultiLookupSheetEditor()` to customize the multi-lookup editor. Inside the callback, call `Field()` to configure the field displayed on the form and `Sheet()` to configure the searchable sheet.
+Call `UseLookupSelectEditor()` to customize the multi-select lookup editor.
 
-The example below displays each selected tag in its own row and sets the sheet's title:
+The example below sets custom placeholder and search placeholder text and displays at most two selected tag titles in the trigger before summarizing the rest:
 
 ```cs
-using StellarAdmin.Resources.Editors;
-
-fields.Add(trip => trip.Tags).UseMultiLookupSheetEditor(lookup =>
+fields.Add(trip => trip.Tags).UseLookupSelectEditor(lookup =>
 {
-    lookup.Field(field => field.Layout = MultiLookupSheetEditorLayout.List);
-    lookup.Sheet(sheet => sheet.Title = "Choose tags");
+    lookup.Placeholder = "Select trip tags";
+    lookup.SearchPlaceholder = "Filter tags...";
+    lookup.MaxLabels = 2;
 });
 ```
 
-The screenshot below shows the tags in a list layout alongside the customized sheet:
+The screenshot below displays the tags trigger summarizing the selection after two labels alongside the customized search input:
 
-<Screenshot name="many-to-many-configure" alt="The trip's tags in a row each, and the sheet titled Choose tags" />
+<Screenshot name="many-to-many-configure" alt="The trip's tags lookup displaying two tag titles and a remainder count in the trigger, with Filter tags... in the open popup's search input" />
 
-The `Field()` callback exposes the following properties on `MultiLookupFieldOptions`:
-
-| Member | Description |
-| --- | --- |
-| `Layout` | Controls how selected records are displayed: `MultiLookupSheetEditorLayout.Chips` displays a chip per record, `List` displays a row per record with media, title and description, and `Summary` displays a single row naming the first records and counting the rest (read-only fields use `List` instead of `Summary`). Defaults to `Chips`. |
-| `EmptyText` | Sets the text of the button while nothing is selected. Defaults to `null`, which uses `"Choose"` followed by the field's label (such as `"Choose tags"`). |
-| `ShowMedia` | Controls whether each selected record's media is displayed. Defaults to `true`. |
-
-The `Sheet()` callback exposes the following properties on `LookupSheetOptions`:
+The table below lists the configuration properties on `LookupSelectEditor`:
 
 | Member | Description |
 | --- | --- |
-| `Title` | Sets the sheet's title. Defaults to `null`, which uses the field's label. |
-| `SearchPlaceholder` | Sets the placeholder text in the search input. Defaults to `null`. |
-| `MinimumSearchLength` | Sets the number of characters users must enter before the sheet searches. Defaults to `0`, which lists records as soon as the sheet opens. |
-| `PageSize` | Sets the number of records loaded per page. When more records follow, the sheet displays a **Load more** item at the end of the list. Defaults to `20`. |
-| `ShowMedia` | Controls whether each result's media is displayed in the sheet. Defaults to `true`. |
+| `MaxLabels` | Sets the maximum number of selected titles displayed in the trigger before summarizing the remaining count. Must be `1` or more. Defaults to `null`, which displays all selected titles. |
+| `Placeholder` | Sets the text displayed in the trigger while nothing is selected. Defaults to `null`, which uses `"Choose"` followed by the field's label (such as `"Choose tags"`). |
+| `SearchPlaceholder` | Sets the hint text displayed in the search input. Defaults to `null`, which uses `"Search..."`. |
+| `AllowClear` | Controls whether users can clear all selected records. Defaults to `null`, which allows clearing for collection fields. |
+| `ShowMedia` | Controls whether each result's media is displayed in the popup. Defaults to `true`. |
+| `PageSize` | Sets the number of records loaded per page. When more records follow, the popup displays a **Load more** button at the end of the list. Defaults to `20`. |
+| `MinimumSearchLength` | Sets the number of characters users must enter before the popup searches. Defaults to `0`, which loads records as soon as the popup opens. |
+| `Presentation` | Controls how the popup list is presented using `SelectPresentation` (in `StellarAdmin.UI`): `SelectPresentation.Popover` (the default) opens beside the trigger, `SelectPresentation.Sheet` opens a bottom sheet, and `SelectPresentation.Auto` opens a bottom sheet on small touch screens and a popover elsewhere. |
 
-Call `EnableCreate()` on the multi-lookup builder to let users create a related record directly from the sheet. Enabling creation displays a **New** button in the sheet footer and inside the sheet when a search finds no results. Activating the **New** button opens the related resource's create page in a sheet and selects the new record once saved, following the same rules described in [creating a record from a lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup).
+Call `EnableCreate()` on the lookup builder to let users create a related record directly from the field. By default (`LookupSelectCreatePlacement.Popup`), enabling creation displays a **New** button in the popup footer and inside the popup when a search finds no results. Pass `LookupSelectCreatePlacement.Trigger` to display a **New** icon button beside the trigger instead, or `LookupSelectCreatePlacement.Both` to display the button in both places. Activating the **New** button opens the related resource's create page in a side sheet and selects the new record once saved, following the same rules described in [creating a record from a lookup](/docs/admin/foreign-keys#creating-a-record-from-a-lookup).
 
 ## Limiting the number of records
 
@@ -127,20 +121,19 @@ StellarAdmin edits many-to-many skip navigations that point directly to the rela
 
 - A navigation to a join entity with extra columns, such as `Trip.TripGuides` pointing to a `TripGuide` entity.
 - A navigation to an entity with a composite primary key.
-- A many-to-many navigation with no configured editor in an [inline row](/docs/admin/data-layouts/tables/inline-editing), because the default multi-lookup has no inline cell editor. Configure `UseSelectEditor()` to edit a many-to-many navigation in an inline row.
 
 For a join entity with its own columns or a composite key, bind a list of keys on a form model as described in [selecting related records on a form model](#selecting-related-records-on-a-form-model) and save the join rows in your save event or handler.
 
 ## Selecting related records on a form model
 
-On a [form model](/docs/admin/custom-models) that wraps the entity, a many-to-many navigation read through the entity (such as `form.Trip.Tags`) renders as a multi-lookup automatically, just as it does on the entity itself.
+On a [form model](/docs/admin/custom-models) that wraps the entity, a many-to-many navigation read through the entity (such as `form.Trip.Tags`) renders as a lookup automatically, just as it does on the entity itself.
 
-A property defined directly on a form model, or on a form model saved with a custom handler, is not part of your EF Core model, so StellarAdmin cannot infer the related resource. Call `UseResource<TResource>()` on the multi-lookup or choice editor to specify the related resource type.
+A property defined directly on a form model, or on a form model saved with a custom handler, is not part of your EF Core model, so StellarAdmin cannot infer the related resource. Call `UseResource<TResource>()` on the lookup or choice editor to specify the related resource type.
 
-The example below configures a multi-lookup for a form model's `TagIds` property, which holds a list of selected tag keys:
+The example below configures a lookup for a form model's `TagIds` property, which holds a list of selected tag keys:
 
 ```cs
-fields.Add(form => form.TagIds).UseMultiLookupSheetEditor(lookup =>
+fields.Add(form => form.TagIds).UseLookupSelectEditor(lookup =>
 {
     lookup.UseResource<TripTag>();
 });

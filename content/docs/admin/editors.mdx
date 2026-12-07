@@ -21,7 +21,7 @@ A field's *editor* is the control users interact with to enter the field's value
 | Array or list of strings or non-nullable numbers (except `byte[]`), such as `List<string>` or `int[]` | List editor |
 | `Dictionary<TKey, TValue>` or `IDictionary<TKey, TValue>` with a string or enum key and a string, number or enum value | Dictionary editor |
 | Foreign key to a registered resource (EF Core) | Lookup |
-| Many-to-many navigation to a registered resource (EF Core) | Multi-lookup |
+| Many-to-many navigation to a registered resource (EF Core) | Lookup (multi-select) |
 
 ## Choosing another editor
 
@@ -55,7 +55,7 @@ The table below lists every built-in editor method and its documentation page:
 | Native select, custom select, radio group, segmented control | `UseNativeSelectEditor()`, `UseSelectEditor()`, `UseRadioGroupEditor()`, `UseSegmentedControlEditor()` | [Choices](/docs/admin/choice-editors) |
 | Checkbox group, toggle group | `UseCheckboxGroupEditor()`, `UseToggleGroupEditor()` | [Choices](/docs/admin/choice-editors) |
 | List, dictionary | `UseListEditor()`, `UseDictionaryEditor()` | [Lists and dictionaries](/docs/admin/list-and-dictionary-editors) |
-| Lookup, multi-lookup | `UseLookupSheetEditor()`, `UseMultiLookupSheetEditor()` | [Selecting a related record](/docs/admin/foreign-keys), [Selecting several related records](/docs/admin/many-to-many) |
+| Lookup (single and multi-select) | `UseLookupSelectEditor()` | [Selecting a related record](/docs/admin/foreign-keys), [Selecting several related records](/docs/admin/many-to-many) |
 | Image | `UseImageEditor()` | [Images](/docs/admin/image-editor) |
 | Rich text | `UseRichTextEditor()` | [Rich text](/docs/admin/rich-text-editor) |
 | Icon | `UseIconEditor()` | [Icons](/docs/admin/icon-editor) |
@@ -66,7 +66,7 @@ When none of the built-in editors fit your needs, you can build [custom editors]
 
 ## Adding CSS classes
 
-Every editor exposes a `ClassNames` property that adds CSS classes to specific parts of the rendered editor: `Root`, `Content`, `Label`, `Control`, `Description` and `Error`. Some editors expose additional part properties, such as `Mark`, `MarkLabel`, `Marks` and `Value` on `SliderEditor`, `Image` and `Note` on `ImageEditor`, `Media` on choice editors, `Trigger`, `Popover` and `Item` on `SelectEditor`, and `Option` on `RadioGroupEditor`.
+Every editor exposes a `ClassNames` property that adds CSS classes to specific parts of the rendered editor: `Root`, `Content`, `Label`, `Control`, `Description` and `Error`. Some editors expose additional part properties, such as `Mark`, `MarkLabel`, `Marks` and `Value` on `SliderEditor`, `Image` and `Note` on `ImageEditor`, `Media` on choice editors and `LookupSelectEditor`, `Trigger`, `Popover` and `Item` on `SelectEditor` and `LookupSelectEditor`, and `Option` on `RadioGroupEditor`.
 
 The example below adds a CSS class to the textarea control for `Summary`:
 

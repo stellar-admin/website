@@ -19,7 +19,7 @@ admin.AddEfCoreResource<Destination>(resource =>
 
         fields.Add(destination => destination.CityId)
             .DependsOn(destination => destination.CountryId)
-            .UseLookupSheetEditor(lookup =>
+            .UseLookupSelectEditor(lookup =>
             {
                 lookup.UseResource<City>(items => items.Where((city, destination) =>
                     city.CountryId == destination.CountryId));
@@ -32,9 +32,9 @@ admin.AddEfCoreResource<Destination>(resource =>
 
 When a user changes the country, StellarAdmin clears the city field's value and reloads its options for the new country. While no country is selected, the city field is disabled and displays `"Select Country first"`.
 
-The screenshot below shows the country lookup enabling the city lookup and filtering its sheet to Japan's cities:
+The screenshot below displays the country lookup enabling the city lookup and filtering its popup to Japan's cities:
 
-<Screenshot name="dependent-fields-cities" alt="Choosing Japan in the country lookup enables the city lookup, whose sheet lists only Japan's cities, and Kyoto is chosen" />
+<Screenshot name="dependent-fields-cities" alt="Choosing Japan in the country lookup enables the city lookup, whose popup lists only Japan's cities, and Kyoto is selected" />
 
 `DependsOn()` works with every choice editor and lookup editor on create pages, edit pages, and [inline rows](/docs/admin/data-layouts/tables/inline-editing). Call `DependsOn()` once for each parent field when a field depends on several fields. Dependencies can also chain across multiple levels, such as a neighborhood depending on a city that depends on a country.
 
@@ -48,7 +48,7 @@ In the incomplete example below, the city filter reads both `CountryId` and `Req
 // Incomplete: RequiresAirport is not declared with DependsOn()
 fields.Add(destination => destination.CityId)
     .DependsOn(destination => destination.CountryId)
-    .UseLookupSheetEditor(lookup =>
+    .UseLookupSelectEditor(lookup =>
     {
         lookup.UseResource<City>(items => items.Where((city, destination) =>
             city.CountryId == destination.CountryId
@@ -64,7 +64,7 @@ The example below fixes the issue by calling `DependsOn()` for both `CountryId` 
 fields.Add(destination => destination.CityId)
     .DependsOn(destination => destination.CountryId)
     .DependsOn(destination => destination.RequiresAirport)
-    .UseLookupSheetEditor(lookup =>
+    .UseLookupSelectEditor(lookup =>
     {
         lookup.UseResource<City>(items => items.Where((city, destination) =>
             city.CountryId == destination.CountryId
@@ -88,7 +88,7 @@ fields.Add(destination => destination.CityId)
     {
         country.EmptyText = "Select a country to see its cities";
     })
-    .UseLookupSheetEditor(/* ... */);
+    .UseLookupSelectEditor(/* ... */);
 ```
 
 ## Loading dependent options from a service
@@ -154,7 +154,7 @@ Pass an expression that reads the argument from the form's model to `UseSource<T
 ```cs
 fields.Add(guide => guide.HomeAirport)
     .DependsOn(guide => guide.CountryId)
-    .UseLookupSheetEditor(lookup =>
+    .UseLookupSelectEditor(lookup =>
     {
         lookup.UseSource<CountryAirportSource>(guide => guide.CountryId);
     });
