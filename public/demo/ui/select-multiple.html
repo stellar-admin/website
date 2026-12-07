@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.1gr5lsipf8.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.anz0gg7ddt.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="w-full max-w-sm min-h-[300px]">
+    <!-- code begin -->
+    <div class="sa-field" data-orientation="vertical" data-slot="field"><label for="sa-9086fe6a66cc974ec140084384b320a8f32034f4cd6b1165cdb9197c8d7e69716503-trigger" class="sa-label sa-field-label" data-slot="field-label">Languages</label><ui-select id="select-multiple" data-slot="select" data-size="default" multiple="" placeholder="Select languages" class="sa-select" default-value="en, ja">
+        <ui-select-trigger><button type="button" data-slot="select-trigger" data-size="default" id="sa-9086fe6a66cc974ec140084384b320a8f32034f4cd6b1165cdb9197c8d7e69716503-trigger" class="sa-select-trigger">
+            <ui-select-value data-slot="select-value" max-labels="2" class="sa-select-value"></ui-select-value>
+        <svg class="sa-select-trigger-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button></ui-select-trigger>
+        <ui-select-content hidden="" data-slot="select-content" class="sa-select-content">
+            <ui-select-select-all data-slot="select-select-all" class="sa-select-select-all">Select all<span aria-hidden="true" class="sa-select-select-all-indicator sa-select-select-all-check"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span><span aria-hidden="true" class="sa-select-select-all-indicator sa-select-select-all-mixed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /></svg></span></ui-select-select-all>
+            <ui-select-separator data-slot="select-separator" class="sa-select-separator"></ui-select-separator>
+            <ui-select-item value="en" data-slot="select-item" data-selected="" class="sa-select-item">English<ui-select-item-indicator class="sa-select-item-indicator" data-selected="" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="fr" data-slot="select-item" class="sa-select-item">French<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="de" data-slot="select-item" class="sa-select-item">German<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="ja" data-slot="select-item" data-selected="" class="sa-select-item">Japanese<ui-select-item-indicator class="sa-select-item-indicator" data-selected="" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="es" data-slot="select-item" class="sa-select-item">Spanish<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+        </ui-select-content>
+    <script src="/demo/ui/assets/select.oyuvu612br.js" type="module"></script></ui-select></div>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>

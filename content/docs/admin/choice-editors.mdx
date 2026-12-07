@@ -9,7 +9,7 @@ StellarAdmin provides five choice editors for selecting one or more values from 
 
 | Editor | Use it for |
 | --- | --- |
-| `UseSelectEditor()` | Selecting a single item from a dropdown list. This is the default for non-flags enums and `bool?`. |
+| `UseNativeSelectEditor()` | Selecting a single item from a dropdown list. This is the default for non-flags enums and `bool?`. |
 | `UseRadioGroupEditor()` | Selecting a single value with every option visible and room for descriptions and media. |
 | `UseSegmentedControlEditor()` | Selecting a single value from two to five short options displayed in a row. |
 | `UseCheckboxGroupEditor()` | Selecting multiple values from a list on an array or collection property. |
@@ -68,7 +68,7 @@ The table below lists the `UseItems()` overloads available on choice editors:
 The example below loads airports on each request from a service registered with dependency injection:
 
 ```cs
-fields.Add(guide => guide.HomeAirport).UseSelectEditor(select =>
+fields.Add(guide => guide.HomeAirport).UseNativeSelectEditor(select =>
     select.UseItems(async (services, cancellationToken) =>
     {
         var airports = services.GetRequiredService<AirportDirectory>();
@@ -180,7 +180,7 @@ Radio groups, checkbox groups, segmented controls and toggle groups display `Med
 The *empty option* lets users clear or leave a single-value field unset. By default (`EmptyChoice.Auto`), StellarAdmin adds an empty option labeled `"Not set"` for optional (nullable) properties. Set `EmptyChoiceText` to change the label, and set `EmptyChoice` to control when the empty option appears. The example below always includes an empty option labeled `"No guide yet"`:
 
 ```cs
-fields.Add(trip => trip.LeadGuideId).UseSelectEditor(select =>
+fields.Add(trip => trip.LeadGuideId).UseNativeSelectEditor(select =>
 {
     select.EmptyChoice = EmptyChoice.Include;
     select.EmptyChoiceText = "No guide yet";

@@ -135,7 +135,7 @@ For example, suppose your EF Core model includes a `Country` entity that is not 
 ```cs
 using StellarAdmin.EntityFrameworkCore;
 
-fields.Add(destination => destination.CountryId).UseSelectEditor(select =>
+fields.Add(destination => destination.CountryId).UseNativeSelectEditor(select =>
 {
     select.UseItems<Country>(country => country.Id, country => country.Name);
 });

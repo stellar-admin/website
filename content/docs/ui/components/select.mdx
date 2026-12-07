@@ -1,11 +1,12 @@
 ---
 title: Select
-description: Displays a list of options for the user to pick from
+description: Displays a composable dropdown list for choosing one or more options
+uiSdk: select
 ---
 
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
 
-A select lets the user choose an option from a native dropdown list. Use `<sa-select>` for styled `<select>` controls with option groups, sizing, validation states, and implicit field wrappers.
+A select lets the user choose one or more options from a themed popup or bottom sheet. Use `<sa-select>` when you need custom option styling, icons, search filtering, a clear button, multiple selection, or mobile sheet presentation, or use [Native Select](native-select) for a zero-JavaScript browser `<select>`.
 
 <Demo src="/demo/ui/select-intro.html">
   <include>./_include/select-intro.mdx</include>
@@ -13,21 +14,46 @@ A select lets the user choose an option from a native dropdown list. Use `<sa-se
 
 ## Usage
 
-Place native `<option>` elements inside `<sa-select>`:
+**Composable structure** (for icons, search, clear button, multiple selection, or custom positioning):
 
-```razor
-<sa-select asp-for="...">
-    <option value="...">...</option>
-</sa-select>
+```text
+sa-select
+├── sa-select-trigger
+│   ├── sa-select-value-icon
+│   └── sa-select-value
+├── sa-select-clear
+└── sa-select-content
+    ├── sa-select-input
+    ├── sa-select-empty
+    ├── sa-select-list
+    │   ├── sa-select-select-all
+    │   ├── sa-select-group
+    │   │   ├── sa-select-item
+    │   │   │   ├── sa-select-item-icon
+    │   │   │   └── sa-select-item-text
+    │   │   └── sa-select-item
+    │   └── sa-select-separator
+    ├── sa-select-status
+    └── sa-select-arrow
 ```
 
-Bind `<sa-select>` with `asp-for` and populate options with `<option>` child elements, `asp-items`, or both (child options render before `asp-items`).
+**Shorthand structure** (for model-bound or data-driven option lists):
+
+```razor
+<sa-select asp-for="CabinClass" asp-items="@Html.GetEnumSelectList<CabinClass>()" placeholder="Select cabin class" />
+```
+
+Leave `<sa-select-trigger />` empty to render `<sa-select-value>` and the dropdown indicator automatically, or place `<sa-select-value-icon />` and `<sa-select-value />` inside it to customize the trigger display. Place `<sa-select-clear />` beside `<sa-select-trigger>` directly inside `<sa-select>`, never inside the trigger button. When using `<sa-select-input>`, wrap options in `<sa-select-list>` so the search input stays pinned above the scrollable list.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-select" element="ui-select" name="Select" page="select" />
 
 ## Examples
 
 ### Model binding
 
-Bind `<sa-select>` with `asp-for` and `asp-items` to populate options from an enum or collection and wrap the select in an implicit [Field](field) with its label and description derived from `[Display]` metadata. Set `wrap-in-field="false"` to opt out of the implicit field wrapper.
+Pass `asp-for` and `asp-items` directly to `<sa-select>` for shorthand rendering. StellarAdmin.UI automatically renders the trigger, popup panel, `SelectListGroup` headings, and an implicit [Field](field) with the label and description from `[Display]` metadata.
 
 <Demo src="/demo/ui/select-model-binding.html">
   <Tabs items={["Razor", "Model"]}>
@@ -51,79 +77,80 @@ Bind `<sa-select>` with `asp-for` and `asp-items` to populate options from an en
 
 ### Model binding validation
 
-When a bound select fails ASP.NET Core model validation, the implicit field marks the select invalid and displays the validation message from `ModelState`.
+When a bound select fails ASP.NET Core model validation, the implicit field marks the trigger button invalid and displays the validation message from `ModelState`.
 
 <Demo src="/demo/ui/select-validation.html">
-    <Tabs items={["Razor", "Model"]}>
-        <Tab value="Razor">
-        <include>./_include/select-validation.mdx</include>
-        </Tab>
-        <Tab value="Model">
-        ```cs
-        public class BookingFormValidationModel
-        {
-            [Display(
-                Name = "Cabin Class",
-                Description = "Higher classes offer more legroom, priority boarding, and flexible refund policies."
-            )]
-            [Required(ErrorMessage = "Please select a valid cabin class")]
-            public CabinClass? CabinClass { get; set; }
-        }
-        ```
-        </Tab>
-    </Tabs>
-</Demo>
-
-### With field
-
-When you are not using model binding, wrap `<sa-select>` inside explicit [Field](field) Tag Helpers to control the markup directly.
-
-<Demo src="/demo/ui/select-field-explicit.html">
-  <include>./_include/select-field-explicit.mdx</include>
-</Demo>
-
-### Implicit field
-
-Set `label` and `description` directly on an unbound `<sa-select>` to wrap it in an implicit [Field](field) without writing the field tags yourself.
-
-<Demo src="/demo/ui/select-field-implicit.html">
-  <include>./_include/select-field-implicit.mdx</include>
-</Demo>
-
-### Manual validation
-
-For an unbound select, set `aria-invalid="true"` to highlight the select in its error state. Display the error message with `<sa-field-error>` in an explicit field, or with the `error` attribute in an implicit field (which also sets `aria-invalid="true"` automatically).
-
-<Demo src="/demo/ui/select-manual-validation-explicit.html">
-  <Tabs items={["Using Explicit Field", "Using Implicit Field"]}>
-    <Tab value="Using Explicit Field">
-      <include>./_include/select-manual-validation-explicit.mdx</include>
+  <Tabs items={["Razor", "Model"]}>
+    <Tab value="Razor">
+      <include>./_include/select-validation.mdx</include>
     </Tab>
-    <Tab value="Using Implicit Field">
-      <include>./_include/select-manual-validation-implicit.mdx</include>
+    <Tab value="Model">
+    ```cs
+    public class BookingFormValidationModel
+    {
+        [Display(
+            Name = "Cabin Class",
+            Description = "Higher classes offer more legroom, priority boarding, and flexible refund policies."
+        )]
+        [Required(ErrorMessage = "Please select a valid cabin class")]
+        public CabinClass? CabinClass { get; set; }
+    }
+    ```
     </Tab>
   </Tabs>
 </Demo>
 
-### Sizes
-
-Set `size` to `SelectSize.Default` (the default) or `SelectSize.Small` for a more compact control.
-
-<Demo src="/demo/ui/select-sizes.html">
-  <include>./_include/select-sizes.mdx</include>
-</Demo>
-
 ### Groups
 
-Use native `<optgroup>` elements inside `<sa-select>` to group related options under headings.
+Group related options with `<sa-select-group title="...">` and add visual breaks between sections with `<sa-select-separator />`.
 
 <Demo src="/demo/ui/select-groups.html">
   <include>./_include/select-groups.mdx</include>
 </Demo>
 
+### Icons
+
+Wrap each option's icon in `<sa-select-item-icon>` so it does not affect typeahead or search text. Add `<sa-select-value-icon />` inside `<sa-select-trigger>` alongside `<sa-select-value />` to display the chosen option's icon in the trigger as well.
+
+<Demo src="/demo/ui/select-icons.html">
+  <include>./_include/select-icons.mdx</include>
+</Demo>
+
+### Search
+
+Add `<sa-select-input />` and `<sa-select-empty>` inside `<sa-select-content>` and place the options inside `<sa-select-list>` to filter options as the user types. Wrap option text in `<sa-select-item-text>` to highlight matching characters, and groups with no matching options hide automatically.
+
+<Demo src="/demo/ui/select-search.html">
+  <include>./_include/select-search.mdx</include>
+</Demo>
+
+### Clearable
+
+Place `<sa-select-clear />` beside `<sa-select-trigger>` to let users reset the selection back to the placeholder. In shorthand mode, set `clearable="true"` on `<sa-select>` instead.
+
+<Demo src="/demo/ui/select-clearable.html">
+  <include>./_include/select-clearable.mdx</include>
+</Demo>
+
+### Multiple
+
+Set `multiple="true"` (or bind `asp-for` to a collection property) to allow selecting several options while keeping the popup open. Add `<sa-select-select-all>` to toggle every enabled option at once, and set `max-labels` on `<sa-select-value>` to summarize long selections.
+
+<Demo src="/demo/ui/select-multiple.html">
+  <include>./_include/select-multiple.mdx</include>
+</Demo>
+
+### Sizes
+
+Set `size` to `SelectSize.Default` (the default) or `SelectSize.Small` for a more compact trigger.
+
+<Demo src="/demo/ui/select-sizes.html">
+  <include>./_include/select-sizes.mdx</include>
+</Demo>
+
 ### Disabled
 
-Add `disabled` to prevent the user from opening the select and omit its value from form submission.
+Set `disabled="true"` on `<sa-select>` to prevent focusing or changing the control and omit its value from form submission. Set `disabled="true"` on individual `<sa-select-item>` elements to skip them during keyboard and pointer selection.
 
 <Demo src="/demo/ui/select-disabled.html">
   <include>./_include/select-disabled.mdx</include>
@@ -131,23 +158,68 @@ Add `disabled` to prevent the user from opening the select and omit its value fr
 
 ### Read only
 
-Add `readonly` to display the selected option without letting the user change it. A read-only select hides its dropdown icon, remains focusable, and posts its value without opening. Because browsers ignore `readonly` on `<select>`, `<sa-select>` adds inline `onmousedown` and `onkeydown` handlers and sets `aria-readonly="true"` automatically.
+Set `readonly="true"` to keep the select focusable and post its value with the form while preventing any value changes. A read-only select hides its dropdown indicator.
 
 <Demo src="/demo/ui/select-read-only.html">
   <include>./_include/select-read-only.mdx</include>
 </Demo>
 
+### Sheet presentation
+
+Set `presentation="SelectPresentation.Sheet"` to open the options in a swipeable bottom sheet, or `SelectPresentation.Auto` to switch to a bottom sheet on small touch screens while keeping a popover on larger viewports.
+
+<Demo src="/demo/ui/select-presentation.html">
+  <include>./_include/select-presentation.mdx</include>
+</Demo>
+
+## JavaScript API
+
+Give `<sa-select>` an `id` and retrieve it with `document.getElementById()`. When reading properties or calling `.api` immediately after page load, wait for the custom element with `await customElements.whenDefined(el.localName)`.
+
+### Listening for changes
+
+Listen for the `valuechange` event on the `<sa-select>` element to react when the user picks or clears an option. The requested value is in `event.detail.value` before it commits to `el.value`, and calling `event.preventDefault()` cancels the change.
+
+<Demo src="/demo/ui/select-change-event.html">
+  <include>./_include/select-change-event.mdx</include>
+</Demo>
+
+The following table lists the main properties and controller methods exposed on the `<sa-select>` element:
+
+| Member | Description |
+| --- | --- |
+| `value` | The current selected value (`string \| null` in single mode, `string[]` in multiple mode). Assigning a value updates the selection. |
+| `open` | Whether the popup list is open. Assigning a boolean opens or closes it. |
+| `query` | The current text in `<sa-select-input>`. |
+| `items` | Data items array (`ListData`) for programmatic, async, or virtualized option lists. |
+| `api.open()`, `api.close()`, `api.toggle()`, `api.setOpen(open)` | Opens, closes, or toggles the popup list. `api.open()` resolves when the list closes. |
+| `api.getValue()`, `api.setValue(value)`, `api.clear()` | Reads, updates, or clears the selected value. |
+| `api.getQuery()`, `api.setQuery(query)` | Reads or updates the search query. |
+| `api.focus()` | Moves focus to the trigger button. |
+
+The following table lists the custom events dispatched on the `<sa-select>` element. None of these events bubble:
+
+| Event | Cancelable | `event.detail` |
+| --- | --- | --- |
+| `valuechange` | Yes | `{ value, reason, event, source }` when the selection is about to change. |
+| `openchange` | Yes | `{ value, reason, event, source }` when the popup is about to open or close. |
+| `openchangecomplete` | No | `{ value }` after the open or close animation finishes. |
+| `querychange` | Yes | `{ value, reason, event, source }` when the search input text changes. |
+| `highlight` | No | `{ value, index, event }` when the highlighted option changes. |
+| `loadmore` | No | Fires when navigation or scrolling reaches the last item for async pagination. |
+| `dismissattempt` | No | `{ reason, event }` when `dismissible="false"` blocks a dismissal. |
+
 ## Accessibility
 
-`<sa-select>` renders a native `<select>` element, so focus movement with <kbd>Tab</kbd>, opening with <kbd>Space</kbd>, choosing options with <kbd>Up Arrow</kbd> and <kbd>Down Arrow</kbd>, confirming with <kbd>Enter</kbd>, closing with <kbd>Esc</kbd>, and screen reader announcements follow native browser behavior. The dropdown icon is marked `aria-hidden="true"`.
+`<sa-select>` implements the [WAI-ARIA select-only combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/examples/combobox-select-only/). The trigger button receives `role="combobox"` and controls the popup `role="listbox"`, while options receive `role="option"` and `aria-selected`.
 
-When `<sa-select>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI automatically connects the `<label>` via `for`, links the generated description and error message via `aria-describedby`, and sets `aria-invalid="true"` when invalid. Adding `readonly` also sets `aria-readonly="true"` unless you provide your own value.
+When the trigger is focused and closed, pressing <kbd>Space</kbd>, <kbd>Enter</kbd>, or <kbd>Down Arrow</kbd> opens the list, and typing characters selects the matching option without opening the popup. While open, <kbd>Up Arrow</kbd> and <kbd>Down Arrow</kbd> move through enabled options, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last options, <kbd>Enter</kbd> or <kbd>Space</kbd> selects the highlighted option, and <kbd>Esc</kbd> closes the popup and returns focus to the trigger.
 
-When rendering `<sa-select>` without an implicit field, associate a `<label>` using `for` (or supply `aria-label`), link explicit help text or errors with `aria-describedby`, and set `aria-invalid="true"` manually for unbound validation errors.
+When `<sa-select>` renders an implicit field (via `asp-for`, `label`, `description`, or `error`), StellarAdmin.UI connects the `<label>` to the trigger button via `for`, links description and error text via `aria-describedby`, and sets `aria-invalid="true"` on the trigger button when invalid. When rendering `<sa-select>` without a visible label, supply `aria-label` on `<sa-select>` or `<sa-select-trigger>`.
 
 ## Part classes
 
-Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-select>` using `class-names`. Each property accepts an optional string of space-separated CSS classes that are appended to the part's existing classes.
+Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-select>` using `class-names`. Each property accepts an optional string of space-separated CSS classes appended to that part.
 
 <Demo src="/demo/ui/select-class-names.html">
   <Tabs items={["Razor", "CSS"]}>
@@ -156,7 +228,7 @@ Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
     </Tab>
     <Tab value="CSS">
       ```css
-      .travel-field {
+      .travel-select-field {
           --travel-accent: #0f766e;
           padding: 1rem;
           border-left: 4px solid var(--travel-accent);
@@ -164,26 +236,28 @@ Pass a `SelectClassNames` instance from the `StellarAdmin.UI` namespace to `<sa-
           background: color-mix(in srgb, var(--travel-accent) 8%, transparent);
       }
 
-      .dark .travel-field {
+      .dark .travel-select-field {
           --travel-accent: #5eead4;
       }
 
-      .travel-label {
+      .travel-select-label {
           color: var(--travel-accent);
           font-weight: 700;
           letter-spacing: 0.06em;
           text-transform: uppercase;
       }
 
-      .travel-help {
+      .travel-select-help {
           color: var(--travel-accent);
           font-style: italic;
       }
 
-      .travel-select-control {
-          outline: 2px solid var(--travel-accent);
-          outline-offset: 2px;
-          border-radius: 0.75rem;
+      .travel-select-trigger {
+          border-color: var(--travel-accent);
+      }
+
+      .travel-select-popover {
+          border-color: var(--travel-accent);
       }
       ```
     </Tab>
@@ -199,89 +273,395 @@ The following table lists the properties of `SelectClassNames` and the elements 
 | `Description` | The generated help text, when rendered. |
 | `Error` | The generated validation message element, when rendered. |
 | `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
-| `Control` | The wrapper `<div>` around the `<select>` and its dropdown icon. |
+| `Control` | The `<ui-select>` root element. |
+| `Trigger` | The trigger `<button>` element. |
+| `Popover` | The `<ui-select-content>` popup panel. |
+| `Item` | Each `<ui-select-item>` option element. |
 
-`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. With `wrap-in-field="false"`, apply `class` directly to any field elements you compose yourself, while `Control` still applies. For shared behavior and a styled example, see [Field part classes](field#part-classes).
+`Root`, `Label`, `Description`, `Error`, and `Content` are inherited from `FieldClassNames` and only style generated field elements. For shared behavior and a styled example, see [Field part classes](field#part-classes).
 
 ## API Reference
 
 ### `<sa-select>`
 
-Renders a native `<select>` element and a decorative dropdown icon inside a wrapper `<div>`. Standard `<select>` attributes (such as `id`, `disabled`, `readonly`, `required`, `multiple`, and `aria-*`) are forwarded to the `<select>` element, while `class` is applied to the wrapper `<div>`. When `asp-for` or `asp-items` is set, `<sa-select>` delegates to the [ASP.NET Core Select Tag Helper](https://learn.microsoft.com/en-us/aspnet/core/mvc/views/working-with-forms#the-select-tag-helper) to generate options and select the current value.
+Renders the `<ui-select>` form-associated root element and loads `select.js` automatically. Accessibility attributes (`aria-label`, `aria-labelledby`, `aria-describedby`, and `aria-invalid`) written on `<sa-select>` are forwarded to the trigger button.
 
 <TypeTable
   type={{
     "asp-for": {
-      description: "The model property that the select is bound to.",
+      description: "The model property that the select is bound to. Collection properties automatically enable multiple selection.",
       type: "ModelExpression",
     },
     "asp-items": {
-      description: "A collection of SelectListItem objects used to populate the options. Child option elements, if any, render before these options.",
+      description: "A collection of SelectListItem objects used for shorthand rendering when no <sa-select-content> is composed.",
       type: "IEnumerable<SelectListItem>",
+    },
+    "auto-complete": {
+      description: "A browser autofill hint such as country.",
+      type: "string",
     },
     "class-names": {
       description: "Additional CSS classes for individual parts. See Part classes above.",
       type: "SelectClassNames",
     },
+    clearable: {
+      description: "Whether shorthand rendering adds a clear button beside the auto-generated trigger.",
+      type: "bool",
+      default: "false",
+    },
+    "clear-label": {
+      description: "Accessible label for the auto-generated clear button in shorthand mode.",
+      type: "string",
+      default: "\"Clear selection\"",
+    },
     "column-span": {
-      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column. Limited to the grid's column count at each width.",
+      description: "The number of columns the field spans in an <sa-grid>, from 1 to 12, or full for every column.",
       type: "string",
       default: "1",
     },
     "column-span-sm": {
-      description: "The number of columns the field spans when the grid is at least 30rem wide. Defaults to the span at the smallest width.",
+      description: "The number of columns the field spans when the grid is at least 30rem wide.",
       type: "string",
     },
     "column-span-md": {
-      description: "The number of columns the field spans when the grid is at least 40rem wide. Defaults to the span at 30rem.",
+      description: "The number of columns the field spans when the grid is at least 40rem wide.",
       type: "string",
     },
     "column-span-lg": {
-      description: "The number of columns the field spans when the grid is at least 56rem wide. Defaults to the span at 40rem.",
+      description: "The number of columns the field spans when the grid is at least 56rem wide.",
       type: "string",
     },
     "column-start": {
-      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto to follow the previous item. Ignored when the grid has one column or the field would extend past the last column.",
+      description: "The column the field starts at in an <sa-grid>, from 1 to 12, or auto.",
       type: "string",
       default: "auto",
     },
     "column-start-sm": {
-      description: "The column the field starts at when the grid is at least 30rem wide. Defaults to the start at the smallest width.",
+      description: "The column the field starts at when the grid is at least 30rem wide.",
       type: "string",
     },
     "column-start-md": {
-      description: "The column the field starts at when the grid is at least 40rem wide. Defaults to the start at 30rem.",
+      description: "The column the field starts at when the grid is at least 40rem wide.",
       type: "string",
     },
     "column-start-lg": {
-      description: "The column the field starts at when the grid is at least 56rem wide. Defaults to the start at 40rem.",
+      description: "The column the field starts at when the grid is at least 56rem wide.",
+      type: "string",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the popup instead of rendering it in place.",
       type: "string",
     },
     description: {
-      description: "The field's description. Defaults to the description from the bound property's metadata.",
+      description: "The field's description. Defaults to the bound property's metadata description.",
       type: "string",
     },
+    disabled: {
+      description: "Disables the select so it cannot be focused, changed, or submitted.",
+      type: "bool",
+      default: "false",
+    },
+    dismissible: {
+      description: "Whether Esc, an outside press, or focus leaving can close the popup.",
+      type: "bool",
+      default: "true",
+    },
     error: {
-      description: "An error message to display for the field. Setting this attribute also marks the select as invalid.",
+      description: "An error message to display for the field. Setting this also marks the trigger invalid.",
+      type: "string",
+    },
+    filter: {
+      description: "How a searchable select filters items as the user types.",
+      type: "SelectFilter",
+      typeDescription: "SelectFilter.Contains | SelectFilter.StartsWith | SelectFilter.None",
+      default: "SelectFilter.Contains",
+    },
+    form: {
+      description: "The id of the form that the select's value submits with when placed outside that form.",
       type: "string",
     },
     label: {
       description: "The text of the field's label. Defaults to the display name of the bound property.",
       type: "string",
     },
+    loop: {
+      description: "Whether arrow keys wrap from the last option back to the first.",
+      type: "bool",
+      default: "true",
+    },
+    modal: {
+      description: "How an open select treats presses outside the popup.",
+      type: "SelectModal",
+      typeDescription: "SelectModal.Pointer | SelectModal.Modal | SelectModal.NonModal",
+      default: "SelectModal.Pointer",
+    },
+    multiple: {
+      description: "Whether multiple options can be selected. Defaults to true when asp-for binds a collection.",
+      type: "bool",
+      default: "false",
+    },
     name: {
-      description: "The name that the select's value is posted under. Defaults to the name of the bound property.",
+      description: "The form field name used when submitting. Defaults to the bound property's name.",
       type: "string",
     },
+    open: {
+      description: "Whether the popup starts open on initial render.",
+      type: "bool",
+      default: "false",
+    },
+    placeholder: {
+      description: "Text displayed in the trigger when nothing is selected.",
+      type: "string",
+    },
+    presentation: {
+      description: "How the select presents its options.",
+      type: "SelectPresentation",
+      typeDescription: "SelectPresentation.Popover | SelectPresentation.Sheet | SelectPresentation.Auto",
+      default: "SelectPresentation.Popover",
+    },
+    readonly: {
+      description: "Keeps the select focusable and posts its value while preventing changes.",
+      type: "bool",
+      default: "false",
+    },
+    required: {
+      description: "Requires a selection before form submission. Defaults to the bound property's required metadata.",
+      type: "bool",
+      default: "false",
+    },
     size: {
-      description: "The size of the select.",
+      description: "The size of the trigger button.",
       type: "SelectSize",
       typeDescription: "SelectSize.Default | SelectSize.Small",
       default: "SelectSize.Default",
     },
+    status: {
+      description: "The loading state of async options.",
+      type: "SelectStatus",
+      typeDescription: "SelectStatus.Idle | SelectStatus.Loading | SelectStatus.Error",
+      default: "SelectStatus.Idle",
+    },
+    value: {
+      description: "Initial selected value when unbound. Separate multiple values with commas.",
+      type: "string",
+    },
+    "virtual-focus": {
+      description: "Keeps DOM focus on the trigger while navigating options with aria-activedescendant.",
+      type: "bool",
+      default: "false",
+    },
     "wrap-in-field": {
-      description: "Whether to wrap the select in an implicit field with its label, description, and error. When not set, the select is wrapped when it has a label, description, error, or bound property and is not already inside a field.",
+      description: "Whether to wrap the select in an implicit field. Defaults to true when asp-for, label, description, or error is set outside a field.",
       type: "bool",
     },
   }}
 />
+
+### `<sa-select-trigger>`
+
+Renders `<ui-select-trigger>` around a `<button type="button">` with a dropdown indicator. When empty, it automatically renders `<ui-select-value>` inside the button.
+
+<TypeTable
+  type={{
+    disabled: {
+      description: "Disables the trigger button so it cannot open the list.",
+      type: "bool",
+      default: "false",
+    },
+    for: {
+      description: "The id of an <sa-select> to open when the trigger is placed outside the select.",
+      type: "string",
+    },
+    size: {
+      description: "The size of the trigger button. Defaults to the enclosing select's size.",
+      type: "SelectSize",
+      typeDescription: "SelectSize.Default | SelectSize.Small",
+      default: "SelectSize.Default",
+    },
+  }}
+/>
+
+### `<sa-select-value>`
+
+Renders `<ui-select-value>` inside `<sa-select-trigger>` to display the selected label or placeholder.
+
+<TypeTable
+  type={{
+    "max-labels": {
+      description: "Maximum number of selected labels displayed in a multi-select before summarizing the rest.",
+      type: "int",
+    },
+    placeholder: {
+      description: "Placeholder text shown when nothing is selected, overriding the select's placeholder.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-select-value-icon>`
+
+Renders `<ui-select-value-icon>` inside `<sa-select-trigger>` to mirror the selected option's `<sa-select-item-icon>`.
+
+### `<sa-select-clear>`
+
+Renders `<ui-select-clear>` around an icon button that resets the selection. Defaults to a close icon and `aria-label="Clear selection"` when empty.
+
+<TypeTable
+  type={{
+    "keep-mounted": {
+      description: "Keeps the clear button mounted in the DOM when nothing is selected.",
+      type: "bool",
+      default: "false",
+    },
+    size: {
+      description: "The size of the clear button. Defaults to the enclosing select's size.",
+      type: "SelectSize",
+      typeDescription: "SelectSize.Default | SelectSize.Small",
+      default: "SelectSize.Default",
+    },
+  }}
+/>
+
+### `<sa-select-content>`
+
+Renders the `<ui-select-content>` popup or bottom-sheet panel.
+
+<TypeTable
+  type={{
+    align: {
+      description: "How the popup aligns with its trigger.",
+      type: "SelectAlign",
+      typeDescription: "SelectAlign.Start | SelectAlign.Center | SelectAlign.End",
+      default: "SelectAlign.Start",
+    },
+    "align-item-with-trigger": {
+      description: "Overlaps the trigger so the selected option sits over it when space allows.",
+      type: "bool",
+      default: "false",
+    },
+    "align-offset": {
+      description: "Shift along the trigger in pixels.",
+      type: "int",
+      default: "0",
+    },
+    anchor: {
+      description: "A CSS selector for an element to position the popup against instead of its trigger.",
+      type: "string",
+    },
+    "arrow-padding": {
+      description: "Space kept between an <sa-select-arrow> and the popup's corners, in pixels.",
+      type: "int",
+      default: "6",
+    },
+    "collision-padding": {
+      description: "Space kept between the popup and viewport edges, in pixels.",
+      type: "int",
+      default: "8",
+    },
+    container: {
+      description: "A CSS selector for the element that hosts the popup instead of rendering it in place.",
+      type: "string",
+    },
+    "keep-mounted": {
+      description: "Keeps the closed popup mounted in the DOM, hidden.",
+      type: "bool",
+      default: "false",
+    },
+    side: {
+      description: "The side of the trigger that the popup opens on.",
+      type: "SelectSide",
+      typeDescription: "SelectSide.Top | SelectSide.Bottom | SelectSide.Left | SelectSide.Right | SelectSide.Start | SelectSide.End",
+      default: "SelectSide.Bottom",
+    },
+    "side-offset": {
+      description: "Gap between the trigger and the popup in pixels.",
+      type: "int",
+      default: "4",
+    },
+  }}
+/>
+
+### `<sa-select-input>`
+
+Renders `<ui-select-input>` around a search `<input>` with a leading search icon inside `<sa-select-content>`. Standard `<input>` attributes such as `placeholder` and `aria-label` are forwarded to the `<input>`.
+
+### `<sa-select-list>`
+
+Renders `<ui-select-list>` as the scrollable container for options when composed with `<sa-select-input>` or `<sa-select-status>`.
+
+### `<sa-select-empty>`
+
+Renders `<ui-select-empty>`, which displays when no options match the active search query.
+
+### `<sa-select-status>`
+
+Renders `<ui-select-status>` as a live region for loading, error, or result count text.
+
+### `<sa-select-select-all>`
+
+Renders `<ui-select-select-all>` in a multi-select to toggle every enabled option in its enclosing group or in the whole select. Defaults to `"Select all"` when empty.
+
+### `<sa-select-group>`
+
+Renders `<ui-select-group>` to group related options.
+
+<TypeTable
+  type={{
+    title: {
+      description: "Heading text rendered inside a <ui-select-group-label> above the group's options.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-select-item>`
+
+Renders `<ui-select-item>` with an automatic selection check indicator (`<ui-select-item-indicator>`).
+
+<TypeTable
+  type={{
+    disabled: {
+      description: "Prevents the option from being highlighted or selected.",
+      type: "bool",
+      default: "false",
+    },
+    index: {
+      description: "The option's index in the full list for virtualized rendering.",
+      type: "int",
+    },
+    label: {
+      description: "Text shown in the trigger and matched by typeahead when the option contains extra markup.",
+      type: "string",
+    },
+    value: {
+      description: "Value submitted and reported when this option is chosen. Defaults to the option's trimmed text.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-select-item-icon>`
+
+Renders `<ui-select-item-icon>` for a leading option icon excluded from typeahead and search text.
+
+<TypeTable
+  type={{
+    mirror: {
+      description: "Flips directional icons horizontally in right-to-left layouts.",
+      type: "bool",
+      default: "false",
+    },
+  }}
+/>
+
+### `<sa-select-item-text>`
+
+Renders `<ui-select-item-text>` to wrap plain option text and highlight search matches with `<mark>` elements.
+
+### `<sa-select-separator>`
+
+Renders `<ui-select-separator>` as a horizontal divider between options or groups.
+
+### `<sa-select-arrow>`
+
+Renders `<ui-select-arrow>` inside `<sa-select-content>` to point at the trigger.

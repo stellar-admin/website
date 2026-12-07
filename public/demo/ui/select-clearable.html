@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.1gr5lsipf8.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.anz0gg7ddt.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="w-full max-w-sm min-h-[240px]">
+    <!-- code begin -->
+    <div class="sa-field" data-orientation="vertical" data-slot="field"><label for="sa-fcbc046fec9e5b81982c044c458ca02fc0cc9946fa4b84b00b924eaa58809b1d6088-trigger" class="sa-label sa-field-label" data-slot="field-label">Cabin class</label><ui-select id="select-clearable" data-slot="select" data-size="default" placeholder="Any cabin" class="sa-select" default-value="business">
+        <ui-select-trigger><button type="button" data-slot="select-trigger" data-size="default" id="sa-fcbc046fec9e5b81982c044c458ca02fc0cc9946fa4b84b00b924eaa58809b1d6088-trigger" class="sa-select-trigger"><ui-select-value class="sa-select-value" data-slot="select-value"></ui-select-value><svg class="sa-select-trigger-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg></button></ui-select-trigger>
+        <ui-select-clear data-slot="select-clear"><button aria-label="Clear cabin class" type="button" class="sa-button sa-button-variant-outline sa-button-size-icon sa-select-clear" data-slot="button"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></ui-select-clear>
+        <ui-select-content hidden="" data-slot="select-content" class="sa-select-content">
+            <ui-select-item value="economy" data-slot="select-item" class="sa-select-item">Economy<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="premium-economy" data-slot="select-item" class="sa-select-item">Premium Economy<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="business" data-slot="select-item" data-selected="" class="sa-select-item">Business<ui-select-item-indicator class="sa-select-item-indicator" data-selected="" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+            <ui-select-item value="first" data-slot="select-item" class="sa-select-item">First Class<ui-select-item-indicator class="sa-select-item-indicator" data-slot="select-item-indicator"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></ui-select-item-indicator></ui-select-item>
+        </ui-select-content>
+    <script src="/demo/ui/assets/select.oyuvu612br.js" type="module"></script></ui-select></div>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>

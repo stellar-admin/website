@@ -2,16 +2,21 @@
 @{
     var partClasses = new SelectClassNames
     {
-        Root = "travel-field",
-        Label = "travel-label",
-        Description = "travel-help",
-        Control = "travel-select-control",
+        Root = "travel-select-field",
+        Label = "travel-select-label",
+        Description = "travel-select-help",
+        Trigger = "travel-select-trigger",
+        Popover = "travel-select-popover",
     };
 }
 
-<sa-select id="classes-cabin" label="Cabin class" description="Choose your preferred cabin." class-names="@partClasses">
-    <option value="economy">Economy</option>
-    <option value="business">Business</option>
-    <option value="first">First</option>
+<sa-select label="Cabin class" description="Choose your preferred cabin." value="premium-economy" class-names="@partClasses">
+    <sa-select-trigger />
+    <sa-select-content>
+        <sa-select-item value="economy">Economy</sa-select-item>
+        <sa-select-item value="premium-economy">Premium Economy</sa-select-item>
+        <sa-select-item value="business">Business</sa-select-item>
+        <sa-select-item value="first">First Class</sa-select-item>
+    </sa-select-content>
 </sa-select>
 ```
