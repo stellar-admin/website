@@ -9,12 +9,13 @@ Use pnpm as pinned in `package.json` and the checked-in lockfile. Do not introdu
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev
+pnpm format
 pnpm lint
 pnpm types:check
 pnpm build
 ```
 
-For application or MDX changes, run lint, type checking, and the production build; inspect affected pages. Formatting uses oxfmt and linting uses oxlint. Format only touched files. Preserve each file's encoding, BOM, and line endings. Write one line per Markdown/MDX prose paragraph; do not hard-wrap or reflow untouched prose.
+Always run `pnpm format` (or `pnpm exec oxfmt <touched-paths>`) before committing, as CI enforces `oxfmt --check` in `pnpm lint`. For application or MDX changes, run lint, type checking, and the production build; inspect affected pages. Formatting uses oxfmt and linting uses oxlint. Format only touched files. Preserve each file's encoding, BOM, and line endings. Write one line per Markdown/MDX prose paragraph; do not hard-wrap or reflow untouched prose.
 
 ## Content and exports
 

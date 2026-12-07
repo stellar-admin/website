@@ -58,7 +58,10 @@ const clientLoader = browserCollections.docs.createClientLoader({
       <DocsPage
         toc={
           hasIntro
-            ? [{ title: frontmatter.title, url: "#page-title", depth: 2 }, ...toc]
+            ? [
+                { title: frontmatter.title, url: "#page-title", depth: 2 },
+                ...toc,
+              ]
             : toc
         }
         full={frontmatter.full}
