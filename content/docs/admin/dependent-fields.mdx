@@ -95,7 +95,7 @@ fields.Add(destination => destination.CityId)
 
 When options come from an external or non-EF Core service instead of an EF Core resource, supply them with `UseItems()` on choice editors or a custom lookup source with `UseSource()` on lookup editors.
 
-For a choice editor such as `UseNativeSelectEditor()`, call the `UseItems()` overload that receives the form's model as its first parameter along with `IServiceProvider` and `CancellationToken`. The example below loads the cities for the selected country from a `CityDirectory` service:
+For a choice editor such as `UseNativeSelectEditor()` or `UseSelectEditor()`, call the `UseItems()` overload that receives the form's model as its first parameter along with `IServiceProvider` and `CancellationToken`. The example below loads the cities for the selected country from a `CityDirectory` service:
 
 ```cs
 using StellarAdmin.Resources.Editors;

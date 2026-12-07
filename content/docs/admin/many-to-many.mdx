@@ -47,7 +47,7 @@ The screenshot below shows a trip's tags displayed as chips with the **Add tags*
 
 ### Using a choice editor instead of a multi-lookup
 
-A multi-lookup suits a long list. Prefer a checkbox group or a toggle group for a short list, such as tags, because users can select records without opening a sheet. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a multi-lookup.
+A multi-lookup suits a long list. Prefer a custom select, checkbox group or toggle group for a short list, such as tags, because users can select records without opening a sheet. StellarAdmin loads the choices from the referenced resource automatically, just as it does for a multi-lookup.
 
 The example below renders a trip's tags as a checkbox group:
 
@@ -64,10 +64,11 @@ The table below lists the built-in editors that support many-to-many navigations
 | Editor | Method |
 | --- | --- |
 | Multi-lookup | `UseMultiLookupSheetEditor()` |
+| [Custom select](/docs/admin/choice-editors#configuring-the-custom-select-editor) | `UseSelectEditor()` |
 | [Checkbox group](/docs/admin/choice-editors) | `UseCheckboxGroupEditor()` |
 | [Toggle group](/docs/admin/choice-editors) | `UseToggleGroupEditor()` |
 
-If you configure another built-in editor that selects a single value, such as a select editor, StellarAdmin leaves the field off the form and reports a configuration problem.
+If you configure another built-in editor that selects a single value, such as a native select or a radio group, StellarAdmin leaves the field off the form and reports a configuration problem.
 
 ## Configuring the multi-lookup
 
@@ -126,7 +127,7 @@ StellarAdmin edits many-to-many skip navigations that point directly to the rela
 
 - A navigation to a join entity with extra columns, such as `Trip.TripGuides` pointing to a `TripGuide` entity.
 - A navigation to an entity with a composite primary key.
-- A many-to-many navigation in an [inline row](/docs/admin/data-layouts/tables/inline-editing), because inline editing has no editor that selects multiple records.
+- A many-to-many navigation with no configured editor in an [inline row](/docs/admin/data-layouts/tables/inline-editing), because the default multi-lookup has no inline cell editor. Configure `UseSelectEditor()` to edit a many-to-many navigation in an inline row.
 
 For a join entity with its own columns or a composite key, bind a list of keys on a form model as described in [selecting related records on a form model](#selecting-related-records-on-a-form-model) and save the join rows in your save event or handler.
 

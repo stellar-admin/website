@@ -5,17 +5,18 @@ description: Selects, radio groups, segmented controls, checkbox groups and togg
 
 ## Introduction
 
-StellarAdmin provides five choice editors for selecting one or more values from a list of options. The table below compares each editor and when to use it:
+StellarAdmin provides six choice editors for selecting one or more values from a list of options. The table below compares each editor and when to use it:
 
 | Editor | Use it for |
 | --- | --- |
-| `UseNativeSelectEditor()` | Selecting a single item from a dropdown list. This is the default for non-flags enums and `bool?`. |
+| `UseNativeSelectEditor()` | Selecting a single item from a native browser dropdown list. StellarAdmin uses this editor by default for non-flags enums and `bool?`. |
+| `UseSelectEditor()` | Selecting single or multiple values from a custom dropdown with optional search, option groups, descriptions and media. Collection properties allow multiple selection, and other properties allow single selection. |
 | `UseRadioGroupEditor()` | Selecting a single value with every option visible and room for descriptions and media. |
 | `UseSegmentedControlEditor()` | Selecting a single value from two to five short options displayed in a row. |
 | `UseCheckboxGroupEditor()` | Selecting multiple values from a list on an array or collection property. |
 | `UseToggleGroupEditor()` | Selecting single or multiple values displayed as chips or buttons. Collection properties allow multiple selection, and other properties allow single selection. |
 
-The screenshot below displays all five choice editors:
+The screenshot below displays the native select, radio group, segmented control, checkbox group and toggle group editors:
 
 <Screenshot name="choice-editors-kinds" alt="Each kind of choice editor with a value selected" variants={["Select", "Radio group", "Segmented control", "Checkbox group", "Toggle group"]} />
 
@@ -50,8 +51,8 @@ A `ChoiceItem` record requires a string `Value` and `Title`. StellarAdmin conver
 
 | Property | Use it for |
 | --- | --- |
-| `Description` | Secondary text displayed below the option's title in radio groups and checkbox groups. |
-| `Group` | The `ChoiceGroup` the option belongs to. Only select editors render groups, as option groups. |
+| `Description` | Secondary text displayed below the option's title in custom selects, radio groups and checkbox groups. |
+| `Group` | The `ChoiceGroup` the option belongs to. Native select and custom select editors render groups under headings. |
 | `Media` | An icon, avatar, image or short code beside the title, covered in [displaying an icon or image beside each option](#displaying-an-icon-or-image-beside-each-option). |
 | `Disabled` | Displaying the option without allowing selection. |
 
@@ -84,7 +85,7 @@ When you do not call `UseItems()` or `UseResource()`, StellarAdmin infers the op
 
 - **Non-flags enums** list each member of the enum. An enum decorated with `[Flags]` produces no options.
 - **Booleans** (`bool` and `bool?`) produce **Yes** and **No** options.
-- **Collections of enums or Booleans**, such as `List<Climate>`, infer options from the element type and allow selecting multiple items in a checkbox group or toggle group.
+- **Collections of enums or Booleans**, such as `List<Climate>`, infer options from the element type and allow selecting multiple items in a custom select, checkbox group or toggle group.
 
 ### Enums
 
@@ -108,7 +109,7 @@ A `TripDifficulty` property rendered with `UseRadioGroupEditor()` displays each 
 
 <Screenshot name="choice-editors-radio-enum" alt="A radio group with Easy, Moderate and Challenging, each with its description" todo="Crop of the difficulty field as a radio group of TripDifficulty, with Moderate selected." />
 
-When the property is a collection of an enum, StellarAdmin generates the same options and binds all selected values back to the collection. Use a checkbox group or toggle group for these properties. The example below defines a `Climates` list on `Trip`:
+When the property is a collection of an enum, StellarAdmin generates the same options and binds all selected values back to the collection. Use a custom select, checkbox group or toggle group for these properties. The example below defines a `Climates` list on `Trip`:
 
 ```cs
 public class Trip
@@ -173,7 +174,7 @@ The table below lists the four `ItemMedia` types:
 | `new ItemMedia.Image(url)` | A square image from the specified URL, with rounded corners. |
 | `new ItemMedia.Code(value)` | A short code, such as an airport or currency code, as a monospace badge. |
 
-Radio groups, checkbox groups, segmented controls and toggle groups display `Media`. Select editors display only the title because native HTML `<select>` elements cannot render images or icons.
+Custom select, radio group, checkbox group, segmented control and toggle group editors display `Media`. Native select editors display only the title because native HTML `<select>` elements cannot render images or icons.
 
 ## Configuring the empty option
 
@@ -195,11 +196,80 @@ The table below lists the `EmptyChoice` values:
 | `EmptyChoice.Include` | Always added on single-value properties, even when the property is required. |
 | `EmptyChoice.Omit` | Never added, even when the property is optional. |
 
-Collection properties never display an empty option, even when `EmptyChoice` is set to `EmptyChoice.Include`. When your supplied items already contain an option with an empty value (`""`), StellarAdmin keeps your option instead of adding another.
+Collection properties never display an empty option row, even when `EmptyChoice` is set to `EmptyChoice.Include`. When your supplied items already contain an option with an empty value (`""`), StellarAdmin keeps your option instead of adding another.
+
+`SelectEditor` handles clearing differently and does not insert an empty option row into its dropdown list. While nothing is selected, the trigger displays `Placeholder` (or `EmptyChoiceText` when `Placeholder` is `null`), and `EmptyChoice` controls whether a clear button appears inside the trigger. With `EmptyChoice.Auto`, the clear button appears on optional single-value fields and on collection properties. With `EmptyChoice.Include`, the clear button always appears. With `EmptyChoice.Omit`, the clear button never appears.
 
 <Callout type="info">
-    A select editor also displays the empty option when a required value matches no option, such as a new record's foreign key of `0`, so another option does not appear selected. Once the value matches an option, the empty option is omitted.
+    A native select editor also displays the empty option when a required value matches no option, such as a new record's foreign key of `0`, so another option does not appear selected. Once the value matches an option, the empty option is omitted.
 </Callout>
+
+## Configuring the custom select editor
+
+`UseSelectEditor()` renders a custom dropdown for single-value and collection properties. The dropdown displays option groups, descriptions and media from `ChoiceItem` or from a referenced resource automatically, and single-value triggers display the selected item's media beside its title.
+
+The example below configures a custom select for a trip's lead guide with a placeholder when nothing is selected:
+
+```cs
+using StellarAdmin.Resources.Editors;
+
+fields.Add(trip => trip.LeadGuideId).UseSelectEditor(select =>
+{
+    select.Placeholder = "Choose a guide";
+});
+```
+
+### Searching options
+
+Call `EnableSearch()` to add a search input to the top of the dropdown list so users can filter options as they type. Pass a callback to `EnableSearch()` to customize the search input and matching behavior on `SelectSearchOptions`.
+
+The example below enables prefix filtering with custom search placeholder and empty-state text:
+
+```cs
+using StellarAdmin.Resources.Editors;
+using StellarAdmin.UI;
+
+fields.Add(trip => trip.DestinationId).UseSelectEditor(select =>
+{
+    select.EnableSearch(search =>
+    {
+        search.Placeholder = "Filter destinations...";
+        search.EmptyText = "No matching destinations.";
+        search.Filter = SelectFilter.StartsWith;
+    });
+});
+```
+
+The table below lists the properties on `SelectSearchOptions`:
+
+| Property | Description |
+| --- | --- |
+| `Placeholder` | Hint text displayed inside the search input. Defaults to `"Search..."`. |
+| `EmptyText` | Message displayed when no options match the search text. Defaults to `"No results found."`. |
+| `Filter` | Controls how typing matches options using `SelectFilter` (in `StellarAdmin.UI`). `SelectFilter.Contains` (the default) matches anywhere in the option text, and `SelectFilter.StartsWith` matches from the start. |
+
+### Selecting multiple values
+
+When bound to a collection property, such as `List<Climate>` or an EF Core many-to-many navigation, `UseSelectEditor()` enables multiple selection automatically.
+
+Set `ShowSelectAll` to `true` to add a **Select all** option at the top of the dropdown list, and set `SelectAllText` to change its label (defaults to `"Select all"`). Set `MaxLabels` to `1` or more to limit how many selected titles appear in the trigger before summarizing the remaining count.
+
+The example below lets users select multiple climates with a **Select all** option and displays at most two selected labels in the trigger:
+
+```cs
+fields.Add(trip => trip.Climates).UseSelectEditor(select =>
+{
+    select.ShowSelectAll = true;
+    select.SelectAllText = "All climates";
+    select.MaxLabels = 2;
+});
+```
+
+### Presentation and part classes
+
+By default (`SelectPresentation.Popover`), the dropdown opens in a popover beside the trigger. Set `Presentation` using `SelectPresentation` (in `StellarAdmin.UI`) to `SelectPresentation.Sheet` to open the list in a bottom sheet, or `SelectPresentation.Auto` to open a bottom sheet on small touch screens and a popover elsewhere.
+
+In addition to the standard editor part classes (`Root`, `Content`, `Label`, `Control`, `Description`, `Error` and `Media`), `SelectEditor.ClassNames` exposes `Trigger`, `Popover` and `Item` for styling the trigger button, dropdown panel and option rows.
 
 ## Changing the layout of the options
 
