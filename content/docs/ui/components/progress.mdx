@@ -1,9 +1,10 @@
 ---
 title: Progress
-description: Displays a progress bar indicating how far a task has progressed
+description: Displays a progress bar indicating how far a task has progressed, or an indeterminate bar while progress is unknown
+uiSdk: progress
 ---
 
-A progress bar displays how far a task has progressed between a minimum and maximum value. Add an optional label and percentage readout above the track.
+A progress bar displays how far a task has progressed between a minimum and maximum value, or displays an indeterminate state while progress is unknown. Add an optional label and value readout above the track.
 
 <Demo src="/demo/ui/progress-intro.html">
   <include>./_include/progress-intro.mdx</include>
@@ -19,9 +20,21 @@ sa-progress
 └── sa-progress-value
 ```
 
-Set `value` on `<sa-progress>` to a number between `min` (default `0`) and `max` (default `100`). `<sa-progress-label>` and `<sa-progress-value>` are optional, and passing a `min` greater than or equal to `max` or a `value` outside that range throws an `ArgumentOutOfRangeException`.
+Set `value` on `<sa-progress>` to a number between `min` (default `0`) and `max` (default `100`), or omit `value` for an indeterminate bar. `<sa-progress-label>` and `<sa-progress-value>` are optional, and passing a `min` greater than or equal to `max` or a `value` outside that range throws an `ArgumentOutOfRangeException`.
+
+## Built on ui-sdk
+
+<UiSdkComponent tag="sa-progress" element="ui-progress" name="Progress" page="progress" />
 
 ## Examples
+
+### Indeterminate
+
+Omit `value` on `<sa-progress>` when you do not know how much of the task is complete. The bar displays an animated sweeping indicator and omits `aria-valuenow` until a numeric value is set.
+
+<Demo src="/demo/ui/progress-indeterminate.html">
+  <include>./_include/progress-indeterminate.mdx</include>
+</Demo>
 
 ### Minimum and maximum values
 
@@ -33,7 +46,7 @@ By default, `min` is `0` and `max` is `100`. Set `min` and `max` on `<sa-progres
 
 ### With label
 
-Add `<sa-progress-label>` to name the task and a self-closing `<sa-progress-value />` to display the calculated completion percentage automatically.
+Add `<sa-progress-label>` to name the task and a self-closing `<sa-progress-value />` to display the calculated completion percentage automatically. Place custom text inside `<sa-progress-value>` (such as `2 of 5`) to replace the automatic percentage readout.
 
 <Demo src="/demo/ui/progress-with-label.html">
   <include>./_include/progress-with-label.mdx</include>
@@ -47,20 +60,67 @@ Compose `<sa-progress>` inside [Item](/docs/ui/components/item) to display per-f
   <include>./_include/progress-file-upload-list.mdx</include>
 </Demo>
 
+## JavaScript API
+
+Give `<sa-progress>` an `id` and retrieve it with `document.getElementById()` to update progress live on the client or customize number formatting. When reading or setting properties right after page load, wait for the custom element with `await customElements.whenDefined(progress.localName)`.
+
+### Live updates
+
+Assign a number to `progress.value` to update the indicator width, ARIA attributes, and an empty `<sa-progress-value />` automatically, or assign `null` to switch to the indeterminate state.
+
+<Demo src="/demo/ui/progress-live-update.html">
+  <include>./_include/progress-live-update.mdx</include>
+</Demo>
+
+### Custom formatting and screen-reader labels
+
+Set `format` to an `Intl.NumberFormatOptions` object or a formatting function to control both the visible `<sa-progress-value />` readout and `aria-valuetext`. Set `getValueLabel` when screen readers need more context than the compact visible value.
+
+The example below formats downloaded gigabytes and provides a descriptive screen-reader label:
+
+```js
+const progress = document.getElementById("backup-progress");
+await customElements.whenDefined(progress.localName);
+
+progress.format = { style: "unit", unit: "gigabyte" };
+progress.getValueLabel = (value, details) =>
+  value === null
+    ? "Preparing backup"
+    : `${value} of ${details.max} gigabytes, ${details.formatted}`;
+```
+
+The table below lists the properties exposed on the `<sa-progress>` element. `<sa-progress>` displays task state and does not dispatch change events.
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `value` | `number \| null` | Current progress between `min` and `max`, or `null` for the indeterminate state. |
+| `min` | `number` | Lowest value in the range. Defaults to `0`. |
+| `max` | `number` | Highest value in the range. Defaults to `100`. |
+| `locale` | `string \| undefined` | BCP 47 locale tag used to format the value, such as `"de-DE"`. |
+| `format` | `Intl.NumberFormatOptions \| ((value: number) => string)` | Controls how `<sa-progress-value />` and `aria-valuetext` format the value. Percent styles report the position between `min` and `max`, while other styles format the raw value. |
+| `getValueLabel` | `(value: number \| null, details: { formatted: string, percent: number \| null, min: number, max: number }) => string` | Returns custom text for `aria-valuetext` when screen readers need more context than the formatted value. |
+
 ## Accessibility
 
-`<sa-progress>` renders a `<div>` container with nested track and indicator `<div>` elements and does not add ARIA progress attributes automatically. To expose progress to assistive technology, add `role="progressbar"`, `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` to `<sa-progress>`, along with `aria-label` or `aria-labelledby` referencing the `id` of `<sa-progress-label>`.
+`<sa-progress>` renders with `role="progressbar"`, `aria-valuemin`, and `aria-valuemax`. Determinate bars also set `aria-valuenow` and `aria-valuetext`, while indeterminate bars omit `aria-valuenow`.
 
-Width transitions on the progress indicator are disabled automatically when the user prefers reduced motion.
+Name every progress bar with `<sa-progress-label>`, which automatically wires `aria-labelledby` on `<sa-progress>`, or add `aria-label` directly on `<sa-progress>` when no visible label is shown. When `<sa-progress-value>` contains custom text (such as `2 of 5`), set `getValueLabel` or `aria-valuetext` if screen readers should announce that phrasing instead of the percentage.
+
+When the user prefers reduced motion, width transitions on determinate bars are disabled and indeterminate bars replace the sweeping animation with a static full-width fill.
 
 ## API Reference
 
 ### `<sa-progress>`
 
-Renders a `<div>` element containing the progress track and indicator and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<ui-progress>` element containing the progress track (`<ui-progress-track>`) and indicator (`<ui-progress-indicator>`) and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 <TypeTable
   type={{
+    locale: {
+      description:
+        "The BCP 47 locale tag used to format the value, such as de-DE. Defaults to the page language or browser locale.",
+      type: "string?",
+    },
     max: {
       description:
         "The value at which the task is complete. Must be greater than min.",
@@ -74,17 +134,18 @@ Renders a `<div>` element containing the progress track and indicator and forwar
       default: "0",
     },
     value: {
-      description: "The current progress. Must be between min and max.",
+      description:
+        "The current progress between min and max, or null for an indeterminate progress bar.",
       type: "double?",
-      default: "0",
+      default: "null",
     },
   }}
 />
 
 ### `<sa-progress-label>`
 
-Renders a `<span>` element containing the label text and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
+Renders a `<ui-progress-label>` element that labels the parent `<sa-progress>` automatically via `aria-labelledby` and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes).
 
 ### `<sa-progress-value>`
 
-Renders a `<span>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). When empty, it displays the percentage completed calculated from the parent `<sa-progress>` values.
+Renders a `<ui-progress-value>` element and forwards [global attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes). When empty, it displays the formatted percentage of the parent `<sa-progress>` and updates automatically when the value changes. When given custom content, it preserves that content instead.
