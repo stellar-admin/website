@@ -56,9 +56,9 @@ Each method has an overload that accepts a callback to configure the page or act
 
 ## Changing the URLs
 
-A resource's index page is served at `/stellaradmin/{slug}`. The resource's other pages are served beneath that base URL: `/stellaradmin/{slug}/create` for creating, `/stellaradmin/{slug}/edit/{id}` for editing, and `/stellaradmin/{slug}/view/{id}` for viewing.
+A resource's index page is served at `/stellaradmin/{slug}`. The resource's other pages are served beneath that base URL: `/stellaradmin/{slug}/create` for creating, `/stellaradmin/{slug}/edit/{key}` for editing, and `/stellaradmin/{slug}/view/{key}` for viewing.
 
-By default, StellarAdmin derives the slug from the kebab-case plural of the resource type's name. For a `TripExtra` resource, the slug is `trip-extras`, producing `/stellaradmin/trip-extras`, `/stellaradmin/trip-extras/create`, `/stellaradmin/trip-extras/edit/{id}`, and `/stellaradmin/trip-extras/view/{id}`.
+By default, StellarAdmin derives the slug from the kebab-case plural of the resource type's name. For a `TripExtra` resource, the slug is `trip-extras`, producing `/stellaradmin/trip-extras`, `/stellaradmin/trip-extras/create`, `/stellaradmin/trip-extras/edit/{key}`, and `/stellaradmin/trip-extras/view/{key}`.
 
 To use a different slug, pass it as the first argument to `AddEfCoreResource<TEntity>()` or `AddResource<TResource>()`. A slug must use lowercase letters and digits, optionally separated by single hyphens. The example below changes the slug for `TripExtra` to `"add-ons"`:
 

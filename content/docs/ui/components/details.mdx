@@ -1,6 +1,6 @@
 ---
 title: Details
-description: Display labeled read-only values in a responsive description list or standalone display fields
+description: Render labeled read-only values in a responsive description list or standalone display fields
 ---
 
 The Details component displays labeled read-only values in a responsive description list, such as record summaries or audit metadata.
@@ -59,7 +59,7 @@ Set `variant="DetailsVariant.Divided"` on `<sa-details>` to separate fields with
 
 ### Empty values
 
-A `null` value, a blank string, or an empty collection displays a muted em dash (`—`) by default. Set `empty-text` on `<sa-display-field>` to override it for one field, or set `NullDisplayText` on the property's `[DisplayFormat]` attribute to apply the same placeholder wherever the property renders. Numeric `0` and boolean `false` are treated as values, not empty values. When a field uses a display template, empty values bypass the template unless `template-renders-empty="true"` is set.
+A `null` value, a blank string, or an empty collection renders a muted em dash (`—`) by default. Set `empty-text` on `<sa-display-field>` to override it for one field, or set `NullDisplayText` on the property's `[DisplayFormat]` attribute to apply the same placeholder wherever the property renders. Numeric `0` and boolean `false` are treated as values, not empty values. When a field uses a display template, empty values bypass the template unless `template-renders-empty="true"` is set.
 
 <Demo src="/demo/ui/details-empty-values.html">
   <include>./_include/details-empty-values.mdx</include>
@@ -85,7 +85,7 @@ A `null` value, a blank string, or an empty collection displays a muted em dash 
 
 To render a bound value with custom markup (such as a status badge), set `template` to the name of a display template or decorate the property with `[UIHint]`. Templates resolve like partial views named `DisplayTemplates/{template}` (or as an explicit path starting with `~/` or `/`) with the property value as their model. Only named templates are used, so default MVC type templates never run automatically. If a named template cannot be found, rendering throws an `InvalidOperationException`.
 
-Child content inside `<sa-display-field>` replaces the rendered value completely, and a field with `label` and child content does not require `asp-for`. Set `secondary` to display muted supplementary text after a non-empty value.
+Child content inside `<sa-display-field>` replaces the rendered value completely, and a field with `label` and child content does not require `asp-for`. Set `secondary` to show muted supplementary text after a non-empty value.
 
 <Demo src="/demo/ui/details-templates.html">
   <include>./_include/details-templates.mdx</include>
@@ -108,7 +108,7 @@ The status template used in the example above is defined in `DisplayTemplates/Bo
 
 ### Among form inputs
 
-Place `<sa-display-field>` alongside form controls inside a [Grid](./grid) to display read-only properties inline. Outside `<sa-details>`, `<sa-display-field>` matches form field label styling and control height so rows stay aligned. Place a full `<sa-details>` block inside its own [Form Section](form-section) to display record metadata such as audit timestamps below editable inputs.
+Place `<sa-display-field>` alongside form controls inside a [Grid](./grid) to show read-only properties inline. Outside `<sa-details>`, `<sa-display-field>` matches form field label styling and control height so rows stay aligned. Place a full `<sa-details>` block inside its own [Form Section](form-section) to show record metadata such as audit timestamps below editable inputs.
 
 <Demo src="/demo/ui/details-in-form.html">
   <include>./_include/details-in-form.mdx</include>
@@ -246,7 +246,7 @@ Renders a `<div>` containing the label and value, forwarding additional HTML att
     },
     "empty-text": {
       description:
-        "The text displayed for a null or blank value, or an empty collection. Unused when template-renders-empty passes empty values to a display template.",
+        "The text shown for a null or blank value, or an empty collection. Unused when template-renders-empty passes empty values to a display template.",
       type: "string",
       default: "The property's NullDisplayText, otherwise an em dash (—)",
     },

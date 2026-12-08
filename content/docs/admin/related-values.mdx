@@ -1,15 +1,15 @@
 ---
 title: Displaying related records
-description: Display related records in the grid, in display fields and on view pages
+description: Show related records in tables, in display fields and on view pages
 ---
 
-A *navigation property*, such as `Booking.Traveller` or `Trip.Tags`, holds a record's related records. On an EF Core resource, StellarAdmin automatically includes the navigations that columns, display fields and summaries read in the same query as the record, so you do not need to call `Include()`.
+A *navigation property*, such as `Booking.Traveller` or `Trip.Tags`, holds a record's related records. On an EF Core resource, StellarAdmin automatically includes the navigations that columns, display fields and record summaries read in the same query as the record, so you do not need to call `Include()`.
 
 ## Displaying a single related record
 
-When the related type is registered as a resource, add the navigation property as a column or field to display the related record's [title](/docs/admin/titles-and-references). To display one of the related record's properties instead, read that property through the navigation property.
+When the related type is registered as a resource, add the navigation property as a column or field to show the related record's [title](/docs/admin/titles-and-references). To show one of the related record's properties instead, read that property through the navigation property.
 
-The example below displays a booking's traveller in the grid, and displays both the traveller and the traveller's email address on the view page:
+The example below shows a booking's traveller in a table, and shows both the traveller and the traveller's email address on the view page:
 
 ```cs
 columns.Add(booking => booking.Traveller);
@@ -21,19 +21,19 @@ view.Fields(fields =>
 });
 ```
 
-The screenshot below shows each booking's traveller in the bookings grid:
+The screenshot below shows each booking's traveller in the bookings table:
 
-<Screenshot name="related-values-traveller" alt="The bookings grid with each booking's traveller" />
+<Screenshot name="related-values-traveller" alt="The bookings table with each booking's traveller" />
 
 StellarAdmin derives the default label from the final property name without its parent record's name. For `booking.Traveller.Email`, the default label is `"Email"`, so the example sets `Title` to `"Traveller email"`.
 
-When the related type is not registered as a resource and does not override `ToString()`, StellarAdmin leaves out the column or field and reports a configuration problem. Display one of the related record's properties instead, or configure a display such as `BadgeDisplay` with `UseText<T>()`.
+When the related type is not registered as a resource and does not override `ToString()`, StellarAdmin leaves out the column or field and reports a configuration problem. Show one of the related record's properties instead, or configure a display such as `BadgeDisplay` with `UseText<T>()`.
 
-Add the navigation property rather than the foreign key (such as `booking.TravellerId`), because adding the foreign key displays the raw key value instead of the related record.
+Add the navigation property rather than the foreign key (such as `booking.TravellerId`), because adding the foreign key renders the raw key value instead of the related record.
 
 ## Sorting by a related record
 
-A related record has no single value to [sort the grid](/docs/admin/data-layouts/tables/sorting-and-paging) by, so calling `Sortable()` without an expression on a navigation column disables sorting and reports a configuration problem. Pass `Sortable()` an expression selecting the property to sort by, such as the traveller's last name:
+A related record has no single value to [sort the table](/docs/admin/data-layouts/tables/sorting-and-paging) by, so calling `Sortable()` without an expression on a navigation column disables sorting and reports a configuration problem. Pass `Sortable()` an expression selecting the property to sort by, such as the traveller's last name:
 
 ```cs
 columns.Add(booking => booking.Traveller, column =>
@@ -44,9 +44,9 @@ columns.Add(booking => booking.Traveller, column =>
 
 ## Displaying several related records
 
-To display a collection of related records whose type is registered as a resource, such as a trip's tags, use `BadgeDisplay`. `BadgeDisplay` renders a [badge](/docs/ui/components/badge) for each related record using its resource title. If you omit `BadgeDisplay` on a collection of related entities, StellarAdmin leaves out the column or field and reports a configuration problem.
+To render a collection of related records whose type is registered as a resource, such as a trip's tags, use `BadgeDisplay`. `BadgeDisplay` renders a [badge](/docs/ui/components/badge) for each related record using its record title. If you omit `BadgeDisplay` on a collection of related entities, StellarAdmin leaves out the column or field and reports a configuration problem.
 
-The example below displays each trip's tags as badges in the trips grid:
+The example below renders each trip's tags as badges in the trips table:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -56,7 +56,7 @@ columns.Add(trip => trip.Tags, column => column.UseDisplay<BadgeDisplay>());
 
 The screenshot below shows each trip's tags rendered as badges:
 
-<Screenshot name="related-values-tags" alt="The trips grid with each trip's tags as badges" />
+<Screenshot name="related-values-tags" alt="The trips table with each trip's tags as badges" />
 
 To display a collection of related records as a line of text instead of badges, add a [computed column](/docs/admin/data-layouts/tables/columns#displaying-computed-values) that joins their names:
 
@@ -69,7 +69,7 @@ columns.Add(trip => string.Join(", ", trip.Tags.Select(tag => tag.Name)), column
 
 The screenshot below shows each trip's tags formatted as a comma-separated line of text:
 
-<Screenshot name="related-values-tags-text" alt="The trips grid with each trip's tags as a comma-separated line of text" />
+<Screenshot name="related-values-tags-text" alt="The trips table with each trip's tags as a comma-separated line of text" />
 
 A collection column has no single value to sort by, so calling `Sortable()` without an expression disables sorting and reports a configuration problem. Pass `Sortable()` an expression to sort by, such as the number of tags:
 

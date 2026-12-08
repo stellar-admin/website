@@ -13,7 +13,7 @@ The screenshot below displays the bookings index page with the **Bookings**, **F
 
 By default, an index page has no data layouts. Add data layouts by calling `AddTable()`, `AddCards()`, or `AddPartial()` on the index page builder.
 
-The example below adds a **Bookings** table, a **Finance** table, and a **Cards** layout to the bookings index page:
+The example below adds a **Bookings** table, a **Finance** table, and a **Cards** data layout to the bookings index page:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -64,13 +64,13 @@ resource.Index(index =>
 });
 ```
 
-The first argument of `AddTable()`, `AddCards()`, and `AddPartial()` is the layout's *key*, which identifies the layout in the `layout` query string parameter, such as `?layout=finance`. Each data layout on an index page must have a unique, non-blank key, ignoring case. Adding a duplicate key throws an `ArgumentException`.
+The first argument of `AddTable()`, `AddCards()`, and `AddPartial()` is the data layout's *key*, which identifies the data layout in the `layout` query string parameter, such as `?layout=finance`. Each data layout on an index page must have a unique, non-blank key, ignoring case. Adding a duplicate key throws an `ArgumentException`.
 
 The first data layout you add is the default when the URL has no `layout` parameter or an unrecognized key. The switcher lists data layouts in the order you add them and is hidden when the index page has only one data layout.
 
-Search and scopes apply to every data layout by default, and switching data layouts preserves the active search term and selected scope. To exclude a layout from either feature, [opt out of search or scopes](#ignoring-the-search-or-the-scopes) on that layout.
+Search and scopes apply to every data layout by default, and switching data layouts preserves the active search term and selected scope. To exclude a data layout from either feature, [opt out of search or scopes](#ignoring-the-search-or-the-scopes) on that data layout.
 
-Sorting and paging are configured per data layout. Switching data layouts resets sorting and paging rather than carrying them over from another layout. Learn how to configure each layout type in [Tables](/docs/admin/data-layouts/tables), [Cards](/docs/admin/data-layouts/cards), and [Partial views](/docs/admin/data-layouts/partial-views).
+Sorting and paging are configured per data layout. Switching data layouts resets sorting and paging rather than carrying them over from another data layout. Learn how to configure each data layout in [Tables](/docs/admin/data-layouts/tables), [Cards](/docs/admin/data-layouts/cards), and [Partial views](/docs/admin/data-layouts/partial-views).
 
 ## Setting the title and icon of a data layout
 
@@ -78,7 +78,7 @@ Each data layout appears as a segment in the switcher. To customize a segment's 
 
 | Property | Description |
 | --- | --- |
-| `Title` | The layout's name, used as the segment's tooltip and accessible name, and displayed as the segment's text when `Icon` is not set. Defaults to the key in sentence case, such as `"Finance"` for `"finance"` or `"By day"` for `"by-day"`. |
+| `Title` | The data layout's name, used as the segment's tooltip and accessible name, and displayed as the segment's text when `Icon` is not set. Defaults to the key in sentence case, such as `"Finance"` for `"finance"` or `"By day"` for `"by-day"`. |
 | `Icon` | The name of a [Lucide icon](https://lucide.dev/icons) displayed inside the segment. Defaults to `null`, which displays `Title` instead. |
 
 The example below sets a title and receipt icon on the **Finance** table segment:
@@ -108,7 +108,7 @@ The screenshot below displays the **Finance** segment rendered with its receipt 
 
 ## Ignoring the search or the scopes
 
-By default, the [search](/docs/admin/search) box and [scopes](/docs/admin/scopes) configured on the index page apply to every data layout. Call `IgnoreSearch()`, `IgnoreScopes()`, or both on a layout builder to opt that layout out.
+By default, the [search](/docs/admin/search) box and [scopes](/docs/admin/scopes) configured on the index page apply to every data layout. Call `IgnoreSearch()`, `IgnoreScopes()`, or both on a data layout builder to opt that data layout out.
 
 The example below opts a summary partial view out of both search and scopes:
 
@@ -120,7 +120,7 @@ index.AddPartial("summary", "_BookingSummary", summary =>
 });
 ```
 
-While an opted-out layout is active, StellarAdmin hides the ignored controls and passes `null` for `Search` or `Scope` when loading the layout's data. The `search` and `scope` values persist in the URL, so they apply again when the user switches back to another data layout.
+While an opted-out data layout is active, StellarAdmin hides the ignored controls and passes `null` for `Search` or `Scope` when loading the data layout's data. The `search` and `scope` values persist in the URL, so they apply again when the user switches back to another data layout.
 
 ## Loading custom data
 

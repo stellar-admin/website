@@ -1,11 +1,11 @@
 ---
 title: Images
-description: Render an image as a thumbnail in the grid and as a larger figure in a display field
+description: Render an image as a thumbnail in a table and as a larger figure in a display field
 ---
 
 ## Introduction
 
-Use `ImageDisplay` to render a `string` property containing an image URL or image reference as an image. The example below displays each destination's hero image as a thumbnail in the grid:
+Use `ImageDisplay` to render a `string` property containing an image URL or image reference as an image. The example below renders each destination's hero image as a thumbnail in the table:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -13,11 +13,11 @@ using StellarAdmin.Resources.Displays;
 columns.Add(destination => destination.HeroImageUrl, column => column.UseDisplay<ImageDisplay>());
 ```
 
-The screenshot below shows the destinations grid with a thumbnail of each destination's hero image:
+The screenshot below shows the destinations table with a thumbnail of each destination's hero image:
 
-<Screenshot name="image-display-thumbnails" alt="The destinations grid with a thumbnail of each destination's hero image" />
+<Screenshot name="image-display-thumbnails" alt="The destinations table with a thumbnail of each destination's hero image" />
 
-In compact views (the grid, cards, and record summaries), `ImageDisplay` renders a thumbnail. In a display field or on a view page, `ImageDisplay` renders a larger figure. By default, activating the image opens a larger version in a lightbox dialog.
+In compact contexts (tables, cards, and record summaries), `ImageDisplay` renders a thumbnail. In a display field or on a view page, `ImageDisplay` renders a larger figure. By default, activating the image opens a larger version in a lightbox dialog.
 
 When the value is empty, `ImageDisplay` renders a placeholder instead of empty text. When the image fails to load, `ImageDisplay` renders a broken-image fallback. The screenshot below shows both fallback states in a display field:
 
@@ -37,13 +37,13 @@ columns.Add(destination => destination.HeroImageUrl, column =>
 
 To resolve services from dependency injection while building the URL, use the `ResolveUrl(async (value, services, cancellationToken) => ...)` overload. `ResolveUrl()` is not called for `null` or whitespace values. Returning `null` or an empty string from `ResolveUrl()` renders the empty placeholder.
 
-In the grid, StellarAdmin calls `ResolveUrl()` once for every row, so compute the URL from the stored value rather than querying a database or calling an external API.
+In a table, StellarAdmin calls `ResolveUrl()` once for every row, so compute the URL from the stored value rather than querying a database or calling an external API.
 
 ## Setting the size and shape
 
 Set `Size`, `AspectRatio`, `Fit`, and `Interaction` to control how the image renders and responds to user interaction. `ImageDisplaySize` and `ImageDisplayInteraction` are in `StellarAdmin.Resources.Displays`, while `ImageAspectRatio` and `ImageFit` are in `StellarAdmin.UI`.
 
-The example below displays a small, landscape hero image on a view page that enlarges on hover instead of opening a lightbox:
+The example below renders a small, landscape hero image on a view page that enlarges on hover instead of opening a lightbox:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -62,15 +62,15 @@ resource.AllowView(view => view.Fields(fields =>
 }));
 ```
 
-The screenshot below shows the small landscape hero image displaying a larger preview on hover:
+The screenshot below shows the small landscape hero image showing a larger preview on hover:
 
-<Screenshot name="image-display-size-shape" alt="Hovering over a small, landscape hero image on a destination's view page displays a larger version" />
+<Screenshot name="image-display-size-shape" alt="Hovering over a small, landscape hero image on a destination's view page shows a larger version" />
 
 The following table lists the appearance and interaction properties of `ImageDisplay`:
 
 | Property | Description |
 | --- | --- |
-| `Size` | Height in compact views and maximum height in display fields: `ImageDisplaySize.ExtraSmall` (24px / 8rem), `Small` (32px / 10rem), `Medium` (40px / 15rem), or `Large` (64px / 20rem). The default is `null`, which uses `Small` in compact views and `Medium` in display fields. |
-| `AspectRatio` | Shape of the image box: `ImageAspectRatio.Square` (1:1), `Landscape` (4:3), `Widescreen` (16:9), `Portrait` (3:4), or `Original`. The default is `null`, which uses `Square` in compact views and `Original` in display fields. |
+| `Size` | Height in compact contexts and maximum height in display fields: `ImageDisplaySize.ExtraSmall` (24px / 8rem), `Small` (32px / 10rem), `Medium` (40px / 15rem), or `Large` (64px / 20rem). The default is `null`, which uses `Small` in compact contexts and `Medium` in display fields. |
+| `AspectRatio` | Shape of the image box: `ImageAspectRatio.Square` (1:1), `Landscape` (4:3), `Widescreen` (16:9), `Portrait` (3:4), or `Original`. The default is `null`, which uses `Square` in compact contexts and `Original` in display fields. |
 | `Fit` | How the image fills its box: `ImageFit.Cover` crops edges to fill the box, and `ImageFit.Contain` fits the entire image inside it. Ignored when `AspectRatio` is `Original`. The default is `ImageFit.Cover`. |
-| `Interaction` | Behavior when a user interacts with the image: `ImageDisplayInteraction.Lightbox` opens a larger image in a dialog on activation, `Preview` displays a larger image beside it on hover, and `None` disables enlargement. The default is `ImageDisplayInteraction.Lightbox`. |
+| `Interaction` | Behavior when a user interacts with the image: `ImageDisplayInteraction.Lightbox` opens a larger image in a dialog on activation, `Preview` shows a larger image beside it on hover, and `None` disables enlargement. The default is `ImageDisplayInteraction.Lightbox`. |

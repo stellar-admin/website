@@ -5,7 +5,7 @@ description: Create your own field editors with Razor templates and data handler
 
 ## Create a basic custom editor
 
-A *custom editor* has two parts: a class that derives from `FieldEditor` (with a public parameterless constructor), and a Razor partial template that renders the control. Override `TemplateName` on the editor class to return the template's name.
+A *custom editor* has two parts: a class that derives from `FieldEditor` (with a public parameterless constructor), and a Razor partial template that renders the editor. Override `TemplateName` on the editor class to return the template's name.
 
 The example below defines a color picker editor:
 
@@ -49,7 +49,7 @@ Templates that inherit from `FieldEditorView<TEditor>` have access to the proper
 | `Title`, `Description` | The field's label and help text. |
 | `IsReadOnly`, `IsDisabled` | Whether the field is read-only or disabled, covered in [rendering read-only and disabled fields](#rendering-read-only-and-disabled-fields). |
 | `EditorData` | The `object?` data returned by the editor's handler, covered in [loading data for the editor](#loading-data-for-the-editor). |
-| `CellErrorId` | The ID of the validation error element under the editor in an inline grid cell, or `null` when there is no error. |
+| `CellErrorId` | The ID of the validation error element under the editor in an inline table cell, or `null` when there is no error. |
 | `Field` | The `FormFieldProperties` for the field, or `null` when rendered outside a resource form. |
 
 ## Add additional settings

@@ -1,13 +1,13 @@
 ---
-title: Design Tokens
+title: Foundation Tokens
 description: Use the theme's colors, sizes and spacing in your own CSS or Tailwind CSS utilities
 ---
 
-StellarAdmin.UI derives *design tokens* from the [theme variables](/docs/ui/theme-variables). Design tokens are CSS variables that hold the computed colors, corner radii, spacing and shadows used by StellarAdmin.UI components. Referencing these tokens in your own CSS keeps custom elements aligned with the active theme, density and dark mode.
+StellarAdmin.UI derives *foundation tokens* from the [theme variables](/docs/ui/theme-variables). Foundation tokens are semantic CSS custom properties that hold the computed colors, corner radii, spacing and shadows used by StellarAdmin.UI components. Referencing these tokens in your own CSS keeps custom elements aligned with the active theme, density and dark mode.
 
-## Using the design tokens in your own CSS
+## Using foundation tokens in your own CSS
 
-Read any design token with `var()`. The example below styles a trip summary card with StellarAdmin.UI design tokens:
+Read any foundation token with `var()`. The example below styles a trip summary card with StellarAdmin.UI foundation tokens:
 
 ```css
 .trip-summary {
@@ -23,9 +23,9 @@ Read any design token with `var()`. The example below styles a trip summary card
 }
 ```
 
-The table below lists the public design tokens you can reference in custom styles:
+The table below lists the public foundation tokens you can reference in your own styles:
 
-| Used for | Design tokens |
+| Used for | Foundation tokens |
 | --- | --- |
 | Page and cards | `--sa-color-canvas` (page), `--sa-color-surface` (cards, popovers), `--sa-color-surface-subtle` (footers, table headers), `--sa-color-surface-sunken` (tracks, chips), `--sa-color-surface-raised` (menus, dialogs, toasts) |
 | Text | `--sa-color-ink`, `--sa-color-ink-muted`, `--sa-color-ink-placeholder` |
@@ -39,12 +39,12 @@ The table below lists the public design tokens you can reference in custom style
 | Shadows | `--sa-shadow-container`, `--sa-shadow-overlay` |
 
 <Callout type="info">
-  Treat design tokens as read-only values and customize appearance through the [theme variables](/docs/ui/theme-variables) from which those tokens are derived. Any CSS variable not listed as a public token or theme variable, including variables starting with `--_`, is internal and may change in any release.
+  Treat foundation tokens as read-only values and customize appearance through the [theme variables](/docs/ui/theme-variables) from which those tokens are derived. Any CSS custom property not listed as a public foundation token or theme variable, including properties starting with `--_`, is internal and may change in any release.
 </Callout>
 
-## Using the design tokens with Tailwind CSS
+## Using foundation tokens with Tailwind CSS
 
-To use Tailwind CSS utility classes such as `bg-primary` and `mt-4` alongside StellarAdmin.UI components, configure a Tailwind CSS v4 build in your app and import the StellarAdmin.UI Tailwind adapter. The adapter maps Tailwind utilities onto StellarAdmin.UI design tokens so utility classes follow the active theme, density and dark mode.
+To use Tailwind CSS utility classes such as `bg-primary` and `mt-4` alongside StellarAdmin.UI components, configure a Tailwind CSS v4 build in your app and import the StellarAdmin.UI Tailwind adapter. The adapter maps Tailwind utilities onto StellarAdmin.UI foundation tokens so utility classes follow the active theme, density and dark mode.
 
 Copy `stellar-admin.tailwind.css` from the package's static web assets (`_content/StellarAdmin.UI/stellar-admin.tailwind.css`) into your project, or point your CSS build directly to that file. In your Tailwind CSS entry file, declare the StellarAdmin.UI cascade layer order first, import Tailwind CSS and import the adapter last:
 
@@ -56,7 +56,7 @@ Copy `stellar-admin.tailwind.css` from the package's static web assets (`_conten
 
 Keep the `<link>` to `stellar-admin.css` in your layout, because the adapter contains only theme mappings and no component styles.
 
-The adapter maps the following Tailwind CSS utilities onto StellarAdmin.UI design tokens:
+The adapter maps the following Tailwind CSS utilities onto StellarAdmin.UI foundation tokens:
 
 - Spacing utilities, such as `p-4` and `gap-2`, which scale with `--sa-unit` and the active density.
 - Typography and radius utilities, including `text-xs`, `text-sm`, `text-base`, `font-sans`, `font-mono`, `font-heading` and `rounded-sm` through `rounded-4xl`.

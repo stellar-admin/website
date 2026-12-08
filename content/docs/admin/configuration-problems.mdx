@@ -9,7 +9,7 @@ The following table shows examples of configuration mistakes StellarAdmin recove
 
 | Mistake | What StellarAdmin does |
 | --- | --- |
-| A default sort on a column that is not sortable | Sorts the grid in the data source's default order. |
+| A default sort on a column that is not sortable | Sorts the table in the data source's default order. |
 | A `PageSize` that is not in `PageSizes` | Adds that page size to `PageSizes`. |
 | `AllowCreate()` with a data source that cannot create records | Omits the **Create** button and returns 404 for the create page. |
 | A field whose property has no public setter | Omits the field from the form. |
@@ -31,7 +31,7 @@ The following table describes what each log level means:
 | Log level | Used when | Example |
 | --- | --- | --- |
 | `Error` | StellarAdmin marked the whole resource unavailable. | No registered `DbContext` maps the entity of an EF Core resource. |
-| `Warning` | StellarAdmin ignored or fell back from something you configured. | The grid ignores the default sort because its column is not sortable. |
+| `Warning` | StellarAdmin ignored or fell back from something you configured. | The table ignores the default sort because its column is not sortable. |
 | `Information` | StellarAdmin used what you configured and adjusted a related setting. | `PageSize` is added to `PageSizes` because it was not already listed. |
 
 Most configuration problems are detected when the app starts. Some can only be detected when a page renders, such as a lookup calling `EnableCreate()` for a resource that has no create page.

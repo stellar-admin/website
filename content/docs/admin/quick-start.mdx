@@ -41,7 +41,7 @@ public class Departure
 ```
 
 <Callout type="idea">
-    By default, grid columns and form labels display each property's name split into words, such as "Duration Days". Add the `[Display]` attribute to define another label, as with the `DurationDays` and `StartDate` properties above.
+    By default, table columns and form labels display each property's name split into words, such as "Duration Days". Add the `[Display]` attribute to define another label, as with the `DurationDays` and `StartDate` properties above.
 </Callout>
 
 ## Adding trips
@@ -67,7 +67,7 @@ builder.Services.AddStellarAdmin(admin =>
 
 Run the application. The sidebar now displays a **Trips** link, which navigates to `/stellaradmin/trips` and lists the trips:
 
-<Screenshot name="quick-start-trips" alt="The trips grid with Code and Title columns, and the Trips link in the sidebar" todo="The trips grid." />
+<Screenshot name="quick-start-trips" alt="The trips table with Code and Title columns, and the Trips link in the sidebar" todo="The trips table." />
 
 ## Creating and editing trips
 
@@ -152,7 +152,7 @@ admin.AddEfCoreResource<Departure>(resource =>
 
 Select the **Departures** link in the sidebar to view the list of departures:
 
-<Screenshot name="quick-start-departures" alt="The departures grid with a search box, sorted by start date, with Trip, Start date, Capacity and Status columns" todo="The departures grid." />
+<Screenshot name="quick-start-departures" alt="The departures table with a search box, sorted by start date, with Trip, Start date, Capacity and Status columns" todo="The departures table." />
 
 The create form lets you add a new departure. StellarAdmin detects that `TripId` is an EF Core foreign key property pointing to the `Trip` entity. Because `Trip` is registered as a resource, StellarAdmin renders the **Trip** field as a lookup so you can search and select the trip the departure belongs to:
 
@@ -164,7 +164,7 @@ The `Departure` configuration introduces several additional features:
 - `Sortable()` lets users [sort the table](/docs/admin/data-layouts/tables/sorting-and-paging) by start date, and `DefaultSortBy()` sorts by start date when the page first loads.
 - `EnablePaging()` splits the table into pages of 25 departures by default.
 - `UseFactory()` creates the `Departure` instance that the create form starts with, so `StartDate` starts 30 days from today instead of `0001-01-01`.
-- `AddDisplayField()` displays the trip on the edit form as a read-only value without letting users move the departure to another trip.
+- `AddDisplayField()` renders the trip on the edit form as a display field without letting users move the departure to another trip.
 - `Status` is an enum, so StellarAdmin renders it as a select with an option for each member.
 - `AllowDelete()` adds a delete action to each row that asks for confirmation before deleting the record.
 
@@ -172,5 +172,5 @@ The `Departure` configuration introduces several additional features:
 
 - Lay out larger forms with [sections and columns](/docs/admin/form-layout).
 - Choose a different [editor](/docs/admin/editors) for a field.
-- Add [scopes](/docs/admin/scopes), such as **Scheduled** and **Confirmed** tabs above the grid.
+- Add [scopes](/docs/admin/scopes), such as **Scheduled** and **Confirmed** scopes above the table.
 - Restrict access with [authorization](/docs/admin/authorization).

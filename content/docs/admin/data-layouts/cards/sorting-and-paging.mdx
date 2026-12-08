@@ -5,7 +5,7 @@ description: Set the order of the cards and split them into pages
 
 ## Introduction
 
-Specify the display order of a [cards layout](/docs/admin/data-layouts/cards) with a default sort, and enable paging to split large record sets across pages.
+Specify the order of a [cards data layout](/docs/admin/data-layouts/cards) with a default sort, and enable paging to split large record sets across pages.
 
 The screenshot below displays the trips index page with cards sorted by title and a pager beneath them:
 
@@ -37,7 +37,7 @@ cards.DefaultSortByDescending(trip => trip.BasePrice);
 
 ## Paging the cards
 
-By default, a cards layout displays every record on a single page. Call `EnablePaging()` on the cards builder to split records across pages:
+By default, a cards data layout displays every record on a single page. Call `EnablePaging()` on the cards builder to split records across pages:
 
 ```cs
 index.AddCards("trips", cards =>
@@ -68,9 +68,9 @@ cards.EnablePaging(paging => paging.PageSize = 12);
 
 ## Sorting and paging cards with data from a handler
 
-When a cards layout [displays data from a handler](/docs/admin/data-layouts/data-from-a-handler), the handler is responsible for applying the sort and paging. StellarAdmin passes the default sort in `request.Sort` and the requested page in `request.Paging`, and the handler must return that page's items in the requested order along with the total item count in `ResourceListResult<TItem>`.
+When a cards data layout [displays data from a handler](/docs/admin/data-layouts/data-from-a-handler), the handler is responsible for applying the sort and paging. StellarAdmin passes the default sort in `request.Sort` and the requested page in `request.Paging`, and the handler must return that page's items in the requested order along with the total item count in `ResourceListResult<TItem>`.
 
-The example below configures a handler-backed cards layout sorted by revenue in descending order with paging enabled:
+The example below configures a handler-backed cards data layout sorted by revenue in descending order with paging enabled:
 
 ```cs
 index.AddCards<DestinationRevenue, DestinationRevenueHandler>("destinations", cards =>

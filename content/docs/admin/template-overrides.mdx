@@ -1,9 +1,9 @@
 ---
 title: Overriding templates
-description: Change how an editor, a display type or a part of the layout renders everywhere
+description: Change how an editor, a display or a part of the layout renders everywhere
 ---
 
-StellarAdmin renders each built-in editor and display type with a Razor partial view compiled into the `StellarAdmin` package. Several layout elements, such as the user menu, are partial views as well. To change how one renders across the entire admin panel, add a view at the same path in your app, which ASP.NET Core resolves ahead of StellarAdmin's compiled view.
+StellarAdmin renders each built-in editor and display with a Razor partial view compiled into the `StellarAdmin` package. Several layout elements, such as the user menu, are partial views as well. To change how one renders across the entire admin panel, add a view at the same path in your app, which ASP.NET Core resolves ahead of StellarAdmin's compiled view.
 
 Before adding template overrides, create the [view imports](/docs/admin/overriding-pages#view-imports) file in `Areas/StellarAdmin/Views/`.
 
@@ -20,22 +20,22 @@ Replace `{Name}` with the editor's class name without `Editor`, such as `TextInp
 
 StellarAdmin uses your overridden editor template for every field rendered with that editor, including fields whose editor StellarAdmin infers from the property type.
 
-## Overriding a display type
+## Overriding a display
 
-Each display type has a compact template for the grid and cards, and a full template for display fields and view pages. The following table lists the view paths for overriding a built-in display type:
+Each display has a compact template for tables, cards, and record summaries, and a full template for display fields and view pages. The following table lists the view paths for overriding a built-in display:
 
-| To change the display type in | Add |
+| To change the display in | Add |
 | --- | --- |
-| The grid and cards | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/{Name}.cshtml` |
+| Tables, cards, and record summaries | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Compact/Displays/{Name}.cshtml` |
 | Display fields and view pages | `Areas/StellarAdmin/Views/Shared/DisplayTemplates/Displays/{Name}.cshtml` |
 
-Replace `{Name}` with the display type's class name without `Display`, such as `Boolean` for `BooleanDisplay`.
+Replace `{Name}` with the display's class name without `Display`, such as `Boolean` for `BooleanDisplay`.
 
 ## Writing the template
 
-Built-in templates call internal StellarAdmin APIs, so write your own template for the markup and behavior you need instead of copying a built-in view. Because your template completely replaces the built-in one, handle every setting on the editor or display type that your app uses.
+Built-in templates call internal StellarAdmin APIs, so write your own template for the markup and behavior you need instead of copying a built-in view. Because your template completely replaces the built-in one, handle every setting on the editor or display that your app uses.
 
-To read those settings, inherit `FieldEditorView<TEditor>` in an editor template and `FieldDisplayView<TDisplay>` in a display template, as described in [Custom editors](/docs/admin/custom-editors#template-properties) and [Custom displays](/docs/admin/custom-displays#writing-the-template). A complete example is shown in [changing a built-in display type](/docs/admin/display-templates#changing-a-built-in-display-type).
+To read those settings, inherit `FieldEditorView<TEditor>` in an editor template and `FieldDisplayView<TDisplay>` in a display template, as described in [Custom editors](/docs/admin/custom-editors#template-properties) and [Custom displays](/docs/admin/custom-displays#writing-the-template). A complete example is shown in [changing a built-in display](/docs/admin/display-templates#changing-a-built-in-display).
 
 ## Overriding parts of the layout
 

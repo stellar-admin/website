@@ -5,15 +5,15 @@ description: Display a resource's records as cards on the index page
 
 ## Introduction
 
-A *cards layout* displays each record on the index page as a card in a responsive grid.
+A *cards data layout* displays each record on the index page as a card in a responsive grid.
 
-The screenshot below displays the trips index page using a cards layout with cover images, titles, summaries, difficulty badges, stats, and fields:
+The screenshot below displays the trips index page using a cards data layout with cover images, titles, summaries, difficulty badges, stats, and fields:
 
 <Screenshot name="cards-overview" alt="The trips index page with each trip as a card with its cover image, title, summary, difficulty badge, stats and fields" todo="Whole window: the trips index page with the cards configured in the first example below." />
 
 ## Adding the cards layout
 
-Add a cards layout to an index page by calling `AddCards()` on the index page builder with a unique key, then call `Card()` on the cards builder to configure each card's parts.
+Add a cards data layout to an index page by calling `AddCards()` on the index page builder with a unique key, then call `Card()` on the cards builder to configure each card's parts.
 
 The example below displays each trip as a card with its cover image, title, summary, difficulty badge, three stats, and two fields:
 
@@ -53,7 +53,7 @@ builder.Services.AddStellarAdmin(admin =>
 });
 ```
 
-An index page can combine a cards layout with other [data layouts](/docs/admin/data-layouts) so users can switch between views.
+An index page can combine a cards data layout with other [data layouts](/docs/admin/data-layouts) so users can switch between them.
 
 ## The parts of a card
 
@@ -86,9 +86,9 @@ Both `Add()` methods accept an optional callback that configures the stat or fie
 | --- | --- |
 | `Title` | Sets the label displayed with the value. Defaults to the property's `[Display(Name)]`, or the property name split into words. |
 | `EmptyText` | Sets the text displayed when the value is null or empty. Defaults to the property's `[DisplayFormat(NullDisplayText)]`, or an em dash (`"—"`). |
-| `UseDisplay<TDisplay>()` | Renders the value with a specific [display type](/docs/admin/displays). |
+| `UseDisplay<TDisplay>()` | Renders the value with a specific [display](/docs/admin/displays). |
 
-Unless specified otherwise, a stat or field renders its value with the same default [display type](/docs/admin/displays) StellarAdmin chooses for that property in a table column. The example below renames the base price stat to `"From"` and formats it as currency:
+Unless specified otherwise, a stat or field renders its value with the same default [display](/docs/admin/displays) StellarAdmin chooses for that property in a table column. The example below renames the base price stat to `"From"` and formats it as currency:
 
 ```cs
 card.Stats(stats =>
@@ -124,7 +124,7 @@ The screenshot below compares the `Rows` and `Grid` field layouts on a trip card
 
 ### Changing the badge's display
 
-By default, a badge uses `BadgeDisplay`. Call `UseDisplay<TDisplay>()` on the badge builder to configure `BadgeDisplay` or switch to another display type. The example below renders the difficulty as an outline badge:
+By default, a badge uses `BadgeDisplay`. Call `UseDisplay<TDisplay>()` on the badge builder to configure `BadgeDisplay` or switch to another display. The example below renders the difficulty as an outline badge:
 
 ```cs
 using StellarAdmin.Resources.Displays;

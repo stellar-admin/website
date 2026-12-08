@@ -5,13 +5,13 @@ description: Control how a record is named and displayed when other records refe
 
 ## Introduction
 
-Every record has a *title* that StellarAdmin displays on its view and edit pages and wherever another resource refers to it. For example, a record's edit page displays the record's title as the page heading:
+Every record has a *record title* that StellarAdmin displays on its view and edit pages and wherever another resource refers to it. For example, a record's edit page displays the record's title as the page heading:
 
-<Screenshot name="titles-and-references-page-title" alt="The title of the guide resource used as the edit page title" todo="A crop of the page title for the guide edit form using the firstname and lastname as the title" />
+<Screenshot name="titles-and-references-page-title" alt="The title of the guide record used as the edit page title" todo="A crop of the page title for the guide edit form using the firstname and lastname as the title" />
 
 When another resource displays a foreign-key relationship to that resource, such as a trip's lead guide in a table column, StellarAdmin displays the related record's title:
 
-<Screenshot name="titles-and-references-resource-reference" alt="The title of the guide resource used as a reference in a grid" todo="A screenshot of the grid in the trips index page displaying the trip title, destination and lead guide, highlighting the name of one of the guides using a box annotation" />
+<Screenshot name="titles-and-references-resource-reference" alt="The title of the guide record used as a reference in a table" todo="A screenshot of the table in the trips index page displaying the trip title, destination and lead guide, highlighting the name of one of the guides using a box annotation" />
 
 ## Choosing the title
 
@@ -33,7 +33,7 @@ admin.AddEfCoreResource<Guide>(resource =>
 ```
 
 <Callout type="info">
-    For an EF Core resource, StellarAdmin automatically loads navigation properties read by a related resource's title when displaying that resource in columns, view fields, summaries, and lookups. However, when a lookup searches or orders by the title by default, EF Core must be able to translate the title expression to SQL. If EF Core can't translate the title expression, StellarAdmin still displays the title in lookups, but orders items by key, disables searching, and reports a configuration problem unless you configure `SearchOn()` and `OrderBy()` in `Reference()`.
+    For an EF Core resource, StellarAdmin automatically loads navigation properties read by a related resource's title when showing that record in columns, display fields, record summaries, and lookups. However, when a lookup searches or orders by the title by default, EF Core must be able to translate the title expression to SQL. If EF Core can't translate the title expression, StellarAdmin still shows the title in lookups, but orders items by key, disables searching, and reports a configuration problem unless you configure `SearchOn()` and `OrderBy()` in `Reference()`.
 </Callout>
 
 ## Displaying a description and media
@@ -56,7 +56,7 @@ With a description and avatar configured, a lookup displays each guide's avatar,
 
 <Screenshot name="titles-and-references-resource-reference-full" alt="The trip edit page with the lead guide lookup popup open, displaying each guide's avatar, title, and email address" todo="A screenshot of the trip edit page with the lead guide lookup popup open using the reference configuration above." />
 
-The `Reference()` builder supports the following display methods:
+The `Reference()` builder supports the following presentation methods:
 
 | Method | Displays |
 | --- | --- |

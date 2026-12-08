@@ -1,11 +1,11 @@
 ---
 title: Scopes
-description: Filter the index page with tabs
+description: Switch the index page between predefined subsets of records
 ---
 
-By default, an index page has no scopes. *Scopes* are tabs displayed above the records that filter the index page using predefined criteria. Call `EnableScopes()` on the index page builder, then call `Add()` on the scope builder to register each scope.
+By default, an index page has no scopes. A *scope* is a predefined, mutually exclusive subset of a resource's records that users can select on the index page. Call `EnableScopes()` on the index page builder, then call `Add()` on the scope builder to register each scope.
 
-The example below adds four scopes to the bookings index page and selects the **All** tab by default:
+The example below adds four scopes to the bookings index page and selects the **All** scope by default:
 
 ```cs
 resource.Index(index =>
@@ -25,30 +25,30 @@ resource.Index(index =>
 });
 ```
 
-The screenshot below displays the four scope tabs above the bookings table with the **Pending** tab selected:
+The screenshot below displays the four scopes above the bookings table with the **Pending** scope selected:
 
-<Screenshot name="scopes-tabs" alt="The bookings index page with the Pending tab selected, listing only pending bookings" todo="Top of the bookings index with the four scopes above and Pending selected. Box around the tabs." />
+<Screenshot name="scopes-tabs" alt="The bookings index page with the Pending scope selected, listing only pending bookings" todo="Top of the bookings index with the four scopes above and Pending selected. Box around the scopes." />
 
 The `Add()` method takes the following arguments:
 
 1. `id`: The scope identifier used in the `scope` query string parameter, such as `?scope=pending`. Each scope on a resource must have a unique identifier, ignoring case.
-2. `title`: The label displayed on the scope's tab.
-3. `predicate` (EF Core resources only): An expression that filters the records. Omit `predicate` for a scope that displays all records.
+2. `title`: The label displayed for the scope.
+3. `predicate` (EF Core resources only): An expression that selects the matching records. Omit `predicate` for a scope that includes all records.
 
-If a scope has a blank `id` or `title`, or repeats an earlier scope's `id`, StellarAdmin omits that scope and reports a [configuration problem](/docs/admin/configuration-problems). Selecting a scope tab resets pagination to page 1 while keeping the active layout, search term, sort order, and page size.
+If a scope has a blank `id` or `title`, or repeats an earlier scope's `id`, StellarAdmin omits that scope and reports a [configuration problem](/docs/admin/configuration-problems). Selecting a scope resets pagination to page 1 while keeping the active data layout, search term, sort order, and page size.
 
 ## Setting the default scope
 
-By default, `DefaultScope` is `null`. Without a default scope, no tab is selected when the page loads, and the index page displays every record until the user selects a scope tab.
+By default, `DefaultScope` is `null`. Without a default scope, no scope is selected when the page loads, and the index page displays every record until the user selects a scope.
 
-Set `DefaultScope` to the `id` of an added scope to apply that scope when the URL has no `scope` parameter or an unrecognized value. The default scope's tab links without a `scope` query parameter.
+Set `DefaultScope` to the `id` of an added scope to apply that scope when the URL has no `scope` parameter or an unrecognized value. The default scope links without a `scope` query parameter.
 
 `DefaultScope` must match the exact `id` of a scope you added. If it does not match, StellarAdmin ignores `DefaultScope` and reports a [configuration problem](/docs/admin/configuration-problems).
 
 ## Combining scopes with search
 
-StellarAdmin applies both the selected scope filter and the [search](/docs/admin/search) filter at the same time. Searching while the **Pending** tab is selected searches only pending bookings.
+StellarAdmin applies both the selected scope and the [search](/docs/admin/search) query at the same time. Searching while the **Pending** scope is selected searches only pending bookings.
 
 ## Scopes in a custom data source
 
-When a resource uses a [custom data source](/docs/admin/custom-data-sources), add each scope without a filter expression, such as `scopes.Add("pending", "Pending")`. StellarAdmin passes the selected scope's `id` in `request.Scope` when calling `ListAsync()`, or `null` when no scope is selected. Use `request.Scope` in `ListAsync()` to filter the returned records.
+When a resource uses a [custom data source](/docs/admin/custom-data-sources), add each scope without a predicate expression, such as `scopes.Add("pending", "Pending")`. StellarAdmin passes the selected scope's `id` in `request.Scope` when calling `ListAsync()`, or `null` when no scope is selected. Use `request.Scope` in `ListAsync()` to narrow the returned records.

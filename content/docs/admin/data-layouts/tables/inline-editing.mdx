@@ -1,13 +1,13 @@
 ---
 title: Inline editing
-description: Edit and add records in the grid
+description: Edit and add records directly in the table
 ---
 
 *Inline editing* lets users edit records directly in a table without navigating to a separate edit page. Inline editing works best for resources with roughly 2 to 4 fields.
 
 The screenshot below displays the destinations table with one row in edit mode while the remaining rows are dimmed:
 
-<Screenshot name="inline-editing-edit-row" alt="The destinations grid with one row being edited, with a name input, a country lookup, a featured checkbox and Save and Cancel buttons, and the other rows dimmed" todo="Crop of the destinations grid configured as above, with the second row being edited." />
+<Screenshot name="inline-editing-edit-row" alt="The destinations table with one row being edited, with a name input, a country lookup, a featured checkbox and Save and Cancel buttons, and the other rows dimmed" todo="Crop of the destinations table configured as above, with the second row being edited." />
 
 To enable inline editing, call `EnableInlineEditing()` on the table builder. The inline row edits the fields configured on the [edit page](/docs/admin/forms), so the resource must also call `AllowEdit()` and have a resource key (configured automatically for EF Core resources, or with `UseKey()` for custom resources).
 
@@ -86,9 +86,9 @@ Enable inline creation of new records by calling `EnableInlineCreate()` on the t
 
 The screenshot below displays a new inline row at the bottom of the destinations table with the **Featured** checkbox preselected:
 
-<Screenshot name="inline-editing-new-row" alt="A new, empty row at the bottom of the destinations grid, with Featured already checked" todo="Crop of the bottom of the destinations grid after clicking the Create button in the grid, with the configuration above. Box around the new row." />
+<Screenshot name="inline-editing-new-row" alt="A new, empty row at the bottom of the destinations table, with Featured already checked" todo="Crop of the bottom of the destinations table after clicking the Create button in the table, with the configuration above. Box around the new row." />
 
-The example below enables inline creation with the **Create** button placed only in the grid, and initializes each new record using `UseFactory()`:
+The example below enables inline creation with the **Create** button placed only in the table, and initializes each new record using `UseFactory()`:
 
 ```cs
 using StellarAdmin.Resources;

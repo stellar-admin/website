@@ -5,10 +5,10 @@ description: Build custom Tag Helpers backed by Razor views and accept caller-su
 
 In ASP.NET Core, custom Tag Helpers typically construct HTML in C#. StellarAdmin.UI provides two mechanisms for authoring reusable Tag Helpers with Razor markup instead:
 
-- A *templated Tag Helper* renders a Razor view resolved like a partial view.
+- A *templated component* renders a Razor view resolved like a partial view.
 - A *named slot* lets a page inject markup into a specific position inside a Tag Helper's output.
 
-## Creating a templated Tag Helper
+## Creating a templated component
 
 Derive your Tag Helper from `StellarAdminTemplatedTagHelperBase` in the `StellarAdmin.UI` namespace and inject `ICompositeViewEngine` into the constructor. Return the default view name from `ViewName` and the view's model from `GetViewModel()`.
 
@@ -66,7 +66,7 @@ Calling pages render the card with a single `<docs-trip-card>` element, as shown
 
 ### Rendering a different view
 
-Set the `view` attribute on a templated Tag Helper to render a different view for a single usage. Pass either a view name or an application-relative path.
+Set the `view` attribute on a templated component to render a different view for a single usage. Pass either a view name or an application-relative path.
 
 The example below overrides the default view with `_TripCardCompact`:
 
@@ -76,7 +76,7 @@ The example below overrides the default view with `_TripCardCompact`:
 
 ## Passing content to a slot
 
-Add `<sa-slot-outlet>` with a `name` attribute inside a templated Tag Helper's Razor view to accept caller-supplied markup. Any child content inside `<sa-slot-outlet>` serves as *fallback content*, which renders when the caller does not supply that slot.
+Add `<sa-slot-outlet>` with a `name` attribute inside a templated component's Razor view to accept caller-supplied markup. Any child content inside `<sa-slot-outlet>` serves as *fallback content*, which renders when the caller does not supply that slot.
 
 The example below adds an `actions` slot to the footer of `Pages/Shared/_BookingCard.cshtml`, with a **View details** button as fallback content:
 
@@ -165,7 +165,7 @@ The table below lists the attributes of `<sa-slot-content>`:
 
 ### `<sa-slot-outlet>`
 
-Renders the content supplied for a named slot on the templated Tag Helper that rendered the view, without adding a wrapper element. When slot content is supplied, fallback child content is not executed. When no slot content is supplied, or when the view is rendered directly as a partial view, `<sa-slot-outlet>` renders its own child content.
+Renders the content supplied for a named slot on the templated component that rendered the view, without adding a wrapper element. When slot content is supplied, fallback child content is not executed. When no slot content is supplied, or when the view is rendered directly as a partial view, `<sa-slot-outlet>` renders its own child content.
 
 The table below lists the attributes of `<sa-slot-outlet>`:
 

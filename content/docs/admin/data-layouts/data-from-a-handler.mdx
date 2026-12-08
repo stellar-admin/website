@@ -3,7 +3,7 @@ title: Data from a handler
 description: Display data other than the resource's records in a data layout, and link it to records
 ---
 
-By default, a [data layout](/docs/admin/data-layouts) displays records from the resource's data source. To display aggregated data such as revenue per destination, or data loaded from another service, implement a *data layout handler* that returns the items for that layout.
+By default, a [data layout](/docs/admin/data-layouts) displays records from the resource's data source. To display aggregated data such as revenue per destination, or data loaded from another service, implement a *data layout handler* that returns the items for that data layout.
 
 ## Writing a handler
 
@@ -52,7 +52,7 @@ Because `bookings` contains only entities matching the active search and scope, 
 
 ### Loading items yourself
 
-Implement `IResourceDataLayoutHandler<TItem>` when your data layout loads data independently of EF Core or needs full control over query execution. Its `ListAsync()` method receives the active search and scope in `request.Search` and `request.Scope` (each `null` when inactive or ignored by the layout) and must apply them itself.
+Implement `IResourceDataLayoutHandler<TItem>` when your data layout loads data independently of EF Core or needs full control over query execution. Its `ListAsync()` method receives the active search and scope in `request.Search` and `request.Scope` (each `null` when inactive or ignored by the data layout) and must apply them itself.
 
 The example below loads departures per day from an external calendar service:
 
@@ -287,4 +287,4 @@ index.AddTable<DestinationRevenue, DestinationRevenueHandler>("revenue", table =
 
 The target resource must be registered in StellarAdmin and must have a [view page](/docs/admin/view-pages). If the target resource is not registered or has no view page, the items do not link and StellarAdmin reports a [configuration problem](/docs/admin/configuration-problems). If the signed-in user is not [authorized](/docs/admin/authorization) to view the target resource, the items do not link either.
 
-If the delegate passed to `HasRecordKey()` or `LinkTo<TOther>()` returns `null` for an item, such as a summary total row, that item has no links or row actions. A data layout can link its items in only one way, so calling both `HasRecordKey()` and `LinkTo<TOther>()` on the same layout throws an `InvalidOperationException`.
+If the delegate passed to `HasRecordKey()` or `LinkTo<TOther>()` returns `null` for an item, such as a summary total row, that item has no links or row actions. A data layout can link its items in only one way, so calling both `HasRecordKey()` and `LinkTo<TOther>()` on the same data layout throws an `InvalidOperationException`.

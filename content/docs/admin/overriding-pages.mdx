@@ -5,7 +5,7 @@ description: Replace a page of the admin panel with your own Razor view
 
 StellarAdmin renders each admin panel page with a Razor view compiled into the `StellarAdmin` package. To override a page, add a view at the same path in your app. As with any Razor class library, ASP.NET Core uses your app's view instead of the package's.
 
-In most overrides, you keep StellarAdmin's page content by rendering its page Tag Helper and add your own markup around or inside it, such as a summary alert above an index page's grid.
+In most overrides, you keep StellarAdmin's page content by rendering its page Tag Helper and add your own markup around or inside it, such as a summary alert above an index page's data layout.
 
 ## Adding the view imports [#view-imports]
 
@@ -63,9 +63,9 @@ The example below displays the number of bookings waiting for confirmation in an
 <sa-index-page model="Model" />
 ```
 
-Set `ViewData["Title"]` to `Model.Title`, as StellarAdmin's own views do, so the browser tab displays the page title. `Model.Items` holds only the records on the current page of the grid, so compute totals with your own query as shown above.
+Set `ViewData["Title"]` to `Model.Title`, as StellarAdmin's own views do, so the browser tab displays the page title. `Model.Items` holds only the records on the current page of the data layout, so compute totals with your own query as shown above.
 
-Search, sorting, paging, scopes, and data layout switching continue to work on an overridden index page. Search, sorting, and paging replace only the grid and leave your content outside it unchanged, while switching scopes or data layouts re-renders the whole page.
+Search, sorting, paging, scopes, and data layout switching continue to work on an overridden index page. Search, sorting, and paging replace only the data layout and leave your content outside it unchanged, while switching scopes or data layouts re-renders the whole page.
 
 To add content inside the page itself, such as a button next to the **Create** button, use the [slots](/docs/admin/page-tag-helpers#slots) on the page's Tag Helper.
 
@@ -103,4 +103,4 @@ The view page's **Delete** button and confirmation dialog are already built into
 You can also override the following views:
 
 - The [home page](/docs/admin/home-page), by adding `Areas/StellarAdmin/Views/Home/Index.cshtml`.
-- Built-in editors, display types, the environment indicator, the [sidebar header](/docs/admin/branding#replacing-the-top-of-the-sidebar), and the [user menu](/docs/admin/user-menu#replacing-the-user-menu), whose paths are listed in [Overriding templates](/docs/admin/template-overrides).
+- Built-in editors, displays, the environment indicator, the [sidebar header](/docs/admin/branding#replacing-the-top-of-the-sidebar), and the [user menu](/docs/admin/user-menu#replacing-the-user-menu), whose paths are listed in [Overriding templates](/docs/admin/template-overrides).

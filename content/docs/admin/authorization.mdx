@@ -77,7 +77,7 @@ A sidebar link points to one of your own pages or actions, so StellarAdmin canno
 
 StellarAdmin applies authorization at the resource level rather than per individual action, so you cannot allow everyone to view a resource while restricting only delete to managers through `RequireAuthorization()`. To restrict a single action, leave that action off the resource, or check the user in a [custom handler](/docs/admin/custom-models) and return `ResourceOperationResult.ValidationFailed()`. Inject `IHttpContextAccessor` into the handler to read the current user.
 
-StellarAdmin also does not restrict which records a user can view or edit. [Scopes](/docs/admin/scopes) only filter the index page, and any user can select any scope by changing the query string. To hide specific records from certain users, use an EF Core global query filter or a [custom data source](/docs/admin/custom-data-sources).
+StellarAdmin also does not restrict which records a user can view or edit. [Scopes](/docs/admin/scopes) only narrow the index page, and any user can select any scope by changing the query string. To hide specific records from certain users, use an EF Core global query filter or a [custom data source](/docs/admin/custom-data-sources).
 
 ## Signing out
 

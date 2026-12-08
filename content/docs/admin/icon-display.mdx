@@ -3,7 +3,7 @@ title: Icons
 description: Render the registered icon named by a property value
 ---
 
-Use `IconDisplay` to render the registered [icon](/docs/ui/icons) matching a `string` property's value. The example below displays each trip's icon in the grid:
+Use `IconDisplay` to render the registered [icon](/docs/ui/icons) matching a `string` property's value. The example below renders each trip's icon in the table:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -11,11 +11,11 @@ using StellarAdmin.Resources.Displays;
 columns.Add(trip => trip.Icon, column => column.UseDisplay<IconDisplay>());
 ```
 
-The screenshot below shows the trips grid with each trip's icon rendered in a column:
+The screenshot below shows the trips table with each trip's icon rendered in a column:
 
-<Screenshot name="icon-display-grid" alt="The trips grid with each trip's icon" />
+<Screenshot name="icon-display-grid" alt="The trips table with each trip's icon" />
 
-In compact views (the grid, cards, and record summaries), `IconDisplay` renders the icon alone and displays its name in a tooltip on hover while keeping the name available to screen readers. In display fields and on view pages, `IconDisplay` displays the icon name beside the icon.
+In compact contexts (tables, cards, and record summaries), `IconDisplay` renders the icon alone and shows its name in a tooltip on hover while keeping the name available to screen readers. In display fields and on view pages, `IconDisplay` shows the icon name beside the icon.
 
 When the property value does not match a registered icon, `IconDisplay` renders a dashed placeholder box instead of an icon. The screenshot below shows a display field with an unregistered icon name:
 
@@ -25,4 +25,4 @@ The following table lists the property of `IconDisplay`:
 
 | Property | Description |
 | --- | --- |
-| `ShowName` | Whether the icon's name is displayed beside the icon. Set `true` to display the name everywhere, or `false` to display the name only on hover (and for screen readers). The default is `null`, which hides the name until hover in compact views and displays the name beside the icon in display fields and view pages. |
+| `ShowName` | Whether the icon's name is shown beside the icon. Set `true` to show the name everywhere, or `false` to show the name only on hover (and for screen readers). The default is `null`, which hides the name until hover in compact contexts and shows the name beside the icon in display fields and view pages. |

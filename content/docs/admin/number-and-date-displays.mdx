@@ -7,7 +7,7 @@ description: Format numbers and dates, such as a currency or a short date
 
 StellarAdmin renders numeric properties using `NumberDisplay`, and `DateOnly`, `DateTime`, `DateTimeOffset`, and `TimeOnly` properties using `DateDisplay`.
 
-`NumberDisplay` renders digits with equal width (`tabular-nums`) so numbers line up vertically in columns. In the grid, columns using `NumberDisplay` align to the end (the right in left-to-right languages) by default unless the column sets `Align`.
+`NumberDisplay` renders digits with equal width (`tabular-nums`) so numbers line up vertically in columns. In tables, columns using `NumberDisplay` align to the end (the right in left-to-right languages) by default unless the column sets `Align`.
 
 `DateDisplay` renders each value inside a `<time>` element with an ISO 8601 `datetime` attribute.
 
@@ -15,7 +15,7 @@ StellarAdmin renders numeric properties using `NumberDisplay`, and `DateOnly`, `
 
 By default, `NumberDisplay` applies no format string and converts the number using the request's culture. `DateDisplay` derives its default format from the request's culture: dates use the culture's long date without the weekday and with abbreviated month names (such as `Oct 14, 2026` in `en-US` and `14. Okt. 2026` in `de-DE`), times use the culture's short time (such as `9:30 AM`), and date-and-time values join the two with a space (such as `Oct 14, 2026 9:30 AM`). When a culture has no long date pattern without a weekday, such as the invariant culture, `DateDisplay` falls back to `d MMM yyyy`, `HH:mm`, and `d MMM yyyy, HH:mm`.
 
-To apply a custom format on a column or field, set `Format` on `NumberDisplay` or `DateDisplay` to a standard or custom .NET format string, such as `"C"`, `"N2"`, or `"d MMM yyyy"`. `Format` takes precedence over `[DisplayFormat]`. The example below displays a booking's total as currency and its departure date with the day of the week:
+To apply a custom format on a column or field, set `Format` on `NumberDisplay` or `DateDisplay` to a standard or custom .NET format string, such as `"C"`, `"N2"`, or `"d MMM yyyy"`. `Format` takes precedence over `[DisplayFormat]`. The example below renders a booking's total as currency and its departure date with the day of the week:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -27,18 +27,18 @@ columns.Add(booking => booking.Departure.StartDate, column =>
     column.UseDisplay<DateDisplay>(date => date.Format = "ddd d MMM yyyy"));
 ```
 
-The screenshot below shows the bookings grid with formatted currency totals and weekday dates:
+The screenshot below shows the bookings table with formatted currency totals and weekday dates:
 
-<Screenshot name="number-and-date-displays-format" alt="The bookings grid with each total as a currency and each departure date with the day of the week" />
+<Screenshot name="number-and-date-displays-format" alt="The bookings table with each total as a currency and each departure date with the day of the week" />
 
-To apply formatting everywhere a property is displayed, add `[DisplayFormat]` with a composite format string on the model property:
+To apply formatting everywhere a property is rendered, add `[DisplayFormat]` with a composite format string on the model property:
 
 ```cs
 [DisplayFormat(DataFormatString = "{0:C}")]
 public decimal TotalAmount { get; set; }
 ```
 
-Data type attributes such as `[DataType(DataType.Date)]` and `[DataType(DataType.Time)]` also supply a `[DisplayFormat]`. For example, `[DataType(DataType.Date)]` formats a `DateTime` with the culture's short date, such as `10/14/2026` in `en-US`. To display `14 Oct 2026` instead, set `Format` on `DateDisplay` to `"d MMM yyyy"`.
+Data type attributes such as `[DataType(DataType.Date)]` and `[DataType(DataType.Time)]` also supply a `[DisplayFormat]`. For example, `[DataType(DataType.Date)]` formats a `DateTime` with the culture's short date, such as `10/14/2026` in `en-US`. To render `14 Oct 2026` instead, set `Format` on `DateDisplay` to `"d MMM yyyy"`.
 
 ## Choosing the culture
 

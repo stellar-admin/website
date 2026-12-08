@@ -5,9 +5,9 @@ description: The page that lists a resource's records
 
 Every resource has an *index page* that lists its records at `/stellaradmin/{resourceSlug}`, such as `/stellaradmin/bookings`.
 
-By default, an index page has no data layouts and lists no records. To list records, add one or more *data layouts* by calling `AddTable()`, `AddCards()`, or `AddPartial()` on the index page builder. A [table](/docs/admin/data-layouts/tables) displays records in a grid, [cards](/docs/admin/data-layouts/cards) display each record as a card, and a [partial view](/docs/admin/data-layouts/partial-views) renders records with your own Razor markup.
+By default, an index page has no data layouts and lists no records. To list records, add one or more *data layouts* by calling `AddTable()`, `AddCards()`, or `AddPartial()` on the index page builder. A [table](/docs/admin/data-layouts/tables) displays records in rows and columns, [cards](/docs/admin/data-layouts/cards) display each record as a card, and a [partial view](/docs/admin/data-layouts/partial-views) renders records with your own Razor markup.
 
-To configure the index page, call `Index()` on the resource builder. The example below adds a table with three columns, a default sort, pagination, a search box, and the **All** and **Pending** scope tabs:
+To configure the index page, call `Index()` on the resource builder. The example below adds a table with three columns, a default sort, pagination, a search box, and the **All** and **Pending** scopes:
 
 ```cs
 resource.Index(index =>
@@ -33,20 +33,20 @@ resource.Index(index =>
 });
 ```
 
-The screenshot below displays the configured bookings index page with its scope tabs, search box, and sorted table:
+The screenshot below displays the configured bookings index page with its scopes, search box, and sorted table:
 
-<Screenshot name="index-pages-overview" alt="The bookings index page with All and Pending tabs, a search box, and the grid sorted by Booked at" todo="Whole window: the bookings grid configured as above." />
+<Screenshot name="index-pages-overview" alt="The bookings index page with All and Pending scopes, a search box, and the table sorted by Booked at" todo="Whole window: the bookings table configured as above." />
 
 Configure individual index page features using the guides below:
 
 - [Search](/docs/admin/search) adds a search box that filters records as users type.
-- [Scopes](/docs/admin/scopes) adds tabs above the records that filter by predefined criteria, such as pending or confirmed bookings.
+- [Scopes](/docs/admin/scopes) adds predefined subsets above the records, such as pending or confirmed bookings.
 - [Data layouts](/docs/admin/data-layouts) let users switch the index page between tables, cards, and custom partial views.
-    - [Tables](/docs/admin/data-layouts/tables) explains how to list records in a grid.
+    - [Tables](/docs/admin/data-layouts/tables) explains how to list records in a table.
     - [Cards](/docs/admin/data-layouts/cards) explains how to display each record as a card.
     - [Partial views](/docs/admin/data-layouts/partial-views) explains how to render records with your own Razor partial view.
     - [Data from a handler](/docs/admin/data-layouts/data-from-a-handler) explains how to display data other than the resource's records, such as revenue per destination.
-- [Widgets](/docs/admin/widgets#index-page) adds blocks such as stats above, beside, or below the list.
+- [Widgets](/docs/admin/widgets#index-page) adds data-loaded panels such as stats above, beside, or below the list.
 
 ## Changing the title and labels
 

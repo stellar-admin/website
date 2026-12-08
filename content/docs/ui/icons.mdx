@@ -3,7 +3,7 @@ title: Icons
 description: Use the built-in Lucide icons, add Tabler icon packs, register custom SVG icons, and customize semantic icon roles
 ---
 
-StellarAdmin.UI registers the Lucide icon set by default and lets you add the built-in Tabler icon packs, register individual custom SVG icons, or create your own icon packs. You can also remap the semantic icons that built-in components render.
+StellarAdmin.UI registers the Lucide icon pack by default and lets you add the built-in Tabler icon packs, register individual custom SVG icons, or create your own icon packs. You can also remap the semantic icon roles that built-in components render.
 
 ## Using the built-in icons
 
@@ -187,7 +187,7 @@ The demo below renders both icons from `VoyagerIconPack`:
 
 ## Changing the icons the components use
 
-Many Tag Helpers render built-in icons automatically, such as the ellipsis icon in [`<sa-pagination-ellipsis>`](/docs/ui/components/pagination#sa-pagination-ellipsis). Instead of hardcoding icon names, these components look up a *semantic icon* mapped to a `SemanticIconRole` value, such as `SemanticIconRole.PaginationEllipsis`.
+Many Tag Helpers render built-in icons automatically, such as the ellipsis icon in [`<sa-pagination-ellipsis>`](/docs/ui/components/pagination#sa-pagination-ellipsis). Instead of hardcoding icon names, these components request a *semantic icon role* from `SemanticIconRole`, such as `SemanticIconRole.PaginationEllipsis`.
 
 By default, registering an icon pack imports its semantic mappings and replaces any mappings registered by earlier packs. To keep existing semantic mappings when adding another pack, set `ImportSemanticMappings` to `false`:
 

@@ -29,7 +29,7 @@ admin.AddEfCoreResource<Booking>(resource =>
 Add the foreign key property, not the navigation property. EF Core does not map `booking => booking.Traveller` as a scalar property, so StellarAdmin removes the field from the form and reports a configuration problem. If the entity has only a navigation property, add a foreign key property such as `TravellerId`.
 </Callout>
 
-By default, StellarAdmin labels the field with the related resource's singular name (**Traveller**) and displays the selected traveller in a select trigger (or `"Choose traveller"` while nothing is selected). Activating the trigger opens a searchable popup that lists travellers, filters them on the server as users type, and loads additional pages as needed. Each traveller's title, description and media, along with how the popup searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
+By default, StellarAdmin labels the field with the related resource's singular label (**Traveller**) and displays the selected traveller in a select trigger (or `"Choose traveller"` while nothing is selected). Activating the trigger opens a searchable popup that lists travellers, filters them on the server as users type, and loads additional pages as needed. Each traveller's title, description and media, along with how the popup searches and sorts them, come from the [title and reference information](/docs/admin/titles-and-references) of the Traveller resource.
 
 The screenshot below displays the traveller lookup popup open on the booking create page:
 
@@ -84,7 +84,7 @@ The table below lists the configuration properties on `LookupSelectEditor`:
 
 ## Creating a record from a lookup
 
-Call `EnableCreate()` to let users create a new related record directly from the lookup. By default (`LookupSelectCreatePlacement.Popup`), enabling creation displays a **New** button in the popup footer and in the popup's empty state when a search finds no results. Activating the **New** button opens the related resource's create page in a side sheet and selects the new record once saved.
+Call `EnableCreate()` to let users create a new related record directly from the lookup. By default (`LookupSelectCreatePlacement.Popup`), enabling creation displays a **New** button in the popup footer and in the popup's empty state when a search finds no results. Activating the **New** button opens the related resource's create page in a *remote sheet* and selects the new record once saved.
 
 The example below enables creating a traveller from the booking form's traveller lookup:
 

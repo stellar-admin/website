@@ -56,7 +56,7 @@ fields.Add(destination => destination.HeroImageUrl).UseImageEditor(image =>
 
 To build the URL using a service from dependency injection, pass an asynchronous delegate to `ResolveUrl(async (value, services, cancellationToken) => ...)`.
 
-To display the image in a table or on a view page, configure the [`ImageDisplay`](/docs/admin/image-display) display type with the same `ResolveUrl()` delegate.
+To render the image in a table or on a view page, configure [`ImageDisplay`](/docs/admin/image-display) with the same `ResolveUrl()` delegate.
 
 <Callout type="warn">
     An editable image field must configure a `StoreImage()` delegate. Without one, StellarAdmin omits the field from the form and reports a [configuration problem](/docs/admin/configuration-problems).
@@ -92,7 +92,7 @@ The screenshot below compares all three `ImageEditorLayout` values:
 
 In an [inline row](/docs/admin/data-layouts/tables/inline-editing), the image editor always renders as a thumbnail button. If a user tries to save the row while an upload is still in progress, StellarAdmin prompts them to wait for the upload and does not save the row. The screenshot below displays an inline editing row with its image thumbnail button:
 
-<Screenshot name="image-editor-inline-row" alt="The destinations grid with one row being edited, with its hero image as a thumbnail button, a name input and a featured checkbox" />
+<Screenshot name="image-editor-inline-row" alt="The destinations table with one row being edited, with its hero image as a thumbnail button, a name input and a featured checkbox" />
 
 ## Deleting images
 

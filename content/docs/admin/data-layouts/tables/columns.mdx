@@ -3,7 +3,7 @@ title: Columns
 description: Choose the columns a table displays, how they're aligned and how they're grouped
 ---
 
-By default, a [table layout](/docs/admin/data-layouts/tables) has no columns. Call `Columns()` on the table builder and call `Add()` on the columns builder for each column you want to display.
+By default, a [table data layout](/docs/admin/data-layouts/tables) has no columns. Call `Columns()` on the table builder and call `Add()` on the columns builder for each column you want to display.
 
 The example below adds four columns to the bookings table, configuring the **Booked** and **Special requests** columns with their column builders:
 
@@ -23,7 +23,7 @@ resource.Index(index => index.AddTable("bookings", table => table.Columns(column
 
 The screenshot below displays the bookings table configured above, with a sortable **Booked** column, end-aligned totals, and `"No requests"` in empty cells:
 
-<Screenshot name="columns-settings" alt="The bookings grid with a sortable Booked column, right-aligned totals, and No requests in empty cells" todo="Crop of the grid with the four columns above, with empty special requests in most rows." />
+<Screenshot name="columns-settings" alt="The bookings table with a sortable Booked column, right-aligned totals, and No requests in empty cells" todo="Crop of the table with the four columns above, with empty special requests in most rows." />
 
 The following table lists the members available on the column builder:
 
@@ -34,14 +34,14 @@ The following table lists the members available on the column builder:
 | `EmptyText` | Sets the text displayed when the value is null or empty. Defaults to the property's `[DisplayFormat(NullDisplayText)]`, or an empty cell. |
 | `Sortable()` | Enables [sorting the table](/docs/admin/data-layouts/tables/sorting-and-paging) by the column. |
 | `EditsField()` | Maps the column to a form field with a different property path during [inline editing](/docs/admin/data-layouts/tables/inline-editing#matching-fields-to-columns). |
-| `UseDisplay<TDisplay>()` | Renders the column value with a specific [display type](/docs/admin/displays). |
-| `UseBuiltInRendering()` | Renders the value as plain text formatted with the property's `[DisplayFormat]`, opting out of the column's default display type. |
+| `UseDisplay<TDisplay>()` | Renders the column value with a specific [display](/docs/admin/displays). |
+| `UseBuiltInRendering()` | Renders the value as plain text formatted with the property's `[DisplayFormat]`, opting out of the column's default display. |
 
 ## Control how values are rendered
 
-Unless specified otherwise, a column renders its value using a [display type](/docs/admin/displays) chosen from the property's data type or CLR type. For instance, numbers are [aligned to the end](#aligning-columns), dates and times are formatted for the current culture, a `bool` is rendered as an icon, and an enum is rendered with its `[Display(Name)]`.
+Unless specified otherwise, a column renders its value using a [display](/docs/admin/displays) chosen from the property's data type or CLR type. For instance, numbers are [aligned to the end](#aligning-columns), dates and times are formatted for the current culture, a `bool` is rendered as an icon, and an enum is rendered with its `[Display(Name)]`.
 
-To render a value with a different display type, call `UseDisplay<TDisplay>()` on the column builder. The example below renders `TotalAmount` as a currency by configuring `NumberDisplay`:
+To render a value with a different display, call `UseDisplay<TDisplay>()` on the column builder. The example below renders `TotalAmount` as a currency by configuring `NumberDisplay`:
 
 ```cs
 using StellarAdmin.Resources.Displays;
@@ -52,9 +52,9 @@ columns.Add(booking => booking.TotalAmount, column =>
 
 The screenshot below displays the **Total amount** column formatted as currency:
 
-<Screenshot name="columns-currency-display-type" alt="The bookings grid with the amount column displayed as a currency" todo="Crop of the grid's first few rows displaying the reference, traveler, status and total amount columns, with the amouunt formatted as above" />
+<Screenshot name="columns-currency-display-type" alt="The bookings table with the amount column rendered as a currency" todo="Crop of the table's first few rows showing the reference, traveler, status and total amount columns, with the amount formatted as above" />
 
-Browse [Displays](/docs/admin/displays) for every built-in display type and its configuration options.
+Browse [Displays](/docs/admin/displays) for every built-in display and its configuration options.
 
 ## Displaying related records
 
@@ -71,7 +71,7 @@ For the `Traveller` property, StellarAdmin recognizes it as a related resource a
 
 The screenshot below displays the bookings table with the **Traveller** and **Traveller email** columns:
 
-<Screenshot name="columns-related-record" alt="The bookings grid with the traveler information" todo="Crop of the grid's first few rows displaying the reference, and traveler columns as above." />
+<Screenshot name="columns-related-record" alt="The bookings table with the traveler information" todo="Crop of the table's first few rows showing the reference, and traveler columns as above." />
 
 <Callout type="idea">
     Read [Related values](/docs/admin/related-values) for more details on how StellarAdmin loads and renders related records.
@@ -134,10 +134,10 @@ resource.Index(index => index.AddTable("bookings", table => table.Columns(column
 
 The screenshot below displays the grouped headers in the bookings table:
 
-<Screenshot name="columns-groups" alt="The bookings grid with a Departure header above the trip and a Dates header above the start and end dates" todo="Crop of the grid's first few rows with the columns above: Reference, the Departure group holding Trip and the Dates group, and Total Amount." />
+<Screenshot name="columns-groups" alt="The bookings table with a Departure header above the trip and a Dates header above the start and end dates" todo="Crop of the table's first few rows with the columns above: Reference, the Departure group holding Trip and the Dates group, and Total Amount." />
 
 By default, a group header is centered above its child columns (`DataGridColumnGroupAlign.Center`). To change the alignment, set `Align` on the column group builder to `DataGridColumnGroupAlign.Start` or `DataGridColumnGroupAlign.End` (from `StellarAdmin.UI`).
 
 ## Writing your own cell markup
 
-When none of the built-in display types fit your formatting needs, you can [create a custom display](/docs/admin/custom-displays) to render your own cell markup.
+When none of the built-in displays fit your needs, you can [create a custom display](/docs/admin/custom-displays) to render your own cell markup.

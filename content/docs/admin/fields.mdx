@@ -68,7 +68,7 @@ Adding `[ReadOnly(true)]` or `[Editable(false)]` to a property also makes its fi
 
 ## Displaying non-editable fields
 
-Read-only and disabled fields still render an editor control. To render a value as plain text without an editor, add a [display field](/docs/admin/displays) for values nobody edits, such as a reference number or creation date.
+Read-only and disabled fields still render an editor. To render a value without an editor, add a [display field](/docs/admin/displays) for values nobody edits, such as a reference number or creation date.
 
 The screenshot below shows a booking edit page with four display fields above an editable **Status** field:
 
@@ -97,9 +97,9 @@ The display field builder provides the following settings:
 | Member | Description |
 | --- | --- |
 | `Title` | Sets the label. Defaults to the property's `[Display(Name)]` or split property name. |
-| `EmptyText` | Sets the text displayed for an empty value. Defaults to the property's `[DisplayFormat(NullDisplayText)]` or a dash. |
+| `EmptyText` | Sets the text shown for an empty value. Defaults to the property's `[DisplayFormat(NullDisplayText)]` or a dash. |
 | `Orientation` | Places the label above the value with `DisplayFieldOrientation.Vertical` or beside it with `DisplayFieldOrientation.Horizontal`. Defaults to the containing section's orientation, or `DisplayFieldOrientation.Vertical`. |
-| `UseDisplay<TDisplay>()` | Renders the value with a specific [display type](/docs/admin/displays). |
+| `UseDisplay<TDisplay>()` | Renders the value with a specific [display](/docs/admin/displays). |
 
 A display field can also compute its value from an expression, such as the price per traveler. Computed fields have no property to derive a label from, so you must set `Title` or StellarAdmin leaves the field out and reports a configuration problem.
 
@@ -113,9 +113,9 @@ fields.AddDisplayField(booking => booking.TotalAmount / booking.Passengers.Count
 });
 ```
 
-## Display a list of display fields
+## Grouping display fields in a details list
 
-Call `AddDetails()` on the fields builder to group read-only display fields into a titled section rendered as a list of labels and values. The example below places the booking's editable fields in two columns on the left and a **History** card with two display fields on the right:
+Call `AddDetails()` on the fields builder to group display fields into a titled section rendered as a list of labels and values. The example below places the booking's editable fields in two columns on the left and a **History** card with two display fields on the right:
 
 ```cs
 using StellarAdmin.UI;
