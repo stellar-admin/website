@@ -9,6 +9,10 @@ By default, create and edit forms bind their fields directly to the resource's e
 
 On an EF Core resource, a form model can wrap the entity so StellarAdmin still loads and saves the entity automatically. On any resource, you can write a *handler* that loads and saves the form model yourself.
 
+<Callout type="idea">
+    If you only need to edit an existing property in a different shape, such as editing a delimited string column with a multi-select editor, prefer [`HasConversion()`](/docs/admin/fields#converting-field-values) on the field instead of creating a wrapper form model.
+</Callout>
+
 ## Wrapping the entity in a form model
 
 Wrap the entity in a form model when you want EF Core to handle loading and saving while capturing extra input on the form. The property holding the entity must have a public getter and setter, and an edit form model must have a parameterless constructor.

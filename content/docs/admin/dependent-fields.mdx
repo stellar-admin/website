@@ -36,7 +36,7 @@ The screenshot below displays the country lookup enabling the city lookup and fi
 
 <Screenshot name="dependent-fields-cities" alt="Choosing Japan in the country lookup enables the city lookup, whose popup lists only Japan's cities, and Kyoto is selected" />
 
-`DependsOn()` works with every choice editor and lookup editor on create pages, edit pages, and [inline rows](/docs/admin/data-layouts/tables/inline-editing). Call `DependsOn()` once for each parent field when a field depends on several fields. Dependencies can also chain across multiple levels, such as a neighborhood depending on a city that depends on a country.
+`DependsOn()` works with every choice editor and lookup editor on create pages, edit pages, and [inline rows](/docs/admin/data-layouts/tables/inline-editing). Call `DependsOn()` once for each parent field when a field depends on several fields. Dependencies can also chain across multiple levels, such as a neighbourhood depending on a city that depends on a country, and can reference nested property paths such as EF Core owned types or entities inside a [wrapped form model](/docs/admin/custom-models#wrapping-the-entity-in-a-form-model) (for example, `DependsOn(form => form.Trip.DestinationId)`).
 
 ## Depending on more than one field
 

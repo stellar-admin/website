@@ -24,7 +24,114 @@ The screenshot below shows the trip edit form after submitting invalid values:
 
 <Screenshot name="validation-errors" alt="The trip edit form with an empty code and a group size of 60, each with its error under it" />
 
-Because StellarAdmin uses the ASP.NET Core model validation pipeline, validation libraries that plug into that pipeline work automatically. For example, to validate forms with [FluentValidation](https://docs.fluentvalidation.net/en/latest/aspnet.html), call `AddFluentValidationAutoValidation()` from the `FluentValidation.AspNetCore` package.
+## Resource validators
+
+For asynchronous validation rules, database checks, or integrating an existing validation library, implement `IResourceValidator<TResource>` from `StellarAdmin.Resources`. StellarAdmin runs matching validators automatically on create and edit forms and displays reported errors under their fields or above the form.
+
+The example below checks that a trip's code is unique in the database before saving:
+
+```cs
+using Microsoft.EntityFrameworkCore;
+using StellarAdmin.Resources;
+
+public class TripValidator(VoyagerDbContext db) : IResourceValidator<Trip>
+{
+    public async Task ValidateAsync(
+        ResourceValidationContext<Trip> context,
+        CancellationToken cancellationToken)
+    {
+        var exists = await db.Trips.AnyAsync(
+            trip => trip.Id != context.Resource.Id && trip.Code == context.Resource.Code,
+            cancellationToken
+        );
+
+        if (exists)
+        {
+            context.Fail(trip => trip.Code, "A trip with this code already exists.");
+        }
+    }
+}
+```
+
+Each validator receives a `ResourceValidationContext<TResource>` with the members listed below:
+
+| Member | Description |
+| --- | --- |
+| `Resource` | The record or form model being validated. |
+| `Operation` | Indicates whether the form is creating or editing a record (`ResourceValidationOperation.Create` or `ResourceValidationOperation.Edit`). |
+| `Services` | The request's `IServiceProvider`. |
+| `Fail(message)` | Reports a form-level error displayed above the form. |
+| `Fail(fieldName, message)` | Reports an error under the field identified by a runtime property path. Passing `null` or whitespace displays the error above the form. |
+| `Fail(field, message)` | Reports an error under the field selected by an expression, such as `trip => trip.Code`. |
+
+Call `Fail()` as many times as needed to accumulate all validation errors before returning.
+
+### Registering validators
+
+StellarAdmin discovers any `IResourceValidator<TResource>` registered in dependency injection and runs it automatically on both create and edit forms. Register an individual validator in `Program.cs`, or register an open-generic validator to cover every resource at once.
+
+To attach a validator explicitly to a resource or to a single form, call `UseValidator<TValidator>()` on the resource builder, create builder, or edit builder. The example below attaches a validator to the trip resource and an additional validator to the edit form:
+
+```cs
+admin.AddEfCoreResource<Trip>(resource =>
+{
+    resource.UseValidator<TripValidator>();
+    resource.AllowCreate(create => create.Fields(fields => fields.Add(trip => trip.Code)));
+    resource.AllowEdit(edit =>
+    {
+        edit.Fields(fields => fields.Add(trip => trip.Code));
+        edit.UseValidator<TripPublishValidator>();
+    });
+});
+```
+
+`UseValidator<TValidator>()` registers the validator as a scoped service unless you have already registered it. A validator registered in both dependency injection and `UseValidator<TValidator>()` runs once. On forms that use a [form model](/docs/admin/custom-models), call `UseValidator<TValidator>()` on the create or edit builder with an `IResourceValidator<TModel>` to validate the form model directly.
+
+### When validators run
+
+On EF Core resources, StellarAdmin runs resource validators inside the save transaction after bound fields, converted values, and any `OnCreating` or `OnUpdating` [form events](/docs/admin/form-events) have updated the tracked entity, and immediately before `SaveChangesAsync()` runs. Validators are skipped if a form event already called `Fail()` or `Handled()`. On edit forms, `IResourceValidator<TEntity>` receives the tracked entity with its key and unconfigured properties populated. If any validator calls `Fail()`, StellarAdmin clears tracked changes and rolls back the transaction. On a [wrapped form model](/docs/admin/custom-models#wrapping-the-entity-in-a-form-model), entity-relative field names reported by `IResourceValidator<TEntity>` are prefixed automatically so errors appear under the wrapped entity's fields.
+
+On resources backed by a [custom data source](/docs/admin/custom-data-sources) or a [custom form handler](/docs/admin/custom-models#saving-a-form-model-with-a-handler), StellarAdmin runs resource validators after binding configured fields and before calling `CreateAsync()` or `UpdateAsync()`.
+
+### Using FluentValidation
+
+To reuse existing [FluentValidation](https://docs.fluentvalidation.net/) `AbstractValidator<T>` classes, write a single open-generic `IResourceValidator<TResource>` adapter and register it once in `Program.cs`.
+
+The example below adapts any registered `IValidator<TResource>` to `IResourceValidator<TResource>` and forwards each validation failure to its field:
+
+```cs
+using FluentValidation;
+using StellarAdmin.Resources;
+
+public class FluentValidationResourceValidator<TResource>(
+    IEnumerable<IValidator<TResource>> validators) : IResourceValidator<TResource>
+{
+    public async Task ValidateAsync(
+        ResourceValidationContext<TResource> context,
+        CancellationToken cancellationToken)
+    {
+        foreach (var validator in validators)
+        {
+            var result = await validator.ValidateAsync(context.Resource, cancellationToken);
+            foreach (var error in result.Errors)
+            {
+                context.Fail(error.PropertyName, error.ErrorMessage);
+            }
+        }
+    }
+}
+```
+
+Inject `IEnumerable<IValidator<TResource>>` rather than a single `IValidator<TResource>` so resources without a FluentValidation validator resolve to an empty sequence without error. Register the open-generic adapter once in `Program.cs`, as shown below:
+
+```cs
+builder.Services.AddScoped(
+    typeof(IResourceValidator<>),
+    typeof(FluentValidationResourceValidator<>)
+);
+```
+
+With that registration in place, every resource that has an `IValidator<TResource>` in dependency injection runs its synchronous and asynchronous FluentValidation rules automatically on create and edit forms.
 
 You can also reject a save with custom errors from EF Core [form events](/docs/admin/form-events#rejecting-a-save), from a [custom data source](/docs/admin/custom-data-sources#returning-validation-errors), or from a [custom form handler](/docs/admin/custom-models#saving-a-form-model-with-a-handler) when mapping errors from an external service such as a REST API.
 

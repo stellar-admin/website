@@ -58,9 +58,10 @@ The table below lists the `Fail()` overloads:
 | Overload | Displays the error |
 | --- | --- |
 | `Fail(message)` | Above the form. |
+| `Fail(fieldName, message)` | Under the field identified by a runtime model-relative property path, such as `"BasePrice"` or `"Trip.BasePrice"` on a wrapped form model. Passing `null` or whitespace displays the error above the form. |
 | `Fail(field, message)` | Under the field selected by `field`, such as `trip => trip.BasePrice`. An error for a property that isn't on the form displays above the form. |
 
-Prefer standard [form validation](/docs/admin/validation) for field-level rules so ASP.NET Core checks them before database work runs, and use `Fail()` in `OnCreating` or `OnUpdating` when a rule needs database queries or the record's previous values.
+You can call `Fail()` multiple times to report more than one error. Prefer data annotations or `IValidatableObject` for synchronous field-level rules, prefer an [`IResourceValidator<TResource>`](/docs/admin/validation#resource-validators) for reusable or asynchronous validation across create and edit forms, and use `Fail()` in `OnCreating` or `OnUpdating` when a rule compares `Entry` original values or runs alongside custom save logic.
 
 Because `OnUpdating` provides the entity's `Entry`, you can compare the submitted value against the original stored value. The example below prevents a trip's base price from dropping by more than half in a single edit:
 

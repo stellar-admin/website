@@ -66,6 +66,31 @@ The `ReadOnly(predicate)` overload accepts a delegate that returns `true` when t
 
 Adding `[ReadOnly(true)]` or `[Editable(false)]` to a property also makes its field read-only.
 
+## Converting field values
+
+When an entity property is stored in one shape and edited in another, such as a space-delimited string column edited with a multi-select editor, call `HasConversion()` on the field builder. Passing `convert` and `convertBack` delegates lets StellarAdmin render the editor in the converted shape and convert submitted values back to the property's type before saving, without needing a [form model](/docs/admin/custom-models) or form events.
+
+The example below stores a trip's region codes in a space-delimited `Regions` string column and edits them with a multi-select `SelectEditor`:
+
+```cs
+fields.Add(trip => trip.Regions)
+    .HasConversion(
+        convert: value => value.Split(' ', StringSplitOptions.RemoveEmptyEntries),
+        convertBack: values => string.Join(' ', values)
+    )
+    .UseSelectEditor(select =>
+        select.UseItems([
+            new("EU", "Europe"),
+            new("JP", "Japan"),
+            new("AU", "Australia"),
+        ])
+    );
+```
+
+StellarAdmin infers both the property type and the converted editor type from the field selector and conversion delegates. You can call `HasConversion()` before or after editor, layout, or `DependsOn()` calls on the same field builder.
+
+Data annotations on the property, such as `[Required]` or `[MaxLength]`, validate the converted-back value after `convertBack` runs. If `convertBack` throws an exception such as `FormatException`, StellarAdmin displays the exception message under the field and does not save the record. Value conversion works across create pages, edit pages, inline table rows, `KeepForNext()`, and fields referenced by `DependsOn()`.
+
 ## Displaying non-editable fields
 
 Read-only and disabled fields still render an editor. To render a value without an editor, add a [display field](/docs/admin/displays) for values nobody edits, such as a reference number or creation date.
