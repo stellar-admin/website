@@ -778,14 +778,14 @@
    Replaces: .sa-alert, .sa-alert-title, .sa-alert-description, .sa-alert-action */
 
 @layer sa.tokens {
-  .sa-alert {
+  :is(.sa-alert, .validation-summary-errors) {
     /* Danger: the danger tint over the surface, made opaque (danger-soft is translucent), so the text
        is measured against a known colour. Danger text passes 4.5:1 on its tint in both modes. */
     --_alert-danger-bg: color-mix(in oklab, oklch(from var(--sa-color-danger) min(l, 0.58) c h) 6%, var(--sa-color-surface));
     --_alert-danger-border: color-mix(in oklab, var(--sa-color-danger) 35%, var(--sa-color-surface));
   }
   @scope (.dark) to (.light) {
-    :scope .sa-alert {
+    :scope :is(.sa-alert, .validation-summary-errors) {
       --_alert-danger-bg: color-mix(in oklab, var(--sa-color-danger) 12%, var(--sa-color-surface));
       --_alert-danger-border: color-mix(in oklab, var(--sa-color-danger) 40%, var(--sa-color-surface));
     }
@@ -865,6 +865,41 @@
     position: absolute;
     top: calc(2 * var(--sa-unit));
     right: calc(2 * var(--sa-unit));
+  }
+
+  /* ASP.NET Core validation summary: styled like a destructive alert when rendered directly via
+     @Html.ValidationSummary() or asp-validation-summary, and hidden when valid. */
+  .validation-summary-valid {
+    display: none;
+  }
+  .validation-summary-errors:not(.sa-alert) {
+    width: 100%;
+    padding: calc(2 * var(--sa-unit)) calc(2.5 * var(--sa-unit));
+    border: var(--sa-border-width) solid var(--_alert-danger-border);
+    border-radius: var(--sa-radius-box);
+    background: var(--_alert-danger-bg);
+    color: var(--sa-color-danger-text);
+    font-size: var(--sa-text-sm);
+    line-height: var(--sa-leading-ui);
+    text-align: start;
+    & > span {
+      display: block;
+      margin-bottom: calc(1 * var(--sa-unit));
+      font-weight: var(--sa-weight-control);
+    }
+  }
+  .validation-summary-errors {
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+    & ul {
+      display: grid;
+      gap: calc(1 * var(--sa-unit));
+      &:has(> li + li) {
+        list-style: disc;
+        padding-inline-start: calc(4.5 * var(--sa-unit));
+      }
+    }
   }
 }
 
@@ -4724,7 +4759,6 @@
         height: var(--_size);
         min-width: calc(var(--_size) * 0.5);
         max-width: calc(var(--_size) * 3);
-        object-fit: cover;
       }
     }
 
@@ -7674,11 +7708,23 @@
   }
 
   .sa-select {
+    --_clear-size: calc(6 * var(--sa-unit));
+    --_clear-gap: calc(0.5 * var(--sa-unit));
+    position: relative;
     display: inline-flex;
     align-items: stretch;
-    gap: calc(1.5 * var(--sa-unit));
     width: fit-content;
     min-width: 0;
+
+    &[data-size="sm"] {
+      --_clear-size: calc(5 * var(--sa-unit));
+    }
+    &:has(> ui-select-clear:not([hidden]) > .sa-select-clear:not([hidden]):hover) > ui-select-trigger > .sa-select-trigger:not(:disabled, :focus-visible, [data-readonly], [aria-readonly="true"]) {
+      border-color: var(--sa-color-line-control-hover);
+    }
+    &:has(> ui-select-clear:not([hidden]) > .sa-select-clear:not([hidden])) > ui-select-trigger > .sa-select-trigger > .sa-select-value {
+      margin-inline-end: var(--_clear-size);
+    }
   }
 
   /* Trigger button: styled like the input and native select. */
@@ -7786,8 +7832,25 @@
     pointer-events: none;
   }
 
-  .sa-select-clear {
-    flex-shrink: 0;
+  /* Overlaid inside the trigger's trailing edge before the chevron, so showing or hiding it never
+     resizes the trigger or shifts an open popup. */
+  .sa-button.sa-select-clear {
+    --_h: var(--_clear-size);
+    --_radius: var(--sa-radius-inner);
+    --_icon: 0.875rem;
+    --_fg: var(--sa-color-ink-muted);
+    --_fg-hover: var(--sa-color-ink);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--sa-border-width) + var(--sa-control-px) + var(--sa-control-icon) + var(--_clear-gap));
+    width: var(--_h);
+    margin-block: auto;
+    padding: 0;
+
+    &[data-size="sm"] {
+      --_h: calc(5 * var(--sa-unit));
+      --_icon: 0.75rem;
+    }
   }
 
   /* Popup panel: ui-sdk places it in the top layer and positions it against the trigger. */

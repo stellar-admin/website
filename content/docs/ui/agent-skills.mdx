@@ -10,15 +10,15 @@ StellarAdmin.UI ships two consumer skills that teach coding agents, such as Clau
 | `stellar-admin-ui` | Install StellarAdmin.UI in your application and build pages with the Tag Helpers, including components, forms, layouts, icons, JavaScript, and templated views. |
 | `stellar-admin-theme` | Write a [theme file](/docs/ui/theming) from a description, your brand colors, or a look you want to match. |
 
-Install the skills with [Vercel's skills installer](https://github.com/vercel-labs/skills). The skill definitions live in the [StellarAdmin repository](https://github.com/stellar-admin/stellar-admin/tree/master/skills).
+Install the skills with [Vercel's skills installer](https://github.com/vercel-labs/skills). The published skill definitions live in the [StellarAdmin skills repository](https://github.com/stellar-admin/skills).
 
 ## Installing the skills
 
 Installing the skills requires Node.js and Git. Run the following commands in your application's project directory:
 
 ```bash
-npx skills add stellar-admin/stellar-admin --skill stellar-admin-ui
-npx skills add stellar-admin/stellar-admin --skill stellar-admin-theme
+npx skills add stellar-admin/skills --skill stellar-admin-ui
+npx skills add stellar-admin/skills --skill stellar-admin-theme
 ```
 
 The `--skill` option installs only the named skill. Without `--skill`, the installer lists all StellarAdmin skills, including the skills for the [admin panel](/docs/admin/agent-skills).
@@ -66,4 +66,11 @@ The agent writes the theme file, links the file after `stellar-admin.css` in you
 
 ## Versions
 
-The skills follow the default branch (`master`) of the StellarAdmin repository, so they can describe features that are not yet in your installed NuGet package. The skills instruct the agent to check your application's installed package version before applying examples. Updating the skills does not update your NuGet packages.
+The `master` branch of the `stellar-admin/skills` repository tracks the latest stable NuGet release, and every published release (including prereleases) has a matching `v<version>` tag. To install skills for a specific release, append `#v<version>` to the repository name:
+
+```bash
+npx skills add stellar-admin/skills#v0.107.0 --skill stellar-admin-ui
+npx skills add stellar-admin/skills#v0.107.0 --skill stellar-admin-theme
+```
+
+If your application uses an older NuGet package version than the installed skills, the skills instruct the agent to check your installed package version before applying examples. Updating the skills does not update your NuGet packages.
