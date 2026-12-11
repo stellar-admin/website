@@ -1,0 +1,315 @@
+---
+title: Repeater
+description: Edit a repeating list of structured objects bound to an ASP.NET Core collection property
+webComponent: true
+---
+
+import { Demo } from "@/components/demo";
+
+Repeater lets users add, edit, duplicate, remove and optionally reorder a list of structured items in a form. Use it for collections of multi-field records such as line items, contacts or addresses.
+
+<Demo src="/demo/ui/repeater-intro.html">
+  <include>./_include/repeater-intro.mdx</include>
+</Demo>
+
+## Usage
+
+**Table layout (inline columns):**
+
+```text
+sa-repeater
+├── sa-repeater-column
+└── sa-repeater-column
+```
+
+**Cards or stacked layout (free-form item body):**
+
+```razor
+<sa-repeater asp-for="Legs" layout="RepeaterLayout.Cards" item-label="Leg">
+    <sa-input asp-for="@Html.RepeaterItem<FlightLeg>().Origin" />
+    <sa-input asp-for="@Html.RepeaterItem<FlightLeg>().Destination" />
+</sa-repeater>
+```
+
+Bind `asp-for` on `<sa-repeater>` to an array or list of structured items, such as `List<T>` or `T[]`. Inside the repeater body, bind each child input to `@Html.RepeaterItem<T>().Property` so StellarAdmin prefixes every row for ASP.NET Core model binding and validation. When `layout` is omitted, `<sa-repeater>` chooses `RepeaterLayout.Table` if `<sa-repeater-column>` children are present and `RepeaterLayout.Cards` otherwise. `<sa-repeater-column>` is allowed only in `RepeaterLayout.Table`, and `RepeaterLayout.Table` accepts only `<sa-repeater-column>` children. In `Cards` and `Stacked` layouts, you can pass `item-partial` to render a partial view per item instead of inline markup.
+
+## Web component
+
+<WebComponent tag="sa-repeater" element="ui-sa-repeater" uiSdkCore />
+
+## Examples
+
+### Cards layout
+
+Set `layout="RepeaterLayout.Cards"` to render each item as a separate card with its own header and action buttons. Use `item-label` to title each card header, and combine it with `numbered="true"` to show headings such as "Leg 1" and "Leg 2". Pass `new-item` to supply default property values for newly added cards.
+
+<Demo src="/demo/ui/repeater-cards.html">
+  <include>./_include/repeater-cards.mdx</include>
+</Demo>
+
+### Stacked layout
+
+Set `layout="RepeaterLayout.Stacked"` to render items inside one bordered container separated by dividers, with an attached add button in the footer. Use this layout when each item has several fields that do not fit comfortably in table columns, while keeping the list visually compact.
+
+<Demo src="/demo/ui/repeater-stacked.html">
+  <include>./_include/repeater-stacked.mdx</include>
+</Demo>
+
+### Validation
+
+Validation errors added to `ModelState` are displayed at two levels. Errors keyed to a specific item property, such as `Options[1].Amount`, appear on the matching input inside that row. Errors keyed to the collection property itself appear beneath the repeater field.
+
+The example below displays `ModelState` errors for both the collection and an individual row field:
+
+<Demo src="/demo/ui/repeater-validation.html">
+  <include>./_include/repeater-validation.mdx</include>
+</Demo>
+
+Set `min-items` and `max-items` to enforce minimum and maximum item counts, or let `<sa-repeater>` read them from `[MinLength]`, `[MaxLength]` or `[Length]` attributes on the bound property. When a maximum is set, the repeater displays the current count beside the add button and disables adding once the limit is reached. Submitting fewer items than `min-items` displays an error beneath the field and blocks form submission.
+
+### Empty state
+
+Use `empty-text` to replace the default "No items yet" message shown when the collection is empty, and `add-text` to customize the label of the add button. Removing the last item binds an empty collection on form submission instead of `null`.
+
+<Demo src="/demo/ui/repeater-empty.html">
+  <include>./_include/repeater-empty.mdx</include>
+</Demo>
+
+### Read only
+
+Set `readonly="true"` to hide the add, duplicate, remove and reorder controls while keeping existing rows visible and submitting their values with the form. When a read-only repeater has no items, it shows the `None` text from `RepeaterTexts`, which defaults to "None".
+
+<Demo src="/demo/ui/repeater-read-only.html">
+  <include>./_include/repeater-read-only.mdx</include>
+</Demo>
+
+### Disabled
+
+Set `disabled="true"` to disable all inputs and action buttons in the repeater. Like native form controls, a disabled repeater cannot receive focus and does not submit its values. Placing the repeater inside a disabled `<fieldset>` disables it automatically.
+
+<Demo src="/demo/ui/repeater-disabled.html">
+  <include>./_include/repeater-disabled.mdx</include>
+</Demo>
+
+## JavaScript API
+
+Give `<sa-repeater>` an `id` and look up the rendered `<ui-sa-repeater>` element with `document.getElementById()` to inspect the item count, modify rows programmatically or listen for changes. Wait for `await customElements.whenDefined("ui-sa-repeater")` before reading properties or calling `api` right after page load.
+
+The example below listens for count changes and reorders, adds a new row, duplicates the first row and moves the last row to the top:
+
+```js
+await customElements.whenDefined("ui-sa-repeater");
+
+const repeater = document.getElementById("pricing-options");
+
+repeater.addEventListener("countchange", (event) => {
+  console.log(event.detail.value, event.detail.reason);
+});
+
+repeater.addEventListener("reorder", (event) => {
+  console.log(event.detail.fromIndex, event.detail.toIndex);
+});
+
+repeater.api.add();
+repeater.api.duplicate(0);
+repeater.api.move(repeater.count - 1, 0);
+```
+
+### Properties and methods
+
+The table below lists the properties and `api` methods available on the `<ui-sa-repeater>` element:
+
+| Member | Description |
+| --- | --- |
+| `count` | Read-only number of rows currently in the repeater. |
+| `api.getCount()` | Returns the current number of rows. |
+| `api.add()` | Clones the row template, appends a new row, reindexes all rows and moves focus to the first focusable control in the new row. Returns `true` when a row was added. |
+| `api.duplicate(indexOrRow)` | Duplicates the row at the zero-based index (or row element) when `duplicatable` is enabled, copying live form control values into a new row inserted immediately after it. Returns `true` when duplicated. |
+| `api.remove(indexOrRow)` | Removes the row at the zero-based index (or row element) when above `min-items`, reindexes remaining rows and moves focus to an adjacent row or the add button. Returns `true` when removed. |
+| `api.move(fromIndex, toIndex)` | Moves a row to a new zero-based position when `sortable` is enabled and reindexes all rows. Returns `true` when moved. |
+| `api.focus(index)` | Moves focus to the first focusable control in the row at `index` (default `0`), or to the add button when empty. |
+
+### Events
+
+The table below lists the custom events dispatched by `<ui-sa-repeater>`:
+
+| Event | Bubbles | Cancelable | Detail |
+| --- | --- | --- | --- |
+| `countchange` | No | Yes | `{ value, reason, event, source, cancel }`. Fired before rows are added (`"add"`), duplicated (`"duplicate"`), removed (`"remove"`) or changed imperatively (`"imperative"`). Calling `event.preventDefault()` or `event.detail.cancel()` rejects the change. |
+| `reorder` | Yes | Yes | `{ fromIndex, toIndex }`. Fired before a row move commits via drag or keyboard reordering. Calling `event.preventDefault()` cancels the reorder and restores the previous order. |
+
+Because `countchange` does not bubble, attach listeners directly to the `<ui-sa-repeater>` element. Structural edits (adding, duplicating, removing or reordering rows) also dispatch a bubbling native `change` event for form-level listeners.
+
+## Accessibility
+
+The repeater renders with `role="group"` labeled by its field label. In `Table` layout it renders a native `<table>` with `scope="col"` column headers, and in `Cards` and `Stacked` layouts it renders `role="list"` on the items container and `role="listitem"` on each item. Action buttons receive numbered `aria-label` attributes (`Move item 1`, `Duplicate item 1`, `Remove item 1`) that stay synchronized as rows are added, removed or reordered. Reordering a row announces the new position to screen readers, and slide animations are skipped when `prefers-reduced-motion` is enabled.
+
+Use the following keys while focus is inside a sortable repeater:
+
+| Key | Action |
+| --- | --- |
+| <kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>Alt</kbd>+<kbd>↓</kbd> (inside a row control) | Move the current row up or down while keeping focus on the active control. |
+| <kbd>↑</kbd> / <kbd>↓</kbd> (on a drag handle) | Move the row up or down while keeping focus on the drag handle. |
+| <kbd>Esc</kbd> (while dragging) | Cancel the active drag operation and restore the row's original position. |
+
+## Part classes
+
+Pass a `RepeaterClassNames` instance from the `StellarAdmin.UI` namespace using `class-names`. Each property accepts an optional string of space-separated CSS classes, which are added to the part's existing classes.
+
+The table below maps each `RepeaterClassNames` property to its target element:
+
+| Property | Target |
+| --- | --- |
+| `Root` | The generated field wrapper, when the control renders an implicit field. |
+| `Label` | The generated field label, when rendered. |
+| `Description` | The generated help text, when rendered. |
+| `Error` | The generated validation message element, when rendered. |
+| `Content` | The generated container around the label and supporting text in a horizontal implicit field. |
+| `Control` | The `<ui-sa-repeater>` root element. |
+
+`Root`, `Label`, `Description`, `Error` and `Content` are inherited from `FieldClassNames`, documented under [Field part classes](field#part-classes).
+
+## API Reference
+
+### `<sa-repeater>`
+
+Renders a `<ui-sa-repeater>` custom element containing indexed item rows (`Name[0]`), an add button, a hidden `<template>` cloned on the client for new rows, and a hidden marker input so submitting zero items binds an empty collection.
+
+<TypeTable
+  type={{
+    "add-text": {
+      description: "Text displayed on the button that adds a new item.",
+      type: "string",
+      default: '"Add item"',
+    },
+    "asp-for": {
+      description: "An expression to be evaluated against the current model. Bind to an array or list of structured items.",
+      type: "ModelExpression",
+    },
+    "class-names": {
+      description: "Additional CSS classes for individual parts. See Part classes above.",
+      type: "RepeaterClassNames",
+    },
+    "column-span": {
+      description: "The number of columns the field spans in a <sa-grid>, from 1 to 12, or full for every column. column-span-sm, column-span-md and column-span-lg set the span at 30rem, 40rem and 56rem. See Grid.",
+      type: "string",
+      default: "1",
+    },
+    "column-start": {
+      description: "The column the field starts at in a <sa-grid>, from 1 to 12, or auto to follow the previous item. column-start-sm, column-start-md and column-start-lg set the start at 30rem, 40rem and 56rem. See Grid.",
+      type: "string",
+      default: "auto",
+    },
+    description: {
+      description: "Description text for the implicit Field wrapper.",
+      type: "string",
+    },
+    disabled: {
+      description: "Prevents the user from editing items. A disabled repeater cannot be focused and does not submit its values.",
+      type: "bool?",
+      default: "false",
+    },
+    duplicatable: {
+      description: "Whether each item shows a duplicate action button.",
+      type: "bool?",
+      default: "false",
+    },
+    "empty-text": {
+      description: "Text displayed when the repeater has no items.",
+      type: "string",
+      default: '"No items yet"',
+    },
+    error: {
+      description: "Error text for the implicit Field wrapper.",
+      type: "string",
+    },
+    "item-label": {
+      description: "Label shown in each item's header in Cards and Stacked layouts.",
+      type: "string",
+    },
+    "item-partial": {
+      description: "Name of a partial view used to render each item instead of inline child content. Supported in Cards and Stacked layouts.",
+      type: "string",
+    },
+    label: {
+      description: "Label text for the implicit Field wrapper.",
+      type: "string",
+    },
+    layout: {
+      description: "How the repeater arranges its items.",
+      type: "RepeaterLayout?",
+      typeDescription: "RepeaterLayout.Table | RepeaterLayout.Cards | RepeaterLayout.Stacked",
+      default: "RepeaterLayout.Table when <sa-repeater-column> children are present, RepeaterLayout.Cards otherwise",
+    },
+    "max-items": {
+      description: "Maximum number of items allowed.",
+      type: "int?",
+      default: "From [MaxLength] or [Length], or no limit",
+    },
+    "min-items": {
+      description: "Minimum number of items required.",
+      type: "int?",
+      default: "From [MinLength] or [Length], or none",
+    },
+    name: {
+      description: "Base form field name used for submitted items, overriding the bound property's name.",
+      type: "string",
+    },
+    "new-item": {
+      description: "Default item instance used to render the client-side template for newly added rows.",
+      type: "object?",
+    },
+    numbered: {
+      description: "Whether each item displays its 1-based row number.",
+      type: "bool?",
+      default: "false",
+    },
+    readonly: {
+      description: "Hides add, duplicate, remove and reorder controls while keeping existing rows visible and submitting their values.",
+      type: "bool?",
+      default: "false",
+    },
+    sortable: {
+      description: "Whether items can be reordered by dragging their handle or with Alt+↑ and Alt+↓.",
+      type: "bool?",
+      default: "false",
+    },
+    texts: {
+      description:
+        "Overrides dynamic UI strings and announcements: Count, Duplicate, Full, Move, Moved, None, Remove and TooFew. Supports {n}, {count}, {position} and {total}.",
+      type: "RepeaterTexts",
+    },
+    "wrap-in-field": {
+      description:
+        "Whether to wrap the control in a Field with its label, description and error. By default it is wrapped when it has a label, description, error or bound property and isn't already inside a Field.",
+      type: "bool",
+    },
+  }}
+/>
+
+<Callout type="warn">
+  `<sa-repeater>` throws an `InvalidOperationException` if `asp-for` is omitted or not bound to an array or list, if `<sa-repeater-column>` is used outside `RepeaterLayout.Table`, if non-column content is placed inside `RepeaterLayout.Table`, or if `item-partial` is combined with `RepeaterLayout.Table` or cannot be resolved.
+</Callout>
+
+### `<sa-repeater-column>`
+
+Defines a column header and cell template inside a `<sa-repeater>` using `RepeaterLayout.Table`. Any user-supplied `class` attribute on `<sa-repeater-column>` is applied to both the `<th>` header cell and each `<td>` body cell for that column.
+
+<TypeTable
+  type={{
+    align: {
+      description: "Horizontal alignment of the column header and cells.",
+      type: "RepeaterColumnAlign?",
+      typeDescription: "RepeaterColumnAlign.Start | RepeaterColumnAlign.End",
+      default: "RepeaterColumnAlign.Start",
+    },
+    title: {
+      description: "Column header text rendered inside the table header cell.",
+      type: "string",
+    },
+  }}
+/>
+
+### `@Html.RepeaterItem<T>()`
+
+Returns the current item being rendered inside a `<sa-repeater>` body so child Tag Helpers can bind to its properties with `asp-for="@Html.RepeaterItem<T>().Property"`. Calling `RepeaterItem<T>()` outside `<sa-repeater>`, or with a type `T` that does not match the current item, throws an `InvalidOperationException`.
