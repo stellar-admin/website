@@ -115,6 +115,39 @@ create.Events(events =>
     The example above also uses a [form model](/docs/admin/custom-models) to capture the password alongside the user entity.
 </Callout>
 
+## Replacing the saved entity
+
+For append-only or versioned entities where an edit archives the current row and inserts a new row with a new primary key, call `ReplaceWith()` on the save context in `OnUpdating`. Revert `context.Entity` back to its stored values, mark it archived, add the replacement entity to `context.Db`, and pass the replacement to `context.ReplaceWith()`.
+
+The example below archives the current `Trip` row and inserts a new version in the same transaction:
+
+```cs
+edit.Events(events =>
+    events.OnUpdating = (context, cancellationToken) =>
+    {
+        var current = context.Entity;
+        var next = new Trip
+        {
+            Id = Guid.NewGuid(),
+            TripCode = current.TripCode,
+            Title = current.Title,
+            BasePrice = current.BasePrice,
+            IsArchived = false,
+        };
+
+        context.Entry.CurrentValues.SetValues(context.Entry.OriginalValues);
+        current.IsArchived = true;
+
+        context.Db.Add(next);
+        context.ReplaceWith(next);
+
+        return Task.CompletedTask;
+    }
+);
+```
+
+When `ReplaceWith()` is called, `context.Entity` and `context.Entry` continue to refer to the original entity during `OnUpdating`. StellarAdmin runs resource validators against the replacement entity, commits both the archived row update (with concurrency checks intact) and the new row insert in one transaction, passes the replacement entity to `OnUpdated`, and returns the replacement entity's key so redirects and inline table edits follow the new record.
+
 ## Running code after a record is saved
 
 `OnCreated` and `OnUpdated` run after the save transaction commits. Use them for side effects that must only occur once the record is stored, such as sending an email.

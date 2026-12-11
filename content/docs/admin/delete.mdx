@@ -36,3 +36,47 @@ To change the default confirmation text for every resource, see [Global labels](
 ## Database errors during delete
 
 When the database rejects a delete, such as because of a foreign key constraint, StellarAdmin catches the `DbUpdateException` and displays an error message. On the index page, the confirmation dialog stays open and displays the error inside the dialog. On the view page, StellarAdmin returns to the view page and displays the error at the top. If deleting a record should also delete dependent records, configure cascading deletes on your EF Core model.
+
+## Running code when a record is deleted
+
+On an EF Core resource, call `Events()` inside `AllowDelete()` to run custom code before or after a record is deleted. `OnDeleting` runs inside the delete transaction before `SaveChangesAsync()`, and `OnDeleted` runs after the transaction commits.
+
+The example below soft-deletes a booking instead of removing its row from the database:
+
+```cs
+resource.AllowDelete(delete =>
+    delete.Events(events =>
+        events.OnDeleting = async (context, cancellationToken) =>
+        {
+            context.Entity.IsDeleted = true;
+            await context.Db.SaveChangesAsync(cancellationToken);
+            context.Handled();
+        }
+    )
+);
+```
+
+`OnDeleting` receives an `EfCoreDeletingContext<TEntity>` with `Db`, `Entity`, `Entry`, and `Services`, plus two methods to control the delete:
+
+- Call `Fail(message)` to reject the delete, roll back any changes in the transaction, and display the error message.
+- Call `Handled()` after saving your own changes so StellarAdmin skips removing the entity and calling `SaveChangesAsync()` itself.
+
+`OnDeleted` receives an `EfCoreDeleteContext<TEntity>` with `Db`, `Entity`, and `Services`. Because the delete has already committed, `OnDeleted` cannot reject the delete. If `OnDeleted` throws an exception, StellarAdmin logs the error and continues as deleted.
+
+When your delete events need injected services, derive a class from `EfCoreDeleteEvents<TEntity>`, override `DeletingAsync()` or `DeletedAsync()`, and register it with `delete.UseEvents<TEvents>()`. StellarAdmin registers the events class as a scoped service unless you have already registered it, and calling `UseEvents<TEvents>()` replaces any delegates set with `Events()`.
+
+## Custom delete handlers
+
+To replace the default delete logic on any resource (EF Core or custom data source), pass a handler implementing `IResourceDeleteHandler<TResource>` to `AllowDelete<THandler>()`. StellarAdmin registers the handler as a scoped service automatically.
+
+The example below delegates booking deletion to a custom handler while also customizing the confirmation dialog:
+
+```cs
+resource.AllowDelete<CancelBookingHandler>(delete =>
+{
+    delete.Title = "Cancel this booking?";
+    delete.ConfirmLabel = "Cancel booking";
+});
+```
+
+Return `ResourceOperationResult.Success()` when the delete succeeds, `ResourceOperationResult.NotFound()` when the record no longer exists, or `ResourceOperationResult.ValidationFailed(null, message)` to reject the delete and display an error message.

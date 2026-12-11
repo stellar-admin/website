@@ -39,6 +39,36 @@ If more than one registered `DbContext` maps the entity, call `UseDbContext<TCon
 resource.UseDbContext<ApplicationDbContext>();
 ```
 
+## Intercepting EF Core queries
+
+Call `Events()` on an EF Core resource builder to intercept every query StellarAdmin builds for that entity. Use `OnQuerying` for a resource-level base filter (such as hiding archived or soft-deleted records), tenant scoping, `Include()` calls, `IgnoreQueryFilters()`, or `AsSplitQuery()`.
+
+The example below hides archived trips across the index page, scopes, search, direct record lookups, and references:
+
+```cs
+resource.Events(events =>
+    events.OnQuerying = (context, cancellationToken) =>
+    {
+        context.Query = context.Query.Where(trip => !trip.IsArchived);
+
+        return Task.CompletedTask;
+    }
+);
+```
+
+`OnQuerying` receives an `EfCoreQueryContext<TEntity>` with `Db` (the `DbContext`), `Query` (the `IQueryable<TEntity>` to read and replace), `Kind` (`EfCoreQueryKind`), and `Services` (the request's `IServiceProvider`).
+
+The table below lists each `EfCoreQueryKind` value and the operations that use it:
+
+| Value | Used for |
+| --- | --- |
+| `EfCoreQueryKind.List` | Index queries, scopes, search, counts, and custom data layouts. |
+| `EfCoreQueryKind.Read` | Loading a record for the view page, edit form, or row details. |
+| `EfCoreQueryKind.Write` | Loading the tracked entity before an update or delete. |
+| `EfCoreQueryKind.Reference` | Loading selectable choices in references and lookups. Already-selected values remain displayable even when filtered out. |
+
+When query interception needs injected services, place the logic in a class derived from `EfCoreResourceEvents<TEntity>`, override `QueryingAsync()`, and register it with `resource.UseEvents<TEvents>()`. StellarAdmin registers the events class as a scoped service unless you have already registered it, and calling `UseEvents<TEvents>()` replaces any delegate set with `Events()`.
+
 ## Adding pages
 
 The `Index()` method configures the resource's [index page](/docs/admin/index-pages), including its [data layouts](/docs/admin/data-layouts) (tables, cards, or partial views), search, and scopes.

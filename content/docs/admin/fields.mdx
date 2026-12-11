@@ -89,7 +89,9 @@ fields.Add(trip => trip.Regions)
 
 StellarAdmin infers both the property type and the converted editor type from the field selector and conversion delegates. You can call `HasConversion()` before or after editor, layout, or `DependsOn()` calls on the same field builder.
 
-Data annotations on the property, such as `[Required]` or `[MaxLength]`, validate the converted-back value after `convertBack` runs. If `convertBack` throws an exception such as `FormatException`, StellarAdmin displays the exception message under the field and does not save the record. Value conversion works across create pages, edit pages, inline table rows, `KeepForNext()`, and fields referenced by `DependsOn()`.
+Data annotations on the property, such as `[Required]` or `[MaxLength]`, validate the converted-back value after `convertBack` runs. When the converted type is a complex object or a collection of objects (such as a JSON column edited as a `List<T>`), ASP.NET Core model validation also validates data annotations on the converted items and preserves posted rows when validation fails. If `convertBack` throws an exception such as `FormatException`, StellarAdmin displays the exception message under the field and does not save the record. Value conversion works across create pages, edit pages, inline table rows, `KeepForNext()`, and fields referenced by `DependsOn()`.
+
+When building a [custom editor](/docs/admin/custom-editors) for a converted collection, emit `<input type="hidden" name="__sa_collection.{prefix}" value="true" />` (where `{prefix}` is `ViewData.TemplateInfo.HtmlFieldPrefix`) so removing every row binds an empty collection instead of leaving the previous values. Read `ViewData.ModelState[key]?.AttemptedValue` before falling back to the model property so cleared numeric inputs stay blank when the form redisplays with errors.
 
 ## Displaying non-editable fields
 
