@@ -1,0 +1,228 @@
+---
+title: Custom actions
+description: Add resource and record actions with confirmations, modal forms, visibility rules, and authorization
+---
+
+Custom actions let users run domain operations on a resource or on an individual record beyond standard create, view, edit, and delete. Call `Actions()` on the resource builder to register resource actions with `AddAction()` and single-record actions with `AddRecordAction()`.
+
+## Resource actions and record actions
+
+A *resource action* operates on the resource as a whole (such as refreshing a cache or syncing bookings) and renders in the page header. A *record action* operates on a single record (such as duplicating or cancelling a booking) and renders in table rows, card menus, and the view and edit page headers.
+
+The example below registers a resource action and two record actions on the Booking resource:
+
+```cs
+resource.Actions(actions =>
+{
+    actions.AddAction<SyncBookingsHandler>("sync-bookings", action =>
+    {
+        action.Label = "Sync bookings";
+        action.Icon = "refresh-cw";
+    });
+
+    actions.AddRecordAction<DuplicateBookingHandler>("duplicate", action =>
+    {
+        action.Label = "Duplicate";
+        action.Icon = "copy";
+        action.Display = ResourceActionDisplay.Inline;
+    });
+
+    actions.AddRecordAction<CancelBookingInput, CancelBookingHandler>("cancel", action =>
+    {
+        action.Label = "Cancel booking";
+        action.Icon = "ban";
+        action.Destructive = true;
+        action.Form(form =>
+        {
+            form.Title = "Cancel booking";
+            form.SubmitLabel = "Cancel booking";
+            form.Fields(fields =>
+            {
+                fields.Add(input => input.Reason, field => field.UseTextareaEditor());
+            });
+        });
+    });
+});
+```
+
+Each action requires a unique URL-safe `name` made of lowercase letters, digits, and hyphens, starting and ending with a letter or digit. StellarAdmin registers every handler type as a scoped service automatically via `TryAddScoped<THandler>()`.
+
+The following properties customize how an action appears:
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `Label` | Humanized `name` | Text shown on buttons, menu items, and tooltips (for example, `"sync-bookings"` becomes `"Sync bookings"`). |
+| `Icon` | `null` | Lucide icon name shown beside the label or on icon-only row buttons. |
+| `Destructive` | `false` | Styles the trigger and confirmation or submit button as destructive. |
+| `Display` | `ResourceActionDisplay.Auto` | Controls whether the action renders inline or inside an overflow menu. |
+| `Placement` | `Index` (resource) or `Index \| View \| Edit` (record) | Controls which pages render the action. |
+
+## Writing action handlers
+
+Action handlers implement one of four interfaces in `StellarAdmin.Resources`, depending on whether the action targets the resource or a record and whether it collects form input:
+
+| Interface | Target | Input |
+| --- | --- | --- |
+| `IResourceActionHandler` | Resource | None |
+| `IResourceActionHandler<TInput>` | Resource | Modal form model `TInput` |
+| `IRecordActionHandler<TResource>` | Single record | None |
+| `IRecordActionHandler<TResource, TInput>` | Single record | Modal form model `TInput` |
+
+`ResourceActionContext` exposes `HttpContext` and `User`. `RecordActionContext` adds `Key`, which holds the record's string key. Generic context types (`ResourceActionContext<TInput>` and `RecordActionContext<TInput>`) add `Input`.
+
+The example below duplicates a booking and redirects to the new record's edit page:
+
+```cs
+using StellarAdmin.Resources;
+
+public sealed class DuplicateBookingHandler(VoyagerDbContext db)
+    : IRecordActionHandler<Booking>
+{
+    public async Task<ResourceActionResult> ExecuteAsync(
+        RecordActionContext context,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(context.Key, out var id))
+            return ResourceActionResult.NotFound();
+
+        var booking = await db.Bookings.FindAsync([id], cancellationToken);
+        if (booking is null)
+            return ResourceActionResult.NotFound();
+
+        var copy = new Booking
+        {
+            Reference = $"{booking.Reference}-COPY",
+            CustomerId = booking.CustomerId,
+            Destination = booking.Destination,
+            Status = BookingStatus.Pending
+        };
+
+        db.Bookings.Add(copy);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return ResourceActionResult.Redirect(
+            $"/stellaradmin/bookings/{copy.Id}/edit",
+            "Booking duplicated.");
+    }
+}
+```
+
+Handlers return a `ResourceActionResult` describing what the admin panel should do next:
+
+| Factory method | Result |
+| --- | --- |
+| `ResourceActionResult.Success(message?)` | Shows an optional success toast and reloads the originating page. |
+| `ResourceActionResult.Redirect(url, message?)` | Shows an optional success toast and redirects to `url`. |
+| `ResourceActionResult.RedirectToIndex(message?)` | Shows an optional success toast and redirects to the resource's index page. |
+| `ResourceActionResult.ValidationFailed(errors)` | Reports validation errors in the modal form, inside the confirmation dialog, or as error toasts on an immediate action. |
+| `ResourceActionResult.NotFound()` | Returns HTTP 404. |
+| `ResourceActionResult.Forbidden()` | Returns HTTP 403. |
+
+Action trigger forms include the originating page in the `origin` query parameter (`index`, `create`, `view`, or `edit`). When a handler replaces a record with a new key (such as an append-only version), read `context.HttpContext.Request.Query["origin"]` to redirect to the new key's view or edit page.
+
+## Confirmation dialogs
+
+By default, actions without a form execute immediately when activated. Call `Confirm()` on a non-form action to prompt the user in a confirmation dialog before running the handler:
+
+```cs
+actions.AddAction<SyncBookingsHandler>("sync-bookings", action =>
+{
+    action.Label = "Sync bookings";
+    action.Icon = "refresh-cw";
+    action.Confirm(confirm =>
+    {
+        confirm.Title = "Sync bookings now?";
+        confirm.Message = "Latest supplier updates will be fetched for open bookings.";
+        confirm.ConfirmLabel = "Sync bookings";
+        confirm.CancelLabel = "Cancel";
+    });
+});
+```
+
+`Title` defaults to `"{Label}?"`, `Message` defaults to `"Are you sure you want to continue?"`, `ConfirmLabel` defaults to `action.Label`, and `CancelLabel` defaults to `"Cancel"`. When the handler returns `ResourceActionResult.ValidationFailed()`, the confirmation dialog stays open and displays the error message inside the dialog.
+
+## Modal form input
+
+To collect input before running an action, register the action with an input model type using `AddAction<TInput, THandler>()` or `AddRecordAction<TInput, THandler>()` and configure its fields inside `Form()`. Activating the action opens a centered modal dialog and loads the form from the server.
+
+The example below defines a modal form model and handler that cancels a booking with a required reason:
+
+```cs
+using System.ComponentModel.DataAnnotations;
+using StellarAdmin.Resources;
+
+public sealed class CancelBookingInput
+{
+    [Required]
+    public string Reason { get; set; } = "";
+}
+
+public sealed class CancelBookingHandler(VoyagerDbContext db)
+    : IRecordActionHandler<Booking, CancelBookingInput>
+{
+    public async Task<ResourceActionResult> ExecuteAsync(
+        RecordActionContext<CancelBookingInput> context,
+        CancellationToken cancellationToken)
+    {
+        if (!int.TryParse(context.Key, out var id))
+            return ResourceActionResult.NotFound();
+
+        var booking = await db.Bookings.FindAsync([id], cancellationToken);
+        if (booking is null)
+            return ResourceActionResult.NotFound();
+
+        booking.Status = BookingStatus.Cancelled;
+        booking.CancellationReason = context.Input.Reason;
+        await db.SaveChangesAsync(cancellationToken);
+
+        return ResourceActionResult.Success("Booking cancelled.");
+    }
+}
+```
+
+Inside `Form()`, configure `Title` (defaults to `action.Label`), `Description`, `SubmitLabel` (defaults to `action.Label`), `CancelLabel` (defaults to `"Cancel"`), and `Fields()`. `Fields()` uses the same [field](/docs/admin/fields), [editor](/docs/admin/editors), and [form layout](/docs/admin/form-layout) builders as create and edit forms.
+
+StellarAdmin validates `TInput` with ASP.NET Core model binding, DataAnnotations, and any registered `IResourceValidator<TInput>` (passing `ResourceValidationOperation.Action`). When validation fails, StellarAdmin re-renders the modal form with field errors and a validation summary in place.
+
+To populate initial field values when a modal opens, implement `IResourceActionFormInitializer<TInput>` or `IRecordActionFormInitializer<TResource, TInput>` on the handler class. StellarAdmin detects the interface automatically without extra registration.
+
+## Placement and display
+
+Use `Placement` to control which pages show an action:
+
+- Resource actions accept `ResourceActionPlacement` flags (`None`, `Index`, `Create`, `View`, `Edit`). The default is `ResourceActionPlacement.Index`.
+- Record actions accept `RecordActionPlacement` flags (`None`, `Index`, `View`, `Edit`). The default is `RecordActionPlacement.Index | RecordActionPlacement.View | RecordActionPlacement.Edit`.
+
+Use `Display` (`ResourceActionDisplay`) to control whether an action renders directly or inside an overflow menu:
+
+- `ResourceActionDisplay.Auto` (the default) renders as a button in page headers and inside the row's overflow menu (`...`) in tables.
+- `ResourceActionDisplay.Inline` renders as a button in page headers and as an icon button beside View, Edit, and Delete in table rows.
+- `ResourceActionDisplay.Overflow` groups the action into an overflow menu (`...`) in both page headers and table rows.
+
+Card layouts always render custom record actions inside the card's action menu. To hide custom record actions on a specific table or card layout, set `actions.CustomActions = false` inside `RowActions()`.
+
+## Visibility and authorization
+
+Call `VisibleWhen()` on a record action to show it only for records that match a predicate. The example below shows **Confirm booking** only for pending bookings:
+
+```cs
+actions.AddRecordAction<ConfirmBookingHandler>("confirm", action =>
+{
+    action.Label = "Confirm booking";
+    action.Icon = "check";
+    action.VisibleWhen(booking => booking.Status == BookingStatus.Pending);
+});
+```
+
+StellarAdmin evaluates `VisibleWhen()` while rendering pages and re-evaluates it on every `GET` and `POST` request by loading the record through `IResourceViewHandler<TResource>`. When a record is missing or no longer matches the predicate, StellarAdmin returns HTTP 404. Resources using `VisibleWhen()` must have a data source that implements `IResourceViewHandler<TResource>` (EF Core resources implement this automatically).
+
+Call `RequireAuthorization()` on any resource action or record action to restrict who can see and execute it. It accepts the same overloads as [resource authorization](/docs/admin/authorization#requiring-authorization-for-a-resource), and users must satisfy the admin panel's, resource's, and action's requirements together. Unauthorized users do not see the action in the UI, and direct `GET` or `POST` requests return HTTP 403.
+
+## Configuration problems
+
+Invalid action configuration is reported as a [configuration problem](/docs/admin/configuration-problems) and the invalid action is omitted:
+
+- An invalid or duplicate action `name`.
+- A record action on a resource without a key selector.
+- A record action with `VisibleWhen()` on a resource whose data source does not implement `IResourceViewHandler<TResource>`.
+- A form-input action configured with no fields.

@@ -60,12 +60,13 @@ A user who cannot open the Suppliers resource can still select a supplier in a [
 
 ## What each setting protects
 
-Only the admin panel's, resources', and widgets' authorization requirements stop users from accessing endpoints. The sidebar visibility settings only hide links from navigation. The following table summarizes what each setting enforces and hides:
+Only the admin panel's, resources', custom actions', and widgets' authorization requirements stop users from accessing endpoints. The sidebar visibility settings only hide links from navigation. The following table summarizes what each setting enforces and hides:
 
 | Setting | Stops users from accessing | Hides from the UI |
 | --- | --- | --- |
 | `admin.RequireAuthorization()` | Every page of the admin panel | — |
 | `resource.RequireAuthorization()` | Every page of the resource | The resource in the sidebar, command palette, and home page |
+| `action.RequireAuthorization()` on a [custom action](/docs/admin/actions#visibility-and-authorization) | The action's `GET` and `POST` endpoints | The action button or menu item |
 | `widget.RequireAuthorization()` on a [widget](/docs/admin/widgets#showing-a-widget-to-specific-users) | The widget's endpoint | The widget |
 | `link.RequireAuthorization()` on a [sidebar link](/docs/admin/sidebar#hiding-a-link-from-certain-users) | Nothing | The link in the sidebar and command palette |
 | `item.Visible = false` on a [resource's sidebar item](/docs/admin/sidebar#configuring-a-resources-sidebar-item) | Nothing | The resource in the sidebar, command palette, and home page |
@@ -75,7 +76,7 @@ A sidebar link points to one of your own pages or actions, so StellarAdmin canno
 
 ## What StellarAdmin doesn't protect
 
-StellarAdmin applies authorization at the resource level rather than per individual action, so you cannot allow everyone to view a resource while restricting only delete to managers through `RequireAuthorization()`. To restrict a single action, leave that action off the resource, or check the user in a [custom handler](/docs/admin/custom-models) and return `ResourceOperationResult.ValidationFailed()`. Inject `IHttpContextAccessor` into the handler to read the current user.
+For built-in CRUD operations, StellarAdmin applies authorization at the resource level rather than per operation, so you cannot allow everyone to view a resource while restricting only delete to managers through `RequireAuthorization()`. To restrict a built-in operation, leave that operation off the resource, or check the user in a [custom handler](/docs/admin/custom-models) and return `ResourceOperationResult.ValidationFailed()`. Inject `IHttpContextAccessor` into the handler to read the current user. Custom resource and record actions configured with `resource.Actions()` do support per-action `RequireAuthorization()` (see [Custom actions](/docs/admin/actions#visibility-and-authorization)).
 
 StellarAdmin also does not restrict which records a user can view or edit. [Scopes](/docs/admin/scopes) only narrow the index page, and any user can select any scope by changing the query string. To hide specific records from certain users, use an EF Core global query filter or a [custom data source](/docs/admin/custom-data-sources).
 
