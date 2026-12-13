@@ -1,5 +1,5 @@
 // The variable manifest the DocsSamplesGenerator exports with the demos (from the library's
-// Client/css/variables.json), and the theme file format the builder reads and writes.
+// Client/css/theme-variables.json), and the theme file format the builder reads and writes.
 
 export const manifestUrl = "/demo/ui/assets/stellar-admin.theme-variables.json";
 
@@ -24,12 +24,7 @@ export interface ThemeVariable {
   label: string;
   meaning: string;
   type: ThemeVariableType;
-  /** One of the few variables shown first (the builder's simple view). */
-  essential?: boolean;
-  default?: string;
-  optional?: boolean;
-  follows?: string;
-  initial?: string;
+  default: string;
   min?: number;
   max?: number;
   step?: number;
@@ -46,6 +41,11 @@ export interface ThemeVariableManifest {
 
 /** ThemeVariable values that differ from the library defaults, by variable name. */
 export type ThemeVariableValues = Record<string, string>;
+
+export interface ParsedTheme {
+  values: ThemeVariableValues;
+  darkValues: ThemeVariableValues;
+}
 
 export async function loadManifest(): Promise<ThemeVariableManifest> {
   const response = await fetch(manifestUrl);
@@ -66,6 +66,22 @@ export function cleanValues(
     if (value === undefined) continue;
     const normalized = normalize(value);
     if (normalized === "" || normalized === variable.default) continue;
+    result[variable.name] = normalized;
+  }
+  return result;
+}
+
+/** Keeps known variables with non-empty normalized values (for .dark overrides, which may restore a default). */
+function cleanDarkValues(
+  manifest: ThemeVariableManifest,
+  values: ThemeVariableValues,
+): ThemeVariableValues {
+  const result: ThemeVariableValues = {};
+  for (const variable of manifest.variables) {
+    const value = values[variable.name];
+    if (value === undefined) continue;
+    const normalized = normalize(value);
+    if (normalized === "") continue;
     result[variable.name] = normalized;
   }
   return result;
@@ -132,7 +148,15 @@ export function googleFontsHref(families: string[]): string | null {
 export function themeCss(
   manifest: ThemeVariableManifest,
   values: ThemeVariableValues,
-  { builderUrl, fontImport }: { builderUrl: string; fontImport: boolean },
+  {
+    builderUrl,
+    fontImport,
+    darkValues = {},
+  }: {
+    builderUrl: string;
+    fontImport: boolean;
+    darkValues?: ThemeVariableValues;
+  },
 ): string {
   const lines = [
     `/* StellarAdmin theme. Link it after stellar-admin.css. Builder: ${builderUrl} */`,
@@ -151,20 +175,43 @@ export function themeCss(
     if (values[variable.name] !== undefined)
       lines.push(`    ${variable.name}: ${values[variable.name]};`);
   }
-  lines.push("  }", "}");
+  lines.push("  }");
+  const darkEntries = manifest.variables.filter(
+    (variable) => darkValues[variable.name] !== undefined,
+  );
+  if (darkEntries.length) {
+    lines.push("", "  .dark {");
+    for (const variable of darkEntries)
+      lines.push(`    ${variable.name}: ${darkValues[variable.name]};`);
+    lines.push("  }");
+  }
+  lines.push("}");
   return lines.join("\n") + "\n";
 }
 
-/** Reads the variables out of a theme file (or any CSS); other declarations are ignored. */
+function extractDeclarations(css: string): ThemeVariableValues {
+  const values: ThemeVariableValues = {};
+  for (const match of css.matchAll(/(--sa-[\w-]+)\s*:\s*([^;}]+)/g))
+    values[match[1]] = match[2];
+  return values;
+}
+
+/** Reads :root and .dark variables out of a theme file (or any CSS); other declarations are ignored. */
 export function parseThemeCss(
   manifest: ThemeVariableManifest,
   css: string,
-): ThemeVariableValues {
-  const values: ThemeVariableValues = {};
+): ParsedTheme {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of text.matchAll(/(--sa-[\w-]+)\s*:\s*([^;}]+)/g))
-    values[match[1]] = match[2];
-  return cleanValues(manifest, values);
+  const darkBlockRegex = /\.dark\s*\{([^}]*)\}/g;
+  const rawDark: ThemeVariableValues = {};
+  for (const match of text.matchAll(darkBlockRegex))
+    Object.assign(rawDark, extractDeclarations(match[1]));
+  const withoutDark = text.replace(darkBlockRegex, "");
+  const rawLight = extractDeclarations(withoutDark);
+  return {
+    values: cleanValues(manifest, rawLight),
+    darkValues: cleanDarkValues(manifest, rawDark),
+  };
 }
 
 // --- Numbers and colours for the controls ----------------------------------------------------

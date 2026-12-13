@@ -88,26 +88,22 @@
  * theme variables and foundation tokens directly and have no public tokens of their own. The public names are
  * documented in docs/design/tokens.md; anything starting --_ is internal.
  *
- *   Tier 0  variables    --sa-accent, --sa-danger, --sa-neutral-*, --sa-radius, --sa-density, … and the
- *                        tier 1 tokens that need no formula (fonts, weights, label case, switches).
+ *   Tier 0  variables    The 14 theme variables (--sa-accent, --sa-neutral-*, --sa-surface-depth,
+ *                        --sa-line-strength, --sa-accent-tint, --sa-radius, --sa-pills, --sa-elevation,
+ *                        --sa-relief, --sa-density, --sa-font-*).
  *                        A theme is usually a few of these:
  *                          :root { --sa-accent: #0f766e; --sa-radius: 2px; --sa-density: 0.85; }
  *   Tier 1  foundation   --sa-color-*, --sa-text-*, --sa-radius-*, --sa-control-*, --sa-space-*,
- *                        --sa-focus-*, --sa-shadow-*: derived here. A theme may still set one directly.
- *   Tier 2  overrides    Raw .sa-* rules in sa.overrides. The escape hatch; every rule there is a sign
- *                        the vocabulary is missing something.
- *
- * Kinds of theme variable:
- *   - required theme variables have a default on :root;
- *   - optional theme variables have no default and are read through a var() fallback (--sa-accent-dark,
- *     --sa-radius-outer, --sa-on-accent, --sa-focus-color, --sa-danger-dark, --sa-neutral-hue-dark,
- *     --sa-neutral-chroma-dark, and per-component ones: --sa-dialog-footer-fill/-rule, --sa-kbd-font), so when unset
- *     they re-derive in every scope from the theme variables they would otherwise follow.
+ *                        --sa-focus-*, --sa-shadow-*, --sa-weight-*, --sa-border-width: derived or
+ *                        fixed here. A theme may still override one directly.
+ *   Tier 2  overrides    Raw .sa-* rules in sa.overrides. The escape hatch for structural or
+ *                        component-specific adjustments.
  *
  * Scoping. Custom properties that reference other custom properties resolve where they are declared,
  * and descendants inherit the resolved value. So formulas are declared on every element that can change
  * a theme variable: :root, a .dark or .light scope, a [data-sa-density] scope and a [data-sa-scope] (any element that
  * sets its own theme variables, e.g. a branded panel). Colour formulas are split by mode; geometry is mode-independent.
+ * A theme that shifts its palette in dark mode overrides Tier 0 variables inside a .dark rule in @layer sa.theme.
  *
  * Modifier rule. A modifier class (a variant, MenuAccent.Bold, …) never redefines a token. It sets a
  * private --_* variable that the component's rules read.
@@ -124,70 +120,34 @@
   :root {
     /* Colour */
     --sa-accent: oklch(0.5 0.16 258);    /* brand colour: primary buttons, focus, bold highlights */
-    --sa-danger: oklch(0.58 0.22 27);
-    --sa-success: oklch(0.6 0.15 150);   /* status colours: toast icons (later alerts, status badges) */
-    --sa-warning: oklch(0.72 0.16 70);
-    --sa-info: oklch(0.6 0.14 240);
     --sa-neutral-hue: 255;               /* greys lean toward this hue … */
     --sa-neutral-chroma: 0.006;          /* … by this much (0 = pure grey) */
-    --sa-accent-tint: 0.15;              /* 0–1: how much the accent tints hover, selection, highlight */
     --sa-surface-depth: 0.8;             /* 0–1: canvas vs card separation (0 = one flat surface) */
-    --sa-nav-tint: 0.5;                  /* 0–1: sidebar from canvas to sunken */
     --sa-line-strength: 1;               /* 0.75–2: dividers and control borders */
+    --sa-accent-tint: 0.15;              /* 0–1: how much the accent tints hover, selection, highlight */
 
-    /* Shape and depth: one decision each, applied to every component */
+    /* Shape and depth */
     --sa-radius: 6px;                    /* controls; 9999px for pill controls */
     --sa-pills: 0;                       /* 0 or 1: tags (badges, chips, the switch) are pills, or follow --sa-radius */
-    --sa-outlines: 1;                    /* 0 or 1: filled parts draw an outline too (buttons, badges, chips,
-                                            the switch track); 0 leaves outlines to outline-style parts */
-    --sa-relief: 0;                      /* 0 flat; 1 raised (a drop shadow under buttons); 2 tactile (also a
-                                            bottom edge, a hover lift, a pressed state and recessed fields) */
-    --sa-sheen: 1;                       /* 0 flat; 1 solid buttons get a lit surface: a top-to-bottom gradient, a
-                                            highlight along the top edge, a darker edge and a pressed shadow */
-    --sa-stroke: 1px;
     --sa-elevation: 0.7;                 /* 0 = flat, 1 = soft, 2+ = floating */
+    --sa-relief: 1;                      /* 0 flat; 1 raised (subtle sheen + outlines); 2 tactile (bevel, hover lift, press nudge, recessed fields) */
 
     /* Space and type */
     --sa-density: 1;                     /* 0.75 dense … 1.25 roomy; spacing only, not type */
-    --sa-type-scale: 1;
-
-    /* Focus */
-    --sa-focus-width: 3px;
-    --sa-focus-offset: 0px;              /* > 0 draws a surface-coloured gap before the ring */
-
-    /* Type: tier 1 tokens that need no formula, so they act as theme variables as they are */
     --sa-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --sa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     --sa-font-heading: var(--sa-font-sans);
+    --sa-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+    /* Fixed tokens */
     --sa-weight-control: 500;
     --sa-weight-heading: 600;
     --sa-leading-body: 1.5;
-
-    /* Section labels: menu labels, sidebar group labels (and column heads, see --sa-column-head-label) */
-    --sa-section-label-font: inherit;
-    --sa-section-label-text: calc(0.71875rem * var(--sa-type-scale));   /* 11.5px, between the 2xs and xs steps */
-    --sa-section-label-weight: 500;
-    --sa-section-label-transform: none;
-    --sa-section-label-tracking: 0em;            /* a length, so switches can scale it */
-
-    /* Structural switches: 0 or 1 (some blend in between), read by the components */
-    --sa-footer-fill: 0;                 /* card footer: tinted band */
-    --sa-footer-rule: 1;                 /* card footer: divider above it */
-    --sa-column-head-label: 0;           /* column heads take the section label role */
-    --sa-column-head-fill: 1;            /* column heads sit on a sunken band */
-    --sa-column-head-case: none;         /* keyword: switches cannot scale it */
-    --sa-column-head-font: inherit;      /* keyword too: e.g. var(--sa-font-mono) */
-    --sa-current-page-fill: 0;           /* current page: 0 outline … 1 solid accent */
-    --sa-solid-destructive: 1;           /* destructive button: 0 soft tint … 1 solid */
-    --sa-filled-secondary: 1;            /* secondary button: 0 bordered surface … 1 sunken fill */
-    --sa-link-decoration: none;          /* keyword: link buttons at rest (underline or none) */
-
-    /* Fixed tokens */
+    --sa-border-width: 1px;
+    --sa-focus-ring-width: 3px;
     --sa-radius-round: 9999px;           /* avatars, dots: meaning, not style */
     --sa-control-icon: 1rem;
     --sa-motion-fast: 150ms;
     --sa-motion-ease: cubic-bezier(0.4, 0, 0.2, 1);
-    --sa-press-offset: 1px;              /* button nudge on :active */
     --sa-disabled-opacity: 0.5;
   }
 
@@ -201,10 +161,10 @@
   [data-sa-scope] {
     --sa-unit: calc(0.25rem * var(--sa-density) * var(--_density-step, 1));
 
-    --sa-text-2xs: calc(0.6875rem * var(--sa-type-scale));
-    --sa-text-xs: calc(0.75rem * var(--sa-type-scale));
-    --sa-text-sm: calc(0.875rem * var(--sa-type-scale));
-    --sa-text-base: calc(1rem * var(--sa-type-scale));
+    --sa-text-2xs: 0.6875rem;
+    --sa-text-xs: 0.75rem;
+    --sa-text-sm: 0.875rem;
+    --sa-text-base: 1rem;
     --sa-text-body: var(--sa-text-sm);
     --sa-text-control: var(--sa-text-sm);
     --sa-leading-ui: calc(var(--sa-text-body) * 1.4286);
@@ -212,7 +172,7 @@
     --sa-radius-control: var(--sa-radius);
     --sa-radius-control-sm: max(0px, calc(var(--sa-radius) - 2px));
     --sa-radius-box: min(var(--sa-radius), var(--sa-radius-container));  /* boxes taller than a control: textareas, alerts, items */
-    --sa-radius-container: var(--sa-radius-outer, min(calc(var(--sa-radius) * 1.5), 1.25rem));
+    --sa-radius-container: min(calc(var(--sa-radius) * 1.5), 1.25rem);
     --sa-radius-overlay: min(var(--sa-radius-container), calc(var(--sa-radius) * 1.25));
     --sa-radius-item: max(0px, calc(var(--sa-radius-overlay) - var(--sa-space-overlay)));  /* concentric */
     --sa-radius-inner: calc(var(--sa-radius) * 0.6);
@@ -233,9 +193,6 @@
     --sa-space-item-y: calc(1 * var(--sa-unit));
     --sa-space-item-gap: calc(1.5 * var(--sa-unit));
     --sa-space-page: calc(5 * var(--sa-unit));                                             /* the page container's padding */
-
-    --sa-border-width: var(--sa-stroke);
-    --sa-focus-ring-width: var(--sa-focus-width);
   }
   @media (width >= 48rem) {
     :root,
@@ -277,11 +234,11 @@
 
     --sa-color-accent: var(--sa-accent);
     --sa-color-accent-text: oklch(from var(--sa-accent) min(l, 0.5) min(c, 0.2) h);   /* 4.5:1 on light surfaces, whatever the hue */
-    --sa-color-danger: var(--sa-danger);
-    --sa-color-danger-text: oklch(from var(--sa-danger) min(l, 0.48) c h);   /* danger as text: 4.5:1 on light surfaces and its tint */
-    --sa-color-success: var(--sa-success);
-    --sa-color-warning: var(--sa-warning);
-    --sa-color-info: var(--sa-info);
+    --sa-color-danger: oklch(0.58 0.22 27);
+    --sa-color-danger-text: oklch(from var(--sa-color-danger) min(l, 0.48) c h);   /* danger as text: 4.5:1 on light surfaces and its tint */
+    --sa-color-success: oklch(0.6 0.15 150);
+    --sa-color-warning: oklch(0.72 0.16 70);
+    --sa-color-info: oklch(0.6 0.14 240);
     --sa-color-danger-soft: color-mix(in oklab, oklch(from var(--sa-color-danger) min(l, 0.58) c h) 10%, transparent);   /* a light danger would give no tint */
     --sa-color-danger-soft-hover: color-mix(in oklab, oklch(from var(--sa-color-danger) min(l, 0.58) c h) 18%, transparent);
     --sa-invalid-ring-color: color-mix(in oklab, var(--sa-color-danger) 22%, transparent);
@@ -293,8 +250,11 @@
   @scope (.dark) to (.light) {
     :scope,
     [data-sa-scope] {
-      --_h: var(--sa-neutral-hue-dark, var(--sa-neutral-hue));
-      --_c: var(--sa-neutral-chroma-dark, var(--sa-neutral-chroma));
+      --_h: var(--sa-neutral-hue);
+      --_c: var(--sa-neutral-chroma);
+      --_d: var(--sa-surface-depth);
+      --_s: max(0.75, var(--sa-line-strength));
+      --_e: var(--sa-elevation);
       --sa-color-canvas: oklch(0.155 calc(var(--_c) * 1.2) var(--_h));
       --sa-color-surface: oklch(calc(0.155 + 0.1 * var(--_d)) calc(var(--_c) * 1.2) var(--_h));
       --sa-color-surface-subtle: oklch(calc(0.175 + 0.1 * var(--_d)) calc(var(--_c) * 1.2) var(--_h));
@@ -312,13 +272,13 @@
       --sa-color-line-control-hover: oklch(0.9 var(--_c) var(--_h) / calc(0.26 * var(--_s)));
       --sa-color-nav-line: var(--sa-color-line);
 
-      --sa-color-accent: var(--sa-accent-dark, oklch(from var(--sa-accent) max(l, 0.72) c h));
+      --sa-color-accent: oklch(from var(--sa-accent) max(l, 0.72) c h);
       --sa-color-accent-text: oklch(from var(--sa-color-accent) max(l, 0.75) c h);
-      --sa-color-danger: var(--sa-danger-dark, oklch(from var(--sa-danger) max(l, 0.68) c h));
+      --sa-color-danger: oklch(0.68 0.22 27);
       --sa-color-danger-text: oklch(from var(--sa-color-danger) max(l, 0.88) c h);   /* 4.5:1 on its hover tint over raised surfaces too */
-      --sa-color-success: oklch(from var(--sa-success) max(l, 0.72) c h);
-      --sa-color-warning: oklch(from var(--sa-warning) max(l, 0.78) c h);
-      --sa-color-info: oklch(from var(--sa-info) max(l, 0.72) c h);
+      --sa-color-success: oklch(0.72 0.15 150);
+      --sa-color-warning: oklch(0.78 0.16 70);
+      --sa-color-info: oklch(0.72 0.14 240);
       --sa-color-danger-soft: color-mix(in oklab, var(--sa-color-danger) 20%, transparent);
       --sa-color-danger-soft-hover: color-mix(in oklab, var(--sa-color-danger) 30%, transparent);
       --sa-invalid-ring-color: color-mix(in oklab, var(--sa-color-danger) 40%, transparent);
@@ -347,7 +307,7 @@
       calc(clamp(0, r, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)))))
       calc(clamp(0, g, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)))))
       calc(clamp(0, b, 1) * (1 - clamp(0, ((0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1)) - 0.18) * 1e6, 1) * clamp(0, (0.37 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) * (1 - 0.175 / (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))))));
-    --sa-color-on-accent: var(--sa-on-accent, color(from var(--sa-color-accent-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1)));
+    --sa-color-on-accent: color(from var(--sa-color-accent-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1));
     --sa-color-on-danger: color(from var(--sa-color-danger-fill) srgb-linear clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1) clamp(0.0015, (0.18 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1));
     --sa-color-accent-hover: color-mix(in oklab, var(--sa-color-accent-fill) 88%, var(--sa-color-ink));
     --sa-color-hover: color-mix(in oklab, var(--sa-color-accent) calc(var(--sa-accent-tint) * 8%), var(--sa-color-surface-sunken));
@@ -356,7 +316,7 @@
     --sa-color-on-highlight: var(--sa-color-ink);
     --sa-color-tint: color-mix(in oklab, var(--sa-color-ink) 8%, transparent);   /* translucent, so it steps from whatever it sits on: tracks, keys, chips, skeletons */
 
-    --sa-color-nav-surface: color-mix(in oklab, var(--sa-color-surface-sunken) calc(var(--sa-nav-tint) * 100%), var(--sa-color-canvas));
+    --sa-color-nav-surface: color-mix(in oklab, var(--sa-color-surface-sunken) 50%, var(--sa-color-canvas));
     --sa-color-nav-ink: var(--sa-color-ink);
     --sa-color-nav-highlight: color-mix(in oklab, var(--sa-color-accent) calc(var(--sa-accent-tint) * 18%),
       color-mix(in oklab, var(--sa-color-ink) 6%, var(--sa-color-nav-surface)));
@@ -364,12 +324,11 @@
     --sa-color-nav-accent: var(--sa-color-accent-fill);
 
     --sa-focus-border: var(--sa-color-accent);
-    --sa-focus-ring-color: var(--sa-focus-color, color-mix(in oklab, var(--sa-color-accent) 40%, transparent));
-    --sa-focus-shadow: 0 0 0 var(--sa-focus-offset) var(--sa-color-surface),
-      0 0 0 calc(var(--sa-focus-offset) + var(--sa-focus-width)) var(--sa-focus-ring-color);
+    --sa-focus-ring-color: color-mix(in oklab, var(--sa-color-accent) 40%, transparent);
+    --sa-focus-shadow: 0 0 0 var(--sa-focus-ring-width) var(--sa-focus-ring-color);
     --sa-focus-shadow-field: var(--sa-focus-shadow);
     --sa-invalid-shadow: 0 0 #0000;
-    --sa-invalid-focus-shadow: 0 0 0 var(--sa-focus-width) var(--sa-invalid-ring-color);
+    --sa-invalid-focus-shadow: 0 0 0 var(--sa-focus-ring-width) var(--sa-invalid-ring-color);
 
     /* One elevation theme variable scales every shadow's opacity; dark mode needs about 2.5× to read. */
     --_shadow: oklch(0.2 calc(var(--_c) * 3) var(--_h) / calc(0.07 * var(--_shadow-a)));
@@ -615,19 +574,11 @@
 }
 
 /* components/alert-dialog.css */
-/* Alert dialog: a confirmation in ui-sdk's ui-alert-dialog, drawn like the dialog (scrim, raised surface,
-   footer switches), with optional media beside or above the title, and a small size.
+/* Alert dialog: a confirmation in ui-sdk's ui-alert-dialog, drawn like the dialog (scrim, raised surface),
+   with optional media beside or above the title, and a small size.
    Replaces: .sa-alert-dialog-content, .sa-alert-dialog-overlay, .sa-alert-dialog-header,
    .sa-alert-dialog-media, .sa-alert-dialog-title, .sa-alert-dialog-description,
    .sa-alert-dialog-footer */
-
-@layer sa.tokens {
-  .sa-alert-dialog-content {
-    /* The dialog's footer switches: banded or ruled like the dialog's footer. */
-    --_footer-fill: var(--sa-dialog-footer-fill, var(--sa-footer-fill));
-    --_footer-rule: var(--sa-dialog-footer-rule, var(--sa-footer-rule));
-  }
-}
 
 @layer sa.components {
   .sa-alert-dialog-content {
@@ -717,10 +668,10 @@
     flex-direction: column-reverse;
     gap: calc(2 * var(--sa-unit));
     margin: 0 calc(-1 * var(--sa-space-container)) calc(-1 * var(--sa-space-container));
-    padding: calc(var(--sa-space-container) * max(var(--_footer-fill), var(--_footer-rule))) var(--sa-space-container) var(--sa-space-container);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--_footer-rule) * 100%), transparent);
+    padding: var(--sa-space-container);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
     border-radius: 0 0 var(--sa-radius-container) var(--sa-radius-container);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
+    background: transparent;
   }
   /* A close part's button shows a spinner before its label while the part's action runs */
   .sa-alert-dialog-footer > ui-alert-dialog-close > [data-pending] {
@@ -1358,6 +1309,7 @@
 
 @layer sa.tokens {
   .sa-badge {
+    --_relief-lift: clamp(0, var(--sa-relief), 1);
     --_badge-danger-fg: var(--sa-color-danger-text);
   }
   @scope (.dark) to (.light) {
@@ -1420,13 +1372,13 @@
     --_bg: var(--sa-color-accent-fill);
     --_bg-hover: var(--sa-color-accent-hover);
     --_fg: var(--sa-color-on-accent);
-    --_border: oklch(0.2 0 0 / calc(var(--sa-outlines) * 0.2));
+    --_border: oklch(0.2 0 0 / calc(var(--_relief-lift) * 0.2));
   }
   .sa-badge[data-variant="secondary"] {
     --_bg: var(--sa-color-surface-sunken);
     --_bg-hover: color-mix(in oklab, var(--sa-color-surface-sunken), var(--sa-color-ink) 6%);
     --_fg: var(--sa-color-ink);
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--_relief-lift) * 100%), transparent);
   }
   .sa-badge[data-variant="outline"] {
     --_bg-hover: var(--sa-color-hover);
@@ -1437,7 +1389,7 @@
     --_bg: var(--sa-color-danger-soft);
     --_bg-hover: var(--sa-color-danger-soft-hover);
     --_fg: var(--_badge-danger-fg);
-    --_border: color-mix(in oklab, var(--sa-color-danger) calc(var(--sa-outlines) * 45%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-danger) calc(var(--_relief-lift) * 45%), transparent);
     --sa-focus-border: var(--sa-color-danger);
     --sa-focus-shadow: var(--sa-invalid-focus-shadow);
   }
@@ -1799,13 +1751,13 @@
 
 @layer sa.tokens {
   .sa-button {
-    /* Relief (see --sa-relief): raised from 1, tactile at 2. */
+    /* Relief (see --sa-relief): 0 flat; 1 raised (sheen, outlines, drop shadow); 2 tactile (also bevel, hover lift, press nudge). */
     --_relief-lift: clamp(0, var(--sa-relief), 1);
     --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
     --_relief-k: 1;                                      /* dark mode weights the edges and the drop more */
     --_relief-k-drop: 1;
     --_relief-edge: rgb(0 0 0 / calc(0.25 * var(--_relief-press) * var(--_relief-k)));
-    /* Sheen (see --sa-sheen): the solid variants set --_s, its strength for that button. */
+    /* Sheen: driven by --_relief-lift; solid variants set --_s, its strength for that button. */
     --_sheen-k: 1;                                       /* dark mode weakens the white highlight */
     --_s: 0;
     /* With sheen on, the light-mode secondary is white shading to grey, as macOS push buttons; in dark
@@ -1895,7 +1847,7 @@
     &:active:not(:disabled, [aria-disabled="true"], [aria-haspopup]) {
       background-color: var(--_bg-active);
       box-shadow: var(--_shadow-active);
-      transform: translateY(var(--sa-press-offset));
+      transform: translateY(calc(1px * var(--_relief-press)));
     }
     &:focus-visible {
       border-color: color-mix(in oklab, var(--sa-focus-border) 100%, var(--_border));
@@ -1917,19 +1869,19 @@
     --_bg: var(--sa-color-accent-fill);
     --_bg-hover: var(--sa-color-accent-hover);
     --_bg-active: var(--sa-color-accent-hover);
-    --_border: color-mix(in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(max(var(--sa-outlines), var(--sa-sheen)) * 100%), transparent);
+    --_border: color-mix(in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(var(--_relief-lift) * 100%), transparent);
     --_fg: var(--sa-color-on-accent);
-    --_s: calc(var(--sa-sheen) * var(--_sheen-k));
+    --_s: calc(var(--_relief-lift) * var(--_sheen-k));
   }
   .sa-button-variant-secondary {
-    --_lit: calc(clamp(0, var(--sa-sheen), 1) * var(--_secondary-lit) * 100%);
-    --_flat-hover: color-mix(in oklab, color-mix(in oklab, var(--sa-color-surface-sunken), var(--sa-color-ink) 6%) calc(var(--sa-filled-secondary) * 100%), var(--sa-color-hover));
-    --_bg: color-mix(in oklab, var(--sa-color-surface) var(--_lit), color-mix(in oklab, var(--sa-color-surface-sunken) calc(var(--sa-filled-secondary) * 100%), var(--sa-color-surface)));
+    --_lit: calc(var(--_relief-lift) * var(--_secondary-lit) * 100%);
+    --_flat-hover: color-mix(in oklab, var(--sa-color-surface-sunken), var(--sa-color-ink) 6%);
+    --_bg: color-mix(in oklab, var(--sa-color-surface) var(--_lit), var(--sa-color-surface-sunken));
     --_bg-hover: color-mix(in oklab, color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 4%) var(--_lit), var(--_flat-hover));
     --_bg-active: color-mix(in oklab, color-mix(in oklab, var(--sa-color-surface), var(--sa-color-ink) 6%) var(--_lit), var(--_flat-hover));
-    --_border: color-mix(in oklab, var(--sa-color-line-control) var(--_lit), color-mix(in oklab, var(--sa-color-line) calc(max(var(--sa-outlines), 1 - var(--sa-filled-secondary), 0.5 * var(--sa-sheen)) * 100%), transparent));
+    --_border: color-mix(in oklab, var(--sa-color-line-control) var(--_lit), color-mix(in oklab, var(--sa-color-line) calc(var(--_relief-lift) * 100%), transparent));
     --_fg: var(--sa-color-ink);
-    --_s: calc(var(--_secondary-sheen) * var(--sa-sheen) * var(--_sheen-k));   /* dark: lighter, as a full edge on the grey reads as an outline button */
+    --_s: calc(var(--_secondary-sheen) * var(--_relief-lift) * var(--_sheen-k));   /* dark: lighter, as a full edge on the grey reads as an outline button */
   }
   :is(.sa-button-variant-outline, .sa-button-variant-outline-destructive) {
     --_bg: var(--_button-outline-bg);
@@ -1962,18 +1914,18 @@
     --_shadow-active: 0 0 #0000;
   }
   .sa-button-variant-destructive {
-    --_bg: color-mix(in oklab, var(--sa-color-danger-fill) calc(var(--sa-solid-destructive) * 100%), var(--sa-color-danger-soft));
-    --_bg-hover: color-mix(in oklab, var(--_danger-hover) calc(var(--sa-solid-destructive) * 100%), var(--sa-color-danger-soft-hover));
-    --_bg-active: color-mix(in oklab, var(--_danger-hover) calc(var(--sa-solid-destructive) * 100%), var(--sa-color-danger-soft-hover));
-    --_border: color-mix(in oklab, color-mix(in oklab, oklch(from var(--sa-color-danger-fill) calc(l - 0.1) c h) calc(var(--sa-solid-destructive) * 100%), color-mix(in oklab, var(--sa-color-danger) 45%, transparent)) calc(max(var(--sa-outlines), var(--sa-sheen) * var(--sa-solid-destructive)) * 100%), transparent);
-    --_fg: color-mix(in oklab, var(--sa-color-on-danger) calc(var(--sa-solid-destructive) * 100%), var(--sa-color-danger-text));
-    --_s: calc(var(--sa-sheen) * var(--_sheen-k) * var(--sa-solid-destructive));   /* the soft tint gets none */
+    --_bg: var(--sa-color-danger-fill);
+    --_bg-hover: var(--_danger-hover);
+    --_bg-active: var(--_danger-hover);
+    --_border: color-mix(in oklab, oklch(from var(--sa-color-danger-fill) calc(l - 0.1) c h) calc(var(--_relief-lift) * 100%), transparent);
+    --_fg: var(--sa-color-on-danger);
+    --_s: calc(var(--_relief-lift) * var(--_sheen-k));
     --sa-focus-border: var(--sa-color-danger);
     --sa-focus-shadow: var(--sa-invalid-focus-shadow);
   }
   .sa-button-variant-link {
     --_fg: var(--sa-color-accent-text);
-    text-decoration: var(--sa-link-decoration);
+    text-decoration: none;
     text-underline-offset: 4px;
     &:hover { text-decoration: underline; }
   }
@@ -2107,10 +2059,9 @@
     display: flex;
     align-items: center;
     gap: calc(2 * var(--sa-unit));
-    /* With neither a band nor a rule, the footer sits flush: the card's gap already spaces it. */
-    padding: calc(var(--_card-p) * max(var(--sa-footer-fill), var(--sa-footer-rule))) var(--_card-p) var(--_card-p);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--sa-footer-rule) * 100%), transparent);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--sa-footer-fill) * 100%), transparent);
+    padding: var(--_card-p);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    background: transparent;
     color: inherit;
     font-size: inherit;
   }
@@ -2556,7 +2507,7 @@
     --_media: calc(calc(5.25 * var(--sa-unit)) - 2 * var(--sa-border-width) - 2 * 2px);
     --_media-radius: max(0px, calc(var(--sa-radius-tag) - var(--sa-border-width) - 2px));
     --_bg: var(--sa-color-tint);
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(clamp(0, var(--sa-relief), 1) * 100%), transparent);
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -3205,12 +3156,9 @@
       display: block;
       padding: calc(1.5 * var(--sa-unit)) calc(2 * var(--sa-unit));
       color: var(--sa-color-ink-muted);
-      font-family: var(--sa-section-label-font);
-      font-size: var(--sa-section-label-text);
-      font-weight: var(--sa-section-label-weight);
-      letter-spacing: var(--sa-section-label-tracking);
+      font-size: var(--sa-text-xs);
+      font-weight: var(--sa-weight-control);
       line-height: 1rem;
-      text-transform: var(--sa-section-label-transform);
     }
   }
   .sa-command-separator {
@@ -3503,15 +3451,6 @@
    Replaces: .sa-dialog-content, .sa-dialog-close, .sa-dialog-header,
    .sa-dialog-footer, .sa-dialog-title, .sa-dialog-description */
 
-@layer sa.tokens {
-  .sa-dialog-content {
-    /* The footer switches default to the card's; a theme sets --sa-dialog-footer-fill/-rule only
-       when its dialogs should differ (e.g. plain card footers but a banded dialog footer). */
-    --_footer-fill: var(--sa-dialog-footer-fill, var(--sa-footer-fill));
-    --_footer-rule: var(--sa-dialog-footer-rule, var(--sa-footer-rule));
-  }
-}
-
 @layer sa.components {
   .sa-dialog-content {
     position: fixed;
@@ -3593,10 +3532,10 @@
     flex-direction: column-reverse;
     gap: calc(2 * var(--sa-unit));
     margin: 0 calc(-1 * var(--sa-space-container)) calc(-1 * var(--sa-space-container));
-    padding: calc(var(--sa-space-container) * max(var(--_footer-fill), var(--_footer-rule))) var(--sa-space-container) var(--sa-space-container);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--_footer-rule) * 100%), transparent);
+    padding: var(--sa-space-container);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
     border-radius: 0 0 var(--sa-radius-container) var(--sa-radius-container);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
+    background: transparent;
     @media (width >= 40rem) {
       flex-direction: row;
       justify-content: flex-end;
@@ -5448,7 +5387,7 @@
   .sa-kbd {
     --_bg: var(--sa-color-tint);
     --_fg: color-mix(in oklab, var(--sa-color-ink-muted) 65%, var(--sa-color-ink));
-    --_border: color-mix(in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent);
+    --_border: color-mix(in oklab, var(--sa-color-line) calc(clamp(0, var(--sa-relief), 1) * 100%), transparent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5462,7 +5401,7 @@
     background: var(--_bg);
     background-clip: padding-box;
     color: var(--_fg);
-    font-family: var(--sa-kbd-font, var(--sa-font-sans));
+    font-family: var(--sa-font-sans);
     font-size: var(--sa-text-xs);
     font-weight: var(--sa-weight-control);
     line-height: 1;
@@ -5768,12 +5707,9 @@
   .sa-menu-label {
     padding: var(--sa-space-item-y) var(--sa-space-item-x) var(--sa-space-item-y);
     color: var(--sa-color-ink-muted);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
     line-height: 1rem;
-    text-transform: var(--sa-section-label-transform);
 
     &[data-inset] { padding-inline-start: calc(var(--sa-space-item-x) + var(--sa-control-icon) + var(--sa-space-item-gap)); }
   }
@@ -6266,7 +6202,7 @@
 
 /* components/pagination.css */
 /* Pagination: a row of page links. Links are buttons (button.css): ghost, with the current page an
-   outline button by default (--sa-current-page-fill blends it toward a solid accent).
+   outline button.
    Replaces: .sa-pagination, .sa-pagination-content, .sa-pagination-ellipsis, .sa-pagination-previous,
    .sa-pagination-next, .sa-pagination-link-label */
 
@@ -6286,11 +6222,11 @@
   .sa-button.sa-pagination-link {
     min-width: var(--_h);
     &[data-active="true"] {
-      --_bg: color-mix(in oklab, var(--sa-color-accent-fill) calc(var(--sa-current-page-fill) * 100%), var(--_button-outline-bg));
-      --_bg-hover: color-mix(in oklab, var(--sa-color-accent-hover) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-hover));
-      --_bg-active: color-mix(in oklab, var(--sa-color-accent-hover) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-hover));
-      --_fg: color-mix(in oklab, var(--sa-color-on-accent) calc(var(--sa-current-page-fill) * 100%), var(--sa-color-ink));
-      --_border: color-mix(in oklab, var(--sa-color-accent-fill) calc(var(--sa-current-page-fill) * 100%), var(--_button-outline-border));
+      --_bg: var(--_button-outline-bg);
+      --_bg-hover: var(--sa-color-hover);
+      --_bg-active: var(--sa-color-hover);
+      --_fg: var(--sa-color-ink);
+      --_border: var(--_button-outline-border);
     }
   }
   /* First and Previous carry .sa-pagination-previous, Next and Last .sa-pagination-next. */
@@ -6733,7 +6669,7 @@
     background: var(--sa-color-surface);
     color: var(--sa-color-ink-muted);
     font-family: var(--sa-font-mono);
-    font-size: calc(0.625rem * var(--sa-type-scale));
+    font-size: 0.625rem;
     font-weight: var(--sa-weight-control);
     line-height: 1;
     pointer-events: none;
@@ -8524,12 +8460,9 @@
     display: block;
     padding: var(--sa-space-item-y) var(--sa-space-item-x);
     color: var(--sa-color-ink-muted);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
     line-height: 1rem;
-    text-transform: var(--sa-section-label-transform);
   }
 
   .sa-select-separator {
@@ -8698,18 +8631,10 @@
 
 /* components/sheet.css */
 /* Sheet: a panel over ui-sdk's ui-dialog-content that slides in from an edge of the screen (data-side), drawn
-   like the dialog (scrim, raised surface, footer switches), with a corner close button and a body
+   like the dialog (scrim, raised surface), with a corner close button and a body
    that stretches the footer to the bottom.
    Replaces: .sa-sheet-content, .sa-sheet-close, .sa-sheet-body,
    .sa-sheet-header, .sa-sheet-footer, .sa-sheet-title, .sa-sheet-description */
-
-@layer sa.tokens {
-  .sa-sheet-content {
-    /* The dialog's footer switches: banded or ruled like the dialog's footer. */
-    --_footer-fill: var(--sa-dialog-footer-fill, var(--sa-footer-fill));
-    --_footer-rule: var(--sa-dialog-footer-rule, var(--sa-footer-rule));
-  }
-}
 
 @layer sa.components {
   .sa-sheet-content {
@@ -8811,8 +8736,8 @@
     gap: calc(2 * var(--sa-unit));
     margin-top: auto;
     padding: var(--sa-space-container);
-    border-top: var(--sa-border-width) solid color-mix(in oklab, var(--sa-color-line) calc(var(--_footer-rule) * 100%), transparent);
-    background: color-mix(in oklab, var(--sa-color-surface-subtle) calc(var(--_footer-fill) * 100%), transparent);
+    border-top: var(--sa-border-width) solid var(--sa-color-line);
+    background: transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -8979,11 +8904,8 @@
     padding-inline: calc(2 * var(--sa-unit));
     border-radius: var(--sa-radius-item);
     color: color-mix(in oklab, var(--sa-color-nav-ink) 70%, transparent);
-    font-family: var(--sa-section-label-font);
-    font-size: var(--sa-section-label-text);
-    font-weight: var(--sa-section-label-weight);
-    letter-spacing: var(--sa-section-label-tracking);
-    text-transform: var(--sa-section-label-transform);
+    font-size: var(--sa-text-xs);
+    font-weight: var(--sa-weight-control);
     outline: none;
     transition-property: margin, opacity;
     transition-duration: var(--sa-motion-fast);
@@ -9418,11 +9340,12 @@
 
 @layer sa.tokens {
   .sa-switch-wrapper {
+    --_relief-lift: clamp(0, var(--sa-relief), 1);
     --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    /* Outlined, a grey thumb reads as off. */
+    /* Outlined (relief >= 1), a grey thumb reads as off. */
     --_switch-thumb-bg: color-mix(
       in oklab,
-      var(--sa-color-ink-muted) calc(var(--sa-outlines) * 100%),
+      var(--sa-color-ink-muted) calc(var(--_relief-lift) * 100%),
       var(--sa-color-surface)
     );
   }
@@ -9430,7 +9353,7 @@
     :scope .sa-switch-wrapper {
       --_switch-thumb-bg: color-mix(
         in oklab,
-        var(--sa-color-ink-muted) calc(var(--sa-outlines) * 100%),
+        var(--sa-color-ink-muted) calc(var(--_relief-lift) * 100%),
         var(--sa-color-ink)
       );
     }
@@ -9458,9 +9381,9 @@
     height: var(--_h);
     margin: 0;
     appearance: none;
-    border: var(--_bw) solid color-mix( in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent );
+    border: var(--_bw) solid color-mix( in oklab, var(--sa-color-line) calc(var(--_relief-lift) * 100%), transparent );
     border-radius: var(--sa-radius-tag);
-    background: color-mix( in oklab, var(--sa-color-surface-sunken) calc(var(--sa-outlines) * 100%), var(--sa-color-line-control) );
+    background: color-mix( in oklab, var(--sa-color-surface-sunken) calc(var(--_relief-lift) * 100%), var(--sa-color-line-control) );
     box-shadow: inset 0 1px 2px rgb(0 0 0 / calc(0.18 * var(--_relief-press)));
     cursor: pointer;
     outline: none;
@@ -9469,7 +9392,7 @@
       border-color var(--sa-motion-fast) var(--sa-motion-ease),
       box-shadow var(--sa-motion-fast) var(--sa-motion-ease);
     &:checked {
-      border-color: color-mix( in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(var(--sa-outlines) * 100%), transparent );
+      border-color: color-mix( in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(var(--_relief-lift) * 100%), transparent );
       background: var(--sa-color-accent-fill);
     }
     &:focus-visible {
@@ -9492,20 +9415,20 @@
   }
   /* In a choice card (a field label around the field), the card shows focus instead. */
   [data-slot="field-label"] .sa-switch:focus-visible {
-    border-color: color-mix( in oklab, var(--sa-color-line) calc(var(--sa-outlines) * 100%), transparent );
+    border-color: color-mix( in oklab, var(--sa-color-line) calc(var(--_relief-lift) * 100%), transparent );
     box-shadow: inset 0 1px 2px rgb(0 0 0 / calc(0.18 * var(--_relief-press)));
     &:checked {
-      border-color: color-mix( in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(var(--sa-outlines) * 100%), transparent );
+      border-color: color-mix( in oklab, oklch(from var(--sa-color-accent-fill) calc(l - 0.1) c h) calc(var(--_relief-lift) * 100%), transparent );
     }
   }
   .sa-switch-thumb {
-    --_t: calc(var(--_h) - 2 * var(--_bw) - 2 * calc(2px * var(--sa-outlines)));
+    --_t: calc(var(--_h) - 2 * var(--_bw) - 2 * calc(2px * var(--_relief-lift)));
     position: absolute;
     top: 50%;
-    left: calc(var(--_bw) + calc(2px * var(--sa-outlines)));
+    left: calc(var(--_bw) + calc(2px * var(--_relief-lift)));
     width: var(--_t);
     height: var(--_t);
-    border-radius: max(0px, calc(var(--sa-radius-tag) - var(--_bw) - calc(2px * var(--sa-outlines))));
+    border-radius: max(0px, calc(var(--sa-radius-tag) - var(--_bw) - calc(2px * var(--_relief-lift))));
     background: var(--_switch-thumb-bg);
     box-shadow: 0 0 #0000;
     pointer-events: none;
@@ -9539,14 +9462,6 @@
    .sa-table-row-detail, .sa-table-row-detail-cell, .sa-table-row-detail-reveal,
    .sa-table-row-detail-clip, .sa-table-row-detail-content, .sa-table-row-detail-toggle */
 
-@layer sa.tokens {
-  .sa-table-container,
-  .sa-table {
-    /* The two switches blend between plain heads and section labels on a band. */
-    --_label: var(--sa-column-head-label);
-  }
-}
-
 @layer sa.components {
   .sa-table-container {
     position: relative;
@@ -9562,7 +9477,7 @@
   }
   .sa-table-header {
     border-bottom: var(--sa-border-width) solid var(--sa-color-line);
-    background: color-mix(in oklab, var(--sa-color-surface-sunken) calc(var(--sa-column-head-fill) * 100%), transparent);
+    background: var(--sa-color-surface-sunken);
     /* The header's rows run into each other; the header's own line closes it off from the body. */
     & > .sa-table-row { border-bottom-width: 0; }
   }
@@ -9578,13 +9493,10 @@
   .sa-table-head {
     height: calc(10 * var(--sa-unit));
     padding: 0px var(--sa-space-cell-x);
-    color: color-mix(in oklab, var(--sa-color-ink-muted) calc(var(--_label) * 100%), var(--sa-color-ink));
-    font-family: var(--sa-column-head-font);
-    font-size: calc(var(--sa-section-label-text) * var(--_label) + var(--sa-text-body) * (1 - var(--_label)));
-    font-weight: calc(var(--sa-section-label-weight) * var(--_label) + var(--sa-weight-control) * (1 - var(--_label)));
-    letter-spacing: calc(var(--sa-section-label-tracking) * var(--_label));
+    color: var(--sa-color-ink);
+    font-size: var(--sa-text-body);
+    font-weight: var(--sa-weight-control);
     text-align: left;
-    text-transform: var(--sa-column-head-case);
     vertical-align: middle;
     white-space: nowrap;
     &:has([role="checkbox"]) { padding-inline-end: 0; }

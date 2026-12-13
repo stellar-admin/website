@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
+  type ParsedTheme,
   type ThemeVariableManifest,
-  type ThemeVariableValues,
   parseThemeCss,
 } from "@/lib/theme-builder/variables";
 
@@ -54,8 +54,8 @@ export function usePresets(): ThemePreset[] | null {
 export async function loadPresetValues(
   manifest: ThemeVariableManifest,
   name: string,
-): Promise<ThemeVariableValues> {
-  if (name === defaultPreset) return {};
+): Promise<ParsedTheme> {
+  if (name === defaultPreset) return { values: {}, darkValues: {} };
   const response = await fetch(`${presetsFolder}/${name}.css`);
   if (!response.ok) throw new Error(`${name}.css: ${response.status}`);
   return parseThemeCss(manifest, await response.text());

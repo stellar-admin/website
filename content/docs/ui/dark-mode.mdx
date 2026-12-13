@@ -45,3 +45,21 @@ Adding `dark` or `light` updates the foundation tokens for that container withou
 <Demo src="/demo/ui/theming-dark-section.html">
   <include>./components/_include/theming-dark-section.mdx</include>
 </Demo>
+
+## Customizing dark mode colors
+
+Dark mode derives automatically from the theme variables on `:root`. When a theme should shift its palette in dark mode, such as warm paper turning to cool indigo, override those theme variables in a `.dark` rule inside `@layer sa.theme`:
+
+```css title="wwwroot/css/theme.css"
+@layer sa.theme {
+  :root {
+    --sa-neutral-hue: 80;
+    --sa-neutral-chroma: 0.012;
+  }
+
+  .dark {
+    --sa-neutral-hue: 262;
+    --sa-neutral-chroma: 0.022;
+  }
+}
+```

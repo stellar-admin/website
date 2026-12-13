@@ -13,10 +13,7 @@ interface ThemeVariable {
   label: string;
   meaning: string;
   type: string;
-  essential?: boolean;
-  default?: string;
-  optional?: boolean;
-  follows?: string;
+  default: string;
   min?: number;
   max?: number;
   unit?: string;
@@ -69,19 +66,11 @@ function Code({ text }: { text: string }) {
   );
 }
 
-/** One table of variables: a group by id, or the essential variables of every group. */
-export function ThemeVariableReference({
-  group,
-  essential,
-}: {
-  group?: string;
-  essential?: boolean;
-}) {
-  const variables = manifestVariables.filter((variable) =>
-    essential ? variable.essential : variable.group === group,
+/** One table of variables for a group by id. */
+export function ThemeVariableReference({ group }: { group: string }) {
+  const variables = manifestVariables.filter(
+    (variable) => variable.group === group,
   );
-  const follows = (name: string) =>
-    manifestVariables.find((variable) => variable.name === name)?.label ?? name;
   return (
     <table>
       <thead>
@@ -99,11 +88,7 @@ export function ThemeVariableReference({
               <code>{variable.name}</code>
             </td>
             <td>
-              {variable.optional ? (
-                <>Unset: follows {follows(variable.follows ?? "")}</>
-              ) : (
-                <code>{variable.default}</code>
-              )}
+              <code>{variable.default}</code>
             </td>
             <td>
               <Code text={values(variable)} />

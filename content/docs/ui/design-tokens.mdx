@@ -27,19 +27,19 @@ The table below lists the public foundation tokens you can reference in your own
 
 | Used for | Foundation tokens |
 | --- | --- |
-| Page and cards | `--sa-color-canvas` (page), `--sa-color-surface` (cards, popovers), `--sa-color-surface-subtle` (footers, table headers), `--sa-color-surface-sunken` (tracks, chips), `--sa-color-surface-raised` (menus, dialogs, toasts) |
+| Page and cards | `--sa-color-canvas` (page), `--sa-color-surface` (cards, popovers), `--sa-color-surface-subtle` (footers, subtle bands), `--sa-color-surface-sunken` (tracks, chips, table headers), `--sa-color-surface-raised` (menus, dialogs, toasts) |
 | Text | `--sa-color-ink`, `--sa-color-ink-muted`, `--sa-color-ink-placeholder` |
 | Lines | `--sa-color-line` (dividers, container borders), `--sa-color-line-control` (control borders) |
 | Accent | `--sa-color-accent-fill` (solid fills), `--sa-color-on-accent` (text on solid fills), `--sa-color-accent-text` (text in the accent color) |
-| Danger and status | `--sa-color-danger-fill`, `--sa-color-on-danger`, `--sa-color-danger-text`, `--sa-color-success`, `--sa-color-warning`, `--sa-color-info` |
+| Danger and status | `--sa-color-danger`, `--sa-color-danger-fill`, `--sa-color-on-danger`, `--sa-color-danger-text`, `--sa-color-success`, `--sa-color-warning`, `--sa-color-info` |
 | Hover and selection | `--sa-color-hover`, `--sa-color-selected` |
 | Shape | `--sa-radius-control`, `--sa-radius-container`, `--sa-radius-tag`, `--sa-border-width` |
 | Space | `--sa-unit` (`0.25rem` multiplied by the density), `--sa-space-container`, `--sa-control-h` |
-| Type | `--sa-font-sans`, `--sa-font-heading`, `--sa-font-mono`, `--sa-text-xs`, `--sa-text-sm`, `--sa-text-base` |
+| Type | `--sa-font-sans`, `--sa-font-heading`, `--sa-font-mono`, `--sa-text-xs`, `--sa-text-sm`, `--sa-text-base`, `--sa-weight-control`, `--sa-weight-heading`, `--sa-leading-body` |
 | Shadows | `--sa-shadow-container`, `--sa-shadow-overlay` |
 
 <Callout type="info">
-  Treat foundation tokens as read-only values and customize appearance through the [theme variables](/docs/ui/theme-variables) from which those tokens are derived. Any CSS custom property not listed as a public foundation token or theme variable, including properties starting with `--_`, is internal and may change in any release.
+  Customize appearance through the 14 [theme variables](/docs/ui/theme-variables) first. Override a foundation token inside `@layer sa.theme` only when you need to adjust a single derived value, such as `--sa-color-danger` or `--sa-radius-container`. Any CSS custom property not listed as a public foundation token or theme variable, including properties starting with `--_`, is internal and may change in any release.
 </Callout>
 
 ## Using foundation tokens with Tailwind CSS
@@ -49,7 +49,7 @@ To use Tailwind CSS utility classes such as `bg-primary` and `mt-4` alongside St
 Copy `stellar-admin.tailwind.css` from the package's static web assets (`_content/StellarAdmin.UI/stellar-admin.tailwind.css`) into your project, or point your CSS build directly to that file. In your Tailwind CSS entry file, declare the StellarAdmin.UI cascade layer order first, import Tailwind CSS and import the adapter last:
 
 ```css title="app.css"
-@layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
+@layer ui-sdk, theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
 @import "tailwindcss";
 @import "./stellar-admin.tailwind.css";
 ```

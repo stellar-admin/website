@@ -57,8 +57,9 @@ Follow these guidelines when writing a theme file:
 
 - Declare theme variables on `:root` inside `@layer sa.theme` so your values take precedence over the defaults in `@layer sa.tokens` while staying below utility classes and `@layer sa.overrides`.
 - Set only the theme variables you want to change. Unset variables keep their default values, and most themes set between four and ten variables.
-- Rely on automatic [dark mode](/docs/ui/dark-mode) derivation instead of writing separate `.dark` rules. To use a different value in dark mode, set the variable's `-dark` variant, such as `--sa-accent-dark`.
+- Rely on automatic [dark mode](/docs/ui/dark-mode) derivation by default. When dark mode should shift its palette, such as warm paper turning to cool slate, override those theme variables in a `.dark` rule inside `@layer sa.theme`.
 - Rely on automatic contrast adjustments for accent colors. StellarAdmin.UI chooses white or near-black text for solid accent fills and adjusts accent fills and accent text to meet the WCAG 4.5:1 contrast ratio.
+- Use `@layer sa.overrides` for component-specific structural adjustments that no theme variable covers, such as uppercase table column headers or soft destructive buttons.
 
 ## Creating a theme
 
@@ -68,8 +69,8 @@ The [theme builder](/theme-builder) displays live StellarAdmin.UI components whi
 
 | Theme | Look |
 | --- | --- |
-| Ledger | Warm paper that turns indigo in dark mode, an indigo accent, roomier controls, uppercase labels on banded table headers, outlined parts and tactile buttons. Uses the Lexend font. |
-| Ops | Dense and sharp, with strong lines, a safety-orange accent, banded table headers and an offset focus ring. Uses the IBM Plex Sans font. |
+| Ledger | Warm paper that turns indigo in dark mode, an indigo accent, roomier controls and tactile buttons. Uses the Lexend font. |
+| Ops | Dense, flat and sharp, with strong lines and a safety-orange accent. Uses the IBM Plex Sans font. |
 | Soft | Pill-shaped controls, roomy spacing, floating surfaces and a violet accent. Uses the Figtree font. |
 
 StellarAdmin.UI ships only the default theme. To use one of these starting themes, select it in the theme builder and download the generated theme file. You can customize any of its theme variables before downloading.
@@ -85,6 +86,28 @@ The agent writes the theme file, links the file in your layout and loads any req
 ### Writing a theme file yourself
 
 A theme file is plain CSS, so you can write one by hand using the [Theme Variables](/docs/ui/theme-variables) reference. Color variables accept any valid CSS color syntax. Prefer `oklch()` because you can adjust lightness, chroma and hue independently.
+
+### Customizing specific components
+
+The 14 theme variables cover global color, shape, depth, spacing and typography. When your design calls for a targeted token adjustment, such as a different danger color or container corner radius, override the [foundation token](/docs/ui/design-tokens) inside `@layer sa.theme`. When you want a structural change on a specific component, write a rule in `@layer sa.overrides`.
+
+The example below adjusts the danger color at the token level and gives table column headers uppercase styling in `@layer sa.overrides`:
+
+```css title="wwwroot/css/theme.css"
+@layer sa.theme {
+  :root {
+    --sa-color-danger: oklch(0.55 0.2 27);
+  }
+}
+
+@layer sa.overrides {
+  .sa-table-head {
+    font-size: var(--sa-text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+}
+```
 
 ## Adding fonts
 

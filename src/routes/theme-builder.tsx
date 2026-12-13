@@ -1,13 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ThemeVariableControl } from "@/components/theme-builder/variable-control";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +16,7 @@ import {
   decodeHash,
   encodeHash,
   googleFontsHref,
+  type ParsedTheme,
   type ThemeVariableManifest,
   type ThemeVariableValues,
   loadManifest,
@@ -62,51 +56,12 @@ export const Route = createFileRoute("/theme-builder")({
 });
 
 type Mode = "light" | "dark";
-type View = "simple" | "advanced";
-
-const viewStorageKey = "theme-builder-view";
-
-// The view is the reader's preference, not part of the theme, so it stays out of the URL.
-// Prerendering and hydration use "simple"; the stored view applies after hydration.
-let currentView: View | undefined;
-const viewListeners = new Set<() => void>();
-
-function getView(): View {
-  if (currentView === undefined) {
-    try {
-      currentView =
-        localStorage.getItem(viewStorageKey) === "advanced"
-          ? "advanced"
-          : "simple";
-    } catch {
-      // Storage unavailable: stay on simple.
-      currentView = "simple";
-    }
-  }
-  return currentView;
-}
-
-function setView(next: View) {
-  currentView = next;
-  try {
-    localStorage.setItem(viewStorageKey, next);
-  } catch {
-    // Not persistable; the view still changes.
-  }
-  for (const listener of viewListeners) listener();
-}
-
-function subscribeView(listener: () => void) {
-  viewListeners.add(listener);
-  return () => {
-    viewListeners.delete(listener);
-  };
-}
 
 function ThemeBuilder() {
   const [manifest, setManifest] = useState<ThemeVariableManifest | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [values, setValues] = useState<ThemeVariableValues>({});
+  const [darkValues, setDarkValues] = useState<ThemeVariableValues>({});
   const [seed, setSeed] = useState<string | null>(defaultPreset);
   const presets = usePresets();
   const seedItems = (presets ?? []).map((preset) => ({
@@ -114,11 +69,6 @@ function ThemeBuilder() {
     label: preset.label,
   }));
   const [mode, setMode] = useState<Mode>("light");
-  const view = useSyncExternalStore(
-    subscribeView,
-    getView,
-    (): View => "simple",
-  );
   const [page, setPage] = useState(previewPages[0].value);
 
   useEffect(() => {
@@ -127,6 +77,7 @@ function ThemeBuilder() {
         const fromHash = decodeHash(loaded, location.hash);
         if (fromHash) {
           setValues(fromHash);
+          setDarkValues({});
           setSeed(null);
         }
         setMode(
@@ -169,7 +120,10 @@ function ThemeBuilder() {
     setSeed(name);
     // Values equal to a default are dropped (parseThemeCss cleans them), so they do not show as changed.
     loadPresetValues(manifest, name)
-      .then(setValues)
+      .then((parsed) => {
+        setValues(parsed.values);
+        setDarkValues(parsed.darkValues);
+      })
       .catch((e: unknown) => setError(String(e)));
   };
 
@@ -237,12 +191,6 @@ function ThemeBuilder() {
                 ))}
               </SelectContent>
             </Select>
-            <Segmented
-              label="Controls"
-              options={["simple", "advanced"] as const}
-              value={view}
-              onChange={setView}
-            />
             {seed && (
               <p className="text-muted-foreground text-xs">
                 {presets?.find((s) => s.name === seed)?.description}
@@ -259,17 +207,7 @@ function ThemeBuilder() {
             {!manifest && !error && (
               <p className="text-muted-foreground py-4 text-sm">Loading…</p>
             )}
-            {manifest && view === "simple" && (
-              <SimpleControls
-                manifest={manifest}
-                values={values}
-                theme={theme}
-                setVariable={setVariable}
-                onShowAll={() => setView("advanced")}
-              />
-            )}
             {manifest &&
-              view === "advanced" &&
               manifest.groups.map((group) => (
                 <details
                   key={group.id}
@@ -299,9 +237,11 @@ function ThemeBuilder() {
               <ExportPanel
                 manifest={manifest}
                 theme={theme}
+                darkValues={darkValues}
                 hash={hash}
                 onImport={(imported) => {
-                  setValues(imported);
+                  setValues(imported.values);
+                  setDarkValues(imported.darkValues);
                   setSeed(null);
                 }}
               />
@@ -313,61 +253,11 @@ function ThemeBuilder() {
           src={`/demo/ui/${page}.html`}
           manifest={manifest}
           theme={theme}
+          darkValues={darkValues}
           mode={mode}
         />
       </main>
     </HomeLayout>
-  );
-}
-
-/** The essential variables only, without their explanations; the preview, link and export still carry
- *  every variable, and a note says how many changed variables only the advanced view shows. */
-function SimpleControls({
-  manifest,
-  values,
-  theme,
-  setVariable,
-  onShowAll,
-}: {
-  manifest: ThemeVariableManifest;
-  values: ThemeVariableValues;
-  theme: ThemeVariableValues;
-  setVariable: (name: string, value: string | undefined) => void;
-  onShowAll: () => void;
-}) {
-  const essential = manifest.variables.filter((variable) => variable.essential);
-  const hidden = Object.keys(theme).filter(
-    (name) => !essential.some((variable) => variable.name === name),
-  ).length;
-
-  return (
-    <div className="py-2">
-      {hidden > 0 && (
-        <p className="bg-muted text-muted-foreground my-2 rounded-md p-2 text-xs">
-          This theme also changes {hidden}{" "}
-          {hidden === 1 ? "variable" : "variables"} that only the advanced
-          controls show.{" "}
-          <button
-            type="button"
-            className="text-foreground underline"
-            onClick={onShowAll}
-          >
-            Show all
-          </button>
-        </p>
-      )}
-      <div className="divide-y">
-        {essential.map((variable) => (
-          <ThemeVariableControl
-            key={variable.name}
-            variable={variable}
-            value={values[variable.name]}
-            onChange={(value) => setVariable(variable.name, value)}
-            compact
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -414,11 +304,13 @@ function Preview({
   src,
   manifest,
   theme,
+  darkValues,
   mode,
 }: {
   src: string;
   manifest: ThemeVariableManifest | null;
   theme: ThemeVariableValues;
+  darkValues: ThemeVariableValues;
   mode: Mode;
 }) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -443,11 +335,13 @@ function Preview({
     const root = doc.documentElement;
 
     for (const variable of manifest.variables) {
-      // "initial" leaves an optional variable unset: its var() fallback applies.
-      root.style.setProperty(
-        variable.name,
-        theme[variable.name] ?? variable.default ?? "initial",
-      );
+      const value =
+        mode === "dark"
+          ? (darkValues[variable.name] ??
+            theme[variable.name] ??
+            variable.default)
+          : (theme[variable.name] ?? variable.default);
+      root.style.setProperty(variable.name, value);
     }
 
     const href = googleFontsHref(webFonts(manifest, theme));
@@ -471,7 +365,7 @@ function Preview({
     const observer = new MutationObserver(applyMode);
     observer.observe(root, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
-  }, [manifest, theme, mode, loads]);
+  }, [manifest, theme, darkValues, mode, loads]);
 
   return (
     // Above the controls on narrow screens, pinned, so each change shows while scrolling them.
@@ -489,13 +383,15 @@ function Preview({
 function ExportPanel({
   manifest,
   theme,
+  darkValues,
   hash,
   onImport,
 }: {
   manifest: ThemeVariableManifest;
   theme: ThemeVariableValues;
+  darkValues: ThemeVariableValues;
   hash: string;
-  onImport: (values: ThemeVariableValues) => void;
+  onImport: (parsed: ParsedTheme) => void;
 }) {
   const [fontImport, setFontImport] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -503,8 +399,8 @@ function ExportPanel({
   const [importMessage, setImportMessage] = useState<string | null>(null);
 
   const builderUrl = `${typeof location === "undefined" ? "" : location.origin}/theme-builder${hash ? `#${hash}` : ""}`;
-  const css = themeCss(manifest, theme, { builderUrl, fontImport });
-  const count = Object.keys(theme).length;
+  const css = themeCss(manifest, theme, { builderUrl, fontImport, darkValues });
+  const count = Object.keys(theme).length + Object.keys(darkValues).length;
 
   const copy = async () => {
     await navigator.clipboard.writeText(css);
@@ -525,13 +421,19 @@ function ExportPanel({
   const applyImport = () => {
     // A builder link carries the theme in its hash; anything else is read as a theme file.
     const at = importText.indexOf("#v1:");
-    const imported =
+    const fromHash =
       at >= 0
         ? decodeHash(manifest, importText.slice(at).trim().split(/\s/)[0])
         : null;
-    const values = imported ?? parseThemeCss(manifest, importText);
-    onImport(values);
-    setImportMessage(`Read ${Object.keys(values).length} variables.`);
+    const parsed: ParsedTheme = fromHash
+      ? { values: fromHash, darkValues: {} }
+      : parseThemeCss(manifest, importText);
+    onImport(parsed);
+    const total =
+      Object.keys(parsed.values).length + Object.keys(parsed.darkValues).length;
+    setImportMessage(
+      `Read ${total} ${total === 1 ? "variable" : "variables"}.`,
+    );
   };
 
   return (
