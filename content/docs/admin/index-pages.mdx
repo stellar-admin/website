@@ -71,3 +71,18 @@ resource.Index(index =>
 ```
 
 To customize the labels used for inline editing buttons and toast messages, configure the [inline editing labels](/docs/admin/data-layouts/tables/inline-editing#changing-the-labels). To change default labels for all resources at once, configure [global labels](/docs/admin/global-labels).
+
+## Setting the page width
+
+By default, an index page uses `PageContainerWidth.Full` so tables and cards fill the available width. Set `Width` on the index builder to a [`PageContainerWidth`](/docs/ui/components/page-container) value from `StellarAdmin.UI` (`Small`, `Medium`, `Large`, `ExtraLarge`, or `Full`) to constrain the page container.
+
+The example below constrains the bookings index page to `PageContainerWidth.Large`:
+
+```cs
+using StellarAdmin.UI;
+
+resource.Index(index =>
+{
+    index.Width = PageContainerWidth.Large;
+});
+```

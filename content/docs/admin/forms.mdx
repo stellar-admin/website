@@ -62,6 +62,22 @@ resource.AllowEdit(edit =>
 });
 ```
 
+## Setting the page width
+
+By default, create and edit pages use `PageContainerWidth.Large`. Set `Width` on the create or edit form builder to a [`PageContainerWidth`](/docs/ui/components/page-container) value from `StellarAdmin.UI` (`Small`, `Medium`, `Large`, `ExtraLarge`, or `Full`). Prefer `PageContainerWidth.ExtraLarge` or `PageContainerWidth.Full` when a form includes [aside widgets](/docs/admin/widgets#specifying-the-widget-position) or multi-column layouts that benefit from extra horizontal space.
+
+The example below widens the trip edit page to `PageContainerWidth.ExtraLarge`:
+
+```cs
+using StellarAdmin.UI;
+
+resource.AllowEdit(edit =>
+{
+    edit.Width = PageContainerWidth.ExtraLarge;
+    edit.Fields(fields => fields.Add(trip => trip.Title));
+});
+```
+
 ## Rapid data capturing
 
 By default, submitting a create form saves the record and returns to the index page. Call `EnableAddAnother()` on the create form builder to add a **Save and add another** button that saves the record, displays a confirmation toast, and opens a fresh create form with focus on the first field.

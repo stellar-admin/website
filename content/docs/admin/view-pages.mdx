@@ -128,6 +128,22 @@ resource.AllowView(view =>
 
 To display key values of the record under the title, such as the booking's status, configure a [record summary](/docs/admin/record-summaries).
 
+## Setting the page width
+
+By default, a view page uses `PageContainerWidth.Large`. Set `Width` on the view builder to a [`PageContainerWidth`](/docs/ui/components/page-container) value from `StellarAdmin.UI` (`Small`, `Medium`, `Large`, `ExtraLarge`, or `Full`). Prefer `PageContainerWidth.ExtraLarge` or `PageContainerWidth.Full` when the page includes [aside widgets](/docs/admin/widgets#specifying-the-widget-position) or multi-column sections that benefit from extra horizontal space.
+
+The example below widens the booking view page to `PageContainerWidth.ExtraLarge`:
+
+```cs
+using StellarAdmin.UI;
+
+resource.AllowView(view =>
+{
+    view.Width = PageContainerWidth.ExtraLarge;
+    view.Fields(fields => fields.Add(booking => booking.Reference));
+});
+```
+
 ## Displaying a different model
 
 To display a projection or summary instead of the resource's entity, give the view page its own model and a *handler* that loads it. Pass the model type and handler type to `AllowView<TModel, THandler>()`, as shown below:

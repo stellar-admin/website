@@ -294,6 +294,10 @@ builder.Services.AddStellarAdmin(admin =>
 
 Widgets with `WidgetPlacement.Aside` stack vertically in a single column, so `Span` does not apply to them.
 
+<Callout type="idea">
+    Create, edit, and view pages default to `PageContainerWidth.Large`. When placing widgets in `WidgetPlacement.Aside` on those pages, set `Width = PageContainerWidth.ExtraLarge` or `PageContainerWidth.Full` on the page builder to give the main content and aside column more room.
+</Callout>
+
 ## Showing a widget to specific users
 
 Call `RequireAuthorization()` on the widget builder to restrict a widget to users who satisfy an authorization requirement. Users who do not meet the requirement do not see the widget, and StellarAdmin checks the same requirement again if the widget loads data lazily.
