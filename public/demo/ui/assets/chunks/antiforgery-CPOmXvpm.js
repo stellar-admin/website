@@ -1,0 +1,2 @@
+const e=`input[name="__RequestVerificationToken"]`;function t(t,n){if(t)return t.querySelector(e)?.value;for(let t=n?.parentElement;t;t=t.parentElement){let n=t.querySelector(e);if(n)return n.value}}export{t};
+//# sourceMappingURL=antiforgery-CPOmXvpm.js.map

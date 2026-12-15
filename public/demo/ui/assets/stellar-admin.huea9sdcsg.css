@@ -332,6 +332,11 @@
     --sa-shadow-raised: 0 1px 3px 0 var(--_shadow), 0 1px 2px -1px var(--_shadow);
     --sa-shadow-overlay: 0 10px 24px -6px var(--_shadow), 0 2px 6px -2px var(--_shadow-soft);
     --sa-shadow-dialog: 0 24px 56px -12px oklch(0.2 calc(var(--_c) * 3) var(--_h) / calc(0.22 * var(--_shadow-a)));
+    /* Recessed field shadow when tactile (--sa-relief 2); dark mode weights the inset more. */
+    --_field-relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
+    --_field-relief-k: 1;
+    --_sa-shadow-field: var(--sa-shadow-control),
+      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_field-relief-press) * var(--_field-relief-k)));
   }
 
   /* Dark mode: the hover fill moves away from the text on it (black under light text, white under
@@ -340,6 +345,7 @@
     :scope,
     [data-sa-scope] {
       --sa-color-accent-hover: color-mix(in oklab, var(--sa-color-accent-fill) 88%, oklch(from var(--sa-color-on-accent) clamp(0, (0.62 - l) * 1000, 1) 0 0));
+      --_field-relief-k: 4;
     }
   }
 }
@@ -2195,16 +2201,7 @@
 
 @layer sa.tokens {
   .sa-input-control-wrapper {
-    /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_checkbox-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-input-control-wrapper {
-      --_relief-k: 4;
-    }
+    --_checkbox-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -2484,15 +2481,7 @@
     --_input-border-hover: var(--sa-color-line-control-hover);
     --_input-fg: var(--sa-color-ink);
     --_input-placeholder-fg: var(--sa-color-ink-placeholder);
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_input-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-chip-group[data-appearance="input"] {
-      --_relief-k: 4;
-    }
+    --_input-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -5161,16 +5150,7 @@
     --_input-border-hover: var(--sa-color-line-control-hover);
     --_input-fg: var(--sa-color-ink);
     --_input-placeholder-fg: var(--sa-color-ink-placeholder);
-    /* Recessed when tactile (--sa-relief 2); dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_input-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope :is(.sa-input, .sa-input-group) {
-      --_relief-k: 4;
-    }
+    --_input-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -5983,16 +5963,7 @@
 
 @layer sa.tokens {
   .sa-native-select-wrapper {
-    /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_select-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-native-select-wrapper {
-      --_relief-k: 4;
-    }
+    --_select-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -6483,16 +6454,7 @@
 
 @layer sa.tokens {
   .sa-questionnaire {
-    /* The free-text answer, recessed like an input when tactile. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_questionnaire-input-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-questionnaire {
-      --_relief-k: 4;
-    }
+    --_questionnaire-input-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -6781,15 +6743,7 @@
 
 @layer sa.tokens {
   .sa-input-control-wrapper {
-    --_radio-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_radio-k: 1;
-    --_radio-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_radio-press) * var(--_radio-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-input-control-wrapper {
-      --_radio-k: 4;
-    }
+    --_radio-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -8108,16 +8062,7 @@
 
 @layer sa.tokens {
   .sa-select {
-    /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_select-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-select {
-      --_relief-k: 4;
-    }
+    --_select-shadow: var(--_sa-shadow-field);
   }
 }
 
@@ -9891,16 +9836,7 @@
 
 @layer sa.tokens {
   .sa-textarea {
-    /* Recessed when tactile (--sa-relief 2), as the input; dark mode weights the inset more. */
-    --_relief-press: clamp(0, calc(var(--sa-relief) - 1), 1);
-    --_relief-k: 1;
-    --_textarea-shadow: var(--sa-shadow-control),
-      inset 0 1px 1px rgb(0 0 0 / calc(0.05 * var(--_relief-press) * var(--_relief-k)));
-  }
-  @scope (.dark) to (.light) {
-    :scope .sa-textarea {
-      --_relief-k: 4;
-    }
+    --_textarea-shadow: var(--_sa-shadow-field);
   }
 }
 
