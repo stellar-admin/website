@@ -24,7 +24,7 @@ sa-accordion
     └── sa-accordion-panel
 ```
 
-Each `<sa-accordion-item>` pairs one `<sa-accordion-trigger>` with one `<sa-accordion-panel>`. Give each item a unique `value` when you reference items from `default-value` or JavaScript, or omit `value` to generate sequential values (`item-1`, `item-2`, and so on). Set `heading-level` on `<sa-accordion>` so each trigger's heading matches the surrounding page outline, including when nesting one accordion inside another.
+Each `<sa-accordion-item>` pairs one `<sa-accordion-trigger>` with one `<sa-accordion-panel>`. Give each item a unique `value` when you reference items from `<sa-accordion value="...">` or JavaScript, or omit `value` to generate sequential values (`item-1`, `item-2`, and so on). Set `heading-level` on `<sa-accordion>` so each trigger's heading matches the surrounding page outline, including when nesting one accordion inside another.
 
 ## Built on ui-sdk
 
@@ -42,7 +42,7 @@ Only one item stays open at a time by default, so opening another item closes th
 
 ### Expanded by default
 
-All items start closed by default. Set `open="true"` on an `<sa-accordion-item>`, or set `default-value` on `<sa-accordion>` to a comma-separated list of item values, to render sections expanded on page load.
+All items start closed by default. Set `open="true"` on an `<sa-accordion-item>`, or set `value` on `<sa-accordion>` to a comma-separated list of item values, to render sections expanded on page load.
 
 <Demo src="/demo/ui/accordion-open.html">
   <include>./_include/accordion-open.mdx</include>
@@ -58,7 +58,7 @@ Set `disabled="true"` on an `<sa-accordion-item>` or `<sa-accordion-trigger>` to
 
 ### Non-collapsible
 
-Set `collapsible="false"` on a single-selection `<sa-accordion>` so the open item stays expanded until the user selects another item. Pair `collapsible="false"` with `default-value` or `open="true"` so one section starts open on load.
+Set `collapsible="false"` on a single-selection `<sa-accordion>` so the open item stays expanded until the user selects another item. Pair `collapsible="false"` with `value` or `open="true"` so one section starts open on load.
 
 <Demo src="/demo/ui/accordion-collapsible.html">
   <include>./_include/accordion-collapsible.mdx</include>
@@ -144,7 +144,7 @@ Renders a `<ui-accordion>` element that manages item selection and forwards glob
       type: "bool?",
       default: "true",
     },
-    "default-value": {
+    value: {
       description: "Comma-separated values of items that start open on page load.",
       type: "string?",
       default: "null",

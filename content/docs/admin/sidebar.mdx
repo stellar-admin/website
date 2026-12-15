@@ -47,24 +47,27 @@ An item without an icon leaves no placeholder space, so labels in a group line u
 
 ## Adding links to your own pages
 
-To add a link to one of your app's pages or an external site, call `AddSidebarLink()` with the link's label and a `SidebarLinkTarget`. The example below links to a Razor Page and an MVC action in the `"Sales"` group, and to an external help site that opens in a new tab:
+To add a link to one of your app's pages or an external site, call `ConfigureSidebar()` and `AddLink()` with the link's label and a `SidebarLinkTarget`. The example below links to a Razor Page and an MVC action in the `"Sales"` group, and to an external help site that opens in a new tab:
 
 ```cs
 using StellarAdmin.Sidebar;
 
 builder.Services.AddStellarAdmin(admin =>
 {
-    admin.AddSidebarLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+    admin.ConfigureSidebar(sidebar =>
     {
-        link.Group = "Sales";
-        link.Icon = "calendar";
+        sidebar.AddLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+        {
+            link.Group = "Sales";
+            link.Icon = "calendar";
+        });
+
+        sidebar.AddLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"), link =>
+            link.Group = "Sales");
+
+        sidebar.AddLink("Help center", SidebarLinkTarget.Url("https://help.voyager.travel"), link =>
+            link.OpenInNewTab = true);
     });
-
-    admin.AddSidebarLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"), link =>
-        link.Group = "Sales");
-
-    admin.AddSidebarLink("Help center", SidebarLinkTarget.Url("https://help.voyager.travel"), link =>
-        link.OpenInNewTab = true);
 });
 ```
 
@@ -80,7 +83,7 @@ Pass one of the following `SidebarLinkTarget` factory methods as the target:
 | `SidebarLinkTarget.Action(action, controller)` | An MVC action outside any area. To link to an action in an area, pass the area as the third argument: `SidebarLinkTarget.Action(action, controller, area)`. |
 | `SidebarLinkTarget.Url(url)` | An absolute URL, or an app-relative path starting with `~/`. |
 
-The optional `AddSidebarLink()` callback configures the following properties on `SidebarLinkBuilder`:
+The optional `AddLink()` callback configures the following properties on `SidebarLinkBuilder`:
 
 | Property | Description |
 | --- | --- |
@@ -104,8 +107,11 @@ To hide a sidebar link from users who do not meet an authorization requirement, 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
 {
-    admin.AddSidebarLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"), link =>
-        link.RequireAuthorization(policy => policy.RequireRole("Finance")));
+    admin.ConfigureSidebar(sidebar =>
+    {
+        sidebar.AddLink("Invoices", SidebarLinkTarget.Action("Index", "Invoices"), link =>
+            link.RequireAuthorization(policy => policy.RequireRole("Finance")));
+    });
 });
 ```
 
@@ -119,18 +125,21 @@ By default, StellarAdmin displays groups and items in the order you add resource
 
 Items and groups with an `Order` appear before those without one, with the lowest `Order` first. On a resource, `Order` sets its position within its group. On a link, `Order` sets its position within its group when `Group` is set, or its position among the groups and other top-level links when `Group` is `null`.
 
-To reorder a group or sort its items by label, call `ConfigureSidebarGroup()` with the group's label. The example below places the `"Catalog"` group first and the `"Sales"` group second, and sorts items in the `"Settings"` group alphabetically:
+To reorder a group or sort its items by label, call `ConfigureGroup()` inside `ConfigureSidebar()` with the group's label. The example below places the `"Catalog"` group first and the `"Sales"` group second, and sorts items in the `"Settings"` group alphabetically:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
 {
-    admin.ConfigureSidebarGroup("Catalog", group => group.Order = 1);
-    admin.ConfigureSidebarGroup("Sales", group => group.Order = 2);
-    admin.ConfigureSidebarGroup("Settings", group => group.SortItemsByLabel = true);
+    admin.ConfigureSidebar(sidebar =>
+    {
+        sidebar.ConfigureGroup("Catalog", group => group.Order = 1);
+        sidebar.ConfigureGroup("Sales", group => group.Order = 2);
+        sidebar.ConfigureGroup("Settings", group => group.SortItemsByLabel = true);
+    });
 });
 ```
 
-Calling `ConfigureSidebarGroup()` does not create a group on its own. The group appears only when at least one visible resource or link belongs to it.
+Calling `ConfigureGroup()` does not create a group on its own. The group appears only when at least one visible resource or link belongs to it.
 
 To sort all groups, top-level links and group items alphabetically by default, call `ConfigureSidebar()` and set `SortGroupsByLabel` and `SortItemsByLabel` (both default to `false`):
 

@@ -98,7 +98,7 @@ The example above wraps each icon in `<sa-command-item-icon>` so items without a
 
 ### Opening on a specific page
 
-Set `default-pages` on `<sa-command>` to a comma-separated list of page values, ordered from the first opened page to the current page, to open the command menu directly on a nested page. The example below opens on the currency page and highlights the British pound option with `default-value`.
+Set `pages` on `<sa-command>` to a comma-separated list of page values, ordered from the first opened page to the current page, to open the command menu directly on a nested page. The example below opens on the currency page and highlights the British pound option with `value`.
 
 <Demo src="/demo/ui/command-open-on-page.html">
   <include>./_include/command-open-on-page.mdx</include>
@@ -139,7 +139,7 @@ Set `label` on `<sa-command-item>` when the text matched by search should differ
 
 ### Initial query and highlight
 
-Set `default-query` on `<sa-command>` to pre-fill the search input on load. Set `default-value` to an item's `value` to highlight a specific item instead of the first match.
+Set `query` on `<sa-command>` to pre-fill the search input on load. Set `value` to an item's `value` to highlight a specific item instead of the first match.
 
 <Demo src="/demo/ui/command-starting-state.html">
   <include>./_include/command-starting-state.mdx</include>
@@ -298,16 +298,16 @@ Renders a `<ui-command>` element that filters items and handles keyboard navigat
       type: "bool?",
       default: "true",
     },
-    "default-pages": {
+    pages: {
       description:
         "Comma-separated page values open when the command menu loads, ordered from the first page opened to the current page.",
       type: "string?",
     },
-    "default-query": {
+    query: {
       description: "The initial search text when the command menu loads.",
       type: "string?",
     },
-    "default-value": {
+    value: {
       description:
         "The value of the item highlighted when the command menu loads.",
       type: "string?",
@@ -397,7 +397,7 @@ Renders a `<ui-command-item>` element, forwarding global HTML attributes.
   type={{
     value: {
       description:
-        "The identifier reported in the action event and matched by default-value.",
+        "The identifier reported in the action event and matched by <sa-command value=\"...\">.",
       type: "string?",
       default: "A generated value",
     },

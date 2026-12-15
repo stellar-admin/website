@@ -220,16 +220,16 @@ Every icon name returned by `GetSemanticIconMappings()` must also be returned by
 
 ### Changing the icon of a single role
 
-Call `MapSemanticIcon()` on `IconOptions` with a `SemanticIconRole` and the name of a registered icon to override a single role. Include the pack prefix if the target icon was registered with one.
+Call `MapSemanticIcon()` on `StellarAdminUIBuilder` (or `IconOptions`) with a `SemanticIconRole` and the name of a registered icon to override a single role. Include the pack prefix if the target icon was registered with one.
 
 The example below maps `SemanticIconRole.PaginationEllipsis` to `"ellipsis-vertical"`:
 
 ```cs
 using StellarAdmin.UI.Icons;
 
-builder.Services.Configure<IconOptions>(icons =>
+builder.Services.AddStellarAdminUI(ui =>
 {
-    icons.MapSemanticIcon(SemanticIconRole.PaginationEllipsis, "ellipsis-vertical");
+    ui.MapSemanticIcon(SemanticIconRole.PaginationEllipsis, "ellipsis-vertical");
 });
 ```
 
@@ -284,9 +284,13 @@ Registers an icon pack on `StellarAdminUIBuilder` using an `Action<IconPackOptio
 
 Removes all icons and semantic icon mappings registered before the call on `StellarAdminUIBuilder`, including the default Lucide icon pack.
 
-### `IconOptions.MapSemanticIcon(role, name)`
+### `MapSemanticIcon(role, name)`
 
-Maps a `SemanticIconRole` to the name of an already registered icon on `IconOptions`. If no icon is registered under `name`, the previous mapping stays active and StellarAdmin.UI logs a warning at startup.
+Maps a `SemanticIconRole` to the name of an already registered icon on `StellarAdminUIBuilder` (also available on `IconOptions`). If no icon is registered under `name`, the previous mapping stays active and StellarAdmin.UI logs a warning at startup.
+
+### `RemoveIcon(name)`
+
+Removes a registered icon and any semantic icon mappings that target it on `StellarAdminUIBuilder` (also available on `IconOptions`). Icon names are not case sensitive.
 
 ### `IIconPack`
 

@@ -69,13 +69,14 @@ With `Layout` set to `StellarAdminLayouts.Default`, the page renders inside the 
 
 ## Adding the page to the sidebar
 
-To link to the page from the sidebar, call `AddSidebarLink()` with a `SidebarLinkTarget`:
+To link to the page from the sidebar, call `ConfigureSidebar()` and `AddLink()` with a `SidebarLinkTarget`:
 
 ```cs
 using StellarAdmin.Sidebar;
 
-admin.AddSidebarLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
-    link.Group = "Sales");
+admin.ConfigureSidebar(sidebar =>
+    sidebar.AddLink("Departures this week", SidebarLinkTarget.Page("/Admin/Departures"), link =>
+        link.Group = "Sales"));
 ```
 
 When a sidebar link uses `SidebarLinkTarget.Page()` or `SidebarLinkTarget.Action()`, StellarAdmin highlights that link in the sidebar while the page is open. For other target types and link options, see [Adding links to your own pages](/docs/admin/sidebar#adding-links-to-your-own-pages).

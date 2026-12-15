@@ -54,9 +54,9 @@ To load data from a database or service, write a *handler* and pass it as the ty
 The *widget context* provides information about the current request and page, such as the signed-in user or the record a view page displays. StellarAdmin passes the widget context in two places:
 
 - As the model of the partial view when a widget has no [handler](/docs/admin/widget-data).
-- As the parameter to the `ShowWhen()` and `Parameters()` delegates.
+- As the parameter to the `VisibleWhen()` and `Parameters()` delegates.
 
-The example below adds a notes widget to the bookings view page and uses `ShowWhen()` to hide the widget for canceled bookings:
+The example below adds a notes widget to the bookings view page and uses `VisibleWhen()` to hide the widget for canceled bookings:
 
 ```cs
 builder.Services.AddStellarAdmin(admin =>
@@ -69,7 +69,7 @@ builder.Services.AddStellarAdmin(admin =>
             {
                 widgets.Add("Notes", "_BookingNotesWidget", widget =>
                 {
-                    widget.ShowWhen(context => context.Record.Status != BookingStatus.Cancelled);
+                    widget.VisibleWhen(context => context.Record.Status != BookingStatus.Cancelled);
                 });
             });
         });
