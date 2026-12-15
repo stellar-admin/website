@@ -109,12 +109,6 @@
  * private --_* variable that the component's rules read.
  */
 
-/* Layer order. Tailwind's layers are named too, so that a page that also loads Tailwind CSS keeps an
-   author's utilities above the components, and the reset above preflight. A stylesheet that declares
-   layers first fixes the order for the page, so a Tailwind build loaded before this one starts with
-   the same statement. */
-@layer theme, base, sa.reset, sa.tokens, sa.components, components, sa.theme, sa.overrides, utilities;
-
 @layer sa.tokens {
   /* --- Theme variables, with the base theme's values ------------------------------------------ */
   :root {
@@ -6092,7 +6086,7 @@
 
 /* components/page-container.css */
 /* Page container: <sa-page-container>, the padded, centred column a page's content sits in, full width
-   or capped at one of three widths.
+   or capped at one of four widths.
    Replaces: .sa-page-container */
 
 @layer sa.components {
@@ -6107,6 +6101,7 @@
   .sa-page-container[data-width="small"] { max-width: 42rem; }
   .sa-page-container[data-width="medium"] { max-width: 56rem; }
   .sa-page-container[data-width="large"] { max-width: 72rem; }
+  .sa-page-container[data-width="extra-large"] { max-width: 90rem; }
 }
 
 /* components/page-header.css */
