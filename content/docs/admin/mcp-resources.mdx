@@ -1,0 +1,125 @@
+---
+title: Exposing resources
+description: Configure readable fields, filtering, sorting, search, scopes, and write operations for MCP resources
+---
+
+Call `EnableMcp()` on an Entity Framework Core resource builder to expose that resource through the MCP server. Calling `EnableMcp()` with no configuration exposes the resource as read-only with its scalar properties discovered automatically.
+
+## Selecting readable fields
+
+Use `Fields()` inside `EnableMcp()` to control which properties `list_records` and `get_record` return, and which fields agents can filter or sort by. You can list fields explicitly with `Add()`, or start from all scalar properties with `AddAll()` and remove sensitive properties with `Exclude()`.
+
+The example below exposes all scalar properties on `Accommodation` except `InternalNotes`, disables filtering on `Description`, and adds a description for `NightlyRate`:
+
+```cs
+admin.AddEfCoreResource<Accommodation>(resource =>
+{
+    resource.UseTitle(a => a.Name);
+
+    resource.EnableMcp(mcp =>
+    {
+        mcp.Description = "Partner hotels and villas available for booking.";
+        mcp.DefaultSortBy(a => a.Name);
+
+        mcp.Fields(fields =>
+        {
+            fields.AddAll().Exclude(a => a.InternalNotes);
+
+            fields.Configure(a => a.Description, field =>
+            {
+                field.Filterable = false;
+                field.Sortable = false;
+            });
+
+            fields.Configure(a => a.NightlyRate, field =>
+            {
+                field.Description = "Base nightly rate in USD before taxes.";
+            });
+        });
+    });
+});
+```
+
+By default, exposed scalar fields are both filterable and sortable. `describe_resource` advertises each filterable field's allowed operators based on its CLR type, and `list_records` rejects operators that are not allowed for that type.
+
+The following table lists the filter operators enabled for each field type:
+
+| CLR type | Allowed operators |
+| --- | --- |
+| `string` | `eq`, `neq`, `contains`, `startsWith`, `endsWith`, `in` |
+| Numbers, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly` | `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `in` |
+| Enums and `Guid` | `eq`, `neq`, `in` |
+| `bool` | `eq`, `neq` |
+| Any nullable type | Also allows `isNull` |
+
+## Search, scopes, and paging
+
+When you configure [search](/docs/admin/search) or [scopes](/docs/admin/scopes) at the resource level, MCP inherits them automatically. You can override or disable either feature specifically for MCP without affecting the admin panel's index page.
+
+The example below defines a resource-level search predicate and scopes, then disables scopes for MCP while keeping search:
+
+```cs
+admin.AddEfCoreResource<Accommodation>(resource =>
+{
+    resource.EnableSearch(q => a => a.Name.Contains(q) || a.City.Contains(q));
+
+    resource.EnableScopes(scopes =>
+    {
+        scopes.Add("active", "Active", a => a.IsActive);
+        scopes.Add("archived", "Archived", a => !a.IsActive);
+        scopes.DefaultScope = "active";
+    });
+
+    resource.EnableMcp(mcp =>
+    {
+        mcp.DisableScopes();
+        mcp.DefaultPageSize = 20;
+        mcp.MaxPageSize = 50;
+    });
+});
+```
+
+To define MCP-specific search or scopes instead of inheriting the resource-level configuration, call `mcp.EnableSearch(...)` or `mcp.EnableScopes(...)` inside `EnableMcp()`. Call `mcp.DisableSearch()` to turn off search for MCP alone.
+
+## Enabling write operations
+
+Mutations are opt-in per operation so you can allow agents to update specific fields without allowing record creation or deletion. Call `AllowCreate()`, `AllowEdit()`, or `AllowDelete()` inside `EnableMcp()` to enable the corresponding write tool (`create_record`, `update_record`, or `delete_record`).
+
+For `AllowCreate()` and `AllowEdit()`, configure a writable field allow-list with `Fields()`. Both `create_record` and `update_record` reject unknown or non-writable fields. `update_record` uses JSON patch semantics, so omitted fields keep their existing values and only provided fields are updated.
+
+The example below lets agents create accommodations and edit only `NightlyRate` and `IsActive`, while disallowing deletes:
+
+```cs
+resource.EnableMcp(mcp =>
+{
+    mcp.Fields(fields => fields.AddAll());
+
+    mcp.AllowCreate(create =>
+    {
+        create.Fields(fields => fields
+            .Add(a => a.Name)
+            .Add(a => a.City)
+            .Add(a => a.NightlyRate, f => f.Description = "Rate in USD.")
+            .Add(a => a.IsActive));
+    });
+
+    mcp.AllowEdit(edit =>
+    {
+        edit.Fields(fields => fields
+            .Add(a => a.NightlyRate)
+            .Add(a => a.IsActive));
+    });
+});
+```
+
+On `McpWriteFieldOptions`, you can set `Description` to guide agents and `Required` to override whether the field is required in the MCP input schema. When `Required` is not set, StellarAdmin infers it from C# nullability and `[Required]` DataAnnotations.
+
+To pause all writes across the entire server without changing individual resource configurations, set `mcp.ReadOnly = true` in `AddMcp()`.
+
+## Validation, DataAnnotations, and lifecycle events
+
+MCP writes reuse the same metadata and persistence rules as your Entity Framework Core resource:
+
+- **DataAnnotations**: `[Display(Name = ...)]`, `[Display(Description = ...)]`, `[DisplayFormat(...)]`, `[Required]`, `[StringLength]`, `[Range]`, and other validation attributes inform `describe_resource` schemas, server-side input validation, and formatted approval diffs.
+- **Validation**: Every `create_record` and `update_record` call validates the bound entity using DataAnnotations and any registered resource validators before saving or staging. Validation errors are returned as structured field errors to the agent.
+- **Lifecycle events**: Resource-level lifecycle events (`OnCreating`, `OnCreated`, `OnUpdating`, `OnUpdated`, `OnDeleting`, `OnDeleted`) and operation-level `Events(...)` callbacks run when a mutation is applied. On mutations that require human approval, persistence events do not run during the staging dry-run and run only when a reviewer approves and applies the change.

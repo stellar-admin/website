@@ -1,0 +1,110 @@
+---
+title: Overview and setup
+description: Expose registered Entity Framework Core resources to AI agents through a Model Context Protocol server
+---
+
+`StellarAdmin.Mcp` adds a Model Context Protocol (MCP) server to your ASP.NET Core application over Streamable HTTP. AI agents connect to the server to discover, query, and optionally mutate registered Entity Framework Core resources using the same titles, scopes, search predicates, DataAnnotations, validation, and lifecycle events configured on those resources.
+
+Resources are not exposed to MCP until you opt them in with `EnableMcp()`. Every opted-in resource is read-only until you explicitly enable `AllowCreate()`, `AllowEdit()`, or `AllowDelete()`.
+
+## Installation
+
+Install the `StellarAdmin.Mcp` NuGet package alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore`:
+
+```bash
+dotnet add package StellarAdmin.Mcp
+```
+
+## Registering and mapping the server
+
+Call `AddMcp()` inside `AddStellarAdmin()` to register the MCP server services, opt at least one resource in with `EnableMcp()`, and call `MapStellarAdminMcp()` to map the Streamable HTTP endpoint. The example below exposes the `Accommodation` resource as a read-only MCP resource at `/admin/mcp`:
+
+```cs
+using StellarAdmin;
+using StellarAdmin.EntityFrameworkCore;
+using StellarAdmin.Mcp;
+
+builder.Services.AddStellarAdmin(admin =>
+{
+    admin.AddMcp();
+
+    admin.AddEfCoreResource<Accommodation>(resource =>
+    {
+        resource.UseTitle(a => a.Name);
+
+        resource.EnableMcp(mcp =>
+        {
+            mcp.Fields(fields => fields
+                .Add(a => a.Id)
+                .Add(a => a.Name)
+                .Add(a => a.City)
+                .Add(a => a.NightlyRate));
+        });
+    });
+});
+
+var app = builder.Build();
+app.MapStellarAdmin();
+app.MapStellarAdminMcp();
+```
+
+`MapStellarAdminMcp()` maps the endpoint at `/admin/mcp` by default. Pass a different route pattern to change where the server listens, such as `app.MapStellarAdminMcp("/mcp")`.
+
+`MapStellarAdminMcp()` returns ASP.NET Core's `IEndpointConventionBuilder`, so you can chain `.RequireAuthorization(...)` or other endpoint metadata directly onto the call. See [Authentication and authorization](/docs/admin/mcp-authentication) for securing the endpoint with OAuth 2.1 or bearer tokens.
+
+## Configuring server options
+
+Pass a delegate to `AddMcp()` to configure server metadata, paging limits, read-only mode, approvals UI behavior, and client attribution. The example below customizes the server name, instructions, and paging limits:
+
+```cs
+builder.Services.AddStellarAdmin(admin =>
+{
+    admin.AddMcp(mcp =>
+    {
+        mcp.ServerName = "Voyager Travel Admin";
+        mcp.ServerVersion = "1.0.0";
+        mcp.Instructions = "Prefer the active scope when listing accommodations.";
+        mcp.DefaultPageSize = 25;
+        mcp.MaxPageSize = 100;
+    });
+});
+```
+
+The following table lists the options available on `StellarAdminMcpBuilder`:
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ServerName` | `string` | `"StellarAdmin"` | The server name reported to MCP clients during initialization. |
+| `ServerVersion` | `string` | `"1.0.0"` | The server version reported to MCP clients. |
+| `Instructions` | `string?` | `null` | Additional instructions appended to StellarAdmin's built-in tool usage instructions. |
+| `DefaultPageSize` | `int` | `25` | The default number of records returned by `list_records` when a resource does not override it. |
+| `MaxPageSize` | `int` | `100` | The maximum page size an agent can request from `list_records`. |
+| `ReadOnly` | `bool` | `false` | Server-wide kill switch that disables all write tools even for resources that configure `AllowCreate()`, `AllowEdit()`, or `AllowDelete()`. |
+| `EnableApprovalsUi` | `bool` | `true` | Adds the built-in Approvals Inbox and Review pages to the admin panel sidebar. |
+| `ApprovalsSidebarGroup` | `string?` | `null` | The sidebar group name for the **Approvals** link when `EnableApprovalsUi` is `true`. |
+| `DefaultApprovalExpiration` | `TimeSpan` | 24 hours | The default lifetime of a staged change request when an operation does not set `ApprovalExpiration`. |
+| `ResolveClient` | `Func<HttpContext, string?>?` | `null` | Custom callback that resolves the MCP client name recorded on staged change requests. |
+
+## Built-in MCP tools
+
+`StellarAdmin.Mcp` exposes a fixed set of generic tools rather than generating separate tools per resource, keeping tool definitions compact regardless of how many resources you register. Write and approval tools appear in `tools/list` only when at least one resource authorized for the current caller enables them.
+
+The following table lists the tools exposed by the server:
+
+| Tool | Purpose |
+| --- | --- |
+| `list_resources` | Lists the MCP-enabled resources the current caller is authorized to access, along with their slugs, labels, descriptions, and enabled capabilities. |
+| `describe_resource` | Returns the schema for a single resource, including readable fields, allowed filter operators, sortable fields, search and scope metadata, and writable fields for enabled mutations. |
+| `list_records` | Queries records with optional scope, free-text search, structured filters, sorting, and pagination. |
+| `get_record` | Fetches a single record by its primary key. |
+| `create_record` | Creates a new record, or stages a change request when approval is required. |
+| `update_record` | Patches an existing record by primary key, or stages a change request when approval is required. |
+| `delete_record` | Deletes a record by primary key, or stages a change request when approval is required. |
+| `get_change_request` | Checks the current status, review metadata, and field diffs of a staged change request. |
+| `cancel_change_request` | Withdraws a pending change request before a reviewer approves or declines it. |
+
+## Next steps
+
+- Configure readable fields, filters, search, scopes, and mutations in [Exposing resources](/docs/admin/mcp-resources).
+- Require human review before agent writes touch the database in [Staged approvals](/docs/admin/mcp-approvals).
+- Protect the MCP endpoint and individual operations in [Authentication and authorization](/docs/admin/mcp-authentication).

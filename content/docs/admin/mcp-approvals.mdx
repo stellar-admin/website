@@ -1,0 +1,116 @@
+---
+title: Staged approvals
+description: Require human review in the admin panel before AI agent mutations are applied to the database
+---
+
+Staged approvals let AI agents propose creates, updates, and deletes without writing directly to the database. When an operation requires approval, `StellarAdmin.Mcp` validates the proposed change, computes a field-by-field diff, stores a pending `McpChangeRequest`, and returns `status: "pending_approval"` with a `changeRequestId` and `reviewUrl` to the agent.
+
+A reviewer opens the review link or the **Approvals** inbox in the admin panel, inspects the proposed diff and the agent's stated reason, and selects **Approve & Apply** (or **Approve & Delete**) or **Decline**. Approving re-validates the change, runs lifecycle events, and commits the mutation to the database.
+
+<Callout type="info">
+In this prerelease, `AddMcp()` registers `InMemoryMcpApprovalStore` by default. Pending change requests are lost when the application restarts and are not shared across multiple instances. Register a custom `IMcpApprovalStore` if you need durable or multi-instance storage.
+</Callout>
+
+## Requiring approval on mutations
+
+Set `RequireApproval = true` on `AllowCreate()`, `AllowEdit()`, or `AllowDelete()` to stage every call to that operation. Use `RequireApprovalWhen()` when you want small, routine changes to apply immediately and riskier changes to require review.
+
+The example below stages all deletes, stages edits when `NightlyRate` increases by more than 20 percent, and requires the agent to pass a `reason` for both operations:
+
+```cs
+resource.EnableMcp(mcp =>
+{
+    mcp.Fields(fields => fields.AddAll());
+
+    mcp.AllowEdit(edit =>
+    {
+        edit.Fields(fields => fields
+            .Add(a => a.NightlyRate)
+            .Add(a => a.IsActive));
+
+        edit.RequireReason = true;
+        edit.RequireApprovalWhen(ctx =>
+            ctx.IsFieldModified(a => a.NightlyRate)
+            && ctx.Proposed.NightlyRate > ctx.Original.NightlyRate * 1.20m);
+        edit.ApprovalExpiration = TimeSpan.FromHours(12);
+        edit.ApprovalSummary = ctx =>
+            $"Raise rate for {ctx.Original.Name} to {ctx.Proposed.NightlyRate:C}";
+    });
+
+    mcp.AllowDelete(delete =>
+    {
+        delete.RequireApproval = true;
+        delete.RequireReason = true;
+    });
+});
+```
+
+Each operation passes a typed approval context to `RequireApprovalWhen()` and `ApprovalSummary`:
+
+| Operation | Context type | Available members |
+| --- | --- | --- |
+| Create | `McpCreateApprovalContext<TEntity>` | `User`, `Proposed`, `ProvidedFields`, `Reason`, `IsFieldProvided(selector)` |
+| Edit | `McpEditApprovalContext<TEntity>` | `User`, `Original`, `Proposed`, `ModifiedFields`, `Reason`, `IsFieldModified(selector)` |
+| Delete | `McpDeleteApprovalContext<TEntity>` | `User`, `Entity`, `Reason` |
+
+## Agent polling and cancellation
+
+When a mutation is staged, the agent receives the `changeRequestId` and can monitor or withdraw it using two built-in tools:
+
+- `get_change_request` returns the request's current status (`pending`, `approved`, `declined`, `cancelled`, or `expired`), reviewer metadata, `reviewUrl`, and `fieldDiffs`.
+- `cancel_change_request` withdraws a `pending` change request before a reviewer acts on it.
+
+## Approvals inbox and review UI
+
+`AddMcp()` enables the built-in Approvals Inbox and Review pages in the admin panel by default (`EnableApprovalsUi = true`) and adds an **Approvals** link to the sidebar. On the Review page, proposed changes render with StellarAdmin.UI's `<sa-diff>` component, showing split, unified, or inline diffs for updates and single-column field lists for creates and deletes.
+
+If the underlying database record changes after an update or delete was staged, the Review page compares the current record against the staged `OriginalFieldSnapshot` and displays a warning listing which fields changed or noting that the record no longer exists.
+
+To move the **Approvals** link into a sidebar group or turn off the built-in approvals UI completely, configure `AddMcp()`:
+
+```cs
+admin.AddMcp(mcp =>
+{
+    mcp.ApprovalsSidebarGroup = "Operations";
+    mcp.DefaultApprovalExpiration = TimeSpan.FromHours(48);
+});
+```
+
+<Callout type="warn">
+The built-in Approvals Inbox and Review pages inherit the admin panel's global `RequireAuthorization()` policy. Per-resource reviewer authorization and self-approval checks are not yet enforced automatically, so ensure only trusted reviewers have access to the admin panel when staged approvals are enabled.
+</Callout>
+
+## Custom approval storage
+
+To persist change requests in a database or distributed store, implement `IMcpApprovalStore` and register it in dependency injection before calling `AddMcp()` (or replace the registration afterward). `AddMcp()` uses `TryAddSingleton<IMcpApprovalStore, InMemoryMcpApprovalStore>()`, so your registration takes precedence when added first.
+
+The example below shows the `IMcpApprovalStore` interface members you implement:
+
+```cs
+using StellarAdmin.Mcp;
+
+public sealed class DatabaseMcpApprovalStore : IMcpApprovalStore
+{
+    public Task AddAsync(McpChangeRequest request, CancellationToken cancellationToken = default)
+    {
+        // Persist the new staged change request.
+    }
+
+    public Task<McpChangeRequest?> GetAsync(string id, CancellationToken cancellationToken = default)
+    {
+        // Load a change request by id, or return null if not found.
+    }
+
+    public Task<IReadOnlyList<McpChangeRequest>> ListAsync(
+        McpApprovalStatus? status = null,
+        CancellationToken cancellationToken = default)
+    {
+        // Return change requests ordered newest-first, optionally filtered by status.
+    }
+
+    public Task UpdateAsync(McpChangeRequest request, CancellationToken cancellationToken = default)
+    {
+        // Persist updated status, review timestamp, reviewer, comment, or applied record key.
+    }
+}
+```

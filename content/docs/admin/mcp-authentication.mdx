@@ -1,0 +1,116 @@
+---
+title: Authentication and authorization
+description: Secure the MCP endpoint with ASP.NET Core authentication and enforce resource- and operation-level policies
+---
+
+By default, `MapStellarAdminMcp()` is unsecured so you can test locally without extra setup. Before exposing an MCP server to agents outside local development, require authorization on the endpoint and configure resource- and operation-level policies.
+
+`StellarAdmin.Mcp` does not dictate a specific authentication mechanism. It relies on standard ASP.NET Core authentication and authorization, so you can protect `/admin/mcp` with OAuth 2.1 bearer tokens, JWTs, API keys, or any custom scheme while keeping cookie authentication for the browser-based admin panel.
+
+## Protecting the MCP endpoint
+
+Chain `RequireAuthorization()` onto `MapStellarAdminMcp()` to require authentication or a specific policy on every MCP request. The example below requires the `"McpAgent"` policy on `/admin/mcp` while keeping the admin panel on its own cookie-backed policy:
+
+```cs
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapStellarAdmin();
+app.MapStellarAdminMcp("/admin/mcp")
+    .RequireAuthorization("McpAgent");
+```
+
+## OAuth 2.1 with Protected Resource Metadata
+
+MCP clients that support OAuth 2.1 discover your authorization server by reading the `WWW-Authenticate` challenge header returned on `401 Unauthorized` responses and fetching `/.well-known/oauth-protected-resource`. `ModelContextProtocol.AspNetCore` (already referenced by `StellarAdmin.Mcp`) provides `AddMcp()` on ASP.NET Core's `AuthenticationBuilder` to serve that metadata and emit standards-compliant challenges.
+
+The example below combines JWT bearer validation with MCP's OAuth challenge scheme using a policy scheme, leaving cookie authentication as the default for the browser admin panel:
+
+```cs
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using ModelContextProtocol.AspNetCore.Authentication;
+
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.Authority = "https://idp.example.com";
+        options.Audience = "https://app.example.com/admin/mcp";
+    })
+    .AddMcp(options =>
+    {
+        options.ResourceMetadata = new()
+        {
+            Resource = "https://app.example.com/admin/mcp",
+            AuthorizationServers = ["https://idp.example.com"],
+            ScopesSupported = ["mcp:tools"],
+        };
+    })
+    .AddPolicyScheme("McpComposite", "MCP Bearer + OAuth Challenge", options =>
+    {
+        options.ForwardAuthenticate = JwtBearerDefaults.AuthenticationScheme;
+        options.ForwardChallenge = McpAuthenticationDefaults.AuthenticationScheme;
+        options.ForwardForbid = JwtBearerDefaults.AuthenticationScheme;
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpAgent", policy => policy
+        .AddAuthenticationSchemes("McpComposite")
+        .RequireAuthenticatedUser()
+        .RequireClaim("scope", "mcp:tools"));
+```
+
+With this setup, unauthenticated browser requests to `/admin` still redirect to the cookie login page, while unauthenticated MCP requests to `/admin/mcp` return `401 Unauthorized` with `WWW-Authenticate: Bearer resource_metadata="..."`.
+
+## Resource- and operation-level authorization
+
+`StellarAdmin.Mcp` evaluates authorization at three levels and hides anything the current caller is not authorized to use:
+
+1. **Resource-level UI authorization**: Any `resource.RequireAuthorization(...)` configured on the resource is enforced for MCP as well.
+2. **Resource-level MCP authorization**: Call `mcp.RequireAuthorization("PolicyName")` inside `EnableMcp()` to add MCP-specific policies on top of the resource's requirements.
+3. **Operation-level authorization**: Call `RequireAuthorization("PolicyName")` inside `AllowCreate()`, `AllowEdit()`, or `AllowDelete()` to restrict individual mutations.
+
+When a caller does not meet a resource's policies, `list_resources` omits that resource and `describe_resource`, `list_records`, and `get_record` treat it as not found. When a caller is authorized to read a resource but not to mutate it, `describe_resource` omits those write capabilities and `tools/list` hides write tools if the caller has no authorized resources for them.
+
+The example below lets any authenticated MCP agent read accommodations, restricts rate edits to `"PricingManagers"`, and restricts deletes to `"Admins"`:
+
+```cs
+admin.AddEfCoreResource<Accommodation>(resource =>
+{
+    resource.EnableMcp(mcp =>
+    {
+        mcp.Fields(fields => fields.AddAll());
+
+        mcp.AllowEdit(edit =>
+        {
+            edit.RequireAuthorization("PricingManagers");
+            edit.Fields(fields => fields.Add(a => a.NightlyRate));
+        });
+
+        mcp.AllowDelete(delete =>
+        {
+            delete.RequireAuthorization("Admins");
+            delete.RequireApproval = true;
+        });
+    });
+});
+```
+
+## Recording the MCP client name
+
+When a mutation is staged for approval, `StellarAdmin.Mcp` records the calling client's name in `McpChangeRequest.ClientName` so reviewers can see which agent proposed the change. By default, StellarAdmin resolves the client name from the MCP protocol's `ClientInfo` (sent during client initialization) and falls back to the HTTP `User-Agent` header.
+
+If your authentication scheme carries a more authoritative client identifier (such as an OAuth `client_id` or `azp` claim, or a custom API key header), configure `ResolveClient` in `AddMcp()`:
+
+```cs
+admin.AddMcp(mcp =>
+{
+    mcp.ResolveClient = httpContext =>
+        httpContext.User.FindFirst("client_id")?.Value
+        ?? httpContext.User.FindFirst("azp")?.Value;
+});
+```
+
+When `ResolveClient` returns `null` or whitespace, StellarAdmin falls back to `ClientInfo` and then `User-Agent`.
