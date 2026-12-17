@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function () {
+            var media = window.matchMedia('(prefers-color-scheme: dark)');
+            function applyDark() {
+                var theme = null;
+                try { theme = localStorage.getItem('theme'); } catch (e) { }
+                var dark = theme === 'dark' || (theme !== 'light' && media.matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+            }
+            window.saThemeInit = function () {
+                window.saLoadThemeFonts('default');
+            };
+            applyDark();
+            window.addEventListener('storage', function (e) {
+                if (e.key === null || e.key === 'theme') applyDark();
+            });
+            media.addEventListener('change', applyDark);
+        })();
+    </script>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+    <script>window.saThemeFonts = {"default":"Inter:wght@400..700","ledger":"Lexend:wght@300..700","ops":"IBM\u002BPlex\u002BSans:wght@400;500;600;700","soft":"Figtree:wght@400..700"};</script>
+    <script src="/demo/ui/assets/theme-fonts.qm7amh8j3s.js"></script>
+    <link rel="stylesheet" href="/demo/ui/assets/site.y9wp9hm8dl.css" />
+    <link rel="stylesheet" href="/demo/ui/assets/stellar-admin.y3ueg3paf6.css" />
+        <script>saThemeInit();</script>
+    
+    <style>
+        body {
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+    </style>
+    
+
+</head>
+<body>
+<script>
+    window.addEventListener('load', function () {
+        document.body.style.opacity = '1';
+    });
+</script>
+<div class="preview flex w-full justify-center px-10 py-10">
+    
+    <div class="w-full">
+    <!-- code begin -->
+    <div data-slot="diff" data-operation="update" data-view="inline" data-show-unchanged="false" class="sa-diff"><div class="sa-diff-header" data-slot="diff-header"><div class="sa-diff-summary" data-slot="diff-summary"><span class="sa-diff-stat" data-change="modified" data-slot="diff-stat"><span aria-hidden="true" class="sa-diff-stat-dot"></span>3 modified</span><span class="sa-diff-stat" data-change="added" data-slot="diff-stat"><span aria-hidden="true" class="sa-diff-stat-dot"></span>1 added</span></div><div class="sa-diff-controls" data-slot="diff-controls"><div aria-label="Diff view" class="sa-diff-switcher" data-slot="diff-switcher" role="group"><button aria-pressed="false" class="sa-diff-switcher-btn" data-diff-view="split" data-slot="diff-view-btn" type="button">Split</button><button aria-pressed="false" class="sa-diff-switcher-btn" data-diff-view="unified" data-slot="diff-view-btn" type="button">Unified</button><button aria-pressed="true" class="sa-diff-switcher-btn" data-diff-view="inline" data-slot="diff-view-btn" type="button">Inline</button></div></div></div><div aria-hidden="true" class="sa-diff-col-head" data-slot="diff-col-head"><div>Field</div><div>Before</div><div>After</div></div><div class="sa-diff-body" data-slot="diff-body">
+        <div data-slot="diff-field" data-change="modified" class="sa-diff-field"><div class="sa-diff-label" data-slot="diff-label"><div class="sa-diff-label-row"><span aria-hidden="true" class="sa-diff-change-dot"></span><span class="sa-diff-label-name">Base Price</span></div></div><div class="sa-diff-values" data-slot="diff-values"><div class="sa-diff-before" data-slot="diff-before">$2,490.00</div><span aria-hidden="true" class="sa-diff-arrow" data-slot="diff-arrow">&#x2192;</span><div class="sa-diff-after" data-slot="diff-after">$2,890.00</div></div></div>
+        <div data-slot="diff-field" data-change="modified" class="sa-diff-field"><div class="sa-diff-label" data-slot="diff-label"><div class="sa-diff-label-row"><span aria-hidden="true" class="sa-diff-change-dot"></span><span class="sa-diff-label-name">Available Seats</span></div></div><div class="sa-diff-values" data-slot="diff-values"><div class="sa-diff-before" data-slot="diff-before">24</div><span aria-hidden="true" class="sa-diff-arrow" data-slot="diff-arrow">&#x2192;</span><div class="sa-diff-after" data-slot="diff-after">18</div></div></div>
+        <div data-slot="diff-field" data-change="modified" class="sa-diff-field"><div class="sa-diff-label" data-slot="diff-label"><div class="sa-diff-label-row"><span aria-hidden="true" class="sa-diff-change-dot"></span><span class="sa-diff-label-name">Visibility</span></div></div><div class="sa-diff-values" data-slot="diff-values"><div class="sa-diff-before" data-slot="diff-before">
+                <span data-slot="badge" data-variant="outline" class="sa-badge">Hidden</span>
+            </div><span aria-hidden="true" class="sa-diff-arrow" data-slot="diff-arrow">&#x2192;</span><div class="sa-diff-after" data-slot="diff-after">
+                <span data-slot="badge" data-variant="default" class="sa-badge">Visible</span>
+            </div></div></div>
+        <div data-slot="diff-field" data-change="added" class="sa-diff-field"><div class="sa-diff-label" data-slot="diff-label"><div class="sa-diff-label-row"><span aria-hidden="true" class="sa-diff-change-dot"></span><span class="sa-diff-label-name">Promo Code</span></div></div><div class="sa-diff-values" data-slot="diff-values"><div class="sa-diff-before" data-slot="diff-before"><span class="sa-diff-empty">Empty</span></div><span aria-hidden="true" class="sa-diff-arrow" data-slot="diff-arrow">&#x2192;</span><div class="sa-diff-after" data-slot="diff-after">SPRING10</div></div></div>
+    </div><script src="/demo/ui/assets/diff.fpf3ibvk97.js" type="module"></script></div>
+    <!-- code end -->
+</div>
+
+
+</div>
+
+
+
+</body>
+</html>

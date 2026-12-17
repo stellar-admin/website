@@ -1,0 +1,178 @@
+---
+title: Diff
+description: Compare field values before and after a change in split, unified, or inline layouts
+---
+
+A diff displays a field-by-field comparison of a record change, supporting split, unified, and inline layouts as well as single-column create and delete views.
+
+<Demo src="/demo/ui/diff-intro.html">
+  <include>./_include/diff-intro.mdx</include>
+</Demo>
+
+## Usage
+
+Use the following structure for `<sa-diff>`:
+
+```text
+sa-diff
+├── sa-diff-field
+│   ├── sa-diff-before
+│   └── sa-diff-after
+└── sa-diff-field
+```
+
+Use the `before` and `after` attributes on `<sa-diff-field>` for plain-text values, or compose `<sa-diff-before>` and `<sa-diff-after>` children for rich markup. When `before` and `after` match, `<sa-diff-field>` infers `DiffChange.Unchanged` automatically. Combining `before` with `<sa-diff-before>` or `after` with `<sa-diff-after>` throws an `InvalidOperationException`.
+
+## Examples
+
+### Rich content
+
+Nest `<sa-diff-before>` and `<sa-diff-after>` inside `<sa-diff-field>` to render arbitrary Razor markup or StellarAdmin.UI components such as badges, tag lists, or multi-line paragraphs. Block content stacks cleanly when the reader switches to inline view.
+
+<Demo src="/demo/ui/diff-rich-content.html">
+  <include>./_include/diff-rich-content.mdx</include>
+</Demo>
+
+### Inline view
+
+Set `view="DiffView.Inline"` to open the diff in a compact single-row layout that places the before and after values side by side with an arrow between them. The toolbar switcher lets readers switch between **Split**, **Unified**, and **Inline** views at any time.
+
+<Demo src="/demo/ui/diff-inline-view.html">
+  <include>./_include/diff-inline-view.mdx</include>
+</Demo>
+
+### Create operation
+
+Set `operation="DiffOperation.Create"` to render a single-column snapshot of a newly created record where every field supplies `after` or `<sa-diff-after>` and is marked as added. Set `summary` to replace the automatic field count in the toolbar with a custom heading.
+
+<Demo src="/demo/ui/diff-create.html">
+  <include>./_include/diff-create.mdx</include>
+</Demo>
+
+### Delete operation
+
+Set `operation="DiffOperation.Delete"` to render a single-column snapshot of a deleted record where every field supplies `before` or `<sa-diff-before>` and is marked as removed.
+
+<Demo src="/demo/ui/diff-delete.html">
+  <include>./_include/diff-delete.mdx</include>
+</Demo>
+
+### Without toolbar
+
+Set `show-toolbar="false"` to hide the summary header, view switcher, and unchanged-field toggle when embedding a fixed diff inside a card or drawer.
+
+<Demo src="/demo/ui/diff-without-toolbar.html">
+  <include>./_include/diff-without-toolbar.mdx</include>
+</Demo>
+
+## Accessibility
+
+`<sa-diff>` renders a `<div>` container with native toolbar controls. The view switcher uses `role="group"` with `aria-label="Diff view"` and renders native `<button type="button">` elements whose `aria-pressed` attribute reflects the active layout, supporting <kbd>Tab</kbd> focus and <kbd>Enter</kbd> or <kbd>Space</kbd> activation.
+
+When unchanged fields are present, the **Show unchanged** toggle renders a native `<input type="checkbox">` wrapped in a `<label>`. Decorative change-indicator dots, inline arrows, and the split-view column header row carry `aria-hidden="true"` so screen readers announce field labels and values without visual noise.
+
+## API Reference
+
+### `<sa-diff>`
+
+Renders a `<div>` element and forwards additional HTML attributes.
+
+<TypeTable
+  type={{
+    "after-label": {
+      description: "The column heading for after values in split view.",
+      type: "string",
+      default: '"After"',
+    },
+    "before-label": {
+      description: "The column heading for before values in split view.",
+      type: "string",
+      default: '"Before"',
+    },
+    "field-label": {
+      description: "The column heading for field names in split view.",
+      type: "string",
+      default: '"Field"',
+    },
+    operation: {
+      description:
+        "The kind of record change displayed by the diff. Create and Delete render a single-column view without the view switcher.",
+      type: "DiffOperation",
+      typeDescription:
+        "DiffOperation.Update | DiffOperation.Create | DiffOperation.Delete",
+      default: "DiffOperation.Update",
+    },
+    "show-toolbar": {
+      description:
+        "Shows the header toolbar with summary counts, unchanged-field toggle, and view switcher.",
+      type: "bool?",
+      default: "true",
+    },
+    "show-unchanged": {
+      description: "Shows unchanged fields on initial render.",
+      type: "bool?",
+      default: "false",
+    },
+    summary: {
+      description:
+        "Custom summary text shown in the toolbar instead of automatic change counts.",
+      type: "string",
+    },
+    view: {
+      description:
+        "The initial layout used to display before and after values on Update diffs.",
+      type: "DiffView",
+      typeDescription: "DiffView.Split | DiffView.Unified | DiffView.Inline",
+      default: "DiffView.Split",
+    },
+  }}
+/>
+
+### `<sa-diff-field>`
+
+Renders a `<div>` element for a single field row and forwards additional HTML attributes.
+
+<TypeTable
+  type={{
+    after: {
+      description:
+        "Plain-text value after the change. Cannot be combined with an <sa-diff-after> child.",
+      type: "string",
+    },
+    before: {
+      description:
+        "Plain-text value before the change. Cannot be combined with an <sa-diff-before> child.",
+      type: "string",
+    },
+    change: {
+      description:
+        "How the field changed. Inferred automatically from the parent operation and supplied values when omitted.",
+      type: "DiffChange",
+      typeDescription:
+        "DiffChange.Modified | DiffChange.Added | DiffChange.Removed | DiffChange.Unchanged",
+    },
+    "empty-text": {
+      description:
+        "Placeholder text shown when a before or after value is absent.",
+      type: "string",
+      default: '"Empty"',
+    },
+    label: {
+      description: "Human-readable field label.",
+      type: "string",
+    },
+    meta: {
+      description:
+        "Optional secondary metadata displayed under the label, such as a property name or path.",
+      type: "string",
+    },
+  }}
+/>
+
+### `<sa-diff-before>`
+
+Supplies the before value content for its parent `<sa-diff-field>` and renders no wrapper element of its own.
+
+### `<sa-diff-after>`
+
+Supplies the after value content for its parent `<sa-diff-field>` and renders no wrapper element of its own.
