@@ -29,7 +29,7 @@ resource.Index(index => index.AddTable("bookings", table =>
 
 The key uniquely identifies the table data layout among the [data layouts](/docs/admin/data-layouts) configured for the resource. Use the following pages to configure a table:
 
-- [Columns](/docs/admin/data-layouts/tables/columns) explains how to define, format, align, and group columns in the table.
+- [Columns](/docs/admin/data-layouts/tables/columns) explains how to define, format, align, group, and freeze columns in the table.
 - [Sorting and paging](/docs/admin/data-layouts/tables/sorting-and-paging) explains how to enable column sorting, set a default sort, and split records into pages.
 - [Row details](/docs/admin/data-layouts/tables/row-details) explains how to expand a row to display additional information about a record.
 - [Inline editing](/docs/admin/data-layouts/tables/inline-editing) explains how to edit and add records directly inside the table.
@@ -55,3 +55,15 @@ resource.Index(index => index.AddTable("bookings", table =>
 ```
 
 You can set `View`, `Edit`, and `Delete` on the row actions builder. Setting a property to `true` displays the action only if the resource also enables it. Setting `Edit` to `false` also turns off [inline editing](/docs/admin/data-layouts/tables/inline-editing) for the table.
+
+### Unfreezing row actions
+
+By default, the row actions column is frozen at the end of the table so row actions stay visible when a wide table scrolls horizontally. To let the row actions column scroll with the rest of the table, set `Freeze` to `false` in `RowActions()`:
+
+```cs
+resource.Index(index => index.AddTable("bookings", table =>
+{
+    table.Columns(columns => columns.Add(booking => booking.TotalAmount));
+    table.RowActions(actions => actions.Freeze = false);
+}));
+```

@@ -1,12 +1,12 @@
 ---
 title: Data Grid
-description: Displays typed data with columns, column groups, sorting, selection, paging, row details and inline editing
+description: Displays typed data with columns, column groups, frozen columns, sorting, selection, paging, row details and inline editing
 webComponent: true
 ---
 
 import { Demo } from "@/components/demo";
 
-Data Grid displays a typed collection of items as a table with declarative columns, column groups, sorting, paging, row selection, expandable row details and inline row editing. Use it for admin list pages and tabular editors bound to server-side queries.
+Data Grid displays a typed collection of items as a table with declarative columns, column groups, frozen columns, sorting, paging, row selection, expandable row details and inline row editing. Use it for admin list pages and tabular editors bound to server-side queries.
 
 <Demo src="/demo/ui/data-grid-intro.html">
   <include>./_include/data-grid-intro.mdx</include>
@@ -43,7 +43,7 @@ Pass the current page of items to `<sa-data-grid>` using `items` and declare col
 
 <WebComponent tag="sa-data-grid" element="ui-sa-table" uiSdkCore />
 
-Grids without `<sa-data-grid-selection>`, `<sa-data-grid-row-detail>` or `<sa-data-grid-edit-template>` render a plain scroll container instead of `<ui-sa-table>` and download no JavaScript.
+Grids without `<sa-data-grid-selection>`, `<sa-data-grid-row-detail>`, `<sa-data-grid-edit-template>` or frozen columns render a plain scroll container instead of `<ui-sa-table>` and download no JavaScript.
 
 ## Examples
 
@@ -91,6 +91,38 @@ You can nest column groups to any depth, and the grid adds one header row per ne
 </Demo>
 
 Group headers are centered over their columns by default. Set `align` to `DataGridColumnGroupAlign.Start` or `DataGridColumnGroupAlign.End` to change their alignment, and use `class` to style the group header cell.
+
+### Frozen columns
+
+Set `freeze` on `<sa-data-grid-column>` or a top-level `<sa-data-grid-column-group>` to `DataGridColumnFreeze.Start` or `DataGridColumnFreeze.End` so those columns remain visible when the grid scrolls horizontally. Regardless of declaration order, `<sa-data-grid>` renders `Start` columns first, unfrozen columns in the middle, and `End` columns last, preserving the declared order within each section.
+
+<Demo src="/demo/ui/data-grid-frozen-columns.html">
+  <include>./_include/data-grid-frozen-columns.mdx</include>
+</Demo>
+
+`<sa-data-grid-selection>` and a start-positioned `<sa-data-grid-row-detail>` toggle freeze automatically at the start when at least one start-frozen column exists, and an end-positioned row-detail toggle freezes at the end when at least one end-frozen column exists. Freezing a top-level `<sa-data-grid-column-group>` freezes the group header and all of its child columns. Setting `freeze` on a column or nested group inside a `<sa-data-grid-column-group>` throws an `InvalidOperationException`. When frozen columns take more than 60% of the scroll container's width, sticky positioning disables automatically so the table remains scrollable.
+
+By default, frozen columns use `DataGridFrozenEmphasis.Tinted`, which applies a subtle surface tint and divider whenever the table overflows horizontally and adds a cast shadow while scrolled away from that edge. Set `frozen-emphasis="DataGridFrozenEmphasis.Line"` on `<sa-data-grid>` to keep the default surface background and show only the divider and shadow while scrolled:
+
+<Demo src="/demo/ui/data-grid-frozen-columns-line.html">
+  <include>./_include/data-grid-frozen-columns-line.mdx</include>
+</Demo>
+
+To change the default emphasis for every `<sa-data-grid>` that omits `frozen-emphasis`, configure `StellarAdminDataGridOptions.FrozenEmphasis` through `AddStellarAdminUI()`:
+
+```csharp
+using StellarAdmin.UI;
+
+builder.Services.AddStellarAdminUI(ui =>
+{
+    ui.ConfigureDataGrids(grids =>
+    {
+        grids.FrozenEmphasis = DataGridFrozenEmphasis.Line;
+    });
+});
+```
+
+Setting `frozen-emphasis` on an individual `<sa-data-grid>` overrides the application default for that grid.
 
 ### Row details
 
@@ -178,7 +210,7 @@ The example below renders **Cancel** and **Save** buttons inside a column's edit
 
 ## JavaScript API
 
-When selection, row details or inline editing is enabled, `<sa-data-grid>` wraps its table in `<ui-sa-table>`. Give `<sa-data-grid-selection>` an `id` and look up the element with `document.getElementById()` to access the same properties, `api` controller and events documented in the [Table JavaScript API](/docs/ui/components/table#javascript-api). Wait for `await customElements.whenDefined("ui-sa-table")` before reading properties or calling `api` right after page load.
+When selection, row details, inline editing or frozen columns are enabled, `<sa-data-grid>` wraps its table in `<ui-sa-table>`. Give `<sa-data-grid-selection>` an `id` and look up the element with `document.getElementById()` to access the same properties, `api` controller and events documented in the [Table JavaScript API](/docs/ui/components/table#javascript-api). Wait for `await customElements.whenDefined("ui-sa-table")` before reading properties or calling `api` right after page load.
 
 Because `<sa-data-grid>` writes `data-key` onto each body row when `key-field` is set, you can pass a row's key directly to `api.expand()`, `api.collapse()` and `api.toggle()`:
 
@@ -229,6 +261,13 @@ Renders the data grid container, table and optional pager footer.
         "Renders only the body <tr> elements without the outer grid, table or header, for partial htmx row swaps. Editing rows omit their detail row.",
       type: "bool?",
       default: "false",
+    },
+    "frozen-emphasis": {
+      description:
+        "Visual treatment for frozen columns. Defaults to StellarAdminDataGridOptions.FrozenEmphasis (Tinted).",
+      type: "DataGridFrozenEmphasis?",
+      typeDescription: "DataGridFrozenEmphasis.Tinted | DataGridFrozenEmphasis.Line",
+      default: "DataGridFrozenEmphasis.Tinted",
     },
   }}
 />
@@ -283,6 +322,13 @@ Defines a column in the grid.
       type: "bool?",
       default: "false",
     },
+    freeze: {
+      description:
+        "Pins the column to the start or end edge when the table scrolls horizontally. Only valid on top-level columns.",
+      type: "DataGridColumnFreeze?",
+      typeDescription: "DataGridColumnFreeze.None | DataGridColumnFreeze.Start | DataGridColumnFreeze.End",
+      default: "DataGridColumnFreeze.None",
+    },
   }}
 />
 
@@ -302,6 +348,13 @@ Groups child `<sa-data-grid-column>` or nested `<sa-data-grid-column-group>` ele
       typeDescription:
         "DataGridColumnGroupAlign.Start | DataGridColumnGroupAlign.Center | DataGridColumnGroupAlign.End",
       default: "DataGridColumnGroupAlign.Center",
+    },
+    freeze: {
+      description:
+        "Pins the group header and all of its child columns to the start or end edge when the table scrolls horizontally. Only valid on top-level column groups.",
+      type: "DataGridColumnFreeze?",
+      typeDescription: "DataGridColumnFreeze.None | DataGridColumnFreeze.Start | DataGridColumnFreeze.End",
+      default: "DataGridColumnFreeze.None",
     },
   }}
 />

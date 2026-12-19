@@ -31,6 +31,7 @@ The following table lists the members available on the column builder:
 | --- | --- |
 | `Title` | Sets the column header text. Defaults to the property's `[Display(Name)]`, or the property name split into words, such as `"Departure Date"`. |
 | `Align` | Sets how the column header and values are [aligned](#aligning-columns). Defaults to `DataGridColumnAlign.End` for columns that use `NumberDisplay`, and `DataGridColumnAlign.Start` for all other columns. |
+| `Freeze` | Pins the column to the start or end edge when the table scrolls horizontally. Defaults to `DataGridColumnFreeze.None`. |
 | `EmptyText` | Sets the text displayed when the value is null or empty. Defaults to the property's `[DisplayFormat(NullDisplayText)]`, or an empty cell. |
 | `Sortable()` | Enables [sorting the table](/docs/admin/data-layouts/tables/sorting-and-paging) by the column. |
 | `EditsField()` | Maps the column to a form field with a different property path during [inline editing](/docs/admin/data-layouts/tables/inline-editing#matching-fields-to-columns). |
@@ -137,6 +138,41 @@ The screenshot below displays the grouped headers in the bookings table:
 <Screenshot name="columns-groups" alt="The bookings table with a Departure header above the trip and a Dates header above the start and end dates" todo="Crop of the table's first few rows with the columns above: Reference, the Departure group holding Trip and the Dates group, and Total Amount." />
 
 By default, a group header is centered above its child columns (`DataGridColumnGroupAlign.Center`). To change the alignment, set `Align` on the column group builder to `DataGridColumnGroupAlign.Start` or `DataGridColumnGroupAlign.End` (from `StellarAdmin.UI`).
+
+## Freezing columns
+
+Set `Freeze` on a top-level column or top-level column group to `DataGridColumnFreeze.Start` or `DataGridColumnFreeze.End` (from `StellarAdmin.UI`) so those columns stay visible when the table scrolls horizontally. Regardless of the order in which columns are added, StellarAdmin renders `Start` columns first, unfrozen columns in the middle, and `End` columns last, keeping the declared order within each section.
+
+The example below freezes the booking reference at the start and the total amount at the end:
+
+```cs
+using StellarAdmin.UI;
+
+resource.Index(index => index.AddTable("bookings", table => table.Columns(columns =>
+{
+    columns.Add(booking => booking.Reference, column => column.Freeze = DataGridColumnFreeze.Start);
+    columns.Add(booking => booking.Traveller);
+    columns.Add(booking => booking.Departure.Trip.Title, column => column.Title = "Trip");
+    columns.Add(booking => booking.Status);
+    columns.Add(booking => booking.TotalAmount, column => column.Freeze = DataGridColumnFreeze.End);
+})));
+```
+
+To freeze a group of columns together, set `Freeze` on the top-level `AddGroup()` builder. Only top-level columns and top-level column groups can be frozen. If you set `Freeze` on a column or nested group inside a column group, StellarAdmin ignores the inner `Freeze` and reports a [configuration problem](/docs/admin/configuration-problems).
+
+By default, the [row actions column](/docs/admin/data-layouts/tables#unfreezing-row-actions) is frozen at the end of the table, and a row-detail toggle freezes automatically alongside frozen columns on the same edge.
+
+Frozen columns use `DataGridFrozenEmphasis.Tinted` by default, which applies a subtle tint and divider when the table overflows and adds a shadow while scrolled away from that edge. Set `FrozenEmphasis` on the table builder to `DataGridFrozenEmphasis.Line` to use a divider and shadow without tinting for a single table, or change the default for every table in `AddStellarAdmin()`:
+
+```cs
+using StellarAdmin.UI;
+
+builder.Services.AddStellarAdmin(admin =>
+{
+    admin.ConfigureUI(ui => ui.ConfigureDataGrids(grids =>
+        grids.FrozenEmphasis = DataGridFrozenEmphasis.Line));
+});
+```
 
 ## Writing your own cell markup
 
