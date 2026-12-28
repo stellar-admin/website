@@ -1,21 +1,25 @@
 ---
 title: Overview and setup
-description: Expose registered Entity Framework Core resources to AI agents through a Model Context Protocol server
+description: Expose registered StellarAdmin resources to AI agents through a Model Context Protocol server
 ---
 
-`StellarAdmin.Mcp` adds a Model Context Protocol (MCP) server to your ASP.NET Core application over Streamable HTTP, and `StellarAdmin.Mcp.EntityFrameworkCore` connects registered Entity Framework Core resources to that server. AI agents connect to the endpoint to discover, query, and optionally mutate registered resources using the same titles, scopes, search predicates, DataAnnotations, validation, and lifecycle events configured on those resources.
+`StellarAdmin.Mcp` adds a Model Context Protocol (MCP) server to your ASP.NET Core application over Streamable HTTP and exposes custom `AddResource<T>()` resources backed by `IResourceDataSource<T>`. `StellarAdmin.Mcp.EntityFrameworkCore` extends that server for Entity Framework Core resources registered with `AddEfCoreResource<T>()`. AI agents connect to the endpoint to discover, query, and optionally mutate registered resources using the same titles, scopes, search, DataAnnotations, validation, and lifecycle events configured on those resources.
 
 Resources are not exposed to MCP until you opt them in with `EnableMcp()`. Every opted-in resource is read-only until you explicitly enable `AllowCreate()`, `AllowEdit()`, or `AllowDelete()`.
 
 ## Installation
 
-Install the `StellarAdmin.Mcp.EntityFrameworkCore` NuGet package alongside `StellarAdmin` and `StellarAdmin.EntityFrameworkCore`:
+Install `StellarAdmin.Mcp` alongside `StellarAdmin` when your host application exposes custom `AddResource<T>()` resources without Entity Framework Core:
+
+```bash
+dotnet add package StellarAdmin.Mcp
+```
+
+Install `StellarAdmin.Mcp.EntityFrameworkCore` instead when your host application exposes Entity Framework Core resources. It brings in `StellarAdmin.Mcp` transitively:
 
 ```bash
 dotnet add package StellarAdmin.Mcp.EntityFrameworkCore
 ```
-
-`StellarAdmin.Mcp.EntityFrameworkCore` brings in `StellarAdmin.Mcp` transitively. Install `StellarAdmin.Mcp` alone when your host application does not use Entity Framework Core.
 
 ## Registering and mapping the server
 

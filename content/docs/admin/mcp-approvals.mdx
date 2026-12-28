@@ -3,7 +3,7 @@ title: Staged approvals
 description: Require human review in the admin panel before AI agent mutations are applied to the database
 ---
 
-Staged approvals let AI agents propose creates, updates, and deletes without writing directly to the database. When an operation requires approval, `StellarAdmin.Mcp` validates the proposed change, computes a field-by-field diff, stores a pending `McpChangeRequest`, and returns `status: "pending_approval"` with a `changeRequestId` and `reviewUrl` to the agent.
+Staged approvals let AI agents propose creates, updates, and deletes on both Entity Framework Core and custom `AddResource<T>()` resources without writing directly to your data store. When an operation requires approval, `StellarAdmin.Mcp` validates the proposed change, computes a field-by-field diff, stores a pending `McpChangeRequest`, and returns `status: "pending_approval"` with a `changeRequestId` and `reviewUrl` to the agent.
 
 A reviewer opens the review link or the **Approvals** inbox in the admin panel, inspects the proposed diff and the agent's stated reason, and selects **Approve & Apply** (or **Approve & Delete**) or **Decline**. Approving re-validates the change, runs lifecycle events, and commits the mutation to the database.
 

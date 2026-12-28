@@ -3,7 +3,7 @@ title: Exposing resources
 description: Configure readable fields, filtering, sorting, search, scopes, and write operations for MCP resources
 ---
 
-Import `StellarAdmin.Mcp.EntityFrameworkCore` and call `EnableMcp()` on an Entity Framework Core resource builder to expose that resource through the MCP server. Calling `EnableMcp()` with no configuration exposes the resource as read-only with its scalar properties discovered automatically.
+Call `EnableMcp()` on a resource builder to expose that resource through the MCP server. Use `StellarAdmin.Mcp` for custom resources registered with `AddResource<T>()`, or `StellarAdmin.Mcp.EntityFrameworkCore` for Entity Framework Core resources registered with `AddEfCoreResource<T>()`. Calling `EnableMcp()` with no configuration exposes the resource as read-only with its scalar properties discovered automatically.
 
 ## Selecting readable fields
 
@@ -40,7 +40,7 @@ admin.AddEfCoreResource<Accommodation>(resource =>
 });
 ```
 
-By default, exposed scalar fields are both filterable and sortable. `describe_resource` advertises each filterable field's allowed operators based on its CLR type, and `list_records` rejects operators that are not allowed for that type.
+On Entity Framework Core resources, exposed scalar fields default to both filterable and sortable. On custom `AddResource<T>()` resources, exposed fields default to `Filterable = false` and `Sortable = false` so you opt in only to fields that your `IResourceDataSource<T>` implements. `describe_resource` advertises each filterable field's allowed operators based on its CLR type (or the subset you configure in `McpFieldOptions.AllowedOperators`), and `list_records` rejects operators that are not allowed for that field.
 
 The following table lists the filter operators enabled for each field type:
 
@@ -115,6 +115,59 @@ resource.EnableMcp(mcp =>
 On `McpWriteFieldOptions`, you can set `Description` to guide agents and `Required` to override whether the field is required in the MCP input schema. When `Required` is not set, StellarAdmin infers it from C# nullability and `[Required]` DataAnnotations.
 
 To pause all writes across the entire server without changing individual resource configurations, set `mcp.ReadOnly = true` in `AddMcp()`.
+
+## Custom data sources and handlers
+
+When exposing a non-EF Core resource registered with `AddResource<T>()`, `StellarAdmin.Mcp` validates scopes, search, filters, sorting, and paging before calling your `IResourceDataSource<T>`. Validated filters are converted from JSON into typed CLR `ResourceFilter` entries on `ResourceListRequest.Filters`, so your data source does not need to parse JSON directly.
+
+The example below exposes a custom `Destination` resource with opt-in filtering, operator narrowing, sorting, CRUD writes, and staged delete approval:
+
+```cs
+using StellarAdmin;
+using StellarAdmin.Mcp;
+using StellarAdmin.Resources;
+
+admin.AddResource<Destination>(resource =>
+{
+    resource.UseDataSource<DestinationDataSource>();
+    resource.UseKey(d => d.Id);
+
+    resource.EnableMcp(mcp =>
+    {
+        mcp.Description = "Curated travel destinations.";
+        mcp.DefaultSortBy(d => d.Name);
+        mcp.EnableSearch(s => s.Description = "Searches destination name and country.");
+
+        mcp.Fields(fields =>
+        {
+            fields.AddAll().Exclude(d => d.Photo);
+            fields.Configure(d => d.Name, field =>
+            {
+                field.Filterable = true;
+                field.Sortable = true;
+            });
+            fields.Configure(d => d.Country, field =>
+            {
+                field.Filterable = true;
+                field.AllowedOperators = [ResourceFilterOperator.Eq, ResourceFilterOperator.In];
+                field.Sortable = true;
+            });
+        });
+
+        mcp.AllowCreate(create => create.Fields(f => f.Add(d => d.Name).Add(d => d.Country)));
+        mcp.AllowEdit(edit => edit.Fields(f => f.Add(d => d.Name).Add(d => d.Country)));
+        mcp.AllowDelete(delete =>
+        {
+            delete.RequireApproval = true;
+            delete.RequireReason = true;
+        });
+    });
+});
+```
+
+Single-record reads (`get_record`) call `IResourceViewHandler<T>.FindAsync()` when your data source implements `IResourceViewHandler<T>` (including `IResourceEditHandler<T>` and `IResourceCrudDataSource<T>`) or when you register a dedicated handler with `mcp.UseViewHandler<THandler>()`. Otherwise, `get_record` calls `IResourceDataSource<T>.ListAsync()` with `ResourceListRequest.Keys` set to the requested key and matches the record using `KeySelector`.
+
+Write operations on custom resources bind directly to `TResource`. By default, `AllowCreate()`, `AllowEdit()`, and `AllowDelete()` invoke the corresponding handler interface on your data source. Pass a handler type to `AllowCreate<THandler>()`, `AllowEdit<THandler>()`, or `AllowDelete<THandler>()` to use a dedicated handler instead.
 
 ## Validation, DataAnnotations, and lifecycle events
 
