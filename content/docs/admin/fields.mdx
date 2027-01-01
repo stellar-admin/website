@@ -41,6 +41,20 @@ The screenshot below shows the rendered **Start date** field with its help text 
 
 <Screenshot name="fields-label-help-text" alt="The Start date field with its label and the help text The first day of the trip" />
 
+Call `HideLabel()` on the field builder to hide a field's label visually, such as when a section heading already names the field. The label remains available to screen readers and validation error messages. Checkbox and toggle editors (including non-nullable `bool` fields using their default editor) keep their label visible and report a [configuration problem](/docs/admin/configuration-problems) because their label captions the control.
+
+The example below places a booking's notes in a titled section and hides the redundant field label:
+
+```cs
+resource.AllowEdit(edit => edit.Fields(fields =>
+{
+    fields.AddSection("Special requests", section =>
+    {
+        section.Add(booking => booking.SpecialRequests).UseTextareaEditor().HideLabel();
+    });
+}));
+```
+
 ## Making fields read-only or disabled
 
 To display a field's editor without letting users change its value, call `ReadOnly()` or `Disabled()` on the field builder. The example below makes `Reference` always read-only, makes `TotalAmount` read-only once a booking is confirmed, and disables `SpecialRequests`:
@@ -124,6 +138,7 @@ The display field builder provides the following settings:
 | Member | Description |
 | --- | --- |
 | `Title` | Sets the label. Defaults to the property's `[Display(Name)]` or split property name. |
+| `HideLabel()` | Hides the label visually while keeping it available to screen readers. Computed fields still require `Title`. |
 | `EmptyText` | Sets the text shown for an empty value. Defaults to the property's `[DisplayFormat(NullDisplayText)]` or a dash. |
 | `Orientation` | Places the label above the value with `DisplayFieldOrientation.Vertical` or beside it with `DisplayFieldOrientation.Horizontal`. Defaults to the containing section's orientation, or `DisplayFieldOrientation.Vertical`. |
 | `UseDisplay<TDisplay>()` | Renders the value with a specific [display](/docs/admin/displays). |
